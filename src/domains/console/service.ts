@@ -571,6 +571,8 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
     if (!r.rowCount) throw new AccessError("NOT_FOUND", 404);
     // Security (06/11/2026): what the operator held goes with the role: the MCP keys, the support accesses still open.
     const keys = (await c.query("UPDATE operator_api_key SET revoked_at=now() WHERE operator_id=$1 AND revoked_at IS NULL RETURNING id", [command.userId])).rowCount ?? 0;
+    // 02/12/2026: the keys of SYLAS that operator made, too (sylasAuth also refuses them at the door).
+    await c.query("UPDATE sylas_key SET revoked_at=now() WHERE operator_id=$1 AND revoked_at IS NULL", [command.userId]);
     const borrows = (await c.query("UPDATE platform_borrow SET ended_at=now() WHERE operator_id=$1 AND ended_at IS NULL RETURNING mandate_id,organization_id", [command.userId])).rows as { mandate_id: string; organization_id: string }[];
     for (const b of borrows) {
       await c.query("UPDATE role_assignment SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL", [b.mandate_id]);

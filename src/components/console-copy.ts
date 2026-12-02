@@ -420,6 +420,29 @@ type Copy = {
     tools: string;
     review: string;
   };
+  /** 02/12/2026: the keys of SYLAS, the owner's personal system (méga hub). */
+  sylas: {
+    title: string;
+    intro: string;
+    endpoint: string;
+    howTo: string;
+    keys: string;
+    keysNone: string;
+    name: string;
+    create: string;
+    created: string;
+    secretOnce: string;
+    copy: string;
+    copied: string;
+    revoke: string;
+    revoked: string;
+    revokedBadge: string;
+    calls: string;
+    lastUsed: string;
+    never: string;
+    madeBy: string;
+    review: string;
+  };
 };
 const fr: Copy = {
   title: "Console de la plateforme",
@@ -859,6 +882,28 @@ const fr: Copy = {
     lastUsed: "dernier appel {day}",
     never: "jamais utilisée",
     tools: "Outils : vue d'ensemble, organisations, fiche, supervision, facturation, factures, rappel, paiement, note, tickets, réponse, rappel RGPD.",
+    review: "À revoir : {why}",
+  },
+  sylas: {
+    title: "Brancher SYLAS (méga hub)",
+    intro: "SYLAS, votre système de gestion personnelle, lit toutes les 5 minutes le « À faire » de la console (une tâche par organisation), les tickets de support (sans leurs messages ni les adresses e-mail) et les chiffres de la plateforme. Lecture seule : SYLAS ne change rien ici. Réservé aux propriétaires.",
+    endpoint: "Adresse à donner à SYLAS : {url}",
+    howTo: "Dans SYLAS : Réglages › Méga hub › Brancher une application, avec cette adresse et la clé. SYLAS essaie la clé avant de l'enregistrer.",
+    keys: "Clés de SYLAS",
+    keysNone: "Aucune clé.",
+    name: "Nom de la clé SYLAS (par exemple : SYLAS sur le NAS)",
+    create: "Créer une clé SYLAS",
+    created: "Clé SYLAS créée.",
+    secretOnce: "Copiez cette clé dans SYLAS maintenant : elle ne sera plus affichée.",
+    copy: "Copier la clé SYLAS",
+    copied: "Clé copiée.",
+    revoke: "Révoquer",
+    revoked: "Clé révoquée.",
+    revokedBadge: "Révoquée",
+    calls: "{n} appel(s)",
+    lastUsed: "dernier appel {day}",
+    never: "jamais utilisée",
+    madeBy: "créée par {name}",
     review: "À revoir : {why}",
   },
 };
@@ -1302,6 +1347,28 @@ const nl: Copy = {
     tools: "Tools: overzicht, organisaties, fiche, toezicht, facturatie, facturen, herinnering, betaling, nota, tickets, antwoord, AVG-herinnering.",
     review: "Te herzien: {why}",
   },
+  sylas: {
+    title: "SYLAS koppelen (megahub)",
+    intro: "SYLAS, uw persoonlijk beheersysteem, leest elke 5 minuten de « Te doen » van de console (een taak per organisatie), de supporttickets (zonder hun berichten of e-mailadressen) en de cijfers van het platform. Alleen-lezen: SYLAS wijzigt hier niets. Voorbehouden aan de eigenaars.",
+    endpoint: "Adres om aan SYLAS te geven: {url}",
+    howTo: "In SYLAS: Réglages › Méga hub › Brancher une application, met dit adres en de sleutel. SYLAS test de sleutel voor hij hem bewaart.",
+    keys: "Sleutels van SYLAS",
+    keysNone: "Geen sleutel.",
+    name: "Naam van de SYLAS-sleutel (bijvoorbeeld: SYLAS op de NAS)",
+    create: "Een SYLAS-sleutel aanmaken",
+    created: "SYLAS-sleutel aangemaakt.",
+    secretOnce: "Kopieer deze sleutel nu in SYLAS: ze wordt niet meer getoond.",
+    copy: "SYLAS-sleutel kopiëren",
+    copied: "Sleutel gekopieerd.",
+    revoke: "Intrekken",
+    revoked: "Sleutel ingetrokken.",
+    revokedBadge: "Ingetrokken",
+    calls: "{n} oproep(en)",
+    lastUsed: "laatste oproep {day}",
+    never: "nooit gebruikt",
+    madeBy: "aangemaakt door {name}",
+    review: "Te herzien: {why}",
+  },
 };
 const en: Copy = {
   title: "Platform console",
@@ -1741,6 +1808,28 @@ const en: Copy = {
     lastUsed: "last call {day}",
     never: "never used",
     tools: "Tools: overview, organisations, sheet, supervision, billing, invoices, reminder, payment, note, tickets, answer, GDPR reminder.",
+    review: "To review: {why}",
+  },
+  sylas: {
+    title: "Connect SYLAS (mega hub)",
+    intro: "SYLAS, your personal management system, reads every 5 minutes the console's « To do » (one task per organisation), the support tickets (without their messages or e-mail addresses) and the platform's figures. Read only: SYLAS changes nothing here. For owners only.",
+    endpoint: "Address to give SYLAS: {url}",
+    howTo: "In SYLAS: Réglages › Méga hub › Brancher une application, with this address and the key. SYLAS tries the key before saving it.",
+    keys: "Keys of SYLAS",
+    keysNone: "No key.",
+    name: "Name of the SYLAS key (for example: SYLAS on the NAS)",
+    create: "Create a SYLAS key",
+    created: "SYLAS key created.",
+    secretOnce: "Copy this key into SYLAS now: it will not be shown again.",
+    copy: "Copy the SYLAS key",
+    copied: "Key copied.",
+    revoke: "Revoke",
+    revoked: "Key revoked.",
+    revokedBadge: "Revoked",
+    calls: "{n} call(s)",
+    lastUsed: "last call {day}",
+    never: "never used",
+    madeBy: "made by {name}",
     review: "To review: {why}",
   },
 };

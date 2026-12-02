@@ -53,11 +53,12 @@ describe("missing logging and alerting", () => {
     expect(read("src/lib/rate-limit.ts")).toContain('if (row.count === Math.floor(max * scale(env)) + 1) await securityEvent(db, "rate.limited"');
     expect(read("src/lib/http.ts")).toContain('after(() => securityEvent(getDb(), "request.bad_origin"');
     expect(read("src/lib/http.ts")).toContain('if (bucket === "user-export") await securityEvent(getDb(), "data.export"');
-    for (const f of ["src/app/api/mcp/route.ts", "src/app/api/mcp/org/route.ts", "src/lib/api-v1.ts"]) expect(read(f), f).toContain('"key.invalid"');
+    for (const f of ["src/app/api/mcp/route.ts", "src/app/api/mcp/org/route.ts", "src/lib/api-v1.ts", "src/lib/sylas-api.ts"]) expect(read(f), f).toContain('"key.invalid"');
     expect(read("src/app/api/cron/[job]/route.ts")).toContain('await securityEvent(getDb(), "cron.unauthorized"');
     const console = read("src/domains/console/service.ts");
     for (const k of ["operator.added", "operator.revoked", "support.borrow"]) expect(console, k).toContain(`securityEvent(c, "${k}"`);
     expect(read("src/domains/mcp/service.ts")).toContain('securityEvent(c, "operator.key_created"');
+    expect(read("src/domains/sylas/service.ts")).toContain('securityEvent(c, "operator.key_created"');
     for (const f of ["src/app/api/people/export/route.ts", "src/app/api/accounts/export/route.ts"]) expect(read(f), f).toContain('securityEvent(getDb(), "data.export"');
   });
 

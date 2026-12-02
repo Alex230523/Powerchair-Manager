@@ -42,6 +42,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/communication` (+ écriture) | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/console` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/mcp-keys` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/sylas-keys` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/alerts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/reports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/assistant` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
@@ -176,6 +177,10 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/statistics/game` | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/statistics/impact` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/statistics/report` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
+| `/api/sylas/v1/info` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
+| `/api/sylas/v1/metrics` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
+| `/api/sylas/v1/requests` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
+| `/api/sylas/v1/tasks` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
 | `/api/tasks` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/tax` (+ écriture) | connexion | introuvable | introuvable | introuvable | introuvable | refusé | refusé | refusé | introuvable | refusé |
 | `/api/tax/export` | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
@@ -220,6 +225,7 @@ Notes :
 - `/api/club/billing` : Abonnement à la plateforme (05/11/2026) : la présidence lit sa formule et ses factures ; 12/11/2026 : la présidence d'un club sans fédération ajoute un code de réduction (POST, compteur user-code)
 - `/api/console` : Console de l'exploitant de la plateforme (05/11/2026) : comptages et états, organisations, supervision, opérateurs ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/mcp-keys` : Clés MCP d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
+- `/api/console/sylas-keys` : Clés de SYLAS, le système personnel du propriétaire (02/12/2026) ; réservée aux propriétaires de la plateforme (platform_operator owner ou PFM_OPERATOR_EMAILS), jamais à un mandat de club
 - `/api/console/alerts` : Alerte quotidienne d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/reports` : Rapports mensuels de la console (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/assistant` : Assistant de la console (06/11/2026) : opérateurs seulement, écritures sur confirmation ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
@@ -260,6 +266,10 @@ Notes :
 - `/api/seasons/plan` : Préparer la saison suivante : l'assistant annuel, réservé à la présidence du club (point 16)
 - `/api/staff-roles` : Rôles de staff : lecture par les membres du club, modification et attribution avec mandates.manage
 - `/api/statistics/impact` : Rapport d'impact d'une période : chiffres, PDF, Excel, ajustements, réglages (H13)
+- `/api/sylas/v1/info` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
+- `/api/sylas/v1/metrics` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
+- `/api/sylas/v1/requests` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
+- `/api/sylas/v1/tasks` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
 
 ## Pages
 

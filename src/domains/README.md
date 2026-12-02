@@ -31,5 +31,6 @@ Un dossier par module. Les routes API appellent ces fonctions ; l'interface n'y 
 | `federation/`     | Licences, validation des classifications, transferts suivis, calendrier fédéral pour les clubs           |
 | `reminders/`      | Relances cotisations et documents : personnes concernées, destinataires, envoi                           |
 | `dashboard/`      | Tableau de bord en lecture seule, construit avec les règles d'accès des autres modules                   |
+| `sylas/`          | Contrat SYLAS : le « À faire » de la console, les tickets et des chiffres pour le méga hub du propriétaire (lecture seule, clé propre à SYLAS) |
 
 Point d'entrée recommandé pour comprendre le modèle : `access/policy.ts`, puis `access/service.ts` (`active()`, `requirePermission()`), puis un module simple comme `dues/`.

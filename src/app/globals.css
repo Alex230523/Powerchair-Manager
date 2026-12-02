@@ -2900,7 +2900,8 @@ caption {
 .assistant-form textarea {
   width: 100%;
 }
-.mcp-secret code {
+.mcp-secret code,
+.sylas-secret code {
   display: block;
   overflow-wrap: anywhere;
   padding: var(--space-2);

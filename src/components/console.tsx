@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import type { consoleHome, consoleOperators, consoleOrganization, consoleOrganizations, consoleSupervision } from "@/domains/console/service";
 import type { billingView } from "@/domains/billing/service";
 import type { mcpKeys } from "@/domains/mcp/service";
+import type { sylasKeys } from "@/domains/sylas/service";
 import type { assistantView, AssistantTurn } from "@/domains/assistant/service";
 import type { alertPrefView, reportsView } from "@/domains/console/metrics";
 import type { consoleSupport, consoleTicket } from "@/domains/support/service";
@@ -29,6 +30,7 @@ type Supervision = Awaited<ReturnType<typeof consoleSupervision>>;
 type Operators = Awaited<ReturnType<typeof consoleOperators>>;
 type Billing = Awaited<ReturnType<typeof billingView>>;
 type Keys = Awaited<ReturnType<typeof mcpKeys>>;
+type SylasKeysView = Awaited<ReturnType<typeof sylasKeys>>;
 type Alerts = Awaited<ReturnType<typeof alertPrefView>>;
 type Reports = Awaited<ReturnType<typeof reportsView>>;
 type SupportList = Awaited<ReturnType<typeof consoleSupport>>;
@@ -1017,6 +1019,7 @@ function OperatorsView({ locale, day }: { locale: Locale; day: (iso: string) => 
       )}
       <AlertPrefs locale={locale} day={day} />
       <McpKeys locale={locale} day={day} />
+      {owner && <SylasKeys locale={locale} day={day} />}
       {/* Series D: the sessions' journal and the review of the keys. */}
       <Card title={o.sessions} id="console-sessions">
         <p className="muted small">
@@ -1183,6 +1186,105 @@ function McpKeys({ locale, day }: { locale: Locale; day: (iso: string) => string
             </label>
           ))}
         </fieldset>
+        <p>
+          <Button disabled={busy}>{m.create}</Button>
+        </p>
+      </form>
+    </Card>
+  );
+}
+
+/**
+ * 02/12/2026: the keys of SYLAS, the owner's personal system, which reads the
+ * « À faire », the tickets and the figures (src/domains/sylas). Owners only;
+ * the secret shown once, like the MCP keys.
+ */
+function SylasKeys({ locale, day }: { locale: Locale; day: (iso: string) => string }) {
+  const t = consoleCopy[locale],
+    m = t.sylas;
+  const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
+  const { data, error, setError, reload } = useData<SylasKeysView>("/api/console/sylas-keys", failure);
+  const { busy, message, post, postFor } = usePost("/api/console/sylas-keys", reload, setError, failure);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  if (!data) return error ? <p role="alert">{error}</p> : null;
+  const url = typeof window === "undefined" ? "" : window.location.origin;
+  return (
+    <Card title={m.title} id="console-sylas">
+      <p className="muted">{m.intro}</p>
+      <p>
+        <code>{fill(m.endpoint, { url })}</code>
+      </p>
+      <p className="muted small">{m.howTo}</p>
+      {error && <p role="alert">{error}</p>}
+      <p role="status" className="sr-only">
+        {message}
+      </p>
+      {secret && (
+        <div className="panel sylas-secret" role="group" aria-label={m.secretOnce}>
+          <p>
+            <strong>{m.secretOnce}</strong>
+          </p>
+          <p>
+            <code>{secret}</code>
+          </p>
+          <p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(secret).then(() => setCopied(true));
+              }}
+            >
+              {copied ? m.copied : m.copy}
+            </Button>
+          </p>
+        </div>
+      )}
+      <h3>{m.keys}</h3>
+      {data.keys.length ? (
+        <ul className="plain-list">
+          {data.keys.map((k) => (
+            <li key={k.id} className="console-plan">
+              <span>
+                <strong>{k.name}</strong> <code>sylas_app_…</code> · {fill(m.madeBy, { name: k.made_by })} · {fill(m.calls, { n: k.calls })} · {k.last_used_at ? fill(m.lastUsed, { day: day(k.last_used_at) }) : m.never}{" "}
+                {k.revoked_at && <Badge tone="neutral">{m.revokedBadge}</Badge>}
+                {k.review && <Badge tone="warning">{fill(m.review, { why: t.operators.keyReasons[k.review] })}</Badge>}
+              </span>
+              {!k.revoked_at && (
+                <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void post({ action: "revokeKey", id: k.id }, m.revoked)}>
+                  {m.revoke}
+                  <span className="sr-only"> : {k.name}</span>
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">{m.keysNone}</p>
+      )}
+      <form
+        className="stack-form"
+        aria-label={m.create}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const d = new FormData(e.currentTarget),
+            form = e.currentTarget;
+          void postFor({ action: "createKey", name: String(d.get("name") ?? "") }, m.created).then((r) => {
+            const key = (r as { key?: string } | null)?.key;
+            if (key) {
+              setSecret(key);
+              setCopied(false);
+              form.reset();
+            }
+          });
+        }}
+      >
+        <label>
+          {m.name}
+          <input name="name" required minLength={2} maxLength={80} />
+        </label>
         <p>
           <Button disabled={busy}>{m.create}</Button>
         </p>
