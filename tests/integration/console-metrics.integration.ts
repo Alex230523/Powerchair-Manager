@@ -104,7 +104,12 @@ it("sends the daily alert to the operators who want it, by their rules, from the
 it("archives the previous month's report as a PDF, once, and lets the owner generate one again", async () => {
   // Readings for last month (the first test made some up): the report comes once, with its figures.
   const month = (await db.query("SELECT to_char(date_trunc('month',CURRENT_DATE)-interval '1 month','YYYY-MM-DD') AS m")).rows[0].m as string;
-  await db.query("INSERT INTO platform_metric_daily(day,key,value) VALUES ($1::date,'clubs',1),($1::date+27,'clubs',2),($1::date+27,'players',12),($1::date+27,'mrr',4000),($1::date+27,'open',24000),($1::date+27,'late',0),($1::date+27,'lateCount',0)", [month]);
+  // The first test wrote readings at CURRENT_DATE-31: on some days (the 2nd of December, the 31st of March…) that is
+  // the 1st or the 28th of last month, written again here. The same reading, so the newer value wins.
+  await db.query(
+    "INSERT INTO platform_metric_daily(day,key,value) VALUES ($1::date,'clubs',1),($1::date+27,'clubs',2),($1::date+27,'players',12),($1::date+27,'mrr',4000),($1::date+27,'open',24000),($1::date+27,'late',0),($1::date+27,'lateCount',0) ON CONFLICT (day,key) DO UPDATE SET value=EXCLUDED.value",
+    [month],
+  );
   const plan = (await billingExecute(db, owner, { action: "plan", id: null, code: "club-an", name: "Club, annuel", amountCents: 24000, period: "year", basis: "organization", active: true })).id!;
   const sub = (await billingExecute(db, owner, { action: "subscribe", organizationId: clubA, planId: plan, startedOn: month, note: "" })).id!;
   const inv = (await billingExecute(db, owner, { action: "invoice", subscriptionId: sub, periodFrom: month, periodTo: month, dueDays: 30 })).id!;
