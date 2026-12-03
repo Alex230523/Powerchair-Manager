@@ -73,7 +73,9 @@ describe("cross-site scripting", () => {
     // And every address typed in a form is a web address (push and webhooks check their own).
     const loose: string[] = [];
     for (const f of source.filter((f) => f.startsWith("src/domains/")))
-      for (const line of readFileSync(f, "utf8").split("\n")) if (/z\.url\(\)/.test(line) && !/endpoint:|createHook/.test(line)) loose.push(`${f}: ${line.trim()}`);
+      for (const line of readFileSync(f, "utf8").split("\n"))
+        // 02/12/2026: the copy of the SYLAS contract restricts its addresses to http(s) itself (and checks what we send).
+        if (/z\.url\(\)/.test(line) && !/endpoint:|createHook/.test(line) && !(f === "src/domains/sylas/contrat.ts" && /z\.url\(\)\.refine\(\(v\) => \/\^https\?:/.test(line))) loose.push(`${f}: ${line.trim()}`);
     expect(loose).toEqual([]);
     expect(readFileSync("db/migrations/0140_venue_website.sql", "utf8")).toContain("CHECK (website = '' OR website ~* '^https?://')");
   });

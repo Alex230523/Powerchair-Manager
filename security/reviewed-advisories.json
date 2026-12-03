@@ -16,14 +16,6 @@
       "reason": "Same package, same reach as GHSA-5p2g-fcmc-qvqq: never loaded by pptxgenjs; needs a crafted ICNS file.",
       "reviewed": "2026-11-07",
       "expires": "2027-02-07"
-    },
-    {
-      "id": "GHSA-g3hv-75wg-m249",
-      "package": "minimatch",
-      "versions": ["10.2.6"],
-      "reason": "Development only (@typescript-eslint, during lint); the glob patterns are the repository's own, never typed by a visitor. Never shipped to the site.",
-      "reviewed": "2026-11-07",
-      "expires": "2027-02-07"
     }
   ]
 }

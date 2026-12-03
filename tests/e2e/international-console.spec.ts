@@ -116,6 +116,26 @@ test("an operator reads the console; a club president is refused", async ({ page
     expect(probe.noKey).toBe(401);
     expect(probe.list.status).toBe(200);
     expect((probe.list.body as { result: { tools: { name: string }[] } }).result.tools.map((x) => x.name)).toContain("platform_overview");
+    // 02/12/2026: a key of SYLAS (owners only): shown once, then the contract's read API answers with it, and only with it.
+    const sylas = page.locator("#console-sylas");
+    await sylas.getByLabel("Nom de la clé SYLAS (par exemple : SYLAS sur le NAS)").fill("SYLAS sur le NAS");
+    await sylas.getByRole("button", { name: "Créer une clé SYLAS" }).click();
+    await expect(sylas.getByText("Copiez cette clé dans SYLAS maintenant : elle ne sera plus affichée.")).toBeVisible();
+    const sylasKey = (await sylas.locator(".sylas-secret code").textContent()) ?? "";
+    expect(sylasKey).toMatch(/^sylas_app_[A-Za-z0-9_-]{43}$/);
+    await expect(sylas.locator(".console-plan strong", { hasText: "SYLAS sur le NAS" })).toBeVisible();
+    const contract = await page.evaluate(async (key) => {
+      const get = (path: string, headers: Record<string, string> = {}) => fetch(path, { headers }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
+      return {
+        noKey: await get("/api/sylas/v1/info"),
+        info: await get("/api/sylas/v1/info", { Authorization: `Bearer ${key}` }),
+        tasks: await get("/api/sylas/v1/tasks?limit=5", { Authorization: `Bearer ${key}` }),
+      };
+    }, sylasKey);
+    expect(contract.noKey).toMatchObject({ status: 401, body: { error: { code: "unauthorized" } } });
+    expect(contract.info).toMatchObject({ status: 200, body: { contract: "1.0", app: { id: "powerchair-manager" }, capabilities: ["tasks", "requests", "metrics"] } });
+    expect(contract.tasks.status).toBe(200);
+    expect((contract.tasks.body as { items: { id: string }[] }).items.length).toBeLessThanOrEqual(5);
     await axe(page, "console operators");
     // Series A: the daily alert's rules, saved; the reports card.
     await page.locator("#console-alerts").getByLabel("À partir de (heure, Bruxelles)").fill("8");

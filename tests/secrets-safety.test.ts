@@ -26,9 +26,10 @@ const formats: [string, RegExp][] = [
   ["database URL with a password, online", /postgres(ql)?:\/\/[^:@/\s]+:[^@/\s]{6,}@[^/\s]+\.(com|net|io|tech|cloud|app)\b/],
   ["SendGrid key", /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/],
   ["Platform key", /\b(pfm|pfmop|pfmorg)_[a-z0-9]{8}_[A-Za-z0-9_-]{40,}/],
+  ["SYLAS key", /\bsylas_app_[A-Za-z0-9_-]{43}/],
 ];
 const SECRET_ENV = /SECRET|PASSWORD|PRIVATE|API_KEY|TOKEN|DATABASE_URL/;
-const serverOnly = /from "@\/(lib\/(auth|db)|domains\/(assistant\/service|billing\/(mollie|service)|feedback\/github|notifications\/crypto|jobs\/secret|mcp\/(service|organization)|tax\/service))"/;
+const serverOnly = /from "@\/(lib\/(auth|db)|domains\/(assistant\/service|billing\/(mollie|service)|feedback\/github|notifications\/crypto|jobs\/secret|mcp\/(service|organization)|sylas\/service|tax\/service))"/;
 
 describe("leaked keys and secrets", () => {
   it("writes no secret in the repository", () => {
@@ -70,6 +71,7 @@ describe("leaked keys and secrets", () => {
         authorization: "Bearer y",
         sessionId: "s",
         note: "key pfmorg_abcd1234_" + "x".repeat(43),
+        sylas: "sylas_app_" + "y".repeat(43),
         hook: "whsec_abc",
         // Built in pieces: this very file is scanned by the first test.
         url: ["postgresql://pfm", ":verysecret", "@db.example", ".com/pfm"].join(""),
