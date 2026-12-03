@@ -50,6 +50,8 @@ Un dossier par module, toujours selon le même découpage :
 
 Modules : `access` (comptes, mandats, profils), `people` (personnes, familles, équipes), `notifications`, `registrations`, `documents`, `calendar`, `attendance`, `dues`, `communication`, `statistics`, `dashboard`, `equipment`, `player-profile`.
 
+Le module `sylas` (02/12/2026) n'agit pour aucune organisation : il expose au système personnel du propriétaire (SYLAS) le « À faire » de la console, les tickets de support et des chiffres, par l'API en lecture seule `/api/sylas/v1` (contrat SYLAS, clé Bearer propre à SYLAS, jamais la session). Détail : [evolutions/2026-12-02-contrat-sylas.md](evolutions/2026-12-02-contrat-sylas.md).
+
 ### `src/lib/` : socle
 
 | Fichier                                       | Rôle                                                                                        |

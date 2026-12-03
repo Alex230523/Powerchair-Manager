@@ -54,7 +54,7 @@ describe("missing rate limiting", () => {
     expect(http).toContain('if (request.method !== "GET" && request.method !== "HEAD") await limit(getDb(), "user-write", userId);');
     expect(http).toMatch(/const flood = tooMany\(e\);\s*if \(flood\) return flood;\s*if \(e instanceof AccessError\)/);
     expect(http).toContain('"Retry-After": String(e.retryAfter)');
-    const counted = /principal\(|principalIn\(|principalCounted\(|throttle\(|gate\(|apiV1\(|countWrite\(|limit\(getDb\(\), "user-|mcpAuth|orgMcpAuth|cronAuthorized|getAuth\(\)\.handler/;
+    const counted = /principal\(|principalIn\(|principalCounted\(|throttle\(|gate\(|apiV1\(|sylasRoute\(|countWrite\(|limit\(getDb\(\), "user-|mcpAuth|orgMcpAuth|cronAuthorized|getAuth\(\)\.handler/;
     const missing: string[] = [];
     for (const f of routes("src/app/api")) {
       const s = read(f);
@@ -67,6 +67,7 @@ describe("missing rate limiting", () => {
     }
     expect(missing).toEqual([]);
     expect(read("src/lib/api-v1.ts")).toContain('await gate(request, "api-ip")');
+    expect(read("src/lib/sylas-api.ts")).toContain('await throttle(db, request, "api-ip")');
     expect(read("src/app/api/billing/mollie/route.ts")).toContain('await gate(request, "webhook-ip")');
     for (const f of ["registrations/guest", "open-events/public", "tax/identity", "welcome/[token]"]) expect(read(`src/app/api/${f}/route.ts`), f).toContain('await throttle(getDb(), request, "public-write", "public-write-day");');
   });

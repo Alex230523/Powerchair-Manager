@@ -205,6 +205,7 @@ Changements livrés hors du découpage en lots, par ordre chronologique.
 | 13/11/2026 | [Les actions des tableaux en boutons](evolutions/2026-11-13-actions-tableaux.md) |
 | 13/11/2026 | [Réactivité : moins d'attente, moins d'actualisations ; la loupe des champs de recherche](evolutions/2026-11-13-reactivite.md) |
 | 13/11/2026 | [Un menu et des réglages mieux rangés](evolutions/2026-11-13-menu-reglages.md) |
+| 02/12/2026 | [Contrat SYLAS : la console vue depuis le méga hub d'Alex (lecture seule)](evolutions/2026-12-02-contrat-sylas.md) |
 
 ## Convention
 
