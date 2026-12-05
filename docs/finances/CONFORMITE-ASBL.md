@@ -1,6 +1,6 @@
 # Finances aux normes ASBL : référence légale et plan
 
-Ce document est la référence de la partie « argent » de PCM. Il dit ce que la loi belge demande à une ASBL (club ou fédération), ce que PCM en fait, et dans quel ordre on avance. Chaque nouvelle étape le relit et le met à jour **dans la même pull request**. Ticket de suivi sur GitHub : « Finances aux normes ASBL : suivi des étapes ».
+Ce document est la référence de la partie « argent » de PCM. Il dit ce que la loi belge demande à une ASBL (club ou fédération), ce que PCM en fait, et dans quel ordre on avance. Chaque nouvelle étape le relit et le met à jour **dans la même pull request**. Ticket de suivi sur GitHub : #181 « Finances aux normes ASBL : suivi des étapes ».
 
 Lu et vérifié le 6 décembre 2026. Ce n'est pas un avis juridique : un comptable ou le vérificateur aux comptes du club relit le modèle une fois.
 
