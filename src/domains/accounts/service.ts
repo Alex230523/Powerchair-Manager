@@ -4,6 +4,7 @@ import { mfaSatisfied } from "../../lib/security-policy";
 import { account, active, audit, AccessError, type Principal } from "../access/service";
 import { moneyRights } from "../access/policy";
 import { categories } from "../finance/schema";
+import { book, lastMonthEnd, lockRefusal, treasuries, treasuryOf, type BookEntry, type Treasury } from "./book";
 import {
   assemblyDeadline,
   controls,
@@ -117,6 +118,15 @@ async function compute(c: PoolClient, org: string, from: string, to: string, man
     ).rows[0].n,
   );
   const today = brusselsToday();
+  // Étape 1 ASBL : une dépense sans pièce justificative est signalée avant l'AG.
+  const missingReceipts = Number(
+    (
+      await c.query(
+        "SELECT count(*)::int AS n FROM finance_transaction t WHERE t.organization_id=$1 AND t.cancelled_at IS NULL AND t.direction='out' AND t.occurred_on BETWEEN $2 AND $3 AND NOT EXISTS (SELECT 1 FROM finance_receipt r WHERE r.transaction_id=t.id AND r.removed_at IS NULL)",
+        [org, from, to],
+      )
+    ).rows[0].n,
+  );
   const assets = { treasury: closing, dues, grants, equipment, manual: manual.filter((m) => m.side === "asset").reduce((a, m) => a + m.cents, 0) };
   const debts = { manual: manual.filter((m) => m.side === "debt").reduce((a, m) => a + m.cents, 0) };
   return {
@@ -132,6 +142,7 @@ async function compute(c: PoolClient, org: string, from: string, to: string, man
     lineCount: lines.length,
     outside: lines.filter((l) => l.occurred_on > today).length,
     uncategorised: lines.filter((l) => l.category === "other").length,
+    missingReceipts,
   };
 }
 type Computed = Awaited<ReturnType<typeof compute>> & { manual?: ManualLine[]; commitments?: string };
@@ -180,9 +191,12 @@ export async function accountsView(db: Pool, p: Principal, yearStart?: string) {
         [s.org, year.from],
       )
     ).rows;
+    const lock = await lockState(s.c, s.org);
+    const yearClosed = year.to >= today ? null : !!((lock.until && lock.until >= year.to) || (lock.approvedThrough && lock.approvedThrough >= year.to));
     return {
       organization_id: s.org,
       can: { manage: s.manage },
+      lock: { ...lock, suggestion: lastMonthEnd(today) },
       fiscalStart: start,
       today,
       years,
@@ -192,7 +206,7 @@ export async function accountsView(db: Pool, p: Principal, yearStart?: string) {
       versions,
       figures,
       previous,
-      controls: controls({ ...figures.statement, opening: figures.opening, closing: figures.closing, outside: figures.outside, uncategorised: figures.uncategorised, previousClosing }),
+      controls: controls({ ...figures.statement, opening: figures.opening, closing: figures.closing, outside: figures.outside, uncategorised: figures.uncategorised, previousClosing, missingReceipts: figures.missingReceipts, closed: yearClosed }),
       mapping: (["in", "out"] as const).flatMap((direction) =>
         categories.map((category) => ({ direction, category, rubric: mapping.get(`${direction}:${category}`) ?? defaultRubric(direction, category as Category), custom: mapping.has(`${direction}:${category}`) })),
       ),
@@ -215,6 +229,25 @@ export async function accountsExecute(db: Pool, p: Principal, cmd: AccountsComma
         await s.c.query("UPDATE organization SET fiscal_year_start=$2 WHERE id=$1", [s.org, cmd.start]);
         await audit(s.c, s.org, s.userId, "accounts.fiscalStart", s.org);
         return { id: s.org };
+      }
+      if (cmd.action === "closePeriod" || cmd.action === "reopenPeriod") {
+        const lock = await lockState(s.c, s.org);
+        const until = cmd.until;
+        const reason = cmd.action === "reopenPeriod" ? cmd.reason : "";
+        // Closing only moves forward; going back is a reopening, with its reason.
+        if (cmd.action === "closePeriod" && lock.until && until !== null && until <= lock.until) throw new AccessError("INVALID_INPUT", 400);
+        if (cmd.action === "reopenPeriod" && (lock.until === null || (until !== null && until >= lock.until))) throw new AccessError("INVALID_INPUT", 400);
+        const refusal = lockRefusal({ current: lock.until, until, today: brusselsToday(), approvedThrough: lock.approvedThrough, reason });
+        if (refusal) throw new AccessError(refusal, refusal === "INVALID_INPUT" ? 400 : 409);
+        await s.c.query("UPDATE organization SET finance_locked_until=$2 WHERE id=$1", [s.org, until]);
+        const id = (
+          await s.c.query(
+            "INSERT INTO finance_lock_event(organization_id,action,previous_until,locked_until,reason,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",
+            [s.org, cmd.action === "closePeriod" ? "close" : "reopen", lock.until, until, reason, s.userId],
+          )
+        ).rows[0].id as string;
+        await audit(s.c, s.org, s.userId, cmd.action === "closePeriod" ? "finance.close" : "finance.reopen", id, { from: lock.until, to: until });
+        return { id };
       }
       if (cmd.action === "mapping") {
         if ((cmd.direction === "in") !== ["dues", "gifts", "subsidies", "goods_in", "other_in"].includes(cmd.rubric)) throw new AccessError("INVALID_INPUT", 400);
@@ -322,6 +355,55 @@ export async function accountsDeadlines(c: PoolClient, org: string) {
   if (!r || r.status === "draft" || r.status === "verified") return [{ kind: "accountsAssembly" as const, date: assemblyDeadline(last.to), year: last }];
   if (r.status === "approved" && r.approved_on) return [{ kind: "accountsFiling" as const, date: filingDeadline(r.approved_on), year: last }];
   return [];
+}
+
+/** The closing of the book: up to which day nothing changes, through which day the assembly approved, and the history. */
+async function lockState(c: PoolClient, org: string) {
+  const until = (await c.query("SELECT finance_locked_until::text AS d FROM organization WHERE id=$1", [org])).rows[0].d as string | null;
+  const approvedThrough = (
+    await c.query("SELECT max(year_end)::text AS d FROM annual_accounts WHERE organization_id=$1 AND superseded_at IS NULL AND status IN ('approved','filed')", [org])
+  ).rows[0].d as string | null;
+  const history = (
+    await c.query(
+      `SELECT e.id,e.action,e.previous_until::text,e.locked_until::text,e.reason,e.created_at::text,u.name AS author FROM finance_lock_event e JOIN "user" u ON u.id=e.created_by WHERE e.organization_id=$1 ORDER BY e.created_at DESC LIMIT 20`,
+      [org],
+    )
+  ).rows as { id: string; action: "close" | "reopen"; previous_until: string | null; locked_until: string | null; reason: string; created_at: string; author: string }[];
+  return { until, approvedThrough, history };
+}
+
+/**
+ * The book of income and expenses of a financial year (AR du 21 octobre 2018,
+ * art. 6 et annexe 2) : every operation numbered, in date order, cancelled
+ * ones kept and struck out, split between bank and cash.
+ */
+export async function accountsBook(db: Pool, p: Principal, yearStart: string) {
+  return scope(db, p, false, async (s) => {
+    const start = await fiscalStart(s.c, s.org);
+    const year = fiscalYear(start, yearStart);
+    const entries = (
+      await s.c.query(
+        `SELECT t.entry_no,t.occurred_on::text,t.label,t.direction,t.category,t.amount_cents,t.method,t.counterparty,t.reference,t.cancelled_at::text,t.cancel_reason,t.deleted_at::text,
+                (SELECT count(*)::int FROM finance_receipt r WHERE r.transaction_id=t.id AND r.removed_at IS NULL) AS receipts
+           FROM finance_transaction t WHERE t.organization_id=$1 AND t.occurred_on BETWEEN $2 AND $3`,
+        [s.org, year.from, year.to],
+      )
+    ).rows as BookEntry[];
+    const before = (
+      await s.c.query(
+        "SELECT method,COALESCE(sum(CASE WHEN direction='in' THEN amount_cents ELSE -amount_cents END),0)::bigint AS n FROM finance_transaction WHERE organization_id=$1 AND cancelled_at IS NULL AND occurred_on<$2 GROUP BY method",
+        [s.org, year.from],
+      )
+    ).rows as { method: string; n: string }[];
+    const opening = Object.fromEntries(treasuries.map((t) => [t, 0])) as Record<Treasury, number>;
+    for (const b of before) opening[treasuryOf(b.method)] += Number(b.n);
+    const lock = await lockState(s.c, s.org);
+    const identity = (await s.c.query("SELECT name,company_number,address FROM organization WHERE id=$1", [s.org])).rows[0] as { name: string; company_number: string; address: string };
+    const mapping = await mappingOf(s.c, s.org);
+    const b = book(entries, opening);
+    const rows = b.rows.map((r) => ({ ...r, rubric: mapping.get(`${r.direction}:${r.category}`) ?? defaultRubric(r.direction, r.category as Category) }));
+    return { year, club: identity, lockedUntil: lock.until, ...b, rows };
+  });
 }
 
 /** The ledger of a financial year, for the annex of the export. */

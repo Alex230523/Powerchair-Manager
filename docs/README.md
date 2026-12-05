@@ -8,6 +8,7 @@
 | [../CONTRIBUTING.md](../CONTRIBUTING.md)                                     | Développeurs           | Conventions, tests, définition de « terminé »                                |
 | [GUIDE-LOCAL.md](GUIDE-LOCAL.md)                                             | Développeurs, testeurs | Installation locale complète, usage de chaque module, workers                |
 | [PRODUCTION.md](PRODUCTION.md)                                               | Responsable technique  | Mise en ligne à coût zéro : services gratuits, quotas, tâches de fond, sauvegardes, incident |
+| [finances/CONFORMITE-ASBL.md](finances/CONFORMITE-ASBL.md)                     | Trésorier, développeurs | Obligations comptables d'une ASBL, sources, ce que PCM en fait, étapes et décisions |
 | [cahier-des-charges/](cahier-des-charges/Powerchair_Football_Manager_v2.pdf) | Tous                   | Cahier des charges v2.0 : 20 modules, 7 profils, feuille de route en 21 lots |
 
 ## Notes de lots (`lots/`)
@@ -206,6 +207,7 @@ Changements livrés hors du découpage en lots, par ordre chronologique.
 | 13/11/2026 | [Réactivité : moins d'attente, moins d'actualisations ; la loupe des champs de recherche](evolutions/2026-11-13-reactivite.md) |
 | 13/11/2026 | [Un menu et des réglages mieux rangés](evolutions/2026-11-13-menu-reglages.md) |
 | 02/12/2026 | [Contrat SYLAS : la console vue depuis le méga hub d'Alex (lecture seule)](evolutions/2026-12-02-contrat-sylas.md) |
+| 06/12/2026 | [Finances aux normes ASBL, étape 1 : livre numéroté, rien ne s'efface, clôture des périodes, livre légal](evolutions/2026-12-06-asbl-1-livre-clotures.md) |
 
 ## Convention
 

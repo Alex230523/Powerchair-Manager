@@ -145,6 +145,26 @@ export const accessCopy = {
   en: english.accessCopy,
 };
 export const errors: Record<string, { fr: string; nl: string; en: string }> = {
+  PERIOD_CLOSED: {
+    fr: "Cette date est dans une période clôturée : rien ne s'y ajoute ni ne s'y modifie. Enregistrez la correction à une date ouverte, ou demandez la réouverture dans Comptes annuels.",
+    nl: "Deze datum valt in een afgesloten periode: er kan niets aan toegevoegd of gewijzigd worden. Boek de correctie op een open datum, of vraag de heropening aan in Jaarrekening.",
+    en: "This date is in a closed period: nothing can be added or changed there. Record the correction on an open date, or ask for the period to be reopened in Annual accounts.",
+  },
+  OPERATION_FIXED: {
+    fr: "Une opération du livre ne s'efface jamais : annulez-la avec un motif, elle restera visible barrée.",
+    nl: "Een verrichting in het boek wordt nooit gewist: annuleer ze met een reden, ze blijft doorstreept zichtbaar.",
+    en: "A ledger operation is never erased: cancel it with a reason, it stays visible, struck through.",
+  },
+  LOCK_BEFORE_APPROVED: {
+    fr: "Cet exercice est approuvé par l'assemblée générale : rouvrez d'abord ses comptes (nouvelle version) avant de rouvrir la période.",
+    nl: "Dit boekjaar is goedgekeurd door de algemene vergadering: heropen eerst de jaarrekening (nieuwe versie) voor u de periode heropent.",
+    en: "This financial year is approved by the general assembly: reopen its accounts first (new version) before reopening the period.",
+  },
+  LOCK_IN_FUTURE: {
+    fr: "On ne clôture qu'une période terminée : choisissez une date passée.",
+    nl: "Alleen een voorbije periode kan afgesloten worden: kies een datum in het verleden.",
+    en: "Only a finished period can be closed: choose a past date.",
+  },
   YEAR_APPROVED: {
     fr: "L'exercice de cette opération est approuvé par l'assemblée générale : elle ne peut plus être supprimée.",
     nl: "Het boekjaar van deze verrichting is goedgekeurd door de algemene vergadering: ze kan niet meer verwijderd worden.",

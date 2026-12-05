@@ -3,6 +3,7 @@
 import { getAuth } from "@/lib/auth-server";
 import { AccessError } from "@/domains/access/service";
 import { ZodError } from "zod";
+import { financeGuard } from "./finance-guard";
 import { getDb } from "@/lib/db";
 import { clientKey, limit, RateLimited, throttle, type Bucket } from "@/lib/rate-limit";
 import { securityEvent } from "@/domains/security/events";
@@ -105,6 +106,11 @@ export function failure(e: unknown) {
       { error: e.code },
       { status: e.status, headers: noStore },
     );
+  // Finances aux normes ASBL (étape 1) : la base refuse elle-même d'écrire dans
+  // une période clôturée, quel que soit le module qui l'a tenté.
+  const closed = financeGuard(e);
+  if (closed)
+    return Response.json({ error: closed }, { status: 409, headers: noStore });
   if (e instanceof ZodError || e instanceof SyntaxError)
     return Response.json(
       { error: "INVALID_INPUT" },

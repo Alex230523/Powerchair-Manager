@@ -20,6 +20,7 @@ import { reservedCopy } from "./reserved-funds-copy";
 import { MoreMenu } from "./more-menu";
 import { financeSectionsCopy } from "./finance-sections-copy";
 import { undoToast } from "./toast";
+import { bookCopy } from "./book-copy";
 
 type View = Awaited<ReturnType<typeof financeView>>;
 const tag = (l: Locale) => (l === "en" ? "en-GB" : `${l}-BE`);
@@ -32,7 +33,8 @@ const tag = (l: Locale) => (l === "en" ? "en-GB" : `${l}-BE`);
 export function Finance({ locale, create = false, section = "overview" }: { locale: Locale; create?: boolean; section?: "overview" | "operations" | "budget" }) {
   const t = financeCopy[locale],
     x = financeExtras[locale],
-    n = financeSectionsCopy[locale];
+    n = financeSectionsCopy[locale],
+    bk = bookCopy[locale];
   const router = useRouter();
   const [view, setView] = useState<View | null>(null),
     [denied, setDenied] = useState(false),
@@ -694,6 +696,11 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
           {section === "operations" && (
           <section aria-labelledby="finance-history">
             <h2 id="finance-history">{t.history}</h2>
+            {view.locked_until && (
+              <p className="notice" role="note">
+                <Icon name="lock" size={16} /> {bk.closedNotice.replace("{date}", day(view.locked_until))}
+              </p>
+            )}
             <Toolbar label={x.ledgerFilters}>
               <label>
                 {t.search}
@@ -738,6 +745,7 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                 rows={entries}
                 allRows={() => ops.all()}
                 columns={[
+                  { id: "number", label: bk.number, value: (e) => e.entry_no },
                   { id: "date", label: t.date, type: "date", value: (e) => e.occurred_on },
                   { id: "label", label: t.label, value: (e) => e.label },
                   { id: "direction", label: t.direction, value: (e) => (e.direction === "in" ? t.in : t.out) },
@@ -761,6 +769,7 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                 <table className="ledger">
                   <thead>
                     <tr>
+                      <th scope="col" className="num">{bk.number}</th>
                       <th scope="col">{t.date}</th>
                       <th scope="col">{t.label}</th>
                       <th scope="col">{t.category}</th>
@@ -775,11 +784,15 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                     </tr>
                   </thead>
                   <tbody>
-                    {entries.map((e) => (
+                    {entries.map((e) => {
+                      // Étape 1 ASBL : une opération d'une période clôturée ne change plus.
+                      const locked = !!view.locked_until && e.occurred_on <= view.locked_until;
+                      return (
                       <tr
                         key={e.id}
                         data-cancelled={e.cancelled_at ? true : undefined}
                       >
+                        <td className="num muted">{e.entry_no}</td>
                         <td>{day(e.occurred_on)}</td>
                         <td>
                           <strong>{e.label}</strong>
@@ -806,6 +819,14 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                               {t.cancelled}
                             </Badge>
                           )}
+                          {locked && (
+                            <>
+                              {" "}
+                              <Badge tone="neutral">
+                                <Icon name="lock" size={12} /> {bk.closedBadge}
+                              </Badge>
+                            </>
+                          )}
                         </td>
                         <td>
                           <Badge tone="neutral">{t.categories[e.category] ?? e.category}</Badge>
@@ -826,7 +847,7 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                                 >
                                   {r.filename}
                                 </a>
-                                {view.can_edit && <button
+                                {view.can_edit && !locked && <button
                                   type="button"
                                   className="text-button"
                                   disabled={busy}
@@ -866,6 +887,7 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                         <td className="ledger-actions">
                           {!e.cancelled_at &&
                             view.can_edit &&
+                            !locked &&
                             (cancelling === e.id ? (
                               <form
                                 className="inline-form"
@@ -912,14 +934,15 @@ export function Finance({ locale, create = false, section = "overview" }: { loca
                                 {t.cancel}
                               </button>
                             ))}
-                          {view.can_edit && (
+                          {view.can_edit && !locked && (
                             <button type="button" className="icon-button sm" aria-label={n.deleteOf.replace("{label}", e.label)} title={n.deleteOf.replace("{label}", e.label)} disabled={busy} onClick={() => setDeleting(e)}>
                               <Icon name="trash" size={16} />
                             </button>
                           )}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
