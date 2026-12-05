@@ -71,6 +71,7 @@ import e68 from "../../../content/changelog/2026-11-12-taches.json";
 import e69 from "../../../content/changelog/2026-11-13-equipe-nationale.json";
 import e70 from "../../../content/changelog/2026-11-13-menu-reglages.json";
 import e71 from "../../../content/changelog/2026-11-13-presences-coachs.json";
+import e72 from "../../../content/changelog/2026-12-06-decrochage-joueur.json";
 
 export const rawEntries: { id: string; data: unknown }[] = [
   { id: "2026-10-21-accueil-president", data: e0 },
@@ -145,4 +146,5 @@ export const rawEntries: { id: string; data: unknown }[] = [
   { id: "2026-11-13-equipe-nationale", data: e69 },
   { id: "2026-11-13-menu-reglages", data: e70 },
   { id: "2026-11-13-presences-coachs", data: e71 },
+  { id: "2026-12-06-decrochage-joueur", data: e72 },
 ];
