@@ -15,7 +15,6 @@ import { errors } from "./access-copy";
 import { Modal } from "./modal";
 import { useData, usePost } from "./use-api";
 import { Badge, EmptyState, PageHeader, Tabs } from "./ui";
-import { mailTemplatesCopy } from "./mail-templates-copy";
 
 type View = Awaited<ReturnType<typeof communicationView>>;
 type Tab = "events" | "newsletter" | "groups" | "alumni" | "sender";
@@ -84,14 +83,7 @@ export function Communication({
       <PageHeader
         title={t.title}
         subtitle={t.intro}
-        actions={
-          <>
-            {/* 10: the club's email templates, used everywhere. */}
-            <Link className="button secondary" href={`/${locale}/communication/templates`}>
-              {mailTemplatesCopy[locale].open}
-            </Link>
-          </>
-        }
+        // Navigation, step 1: the club's email templates are a tab of « Communication » now.
       />
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}

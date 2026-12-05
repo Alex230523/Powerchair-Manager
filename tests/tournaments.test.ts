@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { defaultRules, podium, readRules, standings, tournamentCommand, winner, type MatchResult } from "../src/domains/tournaments/schema";
 import { tournamentsCopy } from "../src/components/tournaments-copy";
-import { menuGroups } from "../src/components/menu";
+import { menuGroups, menuPages } from "../src/components/menu";
 
 /** Tournaments (21/10/2026): tables, podium, rules, texts and menu. */
 const clubs = [
@@ -100,7 +100,7 @@ describe("texts, menu and calendar", () => {
       ["player", "club"],
       ["federation_president", "federation"],
     ] as const) {
-      const routes = menuGroups(ws(role, kind)).flatMap((g) => g.items.map((i) => i.route));
+      const routes = menuPages(menuGroups(ws(role, kind))).map((i) => i.route);
       expect(routes, role).toContain("/tournaments");
       expect(routes, role).not.toContain("/federal-calendar");
     }

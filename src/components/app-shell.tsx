@@ -18,7 +18,7 @@ import { ToastHost } from "./toast";
 import { defaultSeasonId, ScopeProvider, useScope } from "./use-scope";
 import type { Todo } from "@/domains/dashboard/summary";
 import { SeasonCheckPrompt } from "./season-check";
-import { bottomNav, menuGroups, settingsItem, type NavItem, type Workspace } from "./menu";
+import { bottomNav, menuGroups, menuPages, settingsItem, tabsFor, type NavItem, type Workspace } from "./menu";
 export { menuGroups, type Workspace };
 import { Badge } from "./ui";
 import { settingsEntries, visibleCategories } from "./settings-nav";
@@ -460,12 +460,15 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
   /** The counter of a menu entry: the dashboard's figures, and my open tasks (22). */
   const badgeOf = (route: string): { count: number; tone: string } | undefined =>
     route === "/tasks" ? { count: myTasks.open, tone: myTasks.late ? "danger" : "warning" } : counterRoutes[route] ? counts.get(counterRoutes[route]) : undefined;
-  function item({ route, label, icon }: NavItem) {
+  /** An entry with tabs is the current one on any of its tabs (navigation, step 1). */
+  const currentEntry = (i: NavItem) => (i.tabs ? i.tabs.map((x) => current(x.route)).find(Boolean) : current(i.route));
+  function item(entry: NavItem) {
+    const { route, label, icon } = entry;
     const todo = badgeOf(route),
       fresh = news?.badges.includes(route);
     // 20: « Nouveau » is a description, not part of the entry's name.
     return (
-      <Link key={route} href={`/${locale}${route}`} aria-current={current(route)} aria-describedby={fresh ? "nav-new-description" : undefined}>
+      <Link key={route} href={`/${locale}${route}`} aria-current={currentEntry(entry)} aria-describedby={fresh ? "nav-new-description" : undefined}>
         <span className="nav-icon">
           <Icon name={icon} />
         </span>
@@ -518,6 +521,8 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
   const unreadText = unread === 0 ? t.noUnread : unread === 1 ? t.unreadOne : t.unreadCount.replace("{n}", String(unread));
   const groups = menuGroups(state);
   const bottom = bottomNav(state, myTasks.open);
+  // Navigation, step 1: related pages reached from one menu entry are tabs at the top of each of them.
+  const section = tabsFor(groups, path.slice(`/${locale}`.length));
   // Settings are found by Ctrl+K too (wave 15): each category and each setting it holds.
   const h = settingsHubCopy[locale];
   const shownSettings = state?.selected
@@ -596,7 +601,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             </span>
             {item({ route: "", label: "home", icon: "home" })}
             {groups.map((group) => {
-              const holds = group.items.some((i) => current(i.route) !== undefined);
+              const holds = group.items.some((i) => currentEntry(i) !== undefined);
               return (
                 <details key={group.id} className="nav-group" open={holds || undefined} data-current={holds || undefined} data-folded={group.folded || undefined}>
                   <summary>
@@ -737,7 +742,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
                 locale={locale}
                 enabled={!!state?.selected}
                 variant="field"
-                pages={[{ route: "", label: t.home }, { route: "/guide", label: t.guide }, { route: "/signalements?new=1", label: t.feedback }, { route: "/support", label: t.support }, { route: "/nouveautes", label: t.news }, ...groups.flatMap((g) => g.items.map((i) => ({ route: i.route, label: t[i.label] }))), ...settingsPages]}
+                pages={[{ route: "", label: t.home }, { route: "/guide", label: t.guide }, { route: "/signalements?new=1", label: t.feedback }, { route: "/support", label: t.support }, { route: "/nouveautes", label: t.news }, ...menuPages(groups).map((i) => ({ route: i.route, label: t[i.label] })), ...settingsPages]}
                 actions={paletteActions({
                   kind: state?.selected?.kind,
                   role,
@@ -823,6 +828,19 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             <p className="suspended-banner" role="status">
               <Icon name="lock" size={16} /> {t.suspended.replace("{reason}", state.selected.suspended_reason ?? "")}
             </p>
+          )}
+          {section?.tabs && (
+            <nav className="section-tabs" aria-label={t.sectionTabs.replace("{name}", t[section.label])}>
+              <ul>
+                {section.tabs.map((tab) => (
+                  <li key={tab.route}>
+                    <Link href={`/${locale}${tab.route}`} aria-current={path === `/${locale}${tab.route}` ? "page" : undefined}>
+                      <Icon name={tab.icon} size={16} /> {t[tab.label]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
           {children}
           <ToastHost locale={locale} />

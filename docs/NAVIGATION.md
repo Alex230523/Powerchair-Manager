@@ -1,0 +1,57 @@
+# Navigation : où ranger un écran
+
+Ce document fixe comment la plateforme se range, pour que quelqu'un qui n'a pas l'habitude du numérique s'y retrouve. Il complète `DESIGN.md` (l'apparence, refonte en cours). Décidé avec Alex le 05/12/2026 ; suivi des étapes dans le ticket GitHub « Ranger la navigation ».
+
+## Les huit règles
+
+1. **Six groupes au plus dans le menu, cinq entrées au plus par groupe.** Le groupe de la page ouverte est déplié, les autres repliés.
+2. **Une chose à un seul endroit du menu.** Un écran a une seule place ; la recherche (Ctrl+K) trouve le reste.
+3. **L'accueil dit quoi faire maintenant**, selon le rôle : les trois ou quatre gestes du jour, puis les alertes.
+4. **Deux niveaux d'onglets au plus** (onglets, puis sous-onglets). Chaque onglet a sa propre adresse.
+5. **Un seul bouton principal par écran**, en haut à droite. Les autres actions vont dans « Plus d'actions », toujours au même endroit.
+6. **Ce qui est long et secondaire se replie.** Jamais ce pour quoi on vient sur l'écran. Un bloc qui signale un manque ou un retard s'ouvre tout seul et garde un compteur lisible replié. Les données de santé sont repliées par défaut.
+7. **Les filtres se rangent** derrière « Filtrer », avec le nombre de filtres actifs.
+8. **Toujours une icône et un mot**, jamais une icône seule ; des mots de tous les jours.
+
+Aucune fonction ne disparaît pour faire de la place : chaque écran garde son adresse.
+
+## Les menus
+
+Le menu est construit dans `src/components/menu.ts` (`menuGroups`). Chaque entrée reste soumise aux droits de la personne et aux modules coupés par le club. En tête : **Accueil** ; en pied : **Réglages**.
+
+| Profil | Groupes |
+| --- | --- |
+| Président, coach | Agenda · Sport · Membres · Argent · Club · Fédération |
+| Joueur, parent | Ma semaine · Au club · Compétitions |
+| Fédération | Agenda · Clubs et licences · Compétitions · Formation · Administration |
+| Arbitre | Mes matchs · Infos |
+
+Le staff d'une sélection nationale garde en plus le groupe « Sélection nationale ».
+
+## Une entrée, plusieurs pages : les onglets de section
+
+Des pages qui vont ensemble forment **une** entrée du menu, et deviennent des onglets en haut de chacune d'elles (`entry()` dans `menu.ts`, rendu par la mise en page `app-shell.tsx`, classe `.section-tabs`) :
+
+| Entrée | Onglets |
+| --- | --- |
+| Compétitions (club) | Matchs · Tournois · Trophées |
+| Tournois (joueur, parent, fédération, arbitre) | Tournois · Trophées |
+| Joueurs (club) | Joueurs · Anciens joueurs · Classification |
+| Communication (club) | Communication · Modèles d'e-mails |
+| Licences et classifications (fédération) | Licences · Registre des classifications |
+| Discipline (fédération) | Discipline · Commission |
+
+Règles de ces onglets :
+
+- **Le droit décide** : un onglet n'apparaît que si la personne peut ouvrir la page. S'il ne reste qu'une page, l'entrée prend son nom et n'a pas d'onglets.
+- **Seulement sur la page elle-même** : la fiche d'un joueur ou d'un tournoi n'affiche pas les onglets de la liste.
+- **Pas de bouton en double** : l'ancien bouton qui menait à une page devenue onglet est retiré (« Galerie des trophées », « Modèles d'e-mails »).
+- Les onglets internes d'une page (Finances, Réglages) restent dans la page : ils forment le second niveau.
+
+Ajouter un écran : choisir son groupe dans le tableau ci-dessus ; si le groupe a déjà cinq entrées, en faire l'onglet d'une entrée voisine plutôt qu'une sixième entrée. `tests/navigation-menu.test.ts` vérifie les limites et l'absence de doublon pour chaque profil.
+
+## Historique
+
+| Date | Étape | Ce qui a changé |
+| --- | --- | --- |
+| 05/12/2026 | 1. Le menu | Groupes revus pour les cinq profils, doublons retirés (Tournois, Documents, Transferts), onglets de section, « Cotisations » en tête du groupe Argent, « Règlement et pays » dans Administration |

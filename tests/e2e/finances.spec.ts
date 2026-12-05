@@ -38,9 +38,9 @@ test("finance tabs, add and delete an operation with undo, bank statements", asy
     await Promise.all([page.waitForEvent("load"), page.getByRole("combobox", { name: "Profil actif", exact: true }).selectOption(mandate)]);
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    // 1. The menu says « Finances » with two entries; the page has its tabs, each with an address.
+    // 1. The menu's « Argent » group holds « Finances »; the page has its tabs, each with an address.
     await page.goto("/fr/funding");
-    await expect(page.locator("nav summary").filter({ hasText: "Finances" })).toHaveCount(1);
+    await expect(page.locator("nav summary").filter({ hasText: "Argent" })).toHaveCount(1);
     const tabs = page.getByRole("navigation", { name: "Sections des finances" });
     await expect(tabs.getByRole("link")).toHaveText(["Vue d'ensemble", "Opérations", "Budget", "Prévisions", "Fonds réservés", "Affiliations", "Relevés de compte", "Comptes annuels et rapports"]);
     await expect(tabs.getByRole("link", { name: "Vue d'ensemble" })).toHaveAttribute("aria-current", "page");

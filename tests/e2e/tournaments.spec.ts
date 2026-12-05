@@ -44,7 +44,9 @@ test("tournaments: create, plan, report, validate, standings, calendar, gallery"
     // 1. The menu leads to Tournaments; create one, inviting the rival club.
     await page.goto("/fr/tournaments");
     await expect(page.getByRole("heading", { name: "Tournois", level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Galerie des trophées" })).toBeVisible();
+    // Navigation, step 1: the gallery is a tab above the page.
+    await expect(page.locator(".section-tabs").getByRole("link", { name: "Trophées" })).toBeVisible();
+    await expect(page.locator(".section-tabs").getByRole("link", { name: "Tournois" })).toHaveAttribute("aria-current", "page");
     await axe(page, "list empty");
     await page.getByRole("button", { name: "Ajouter un tournoi" }).first().click();
     const dialog = page.getByRole("dialog");
