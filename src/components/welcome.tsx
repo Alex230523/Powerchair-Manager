@@ -5,6 +5,8 @@ import type { Locale } from "@/lib/locale";
 import { labels, type Role } from "@/domains/access/policy";
 import { Button, Field, describedBy } from "./ui";
 import { welcomeCopy } from "./welcome-copy";
+import { HelpTip } from "./info-tip";
+import { roleTip } from "./help-tips-copy";
 import { errors } from "./access-copy";
 
 type View =
@@ -160,7 +162,10 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
   const intro = (
     <div className="welcome-intro">
       <p className="welcome-hello">{t.hello(view.greeting)}</p>
-      <p>{t.invites(view.organization, role)}</p>
+      <p>
+        {t.invites(view.organization, role)}
+        {roleTip[view.role] && <HelpTip id={roleTip[view.role]} locale={locale} />}
+      </p>
       {(view.team || view.child) && (
         <ul className="welcome-facts">
           {view.team && <li>{t.team(view.team)}</li>}

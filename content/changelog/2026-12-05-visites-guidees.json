@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-05",
+  "roles": [
+    "all"
+  ],
+  "link": "/settings/account",
+  "image": null,
+  "fr": {
+    "title": "Des visites guidées pour tout le monde",
+    "text": "Chaque rôle a maintenant sa visite guidée à la première connexion, et les pages importantes ont la leur. Le bouton en forme de panneau, en haut, la remontre quand vous voulez."
+  },
+  "nl": {
+    "title": "Rondleidingen voor iedereen",
+    "text": "Elke rol heeft nu zijn rondleiding bij de eerste aanmelding, en de belangrijke pagina's hebben de hunne. De knop in de vorm van een wegwijzer, bovenaan, toont ze opnieuw wanneer u wilt."
+  },
+  "en": {
+    "title": "Guided tours for everyone",
+    "text": "Every role now has its guided tour at the first connection, and the important pages have theirs. The signpost button, at the top, shows it again whenever you like."
+  }
+}
