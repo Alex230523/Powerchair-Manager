@@ -271,16 +271,28 @@ it("lets the federation designate a referee who accepts and reports the official
     fixture({ opponent: "Officiel", home: false }),
     club,
   );
-  await matchExecute(
+  const friendly = await matchExecute(
     db,
     president,
     fixture({ opponent: "Amical", kind: "friendly" }),
     club,
   );
   // 26/11/2026: designations go through « Couvrir les matchs » (/api/refereeing), the old /api/designations is gone.
-  const designations = await refereeingView(db, fedPresident);
-  expect(designations.matches.map((m) => m.label).join(" ")).toContain("Officiel");
-  expect(designations.matches.map((m) => m.label).join(" ")).not.toContain("Amical");
+  // Its list only shows matches from two days back: the official-only rule is
+  // checked by designating, which still reaches a match played a week ago.
+  await expect(
+    refereeingExecute(
+      db,
+      fedPresident,
+      {
+        action: "designate",
+        target: { kind: "match", id: friendly.id },
+        refereeId: referee.userId,
+        role: "main",
+      },
+      federation,
+    ),
+  ).rejects.toMatchObject({ code: "NOT_FOUND" });
   await refereeingExecute(
     db,
     fedPresident,

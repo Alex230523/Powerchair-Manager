@@ -1351,7 +1351,8 @@ try {
         org,
       )
     ).id;
-  const played = await fixture(-14, "Liège Lions", true);
+  // 13 days, not 14: « Couvrir les matchs » only designates on matches of the last 14 days.
+  const played = await fixture(-13, "Liège Lions", true);
   const lineup = [
     [people.yanis, true, "Gardien", 1],
     [people.camille, true, "Attaquante", 7],
