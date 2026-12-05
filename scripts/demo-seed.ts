@@ -51,11 +51,8 @@ import {
   type methods,
 } from "../src/domains/finance/schema";
 import { coachExecute, coursesExecute } from "../src/domains/coaches/service";
-import {
-  matchExecute,
-  designationExecute,
-  refereeExecute,
-} from "../src/domains/competitions/service";
+import { matchExecute, refereeExecute } from "../src/domains/competitions/service";
+import { refereeingExecute } from "../src/domains/referees/service";
 import {
   clubLicensesExecute,
   federationLicensesExecute,
@@ -1354,7 +1351,8 @@ try {
         org,
       )
     ).id;
-  const played = await fixture(-14, "Liège Lions", true);
+  // 13 days, not 14: « Couvrir les matchs » only designates on matches of the last 14 days.
+  const played = await fixture(-13, "Liège Lions", true);
   const lineup = [
     [people.yanis, true, "Gardien", 1],
     [people.camille, true, "Attaquante", 7],
@@ -1404,10 +1402,11 @@ try {
     [played, true],
     [upcomingMatch, null],
   ] as const) {
-    await designationExecute(
+    // 26/11/2026: through « Couvrir les matchs » (/api/refereeing).
+    await refereeingExecute(
       db,
       fed,
-      { action: "assign", matchId, refereeId: refUser, role: "main" },
+      { action: "designate", target: { kind: "match", id: matchId }, refereeId: refUser, role: "main" },
       federation,
     );
     if (accept)
