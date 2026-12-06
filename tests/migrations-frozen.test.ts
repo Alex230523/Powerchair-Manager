@@ -8,7 +8,12 @@ import { createHash } from "node:crypto";
  * every deployment from then on (« Migration modified »). A change goes in a
  * new migration; `npx tsx scripts/migrations-lock.ts` records the new ones.
  */
-const lock = JSON.parse(readFileSync("db/migrations.lock.json", "utf8")) as Record<string, string>;
+// 06/12/2026: one checksum file per migration, so that two branches never write the same file.
+const lock: Record<string, string> = Object.fromEntries(
+  readdirSync("db/checksums")
+    .filter((n) => n.endsWith(".sql.sha256"))
+    .map((n) => [n.replace(/\.sha256$/, ""), readFileSync("db/checksums/" + n, "utf8").trim()]),
+);
 const sha = (name: string) => createHash("sha256").update(readFileSync("db/migrations/" + name, "utf8")).digest("hex");
 
 describe("migrations", () => {
