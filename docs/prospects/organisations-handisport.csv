@@ -1,0 +1,19 @@
+nom,type,sports,pays,region,site,source,a_verifier
+Ligue Handisport Francophone (LHF),federation,multisport handisport,BE,Wallonie-Bruxelles,https://www.handisport.be,handisport.be (06/12/2026),non
+G-sport Vlaanderen (ancien portail Parantee-Psylos),federation,multisport dont powerchair hockey et boccia,BE,Flandre,https://www.gsportvlaanderen.be,gsportvlaanderen.be (06/12/2026),lien avec Parantee-Psylos
+Sportéa (anciennement FéMA),federation,sport adapté multisport dont foot-fauteuil et boccia,BE,Wallonie-Bruxelles,https://www.sportea.be,sportea.be (06/12/2026),non
+BelgiumPowerChairFootball,association,powerchair football,BE,Bruxelles (Etterbeek),,busibee.be (ASBL créée le 04/10/2023),site web
+APHC (Antwerp Powerchair Hockey Collective),club,powerchair hockey,BE,Anvers,https://www.aphcollective.be,G-sport Vlaanderen (2v2 Antwerp Cup 2025),non
+Spinnaker Sport,club,hockey (type non vérifié),BE,,https://www.spinnaker-sport.be/hockey,recherche web (06/12/2026),oui : sport exact
+Hockey Together,association,para-hockey (déficience intellectuelle),BE,Wallonie-Bruxelles,,handisport.be/sport/para-hockey,site web
+Association Wallonie-Bruxelles de Basketball (AWBB),federation partenaire,basket (fauteuil avec la LHF),BE,Wallonie-Bruxelles,https://www.awbb.be,handisport.be,rôle exact
+Hockey Wallonie-Bruxelles,federation partenaire,para-hockey,BE,Wallonie-Bruxelles,,handisport.be/sport/para-hockey,site web
+Fédération Volley Wallonie-Bruxelles,federation partenaire,volley assis,BE,Wallonie-Bruxelles,,handisport.be/sport/volley-assis,site web et rôle
+ACFF (Association des Clubs Francophones de Football),federation partenaire,cécifoot,BE,Wallonie-Bruxelles,,handisport.be/sport/cecifoot,rôle exact
+FIPFA,federation internationale,powerchair football,INT,,https://fipfa.org,handisport.be/sport/foot-fauteuil,non
+IWAS Powerchair Hockey (IPCH),federation internationale,powerchair hockey,INT,,https://powerchairhockey.org,powerchairhockey.org,non
+IWBF,federation internationale,basket fauteuil,INT,,https://iwbf.org,iwbf.org,non
+World Boccia,federation internationale,boccia,INT,,,handisport.be/sport/boccia,site web
+IBSA,federation internationale,goalball et cécifoot,INT,,,handisport.be/sport/goalball,site web
+IHF (handball fauteuil),federation internationale,handball fauteuil,INT,,https://www.ihf.info,ihf.info,non
+Fédération Française Handisport,federation,multisport dont foot fauteuil électrique,FR,,https://www.handisport.org,handisport.org,non
