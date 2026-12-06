@@ -152,6 +152,7 @@
   padding-right: 28px;
   text-overflow: ellipsis;
   font-weight: 500;
+}
 /* Hub, step 1 (06/12/2026): the console's side menu, one address per page. */
 .hub-layout {
   display: grid;
