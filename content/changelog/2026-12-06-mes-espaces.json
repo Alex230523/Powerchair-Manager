@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "roles": [
+    "president",
+    "federation",
+    "coach"
+  ],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Mes espaces : passer d'un club à l'autre en un clic",
+    "text": "Vous avez un rôle dans plusieurs clubs ou dans une fédération et un club ? Le bouton « Mes espaces », en haut de l'écran, les liste tous. Un clic vous emmène dans l'espace choisi, avec son menu."
+  },
+  "nl": {
+    "title": "Mijn ruimtes: met één klik van club wisselen",
+    "text": "Hebt u een rol in meerdere clubs, of in een federatie en een club? De knop « Mijn ruimtes » bovenaan toont ze allemaal. Eén klik brengt u naar de gekozen ruimte, met haar menu."
+  },
+  "en": {
+    "title": "My spaces: switch club in one click",
+    "text": "Do you hold a role in several clubs, or in a federation and a club? The « My spaces » button at the top lists them all. One click takes you to the chosen space, with its menu."
+  }
+}
