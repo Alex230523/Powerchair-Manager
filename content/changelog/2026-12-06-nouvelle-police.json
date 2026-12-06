@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06",
+  "roles": [
+    "all"
+  ],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Une nouvelle police, plus lisible",
+    "text": "Tout l'écran passe à Lexend, une police dessinée pour se lire facilement. Les titres sont un peu moins gras. C'est le premier pas d'un nouveau design pour l'application."
+  },
+  "nl": {
+    "title": "Een nieuw, beter leesbaar lettertype",
+    "text": "Het hele scherm gebruikt nu Lexend, een lettertype dat ontworpen is om vlot te lezen. Titels zijn iets minder vet. Dit is de eerste stap naar een nieuw ontwerp van de toepassing."
+  },
+  "en": {
+    "title": "A new, easier to read font",
+    "text": "The whole screen now uses Lexend, a font designed to be easy to read. Titles are a little less bold. This is the first step towards a new design for the app."
+  }
+}

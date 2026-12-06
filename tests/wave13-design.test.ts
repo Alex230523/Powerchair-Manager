@@ -42,8 +42,8 @@ describe("design tokens", () => {
     expect(Math.min(...sizes)).toBe(12);
     expect(root).toMatch(/--text-base: 0\.875rem/);
   });
-  it("uses the serif for h1 and h2, the sans for h3, and drops the bar before card titles", () => {
-    expect(css).toMatch(/h1 \{[^}]*font-family: var\(--font-display\)[^}]*font-size: var\(--text-2xl\)[^}]*font-weight: 700/s);
+  it("sets h1 and h2 in the display token, h3 in the text token, and drops the bar before card titles", () => {
+    expect(css).toMatch(/h1 \{[^}]*font-family: var\(--font-display\)[^}]*font-size: var\(--text-2xl\)[^}]*font-weight: 600/s);
     expect(css).toMatch(/h2 \{[^}]*font-family: var\(--font-display\)[^}]*font-size: var\(--text-lg\)/s);
     expect(css).toMatch(/h3 \{[^}]*font-family: var\(--font-ui\)[^}]*font-size: var\(--text-md\)[^}]*font-weight: 600/s);
     expect(css).not.toContain(".panel > h2::before");
@@ -55,9 +55,16 @@ describe("design tokens", () => {
     expect(fonts).toContain('from "next/font/local"');
     expect(fonts).not.toContain("next/font/google");
     for (const file of fonts.match(/\.\/fonts\/[a-z0-9-]+\.woff2/g) ?? []) expect(existsSync("src/app/" + file.slice(2))).toBe(true);
-    expect(fonts).toContain('variable: "--font-dm-sans"');
-    expect(fonts).toContain('variable: "--font-source-serif"');
+    expect(fonts).toContain('variable: "--font-lexend"');
     expect(css).not.toMatch(/fonts\.googleapis\.com|@import/);
     for (const layout of ["src/app/[locale]/layout.tsx", "src/app/(entry)/layout.tsx"]) expect(readFileSync(layout, "utf8")).toContain("className={fontClass}");
+  });
+  it("uses Lexend everywhere and never asks for more than the 600 it loads (design refresh, docs/DESIGN.md)", () => {
+    expect(root).toMatch(/--font-ui: var\(--font-lexend\)/);
+    expect(root).toMatch(/--font-display: var\(--font-lexend\)/);
+    const weights = [...css.matchAll(/font-weight: (\d+)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...weights)).toBe(600);
+    expect(css).not.toMatch(/font-weight: (bold|bolder)/);
+    expect(css).toMatch(/strong \{[^}]*font-weight: 600/s);
   });
 });
