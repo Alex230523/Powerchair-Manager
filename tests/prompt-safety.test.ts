@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { assistantInput, wrapResult } from "../src/domains/assistant/service";
 import { tools } from "../src/domains/mcp/schema";
 import { consoleInstructions, listed, userTextNote } from "../src/domains/mcp/service";
@@ -14,6 +14,8 @@ import { fenced, issueBody, issueTitle, userTextHeading } from "../src/domains/f
  * really touches; nothing a user typed can pretend to be the platform.
  */
 const read = (f: string) => readFileSync(f, "utf8");
+// Hub, step 1 (06/12/2026): the console is split into one file per page.
+const consoleUi = () => readdirSync("src/components/console").sort().map((f) => read(`src/components/console/${f}`)).join("\n");
 
 describe("prompt injection", () => {
   it("wraps every tool result as data: nothing inside can close it or pass for the platform", () => {
@@ -58,7 +60,7 @@ describe("prompt injection", () => {
   });
 
   it("shows the person what a write really touches, warned when it follows users' text", () => {
-    const ui = read("src/components/console.tsx");
+    const ui = consoleUi();
     expect(ui).toContain("{pending.afterUserText && (");
     expect(ui).toContain('<p className="assistant-warning" role="note">');
     expect(ui).toContain("{a.pendingEffect[pending.effect]}");

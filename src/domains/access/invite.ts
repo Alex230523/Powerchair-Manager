@@ -141,15 +141,20 @@ export async function acceptInvitation(c: PoolClient, invite: InvitationRow, use
     if (!fromFederation.rowCount || invite.role !== "club_president" || invite.grants.length) throw new AccessError("INVITATION_INVALID", 404);
   }
   if (invite.issued_by_platform) {
-    // Sent by the platform's team: an owner or support operator still in office, for the first president of a club without a federation.
+    // Sent by the platform's team: an owner or support operator still in office. The hub names only a
+    // FIRST president (step 2 of the hub, 06/12/2026): of a club (with or without a federation) or of a
+    // federation, and only while nobody holds that presidency. A sitting presidency changes by its own
+    // succession, never from the hub.
     const fromPlatform = await c.query(
-      `SELECT 1 FROM platform_operator po JOIN organization club ON club.id=$2 AND club.kind='club' AND club.federation_id IS NULL
-        WHERE po.user_id=$1 AND po.revoked_at IS NULL AND po.role IN ('owner','support')`,
-      [invite.created_by, invite.organization_id],
+      `SELECT 1 FROM platform_operator po JOIN organization o ON o.id=$2
+        WHERE po.user_id=$1 AND po.revoked_at IS NULL AND po.role IN ('owner','support')
+          AND ((o.kind='club' AND $3='club_president') OR (o.kind='federation' AND $3='federation_president'))
+          AND NOT EXISTS(SELECT 1 FROM role_assignment r WHERE r.organization_id=o.id AND r.role=$3 AND r.revoked_at IS NULL AND r.valid_from<=now() AND (r.valid_until IS NULL OR r.valid_until>now()))`,
+      [invite.created_by, invite.organization_id, invite.role],
     );
-    if (!fromPlatform.rowCount || invite.role !== "club_president" || invite.grants.length || invite.issued_by_federation) throw new AccessError("INVITATION_INVALID", 404);
+    if (!fromPlatform.rowCount || invite.grants.length || invite.issued_by_federation) throw new AccessError("INVITATION_INVALID", 404);
   }
-  const issuers = invite.issued_by_federation || invite.issued_by_platform ? { rows: [{ role: "club_president" as Role, grants: [] as Permission[] }] } : await c.query(
+  const issuers = invite.issued_by_federation || invite.issued_by_platform ? { rows: [{ role: (invite.issued_by_platform ? invite.role : "club_president") as Role, grants: [] as Permission[] }] } : await c.query(
     `SELECT r.role,r.grants FROM role_assignment r JOIN organization_membership m ON m.organization_id=r.organization_id AND m.user_id=r.user_id JOIN "user" u ON u.id=r.user_id WHERE r.organization_id=$1 AND r.user_id=$2 AND ${current}`,
     [invite.organization_id, invite.created_by],
   );

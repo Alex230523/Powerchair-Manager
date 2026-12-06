@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locale";
+import type { HubEntry, HubGroup } from "./console/hub-nav";
 
 /** Console, step 1 (05/11/2026): the platform operator's console. */
 type Copy = {
@@ -9,6 +10,8 @@ type Copy = {
   denied: string;
   cancel: string;
   tabs: Record<"home" | "organizations" | "billing" | "support" | "supervision" | "countries" | "operators" | "assistant", string>;
+  /** Hub, step 1 (06/12/2026): the side menu. */
+  hub: { nav: string; soon: string; groups: Record<HubGroup, string>; entries: Record<HubEntry, string> };
   roles: Record<"owner" | "support" | "finance" | "readonly", string>;
   signedAs: string;
   generated: string;
@@ -452,6 +455,31 @@ const fr: Copy = {
   denied: "Cette console est réservée aux exploitants de la plateforme.",
   cancel: "Annuler",
   tabs: { home: "Tableau de bord", organizations: "Organisations", billing: "Facturation", support: "Support", supervision: "Supervision", countries: "Pays", operators: "Opérateurs", assistant: "Assistant" },
+  hub: {
+    nav: "Menu du hub",
+    soon: "bientôt",
+    groups: { organizations: "Organisations", support: "Support", money: "Argent", communication: "Communication", technical: "Technique et sécurité" },
+    entries: {
+      home: "Accueil",
+      organizations: "Clubs et fédérations",
+      requests: "Demandes d'adhésion",
+      countries: "Pays",
+      contacts: "Contacts et prospects",
+      partners: "Partenaires",
+      tickets: "Demandes de support",
+      accounts: "Comptes",
+      privacy: "Demandes RGPD",
+      billing: "Abonnements et factures",
+      announcements: "Annonces",
+      banner: "Bandeau",
+      releases: "Nouveautés",
+      health: "Santé et journal",
+      errors: "Erreurs et mails",
+      switches: "Interrupteurs",
+      operators: "Gestionnaires",
+      assistant: "Assistant",
+    },
+  },
   roles: { owner: "Propriétaire", support: "Support", finance: "Finance", readonly: "Lecture seule" },
   signedAs: "{name} · {role}",
   generated: "Chiffres au {time}",
@@ -915,6 +943,31 @@ const nl: Copy = {
   denied: "Deze console is voorbehouden aan de beheerders van het platform.",
   cancel: "Annuleren",
   tabs: { home: "Dashboard", organizations: "Organisaties", billing: "Facturatie", support: "Ondersteuning", supervision: "Toezicht", countries: "Landen", operators: "Beheerders", assistant: "Assistent" },
+  hub: {
+    nav: "Menu van de hub",
+    soon: "binnenkort",
+    groups: { organizations: "Organisaties", support: "Ondersteuning", money: "Geld", communication: "Communicatie", technical: "Techniek en veiligheid" },
+    entries: {
+      home: "Startpagina",
+      organizations: "Clubs en federaties",
+      requests: "Aansluitingsaanvragen",
+      countries: "Landen",
+      contacts: "Contacten en prospecten",
+      partners: "Partners",
+      tickets: "Ondersteuningsvragen",
+      accounts: "Accounts",
+      privacy: "AVG-verzoeken",
+      billing: "Abonnementen en facturen",
+      announcements: "Aankondigingen",
+      banner: "Banner",
+      releases: "Nieuwigheden",
+      health: "Gezondheid en logboek",
+      errors: "Fouten en mails",
+      switches: "Schakelaars",
+      operators: "Beheerders",
+      assistant: "Assistent",
+    },
+  },
   roles: { owner: "Eigenaar", support: "Support", finance: "Financiën", readonly: "Alleen lezen" },
   signedAs: "{name} · {role}",
   generated: "Cijfers om {time}",
@@ -1378,6 +1431,31 @@ const en: Copy = {
   denied: "This console is for the platform's operators.",
   cancel: "Cancel",
   tabs: { home: "Dashboard", organizations: "Organisations", billing: "Billing", support: "Support", supervision: "Supervision", countries: "Countries", operators: "Operators", assistant: "Assistant" },
+  hub: {
+    nav: "Hub menu",
+    soon: "soon",
+    groups: { organizations: "Organisations", support: "Support", money: "Money", communication: "Communication", technical: "Technical and security" },
+    entries: {
+      home: "Home",
+      organizations: "Clubs and federations",
+      requests: "Membership requests",
+      countries: "Countries",
+      contacts: "Contacts and prospects",
+      partners: "Partners",
+      tickets: "Support requests",
+      accounts: "Accounts",
+      privacy: "GDPR requests",
+      billing: "Subscriptions and invoices",
+      announcements: "Announcements",
+      banner: "Banner",
+      releases: "What's new",
+      health: "Health and journal",
+      errors: "Errors and mails",
+      switches: "Switches",
+      operators: "Managers",
+      assistant: "Assistant",
+    },
+  },
   roles: { owner: "Owner", support: "Support", finance: "Finance", readonly: "Read only" },
   signedAs: "{name} · {role}",
   generated: "Figures at {time}",

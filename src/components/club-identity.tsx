@@ -6,11 +6,14 @@ import type { clubView } from "@/domains/club/service";
 import { errors } from "./access-copy";
 import { initials } from "./app-shell";
 import { Card, EmptyState } from "./ui";
+import { sportName } from "@/domains/sports/catalogue";
 
 type View = Awaited<ReturnType<typeof clubView>>;
 const copy = {
   fr: {
     identity: "Identité du club",
+    sport: "Sport :",
+    sportHelp: "Le sport est choisi à la création du club.",
     intro:
       "Le nom et le logo apparaissent dans l’application et sur les formulaires d’inscription publics.",
     name: "Nom du club",
@@ -39,6 +42,8 @@ const copy = {
   },
   nl: {
     identity: "Identiteit van de club",
+    sport: "Sport:",
+    sportHelp: "De sport wordt gekozen bij het aanmaken van de club.",
     intro:
       "Naam en logo verschijnen in de applicatie en op de openbare inschrijvingsformulieren.",
     name: "Naam van de club",
@@ -67,6 +72,8 @@ const copy = {
   },
   en: {
     identity: "Club identity",
+    sport: "Sport:",
+    sportHelp: "The sport is chosen when the club is created.",
     intro:
       "The name and logo appear in the app and on public registration forms.",
     federation: "Federation",
@@ -232,6 +239,11 @@ export function ClubIdentity({ locale, only }: { locale: Locale; only?: "identit
         {only === "teams" ? null : (
         <Card title={t.identity} labelledBy="club-identity-title" headingId="club-identity-title">
           <p className="muted">{t.intro}</p>
+          {/* Multi-sport, step 1 (docs/MULTI-SPORT.md): read only until the change of sport (step 6). */}
+          <p className="club-sport">
+            <strong>{t.sport}</strong> {sportName(o.sport, locale)}
+            <span className="muted small"> {t.sportHelp}</span>
+          </p>
           <div className="logo-row">
             {o.logo_version ? (
               // eslint-disable-next-line @next/next/no-img-element

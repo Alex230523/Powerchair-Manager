@@ -307,6 +307,8 @@ Aucun nouveau menu. Les règles de `docs/NAVIGATION.md` restent. Deux effets :
 | 9   | **Nouveau nom** de la plateforme (§8), si Alex le choisit                                                                                                                                                                                                                 | nom, logo, mails                                          | faible, voir §8                                                      |
 | 10+ | Un sport par PR ensuite                                                                                                                                                                                                                                                   | —                                                         | —                                                                    |
 
+**État.** Étape 0 fusionnée (PR #190). Étape 1 : PR en cours, voir `docs/evolutions/2026-12-06-multi-sport-1-catalogue.md`.
+
 Les étapes 1 à 7 ne changent **rien** pour un club de powerchair football : ce
 sont des déménagements derrière le même écran. C'est voulu : la plateforme reste
 utilisable à chaque fusion.
