@@ -15,8 +15,8 @@ export function Filters({ locale, active, onClear, children, className = "" }: {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className={`filters ${className}`.trim()}>
-      <div className="filters-bar">
+    <div className={`filter-box ${className}`.trim()}>
+      <div className="filter-box-bar">
         <button type="button" className="button secondary" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
           <span className="button-icon" aria-hidden="true">
             <Icon name="filter" size={16} />
@@ -40,7 +40,7 @@ export function Filters({ locale, active, onClear, children, className = "" }: {
           </button>
         )}
       </div>
-      <div id={id} className="filters-panel" role="group" aria-label={t.filters} hidden={!open}>
+      <div id={id} className="filter-box-panel" role="group" aria-label={t.filters} hidden={!open}>
         {children}
       </div>
     </div>

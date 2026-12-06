@@ -196,19 +196,19 @@
   padding: 0 var(--space-6) var(--space-5);
 }
 /* « Filtrer » (filters.tsx): one button, the count, the fields under it. */
-.filters {
+.filter-box {
   margin-bottom: var(--space-3);
 }
-.filters-bar {
+.filter-box-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
-.filters-bar .tab-count {
+.filter-box-bar .tab-count {
   margin-inline-start: var(--space-1);
 }
-.filters-panel {
+.filter-box-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -220,16 +220,18 @@
   background: var(--surface);
 }
 /* `hidden` loses against a `display` rule: say it again. */
-.filters-panel[hidden],
+.filter-box-panel[hidden],
 .fold-body[hidden] {
   display: none;
 }
 @media print {
   .fold-chevron,
-  .filters-bar,
+  .filter-box-bar,
   .page-more {
     display: none;
   }
+}
+
 /* Hub, step 1 (06/12/2026): the console's side menu, one address per page. */
 .hub-layout {
   display: grid;
