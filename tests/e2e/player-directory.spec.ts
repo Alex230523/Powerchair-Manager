@@ -108,7 +108,9 @@ test("player listing, personal then sporting profile, former players and dedicat
     await expect(
       page.getByRole("row").filter({ hasText: "Camille Test" }),
     ).toHaveCount(0);
+    // Navigation, step 1: current and former players are tabs above the page.
     await page
+      .locator(".section-tabs")
       .getByRole("link", { name: "Anciens joueurs", exact: true })
       .click();
     await expect(
@@ -119,7 +121,8 @@ test("player listing, personal then sporting profile, former players and dedicat
       .getByRole("button", { name: "Confirmer la réintégration", exact: true })
       .click();
     await page
-      .getByRole("link", { name: "Joueurs actuels", exact: true })
+      .locator(".section-tabs")
+      .getByRole("link", { name: "Joueurs", exact: true })
       .click();
     await expect(
       page.getByRole("row").filter({ hasText: "Camille Test" }),

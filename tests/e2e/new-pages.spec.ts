@@ -220,11 +220,12 @@ test("new club, federation and referee pages load and pass axe", async ({
     // Menu groups are folded until opened: the entries exist, visible or not. Wave 14 regroups the
     // president's menu: Équipes, Activités (trips and halls are back), Communication, Argent, Club, Plus.
     // Wave 17 (J3): « Transferts » became « Licences », next to « Bourse aux transferts ».
-    for (const name of ["Classification", "Bourse aux transferts", "Finances", "Déplacements", "Lieux", "Mes équipes", "Réglages"])
+    // Navigation, step 1: « Classification » is a tab of « Joueurs », out of the sidebar.
+    for (const name of ["Bourse aux transferts", "Finances", "Déplacements", "Lieux", "Mes équipes", "Réglages"])
       await expect(page.locator("nav a .nav-label").filter({ hasText: new RegExp(`^${name}$`) })).toHaveCount(1);
     // 12: no « Plus » group; « Réglages » closes the menu.
     // 13/11/2026: the groups in the order of the day.
-    for (const name of ["Agenda", "Sport", "Personnes", "Communication", "Finances"])
+    for (const name of ["Agenda", "Sport", "Membres", "Argent"])
       await expect(page.locator("nav summary").filter({ hasText: name })).toHaveCount(1);
     await expect(page.locator("nav summary").filter({ hasText: "Plus" })).toHaveCount(0);
     await page.goto("/fr/calendar");

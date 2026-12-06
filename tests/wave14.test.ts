@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { menuGroups, type Workspace } from "../src/components/menu";
+import { menuGroups, menuPages, type Workspace } from "../src/components/menu";
 import { shellCopy } from "../src/components/shell-copy";
 import { duesTotals } from "../src/domains/dues/schema";
 import { todoKeys } from "../src/domains/dashboard/summary";
@@ -17,27 +17,26 @@ const all = ["people.read", "teams.manage", "members.read", "mandates.manage", "
 
 describe("president menu (wave 14)", () => {
   const groups = menuGroups(base("club_president", all));
-  // 13/11/2026: the menu in the order of the day: Agenda, Sport, Personnes, Communication, Finances, Club, Fédération.
-  it("has the seven groups in order, no Plus (12), and no Mon espace entry", () => {
-    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "communication", "money", "clubGroup", "federationGroup"]);
+  // Navigation, step 1 (05/12/2026): Agenda, Sport, Membres, Argent, Club, Fédération; Communication joined Club.
+  it("has the six groups in order, no Plus (12), and no Mon espace entry", () => {
+    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "money", "clubGroup", "federationGroup"]);
     expect(groups.flatMap((g) => g.items.map((i) => i.route))).not.toContain("/access");
     expect(groups.flatMap((g) => g.items.map((i) => i.route))).not.toContain("/notifications");
   });
   it("places each page where the design says", () => {
     const routes = Object.fromEntries(groups.map((g) => [g.id, g.items.map((i) => i.route)]));
     expect(routes.agenda).toEqual(["/calendar", "/tasks", "/trips", "/events", "/venues"]);
-    // Wave 16 (E2): the exercise sheets after the matches and tournaments.
-    expect(routes.sport).toEqual(["/teams", "/attendance", "/matches", "/tournaments", "/exercises", "/statistics"]);
+    // Navigation, step 1: « Compétitions » (matches, tournaments, trophies as tabs) before the exercise sheets.
+    expect(routes.sport).toEqual(["/teams", "/attendance", "/matches", "/exercises", "/statistics"]);
+    // « Joueurs » holds the former players and the classification as tabs.
     expect(routes.people).toEqual(["/players", "/coaches", "/registrations", "/contacts"]);
-    expect(routes.communication).toEqual(["/communication", "/documents", "/club/public"]);
-    // A2: « Subsides & sponsors » has its own entry.
-    expect(routes.money).toEqual(["/funding", "/dues", "/funding/grants-sponsors", "/fundraising"]);
-    // 12: « Gestion du club » went to Réglages; Réglages is the menu's last entry, apart.
-    expect(routes.clubGroup).toEqual(["/club/association", "/equipment"]);
-    // 12/11/2026: « Fédération » replaces « Circulaires » and « Discipline »; the classification and the transfers beside it.
-    expect(routes.federationGroup).toEqual(["/club/federation", "/classification", "/transfers"]);
-    // Each page once.
-    const flat = Object.values(routes).flat();
+    // A2: « Subsides & sponsors » has its own entry; « Cotisations » first.
+    expect(routes.money).toEqual(["/dues", "/funding", "/funding/grants-sponsors", "/fundraising"]);
+    // 12: « Gestion du club » went to Réglages; Communication joined the club group (step 1).
+    expect(routes.clubGroup).toEqual(["/communication", "/documents", "/club/public", "/club/association", "/equipment"]);
+    expect(routes.federationGroup).toEqual(["/club/federation", "/transfers"]);
+    // Each page once, tabs included.
+    const flat = menuPages(groups).map((i) => i.route);
     expect(new Set(flat).size).toBe(flat.length);
   });
   it("respects switched-off modules and missing rights", () => {
@@ -49,13 +48,13 @@ describe("president menu (wave 14)", () => {
     expect(routes).not.toContain("/offline-book");
     const few = menuGroups(base("club_president", ["people.read"]));
     // Wave 17 (O1): a president always plans the club's tasks.
-    expect(few.map((g) => g.id)).toEqual(["agenda", "sport", "people", "communication", "clubGroup", "federationGroup"]);
+    expect(few.map((g) => g.id)).toEqual(["agenda", "sport", "people", "clubGroup", "federationGroup"]);
   });
   it("labels every group and item in the three languages", () => {
     for (const locale of ["fr", "nl", "en"] as const)
       for (const g of groups) {
         expect(shellCopy[locale][g.label].length).toBeGreaterThan(0);
-        for (const i of g.items) expect(shellCopy[locale][i.label].length).toBeGreaterThan(0);
+        for (const i of g.items) for (const x of [i, ...(i.tabs ?? [])]) expect(shellCopy[locale][x.label].length).toBeGreaterThan(0);
       }
   });
 });
@@ -64,7 +63,7 @@ describe("other roles", () => {
   // 13/11/2026: a coach has the president's order, with the entries of his rights.
   it("a coach sees the modules of their rights (Réglages apart, 12)", () => {
     const groups = menuGroups(base("coach", ["calendar.read", "people.read", "attendance.manage"]));
-    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "communication", "federationGroup"]);
+    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "clubGroup", "federationGroup"]);
     expect(groups.flatMap((g) => g.items.map((i) => i.route))).not.toContain("/access");
   });
   // 13/11/2026: a player's ten entries in three groups.

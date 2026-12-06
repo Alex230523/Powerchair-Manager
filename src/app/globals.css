@@ -2450,6 +2450,20 @@ caption {
   max-width: 1320px;
   padding-top: 22px;
 }
+/* Navigation, step 1 (docs/NAVIGATION.md): related pages as tabs above the page; the look is .finance-nav's. */
+.finance-nav.section-tabs {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 16px 18px 0;
+}
+.section-tabs a {
+  gap: var(--space-2);
+}
+@media print {
+  .section-tabs {
+    display: none;
+  }
+}
 .app-footer {
   padding: 18px 24px;
   color: var(--muted);

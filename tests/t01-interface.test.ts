@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { homeCopy } from "../src/components/home-copy";
 import { teamChoices } from "../src/components/team-choices";
 import { categories, offeredCategories, retiredCategories, commandSchema } from "../src/domains/documents/schema";
-import { menuGroups, type Workspace } from "../src/components/menu";
+import { menuGroups, menuPages, type Workspace } from "../src/components/menu";
 import { permissions } from "../src/domains/access/policy";
 import { moduleOfPath } from "../src/domains/access/rights";
 import { formsCopy } from "../src/components/registration-forms-copy";
@@ -73,7 +73,8 @@ describe("behaviours", () => {
 describe("renamings and withdrawals", () => {
   const club = (role: "club_president"): Workspace => ({ user: { name: "X" }, contexts: [{ id: "m", name: "C", role }], profiles: [], selected: { id: "m", organization_id: "o", organization_name: "C", kind: "club", logo_version: null }, permissions: permissions(role, []) });
   it("turns « Licences » into « Classification », the old address redirected", () => {
-    const routes = menuGroups(club("club_president")).flatMap((g) => g.items.map((i) => i.route));
+    // Navigation, step 1: « Classification » is a tab of « Joueurs ».
+    const routes = menuPages(menuGroups(club("club_president"))).map((i) => i.route);
     expect(routes).toContain("/classification");
     expect(routes).not.toContain("/licenses");
     expect(readFileSync("src/app/[locale]/licenses/page.tsx", "utf8")).toContain("redirect(`/${locale}/classification`)");

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-05",
+  "roles": ["all"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Un menu plus court et mieux rangé",
+    "text": "Chaque écran n'a plus qu'une seule place dans le menu. Les pages qui vont ensemble sont réunies sous une entrée, avec des onglets en haut de la page : Matchs, Tournois et Trophées sous « Compétitions », par exemple. Rien n'a disparu : la recherche (Ctrl+K) trouve toujours chaque page."
+  },
+  "nl": {
+    "title": "Een korter en beter geordend menu",
+    "text": "Elk scherm heeft nog maar één plaats in het menu. Pagina's die bij elkaar horen staan onder één ingang, met tabbladen bovenaan de pagina: Wedstrijden, Toernooien en Trofeeën onder « Competities », bijvoorbeeld. Niets is verdwenen: de zoekfunctie (Ctrl+K) vindt nog altijd elke pagina."
+  },
+  "en": {
+    "title": "A shorter, tidier menu",
+    "text": "Each screen now has a single place in the menu. Pages that belong together sit under one entry, with tabs at the top of the page: Matches, Tournaments and Trophies under « Competitions », for instance. Nothing is gone: search (Ctrl+K) still finds every page."
+  }
+}
