@@ -9,6 +9,7 @@
 | [DESIGN.md](DESIGN.md) | Tous ceux qui touchent à l'interface | Décisions de design (Lexend, base neutre, couleur du club) et plan de la refonte en cinq étapes |
 | [GUIDE-LOCAL.md](GUIDE-LOCAL.md)                                             | Développeurs, testeurs | Installation locale complète, usage de chaque module, workers                |
 | [PRODUCTION.md](PRODUCTION.md)                                               | Responsable technique  | Mise en ligne à coût zéro : services gratuits, quotas, tâches de fond, sauvegardes, incident |
+| [HUB-PLATEFORME.md](HUB-PLATEFORME.md)                                       | Gestionnaire de plateforme | Hub d'administration globale : blocs, garde-fous, étapes (proposition du 06/12/2026) |
 | [finances/CONFORMITE-ASBL.md](finances/CONFORMITE-ASBL.md)                     | Trésorier, développeurs | Obligations comptables d'une ASBL, sources, ce que PCM en fait, étapes et décisions |
 | [cahier-des-charges/](cahier-des-charges/Powerchair_Football_Manager_v2.pdf) | Tous                   | Cahier des charges v2.0 : 20 modules, 7 profils, feuille de route en 21 lots |
 

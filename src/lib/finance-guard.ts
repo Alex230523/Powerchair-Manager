@@ -1,4 +1,4 @@
-/** The code the finance triggers raise (db/migrations/0152), or null. */
+/** The code the finance triggers raise (db/migrations/0153), or null. */
 export function financeGuard(e: unknown): "PERIOD_CLOSED" | "OPERATION_FIXED" | null {
   if (!e || typeof e !== "object" || (e as { code?: string }).code !== "P0001") return null;
   const m = (e as { message?: string }).message;

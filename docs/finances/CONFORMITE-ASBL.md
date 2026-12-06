@@ -94,7 +94,7 @@ Hors périmètre, à la demande d'Alex : la buvette et les caisses comptées bil
 
 ## 4. Décisions
 
-- **06/12/2026, étape 1.** Les règles d'irréversibilité vivent dans la base (déclencheurs de la migration 0152), pas dans chaque service : une dizaine de modules écrivent au grand livre (cotisations, banque, subsides, affiliations, réservations de salle, tâches…), et une règle copiée dix fois finit par manquer une fois.
+- **06/12/2026, étape 1.** Les règles d'irréversibilité vivent dans la base (déclencheurs de la migration 0153), pas dans chaque service : une dizaine de modules écrivent au grand livre (cotisations, banque, subsides, affiliations, réservations de salle, tâches…), et une règle copiée dix fois finit par manquer une fois.
 - **06/12/2026, étape 1.** La clôture est une date unique par club (« tout ce qui est daté jusqu'au … »), pas une liste de mois : c'est ce que fait un trésorier (il clôture le mois quand le relevé est pointé), et une réouverture se lit d'un coup d'œil dans l'historique.
 - **06/12/2026, étape 1.** Les liens d'analyse (équipe, déplacement, fonds affecté, créance) restent modifiables dans une période close : ils ne figurent pas au livre légal. Tout ce qui y figure (date, libellé, sens, catégorie, montant, moyen, tiers, référence, annulation) est figé.
 - **06/12/2026, étape 1.** On peut toujours **ajouter** une pièce justificative à une opération close (la loi veut une pièce ; mieux vaut tard), jamais en **retirer** une.

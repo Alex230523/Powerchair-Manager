@@ -2,7 +2,7 @@
 
 Référence légale et plan des étapes : [docs/finances/CONFORMITE-ASBL.md](../finances/CONFORMITE-ASBL.md).
 
-Migration `0152_finance_book_lock.sql` (ajouts seulement) : `finance_transaction.entry_no`, table `finance_counter`, `organization.finance_locked_until`, table `finance_lock_event`, fonction `finance_day_closed`, déclencheurs `finance_transaction_guard` et `finance_receipt_guard`.
+Migration `0153_finance_book_lock.sql` (ajouts seulement) : `finance_transaction.entry_no`, table `finance_counter`, `organization.finance_locked_until`, table `finance_lock_event`, fonction `finance_day_closed`, déclencheurs `finance_transaction_guard` et `finance_receipt_guard`.
 
 ## Ce qui change pour le club
 

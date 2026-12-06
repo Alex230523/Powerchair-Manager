@@ -50,6 +50,13 @@ test("guided account creation from an invitation, and « Ce n'est pas mon rôle 
     await expect(page.getByText("Équipe : Lions")).toBeVisible();
     await expect(page.getByText(email)).toBeVisible();
     await axe(page, "welcome");
+    // 05/12/2026: « (i) » says what the role allows; a tap opens it, Escape closes it.
+    await page.getByRole("button", { name: "Que peut faire un joueur ?" }).click();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.getByRole("tooltip")).toContainText("déposez vos documents");
+    await axe(page, "welcome, role explained");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("tooltip")).toBeHidden();
     await page.getByRole("button", { name: "C'est bien moi" }).click();
 
     // 2. Basic information, filled from the club's file.
