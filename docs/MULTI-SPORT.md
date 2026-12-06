@@ -359,6 +359,21 @@ parmi les logiciels de gestion de club (recherche du 06/12/2026) :
 | **Adaptiv**                    | court, international (« adaptive sports »)                                                | ne dit pas « club »                              |
 | **Paralink** ou un nom inventé | plus facile à protéger                                                                    | à vérifier un par un                             |
 
+**Décision d'Alex du 06/12/2026 : Parasport Manager.**
+
+Vérifications faites le 06/12/2026 :
+
+- Aucun logiciel de gestion de club nommé « Parasport Manager » trouvé.
+- Nom proche à connaître : **ParaManager**, projet de formation des dirigeants
+  du sport paralympique mené par le
+  [Comité paralympique européen](https://www.europaralympic.org/paramanager)
+  (Erasmus+). Ce n'est pas un logiciel, mais le public est le même : à garder
+  en tête pour la marque et la communication.
+- **Restent à faire par Alex**, que je ne peux pas interroger d'ici : la
+  disponibilité des noms de domaine (`parasportmanager.be`, `.eu`, `.com`,
+  `.app`) chez un bureau d'enregistrement, et une recherche de marque sur
+  [boip.int](https://www.boip.int/) (Benelux) et à l'EUIPO.
+
 Les deux mêmes vérifications (domaines et marques) restent à faire pour le nom
 choisi. **Ce qu'un changement de nom implique** (étape 9) :
 
@@ -419,12 +434,11 @@ Décisions d'Alex du 06/12/2026 :
 - Premier sport ouvert : **le hockey en fauteuil électrique** (audit :
   `docs/sports/HOCKEY-FAUTEUIL-ELECTRIQUE.md`).
 - Règle en cas de doute : §7 bis.
-- Nom : ParaClub retenu sous réserve ; la vérification le déconseille (§8).
+- Nom : **Parasport Manager** (ParaClub déconseillé après vérification, §8).
 
 Restent :
 
-1. Le nom : Parasport Manager, Handiclub, Adaptiv, ou un nom à inventer ?
-2. Ajouter le carnet de prospects au hub (§8 ter) ?
+1. Ajouter le carnet de prospects au hub (§8 ter) ?
 
 ## Sources
 
