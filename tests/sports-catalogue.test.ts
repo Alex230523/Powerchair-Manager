@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPORT, isSportCode, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, DEFAULT_SPORT, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { MAX_MATCH_SPEED_KMH } from "../src/domains/equipment/schema";
 import { defaultRules } from "../src/domains/tournaments/schema";
 
@@ -36,5 +36,40 @@ describe("catalogue des sports", () => {
     expect(sportOf("curling").code).toBe(DEFAULT_SPORT);
     expect(sportOf(null).code).toBe(DEFAULT_SPORT);
     expect(sportName("powerchair_football", "nl")).toBe("Powerchair football");
+  });
+});
+
+// Step 2: the classification helpers give powerchair's answers unchanged,
+// and work for the other two families the catalogue will hold.
+describe("classification selon le sport", () => {
+  it("garde PF1, PF2 et la limite de PF2 du powerchair", () => {
+    expect(classesOf("powerchair_football")).toEqual(["PF1", "PF2"]);
+    expect(profileClassificationsOf("powerchair_football")).toEqual(["PF1", "PF2", "pending", "not_classified"]);
+    expect(isClassOf("powerchair_football", "PF2")).toBe(true);
+    expect(isClassOf("powerchair_football", "pending")).toBe(false);
+    expect(isClassOf("powerchair_football", "BC3")).toBe(false);
+    expect(shownClassOf("powerchair_football", "pending")).toBe("pending");
+    expect(shownClassOf("powerchair_football", "2.5")).toBe("not_classified");
+    expect(shownClassOf("powerchair_football", null)).toBe("not_classified");
+    // Same answers as the former pf2Allowed: no limit when the team sets none.
+    expect(lineupCheck("powerchair_football", ["PF2", "PF1", "PF2"], 2)).toEqual({ count: 2, ok: true });
+    expect(lineupCheck("powerchair_football", ["PF2", "PF2", "PF2"], 2)).toEqual({ count: 3, ok: false });
+    expect(lineupCheck("powerchair_football", ["PF2", "PF2", "PF2"], null)).toEqual({ count: 3, ok: true });
+  });
+  it("sait compter des points et une éligibilité", () => {
+    const points = { family: "points", min: 0.5, max: 4.5, step: 0.5, capOnField: 12 } as const;
+    const original = sports.powerchair_football.classification;
+    // A points sport, the shape the hockey (step 8) will use, tried on a copy of the entry.
+    (sports.powerchair_football as { classification: unknown }).classification = points;
+    try {
+      expect(classesOf("powerchair_football")).toEqual(["0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5"]);
+      expect(lineupCheck("powerchair_football", ["4.5", "4", "3.5", "0.5"], 12)).toEqual({ count: 12.5, ok: false });
+      expect(lineupCheck("powerchair_football", ["4.5", "4", "3"], 12)).toEqual({ count: 11.5, ok: true });
+      (sports.powerchair_football as { classification: unknown }).classification = { family: "eligibility" };
+      expect(classesOf("powerchair_football")).toEqual(["eligible"]);
+      expect(lineupCheck("powerchair_football", ["eligible"], 1).ok).toBe(true);
+    } finally {
+      (sports.powerchair_football as { classification: unknown }).classification = original;
+    }
   });
 });

@@ -9,6 +9,7 @@ import { contactsFor } from "../communication/service";
 import { brusselsToday } from "../people/service";
 import { seasonOf } from "../finance/schema";
 import { logSensitiveAccess } from "../club/governance";
+import { organizationSport } from "../sports/service";
 import { answerCommand, nationalCommand, pf2Allowed, type AnswerCommand, type NationalCommand } from "./schema";
 export { answerCommand, nationalCommand };
 
@@ -96,7 +97,7 @@ export async function nationalView(db: Pool, p: Principal) {
       await s.c.query('SELECT DISTINCT u.id,u.name FROM role_assignment r JOIN "user" u ON u.id=r.user_id WHERE r.organization_id=$1 AND r.revoked_at IS NULL ORDER BY u.name', [s.fed])
     ).rows;
     const tournaments = (await s.c.query("SELECT id,name FROM tournament WHERE organization_id=$1 ORDER BY created_at DESC LIMIT 50", [s.fed])).rows;
-    return { federation_id: s.fed, season, teams: out, candidates: await candidates(s.c, s.fed, season), coaches, accounts, tournaments };
+    return { federation_id: s.fed, sport: await organizationSport(s.c, s.fed), season, teams: out, candidates: await candidates(s.c, s.fed, season), coaches, accounts, tournaments };
   });
 }
 
@@ -206,7 +207,7 @@ export async function nationalExecute(db: Pool, p: Principal, command: NationalC
                 [t.id, command.profileId],
               )
             ).rows as { classification: string }[];
-            if (!pf2Allowed([...chosen, { classification: player.classification }], t.max_pf2).ok) throw new AccessError("PF2_LIMIT", 409);
+            if (!pf2Allowed([...chosen, { classification: player.classification }], t.max_pf2, await organizationSport(s.c, s.fed)).ok) throw new AccessError("PF2_LIMIT", 409);
           }
           const sel = (
             await s.c.query(

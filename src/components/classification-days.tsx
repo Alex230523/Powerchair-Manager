@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { classificationView } from "@/domains/classification/service";
-import { classes, languages, type Decision } from "@/domains/classification/schema";
+import { textClasses, languages, type Decision } from "@/domains/classification/schema";
 import { classificationCopy } from "./classification-copy";
 import { ClassificationBadge, refreshClassificationTexts } from "./classification-badge";
 import { errors } from "./access-copy";
@@ -251,7 +251,7 @@ function ResultRow({ locale, l, club }: { locale: Locale; l: Line; club?: boolea
         ) : l.present === false ? (
           t.absent
         ) : l.decision ? (
-          <Badge tone={l.decision === "review" ? "warning" : "success"}>{t.decisions[l.decision]}</Badge>
+          <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? l.decision}</Badge>
         ) : (
           ""
         )}
@@ -362,7 +362,7 @@ function ClubLines({ locale, view, s, busy, send }: { locale: Locale; view: View
                     ) : l.present === false ? (
                       t.absent
                     ) : l.decision ? (
-                      <Badge tone={l.decision === "review" ? "warning" : "success"}>{t.decisions[l.decision]}</Badge>
+                      <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? l.decision}</Badge>
                     ) : null}
                     {l.status === "published" && l.comment && <span className="muted"> · {l.comment}</span>}
                   </td>
@@ -392,7 +392,7 @@ function ClubLines({ locale, view, s, busy, send }: { locale: Locale; view: View
               <label key={p.id} className="check">
                 <input type="checkbox" checked={chosen.includes(p.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, p.id] : chosen.filter((x) => x !== p.id))} />
                 <span>
-                  {p.full_name} <span className="muted">· {t.classes[p.classification]}</span>
+                  {p.full_name} <span className="muted">· {(t.classes as Record<string, string>)[p.classification] ?? p.classification}</span>
                 </span>
               </label>
             ))
@@ -428,12 +428,12 @@ function Texts({ locale, texts, busy, send }: { locale: Locale; texts: View["tex
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const value = Object.fromEntries(classes.map((c) => [c, Object.fromEntries(languages.map((l) => [l, String(f.get(`${c}-${l}`) ?? "")]))]));
+          const value = Object.fromEntries(textClasses.map((c) => [c, Object.fromEntries(languages.map((l) => [l, String(f.get(`${c}-${l}`) ?? "")]))]));
           void send({ action: "texts", texts: value }, t.saved).then((ok) => ok && refreshClassificationTexts());
         }}
       >
         <div className="form-grid">
-          {classes.map((c) =>
+          {textClasses.map((c) =>
             languages.map((l) => (
               <label key={`${c}-${l}`}>
                 {fill(t.textLabel, { class: c, language: t.languages[l] })}

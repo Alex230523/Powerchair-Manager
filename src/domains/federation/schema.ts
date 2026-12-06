@@ -34,7 +34,8 @@ export const federationCommand = z.discriminatedUnion("action", [
     action: z.literal("decideClassification"),
     profileId: id,
     decision: z.enum(["validated", "refused"]),
-    classification: z.enum(["PF1", "PF2"]).nullable(),
+    // Multi-sport, step 2: a class of the federation's sport, checked by the service.
+    classification: z.string().regex(/^[A-Za-z0-9._]{1,20}$/).nullable(),
     validUntil: z.iso.date().nullable(),
     note: z.string().trim().max(500),
   }),

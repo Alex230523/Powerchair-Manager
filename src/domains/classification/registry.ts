@@ -4,6 +4,8 @@ import { z } from "zod";
 import { fedCan } from "../access/policy";
 import { account, active, audit, AccessError, type Principal } from "../access/service";
 import { brusselsToday } from "../people/service";
+import { DEFAULT_SPORT, isClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 
 /**
  * International, step 3 (06/11/2026): the registry of classifications. A
@@ -20,7 +22,8 @@ export const registryCommand = z.discriminatedUnion("action", [
     /** The person, by their identity code (PFM-XXXXXXXXXX) or by a club sheet of one of the federation's clubs. */
     identityCode: z.string().trim().regex(/^PFM-[0-9A-F]{10}$/i).optional(),
     profileId: z.uuid().optional(),
-    classification: z.enum(["PF1", "PF2"]),
+    // Multi-sport, step 2: a class of the federation's sport, checked by registryExecute.
+    classification: z.string().regex(/^[A-Za-z0-9._]{1,20}$/),
     decidedOn: z.iso.date(),
     validUntil: z.iso.date().nullable().default(null),
     classifier: z.string().trim().max(160).default(""),
@@ -31,13 +34,13 @@ export const registryCommand = z.discriminatedUnion("action", [
 ]);
 export type RegistryCommand = z.infer<typeof registryCommand>;
 
-export type Record_ = { id: string; person_id: string; classification: "PF1" | "PF2"; decided_on: string; valid_until: string | null; federation: string; federation_id: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; note: string; created_at: string };
-const recordSql = `SELECT r.id,r.person_id,r.classification,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
+export type Record_ = { id: string; person_id: string; classification: string; sport: string; decided_on: string; valid_until: string | null; federation: string; federation_id: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; note: string; created_at: string };
+const recordSql = `SELECT r.id,r.person_id,r.classification,r.sport,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
   FROM classification_record r JOIN organization o ON o.id=r.federation_id`;
 
-/** The record that applies to a person today: the latest decided, still valid. */
-export async function currentRecord(c: PoolClient, personId: string, today = brusselsToday()): Promise<Record_ | null> {
-  const r = (await c.query(`${recordSql} WHERE r.person_id=$1 AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) ORDER BY r.decided_on DESC,r.created_at DESC LIMIT 1`, [personId, today])).rows[0];
+/** The record that applies to a person today in a sport: the latest decided, still valid. */
+export async function currentRecord(c: PoolClient, personId: string, today = brusselsToday(), sport: string = DEFAULT_SPORT): Promise<Record_ | null> {
+  const r = (await c.query(`${recordSql} WHERE r.person_id=$1 AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) AND r.sport=$3 ORDER BY r.decided_on DESC,r.created_at DESC LIMIT 1`, [personId, today, sport])).rows[0];
   return (r as Record_) ?? null;
 }
 /** Every record of a person, latest first. */
@@ -45,15 +48,15 @@ export async function recordsOf(c: PoolClient, personId: string): Promise<Record
   return (await c.query(`${recordSql} WHERE r.person_id=$1 ORDER BY r.decided_on DESC,r.created_at DESC`, [personId])).rows as Record_[];
 }
 
-/** Write a record and make the person's club sheets in this federation follow it. */
+/** Write a record, in the sport of the federation that classified, and make the person's club sheets in this federation follow it. */
 export async function writeRecord(
   c: PoolClient,
   by: string,
-  r: { personId: string; classification: "PF1" | "PF2"; decidedOn: string; validUntil: string | null; federationId: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; sessionId?: string | null; note: string },
+  r: { personId: string; classification: string; decidedOn: string; validUntil: string | null; federationId: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; sessionId?: string | null; note: string },
 ) {
   const id = (
     await c.query(
-      "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
+      "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,(SELECT sport FROM organization WHERE id=$5)) RETURNING id",
       [r.personId, r.classification, r.decidedOn, r.validUntil, r.federationId, r.classifier, r.international, r.source, r.sessionId ?? null, r.note, by],
     )
   ).rows[0].id as string;
@@ -62,7 +65,7 @@ export async function writeRecord(
 }
 /** The club sheets of the person in the federation's clubs take the current record (or nothing to change without one). */
 export async function followRecord(c: PoolClient, by: string, personId: string, federationId: string) {
-  const current = await currentRecord(c, personId);
+  const current = await currentRecord(c, personId, brusselsToday(), await organizationSport(c, federationId));
   if (!current) return 0;
   const sheets = (await c.query("SELECT cp.id,cp.organization_id FROM club_person cp JOIN organization o ON o.id=cp.organization_id WHERE cp.person_id=$1 AND o.federation_id=$2 AND cp.status='active'", [personId, federationId])).rows as { id: string; organization_id: string }[];
   for (const s of sheets)
@@ -130,10 +133,10 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
     const currents = ids.length
       ? ((
           await s.c.query(
-            `SELECT DISTINCT ON (r.person_id) r.id,r.person_id,r.classification,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
+            `SELECT DISTINCT ON (r.person_id) r.id,r.person_id,r.classification,r.sport,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
                FROM classification_record r JOIN organization o ON o.id=r.federation_id
-              WHERE r.person_id=ANY($1::uuid[]) AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) ORDER BY r.person_id,r.decided_on DESC,r.created_at DESC`,
-            [ids, today],
+              WHERE r.person_id=ANY($1::uuid[]) AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) AND r.sport=$3 ORDER BY r.person_id,r.decided_on DESC,r.created_at DESC`,
+            [ids, today, await organizationSport(s.c, s.fed)],
           )
         ).rows as Record_[])
       : [];
@@ -143,7 +146,7 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
     const limit = soon.toISOString().slice(0, 10);
     const records = (
       await s.c.query(
-        `SELECT r.id,r.person_id,r.classification,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at,
+        `SELECT r.id,r.person_id,r.classification,r.sport,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at,
                 pe.identity_code,COALESCE(n.full_name,'') AS full_name
            FROM classification_record r JOIN organization o ON o.id=r.federation_id JOIN person pe ON pe.id=r.person_id
            LEFT JOIN LATERAL (SELECT cp.full_name FROM club_person cp WHERE cp.person_id=r.person_id ORDER BY (cp.status='active') DESC,cp.updated_at DESC LIMIT 1) n ON true
@@ -182,6 +185,7 @@ export async function registryExecute(db: Pool, p: Principal, command: RegistryC
       if (command.profileId) personId = ((await s.c.query("SELECT cp.person_id FROM club_person cp JOIN organization o ON o.id=cp.organization_id WHERE cp.id=$1 AND o.federation_id=$2", [command.profileId, s.fed])).rows[0]?.person_id as string | undefined) ?? null;
       else if (command.identityCode) personId = ((await s.c.query("SELECT id FROM person WHERE identity_code=upper($1)", [command.identityCode])).rows[0]?.id as string | undefined) ?? null;
       if (!personId) throw new AccessError("NOT_FOUND", 404);
+      if (!isClassOf(await organizationSport(s.c, s.fed), command.classification)) throw new AccessError("INVALID_INPUT", 400);
       const id = await writeRecord(s.c, s.userId, {
         personId,
         classification: command.classification,

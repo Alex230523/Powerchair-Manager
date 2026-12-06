@@ -83,3 +83,55 @@ export function sportOf(code: string | null | undefined): Sport {
 export function sportName(code: string | null | undefined, locale: Locale): string {
   return sportOf(code).name[locale];
 }
+
+/**
+ * Step 2 (docs/MULTI-SPORT.md §5.4): the classification of a sport, read by
+ * the services and screens instead of the PF1/PF2 lists written for
+ * powerchair football. Two states exist in every sport besides its classes:
+ * « pending » (assessment requested) and « not_classified ».
+ */
+export const classificationStates = ["pending", "not_classified"] as const;
+
+/** The classes a player can be given in the sport, in display order. */
+export function classesOf(code: string | null | undefined): readonly string[] {
+  const c = sportOf(code).classification;
+  if (c.family === "classes") return c.values;
+  if (c.family === "eligibility") return ["eligible"];
+  const out: string[] = [];
+  // Points kept as text with a dot (« 2.5 »): the same value in every language and in the database.
+  for (let v = c.min; v <= c.max + 1e-9; v += c.step) out.push(String(Math.round(v * 10) / 10));
+  return out;
+}
+/** A decided class of the sport (not a state). */
+export function isClassOf(code: string | null | undefined, value: unknown): value is string {
+  return typeof value === "string" && classesOf(code).includes(value);
+}
+/** What a player's sport profile may hold: a class of the sport or one of the two states. */
+export function profileClassificationsOf(code: string | null | undefined): readonly string[] {
+  return [...classesOf(code), ...classificationStates];
+}
+/** The value shown for a profile: its class, a state, or « not_classified » for anything else. */
+export function shownClassOf(code: string | null | undefined, value: string | null | undefined): string {
+  return value && (isClassOf(code, value) || value === "pending") ? value : "not_classified";
+}
+
+/**
+ * Whether players with these classes respect the sport's composition rule.
+ * `limit` replaces the catalogue's limit (a federation's national team sets
+ * its own, national_team.max_pf2): null keeps no limit at all, as before.
+ * For classes, `count` is the number of players of the limited class; for
+ * points, the total.
+ */
+export function lineupCheck(code: string | null | undefined, classes: readonly (string | null | undefined)[], limit: number | null): { count: number; ok: boolean } {
+  const c = sportOf(code).classification;
+  if (c.family === "classes") {
+    const limited = Object.keys(c.maxOnField)[0];
+    const count = limited ? classes.filter((x) => x === limited).length : 0;
+    return { count, ok: limit === null || count <= limit };
+  }
+  if (c.family === "points") {
+    const count = Math.round(classes.reduce((sum, x) => sum + (Number.isFinite(Number(x)) && isClassOf(code, x) ? Number(x) : 0), 0) * 10) / 10;
+    return { count, ok: limit === null || count <= limit };
+  }
+  return { count: 0, ok: true };
+}
