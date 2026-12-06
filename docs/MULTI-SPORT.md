@@ -64,6 +64,51 @@ tableau.
    parfois un bonus.
 3. **Éligibilité seule** (para hockey sur glace) : le joueur est éligible ou non.
 
+## 3 bis. Ce qui se fait en Belgique (relevé du 06/12/2026)
+
+En Belgique, le handisport dépend des Communautés : la **Ligue Handisport
+Francophone** (LHF) en Wallonie-Bruxelles, **G-sport Vlaanderen** en Flandre
+(son portail des clubs s'appelle encore Parantee-Psylos ; la reprise du nom est
+à confirmer). Le powerchair football a sa propre association,
+**BelgiumPowerChairFootball** (ASBL créée le 04/10/2023, Etterbeek), qui
+organise le championnat et la coupe de Belgique.
+
+**Ce que la plateforme sait déjà faire pour tous les sports** : les règles de
+transfert sont **réglées par chaque fédération** dans l'écran Transferts
+(périodes, montants autorisés, plafond, validation par la fédération, périodes
+qui reviennent chaque année) ; les licences, l'affiliation et les catégories
+d'équipe sont générales. Les transferts **ne demandent donc aucun code par
+sport** : chaque fédération saisit ses propres règles.
+
+| Sport                                              | Qui l'organise en Belgique                                                    | Compétitions relevées                                                                                                                                   | Classification                                                                                            | Format                                                                   | Transferts, licences, âges                                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Powerchair football                                | BelgiumPowerChairFootball ; page LHF « foot fauteuil »                        | championnat et coupe de Belgique (Louvain-la-Neuve, 21/03/2026)                                                                                         | PF1 / PF2 (règles FIPFA)                                                                                  | 4 contre 4, 2 × 20 min                                                   | déjà dans la plateforme                                                                                                    |
+| Hockey fauteuil électrique                         | G-sport Vlaanderen (« powerchair hockey en H-hockey »)                        | non trouvées en ligne                                                                                                                                   | classes propres, non vérifiées                                                                            | 5 dont un gardien, 3 × 15 min (règles internationales)                   | non trouvés                                                                                                                |
+| Basket en chaise roulante                          | LHF (règles IWBF, lien avec l'AWBB) ; clubs aussi en Flandre et en Allemagne  | 3×3 Open LHF-AWBB, journée 5×5 ; pratique surtout loisir côté francophone                                                                               | 1 à 4,5 points ; **14,5 au plus** sur le terrain selon la LHF (14,0 à l'IWBF)                             | 5 contre 5, 4 × 10 min                                                   | non trouvés (l'AWBB publie des règles de mutation pour le basket valide ; leur application au fauteuil n'est pas vérifiée) |
+| Rugby en chaise roulante                           | LHF (classification IWRF)                                                     | calendrier et résultats LHF                                                                                                                             | 0,5 à 3,5 points, **8 au plus** pour les 4 joueurs                                                        | 4 contre 4                                                               | non trouvés                                                                                                                |
+| Handball en chaise roulante                        | LHF                                                                           | calendrier et résultats LHF                                                                                                                             | catégories 1 à 4 ; **17 points** au plus à 6, **12** à 4 selon la LHF (11 dans les règles IHF du jeu à 4) | à 6 dont un gardien, 3 × 15 min ; ou à 4                                 | non trouvés                                                                                                                |
+| Volley assis                                       | LHF (règles FIVB adaptées, lien avec la Fédération Volley Wallonie-Bruxelles) | calendrier et résultats LHF                                                                                                                             | éligibilité, plus **2 joueurs « atteinte minimale »** par équipe                                          | 6 contre 6, au meilleur des 5 sets                                       | non trouvés                                                                                                                |
+| Boccia                                             | LHF et G-sport Vlaanderen                                                     | championnat de Belgique paires et équipes (Anvers, 21/03/2026), individuel (Hooglede, 9-10/05/2026) ; Challenge francophone D1 et D2 ; championnats LHF | **BC1 à BC5** (BC5 ajoutée récemment), plus une classification « non éligible » pour le loisir            | individuel ou paires en 4 manches, équipes en 6                          | non trouvés                                                                                                                |
+| Goalball                                           | LHF                                                                           | championnat national 2025-2026 avec play-offs, Coupe de Belgique (règlement FR-NL), Goalball School Trophy                                              | B1 / B2 / B3, tous masqués                                                                                | 3 contre 3, mixte, 2 × 12 min                                            | non trouvés                                                                                                                |
+| Cécifoot                                           | LHF (lien avec l'ACFF)                                                        | calendrier et résultats LHF                                                                                                                             | B1 (masqués) ; B2/B3 ont des règles à part                                                                | 4 joueurs + un gardien voyant, 2 × 20 min, guide derrière le but         | non trouvés                                                                                                                |
+| Hockey sur luge                                    | LHF                                                                           | calendrier et résultats LHF                                                                                                                             | éligibilité seule (atteinte permanente des membres inférieurs)                                            | 6 dont un gardien, 3 périodes                                            | non trouvés                                                                                                                |
+| Para-hockey (déficience intellectuelle)            | Hockey Wallonie-Bruxelles et LHF, avec Hockey Together                        | championnats provinciaux 2026-2027 (Hainaut, Bruxelles/Brabant wallon, Namur), règlement publié                                                         | classification LHF, détail non lu                                                                         | hockey sur gazon adapté                                                  | non trouvés                                                                                                                |
+| Handibasket, handifoot (déficience intellectuelle) | LHF                                                                           | non lues                                                                                                                                                | non lue                                                                                                   | proche du sport valide                                                   | non trouvés                                                                                                                |
+| Curling fauteuil, tennis fauteuil, rugby MIXAR     | LHF                                                                           | —                                                                                                                                                       | —                                                                                                         | jeu par manches ou individuel ; MIXAR mêle joueurs valides et handicapés | hors du périmètre de départ                                                                                                |
+
+**Ce que je n'ai pas pu vérifier** : aucune des fédérations handisport ne publie
+en ligne ses règles de **transfert**, de **licence** ni ses **catégories
+d'âge** par sport ; les pages de la LHF renvoient à son « Espace club » ou à
+son secrétariat. Il faudra les demander avant d'ouvrir chaque sport. C'est sans
+conséquence pour le code (voir plus haut), mais nécessaire pour préremplir les
+règles de la fédération dans la démo.
+
+**Deux leçons pour le modèle** : la Belgique **adapte** les règles
+internationales (basket 14,5 au lieu de 14,0 ; handball 12 au lieu de 11), donc
+la fédération doit pouvoir changer les valeurs du catalogue ; et un même sport
+peut avoir **deux formats** (handball à 4 ou à 6, goalball adapté), donc le
+catalogue décrit des **formats** par sport, et la compétition choisit le sien.
+
 ## 4. Comment la plateforme devient multi-sport
 
 ### 4.1 Où vit le sport
@@ -169,7 +214,7 @@ ces écrans peuvent changer (« match » reste « match » ; « but » devient
 
 Proposition, à valider :
 
-- **Qui choisit** : la personne qui crée l'organisation. Le président d'un club
+- **Qui choisit** (décidé par Alex le 06/12/2026 : les deux chemins existent) : la personne qui crée l'organisation. Le président d'un club
   indépendant à l'inscription ; la fédération quand elle crée un club affilié
   (son sport, d'office) ; le gestionnaire de plateforme quand il crée une
   fédération ou un club depuis le hub.
@@ -300,6 +345,9 @@ Restent :
 - Basket fauteuil, plafond 14,0 points : [IWBF, classification](https://iwbf.org/our-sport/classification)
 - Rugby fauteuil, 0,5 à 3,5 points, plafond 8,0 : [IPC, classification du rugby fauteuil](https://paralympic.org/wheelchair-rugby/classification)
 - Handball fauteuil à 4, plafond 11 points, 2 sets de 10 min : [IHF, règles du jeu à 4](https://www.ihf.info/sites/default/files/2026-07/09D%20-%20Rules%20of%20the%20Game_Wheelchair%20Handball_4-a-side_E.pdf)
-- Boccia, classes BC1 à BC4 : [IPC, classification de la boccia](https://paralympic.org/boccia/classification)
+- Boccia, classes BC1 à BC5, championnats belges : [LHF, boccia](https://www.handisport.be/sport/boccia/)
+- Sports de la LHF : [LHF, tous les sports](https://www.handisport.be/competition-handisport/tous-les-sports/) ; [basket](https://www.handisport.be/sport/basket-en-chaise-roulante/), [rugby](https://www.handisport.be/sport/rugby-en-fauteuil-roulant/), [handball](https://www.handisport.be/sport/handball/), [volley assis](https://www.handisport.be/sport/volley-assis/), [goalball](https://www.handisport.be/sport/goalball/), [cécifoot](https://www.handisport.be/sport/cecifoot/), [hockey sur luge](https://www.handisport.be/sport/hockey-sur-luge/), [para-hockey](https://www.handisport.be/sport/para-hockey/), [foot fauteuil](https://www.handisport.be/sport/foot-fauteuil/)
+- Flandre : [G-sport Vlaanderen, nouvelles et résultats](https://www.gsportvlaanderen.be/nieuws-en-resultaten?doelgroep=fys-r)
+- Powerchair en Belgique : [BelgiumPowerChairFootball (fiche d'entreprise)](https://busibee.be/en/1000763252-belgiumpowerchairfootball), [championnat et coupe 2026 (UCLouvain)](https://www.uclouvain.be/fr/peps/news/belgium-powerchair-football-championship-cup)
 - Hockey en fauteuil électrique, 5 joueurs, 3 périodes de 15 min : [Power hockey (Wikipédia)](https://en.wikipedia.org/wiki/Power_hockey), [GB Powerhockey, guide de classification](https://gbpowerhockey.org/wp-content/uploads/2023/05/Guide-to-Classification.pdf)
 - Classifications des sports en fauteuil : [Wheelchair sport classification (Wikipédia)](https://www.wikipedia.org/wiki/Wheelchair_sport_classification)
