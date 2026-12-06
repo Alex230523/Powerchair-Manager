@@ -90,6 +90,13 @@ function href(locale: Locale, t: TaskRow) {
   if (t.grant_id) return at(`/funding/grants-sponsors?vue=subsides&grant=${t.grant_id}`);
   // 3: a step of a trip opens its trip, even when the trip serves a match.
   if (t.trip_id) return at(`/trips/${t.trip_id}`);
+  // 06/12/2026: what the dashboard counted, now in the to-do, opens where it is handled.
+  if (t.source_kind === "registerClose") return at(`/attendance`);
+  if (t.source_kind === "registrationsReview") return at(`/registrations`);
+  if (t.source_kind === "documentsReview") return at(`/documents`);
+  if (t.source_kind === "minorsGuardian") return at(`/players?missing=guardian`);
+  if (t.source_kind === "equipmentWish") return at(`/equipment`);
+  if (t.source_kind?.startsWith("playerDropout") && t.source_params?.profile) return at(`/players/${t.source_params.profile}`);
   if (t.event_id) return at(`/calendar?event=${t.event_id}`);
   if (t.match_id) return at(`/matches`);
   if (t.obligation_id) return at(`/settings/organisation#settings-obligations`);
@@ -117,7 +124,7 @@ function href(locale: Locale, t: TaskRow) {
 /** The application's own tasks read in the reader's language. */
 function titleOf(locale: Locale, x: TaskRow) {
   const pattern = todoCopy[locale].sources[x.source_kind];
-  return pattern ? fill(pattern, { about: x.source_params?.about ?? x.about ?? "" }) : x.title;
+  return pattern ? fill(pattern, { ...x.source_params, about: x.source_params?.about ?? x.about ?? "" }) : x.title;
 }
 
 export function Tasks({

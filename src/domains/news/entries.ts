@@ -72,7 +72,8 @@ import e69 from "../../../content/changelog/2026-11-13-equipe-nationale.json";
 import e70 from "../../../content/changelog/2026-11-13-menu-reglages.json";
 import e71 from "../../../content/changelog/2026-11-13-presences-coachs.json";
 import e72 from "../../../content/changelog/2026-12-05-visites-guidees.json";
-import e73 from "../../../content/changelog/2026-12-06-nouvelle-police.json";
+import e73 from "../../../content/changelog/2026-12-06-decrochage-joueur.json";
+import e74 from "../../../content/changelog/2026-12-06-nouvelle-police.json";
 
 export const rawEntries: { id: string; data: unknown }[] = [
   { id: "2026-10-21-accueil-president", data: e0 },
@@ -148,5 +149,6 @@ export const rawEntries: { id: string; data: unknown }[] = [
   { id: "2026-11-13-menu-reglages", data: e70 },
   { id: "2026-11-13-presences-coachs", data: e71 },
   { id: "2026-12-05-visites-guidees", data: e72 },
-  { id: "2026-12-06-nouvelle-police", data: e73 },
+  { id: "2026-12-06-decrochage-joueur", data: e73 },
+  { id: "2026-12-06-nouvelle-police", data: e74 },
 ];

@@ -34,6 +34,7 @@ import {
   rightsSummary,
   ModulesPanel,
   PresencePanel,
+  DropoutPanel,
   ProfilesPanel,
   Journal,
   type Governance,
@@ -722,6 +723,9 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
           )}
           {shown && category === "activities" && gov?.can.presence && (
             <PresencePanel locale={locale} gov={gov} busy={busy} post={post} />
+          )}
+          {shown && category === "activities" && gov?.can.presence && (
+            <DropoutPanel locale={locale} gov={gov} busy={busy} post={post} />
           )}
           {shown && category === "activities" && gov?.can.presence && <TeamPlacesSettings locale={locale} />}
           {shown && category === "activities" && <EventTypesSettings locale={locale} />}

@@ -12,7 +12,7 @@ Première étape du chantier « tutoriels, infobulles et parcours » demandé pa
 
 ## Technique
 
-- Migration `0151_page_tours.sql` : `user_page_tour`, `user_help_preference`, et les audiences `president` et `federation` pour `user_tutorial`.
+- Migration `0152_page_tours.sql` : `user_page_tour`, `user_help_preference`, et les audiences `president` et `federation` pour `user_tutorial`.
 - `/api/tutorial` accepte `pageSeen` et `toursOff` en plus de `seen` et `reset`.
 - Les visites visent des attributs `data-tour` (menu, `PageHeader`, `Tabs`, aide, carte « Bien démarrer ») au lieu de sélecteurs du menu.
 
