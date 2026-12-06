@@ -12,6 +12,7 @@ import {
 import { delegable, isAdmin, permissions, type Role } from "../access/policy";
 import { optionalModules, type OptionalModule } from "../access/rights";
 import { presenceRules, presenceRulesSchema } from "../dashboard/presence";
+import { dropoutRules, dropoutRulesSchema } from "../attendance/dropout";
 import { duesRules, duesRulesSchema } from "../dues/rules";
 
 /**
@@ -32,6 +33,7 @@ export const governanceCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("deleteProfile"), id: z.uuid() }),
   /** Presence thresholds of the dashboard (players and coaches "present"). */
   z.object({ action: z.literal("presence"), rules: presenceRulesSchema }),
+  z.object({ action: z.literal("dropout"), rules: dropoutRulesSchema }),
   /** Automatic dues reminders (wave 11). */
   z.object({ action: z.literal("duesRules"), rules: duesRulesSchema }),
 ]);
@@ -106,7 +108,7 @@ async function scope<T>(
 export async function governanceView(db: Pool, p: Principal) {
   return scope(db, p, false, async ({ c, org, role, perms, mfa }) => {
     const orgRow = (
-      await c.query("SELECT disabled_modules,presence_rules,dues_rules FROM organization WHERE id=$1", [
+      await c.query("SELECT disabled_modules,presence_rules,dues_rules,dropout_rules FROM organization WHERE id=$1", [
         org,
       ])
     ).rows[0];
@@ -117,6 +119,7 @@ export async function governanceView(db: Pool, p: Principal) {
       organizationId: org,
       disabled,
       presence: presenceRules(orgRow.presence_rules),
+      dropout: dropoutRules(orgRow.dropout_rules),
       dues: duesRules(orgRow.dues_rules),
       can: {
         modules: mfa && isAdmin(role as Role),
@@ -174,6 +177,14 @@ export async function governanceExecute(
           JSON.stringify(command.rules),
         ]);
         await audit(c, org, p.userId, "presence.rules", org, { before, after: command.rules });
+        return { ok: true as const };
+      }
+      if (command.action === "dropout") {
+        const before = dropoutRules(
+          (await c.query("SELECT dropout_rules FROM organization WHERE id=$1", [org])).rows[0].dropout_rules,
+        );
+        await c.query("UPDATE organization SET dropout_rules=$2 WHERE id=$1", [org, JSON.stringify(command.rules)]);
+        await audit(c, org, p.userId, "dropout.rules", org, { before, after: command.rules });
         return { ok: true as const };
       }
       if (command.action === "duesRules") {
