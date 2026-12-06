@@ -288,20 +288,18 @@ test("new club, federation and referee pages load and pass axe", async ({
       expect(overflow, path).toBeLessThanOrEqual(1);
     }
 
-    // Wave 13 foundations: the site serves its own fonts (serif titles, DM Sans text) and
-    // nothing overflows at 1440, 1024, 390 and 320 px.
+    // Design refresh (docs/DESIGN.md): the site serves its own font, Lexend, for titles and text,
+    // and nothing overflows at 1440, 1024, 390 and 320 px.
     await page.goto("/fr");
     await expect(page.locator("main h1").first()).toBeVisible();
     const fonts = await page.evaluate(() => ({
-      ui: getComputedStyle(document.documentElement).getPropertyValue("--font-dm-sans").trim(),
-      display: getComputedStyle(document.documentElement).getPropertyValue("--font-source-serif").trim(),
+      lexend: getComputedStyle(document.documentElement).getPropertyValue("--font-lexend").trim(),
       h1: getComputedStyle(document.querySelector("main h1")!).fontFamily,
       body: getComputedStyle(document.body).fontFamily,
       links: [...document.querySelectorAll('link[href*="fonts.googleapis"], link[href*="fonts.gstatic"]')].length,
     }));
-    expect(fonts.ui).not.toBe("");
-    expect(fonts.display).not.toBe("");
-    expect(fonts.h1).not.toBe(fonts.body);
+    expect(fonts.lexend).not.toBe("");
+    expect(fonts.h1).toBe(fonts.body);
     expect(fonts.links).toBe(0);
     for (const width of [1440, 1024, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });

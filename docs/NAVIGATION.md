@@ -1,6 +1,6 @@
 # Navigation : où ranger un écran
 
-Ce document fixe comment la plateforme se range, pour que quelqu'un qui n'a pas l'habitude du numérique s'y retrouve. Il complète `DESIGN.md` (l'apparence, refonte en cours). Décidé avec Alex le 05/12/2026 ; suivi des étapes dans le ticket GitHub « Ranger la navigation ».
+Ce document fixe comment la plateforme se range, pour que quelqu'un qui n'a pas l'habitude du numérique s'y retrouve. Il complète [DESIGN.md](DESIGN.md) (l'apparence). Décidé avec Alex le 05/12/2026 ; suivi des étapes dans le ticket GitHub « Ranger la navigation ».
 
 ## Les huit règles
 
