@@ -78,7 +78,6 @@ visible de la présidence (`src/domains/club/governance.ts`).
 | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `player_support_profile.support_needs`                                                                            | « Aspiration toutes les 2 h », « sonde » : besoin d'accompagnement = état de santé | **Chiffrer**                                                                                                     |
 | `player_support_profile.safety_notes`                                                                             | « Risque de crise d'épilepsie », « ne pas incliner »                               | **Chiffrer**                                                                                                     |
-| `player_support_profile.emergency_contact`                                                                        | La personne à prévenir, souvent avec « (maman, infirmière de nuit) »               | **Chiffrer** (demandé par Alex)                                                                                  |
 | `trip_care_done.note`                                                                                             | La note cochée en déplacement : « a refusé son traitement »                        | **Chiffrer**                                                                                                     |
 | `player_sport_profile.classification_note`, `classification_record.note`, `classification_session_player.comment` | La justification d'une classification renvoie à l'évaluation fonctionnelle         | **Chiffrer** les notes ; garder **PF1 / PF2** en clair                                                           |
 | `club_document.name` et `document_version.filename` d'un document sensible                                        | « certificat_epilepsie_Lucas.pdf » : le nom dit la pathologie                      | **Chiffrer le nom de fichier** des documents `sensitive` ; garder le nom de la règle (« Certificat d'aptitude ») |
@@ -86,6 +85,10 @@ visible de la présidence (`src/domains/club/governance.ts`).
 
 ### 3.3 Volontairement laissé en clair
 
+- **La personne à contacter** (`player_support_profile.emergency_contact`) : décision
+  d'Alex du 06/12/2026. Elle doit rester trouvable et lisible vite en cas d'urgence ; ce
+  n'est pas une donnée de santé en soi. L'écran rappelle de ne pas y écrire de
+  diagnostic.
 - **La classe PF1 / PF2** : c'est une donnée sportive officielle, publiée par la fédération
   et nécessaire pour composer une équipe et filtrer. Chiffrée, on ne pourrait plus
   chercher « mes joueurs PF1 ».
@@ -125,13 +128,13 @@ pfm2.<empreinte>.<iv>.<signature>.<données>
 
 ### 4.3 Où vit la clé
 
-| Environnement                   | Clé                                                       | Où                                                                                                                                                              |
-| ------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Développement                   | Une clé par poste, jamais partagée                        | `.env.local` (non commité), générée par `npm run key:new` qui écrit la ligne si elle manque                                                                     |
-| Tests et CI                     | Une clé fixe **de test**, publique, qui ne protège rien   | `vitest.config.ts` / variables de la CI ; les tests vérifient qu'elle est refusée si `NODE_ENV=production`                                                      |
-| Démonstration et aperçus Vercel | Une clé **de démonstration**, différente de la production | Environnement _Preview_ de Vercel. Les données de démo sont fictives ; une base de démo ne doit jamais pouvoir lire la production                               |
-| Production (Vercel + Neon)      | La vraie clé                                              | Variable `PFM_DATA_KEY` de l'environnement _Production_ de Vercel, **jamais** dans Neon, GitHub ni Brevo                                                        |
-| Copie de secours                | La même                                                   | Gestionnaire de mots de passe du président **et** une copie hors ligne (papier sous enveloppe ou clé USB au coffre du club), **séparée** de `BACKUP_PASSPHRASE` |
+| Environnement                   | Clé                                                       | Où                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Développement                   | Une clé par poste, jamais partagée                        | `.env.local` (non commité), générée par `npm run key:new` qui écrit la ligne si elle manque                                                                                   |
+| Tests et CI                     | Une clé fixe **de test**, publique, qui ne protège rien   | `vitest.config.ts` / variables de la CI ; les tests vérifient qu'elle est refusée si `NODE_ENV=production`                                                                    |
+| Démonstration et aperçus Vercel | Une clé **de démonstration**, différente de la production | Environnement _Preview_ de Vercel. Les données de démo sont fictives ; une base de démo ne doit jamais pouvoir lire la production                                             |
+| Production (Vercel + Neon)      | La vraie clé                                              | Variable `PFM_DATA_KEY` de l'environnement _Production_ de Vercel, **jamais** dans Neon, GitHub ni Brevo                                                                      |
+| Copie de secours                | La même                                                   | **Alex seul** (décision du 06/12/2026) : son gestionnaire de mots de passe **et** une copie hors ligne (papier sous enveloppe ou clé USB), **séparée** de `BACKUP_PASSPHRASE` |
 
 L'empreinte de la clé s'affiche dans la console (page _Technique › Santé_ du hub, voir
 `docs/HUB-PLATEFORME.md`) et se note dans le registre du club : le jour d'une
@@ -157,8 +160,9 @@ moitié illisible.
 4. À zéro : retirer `PFM_DATA_KEY_PREVIOUS`, redéployer. L'ancienne clé est détruite
    **après** la prochaine sauvegarde réussie et son test de restauration.
 
-Quand tourner : en cas de fuite soupçonnée de la clé, au départ d'une personne qui l'a
-eue en main, et sinon une fois par an. Le paragraphe « Fuite suspectée » de
+Quand tourner : **seulement sur incident** (décision d'Alex du 06/12/2026) : fuite
+soupçonnée de la clé, ou départ d'une personne qui l'a eue en main. Pas de rotation
+annuelle automatique. Le paragraphe « Fuite suspectée » de
 `PRODUCTION.md` est corrigé : on change `BETTER_AUTH_SECRET` **et** on fait tourner
 `PFM_DATA_KEY` par cette procédure, jamais en remplaçant brutalement l'une ou l'autre.
 
@@ -229,7 +233,7 @@ eue en main, et sinon une fois par an. Le paragraphe « Fuite suspectée » de
 2. **Rechiffrer l'existant** avec la nouvelle clé : tâche par lots, compteur dans la
    console, reprise après arrêt, tests d'intégration sur deux clubs.
 3. **Chiffrer ce qui reste en clair** (§ 3.2) : besoins d'accompagnement, sécurité,
-   personne à contacter, notes de soins en déplacement, notes de classification, noms de
+   notes de soins en déplacement, notes de classification, noms de
    fichiers des documents sensibles. Nouvelles colonnes, recopie, puis suppression des
    colonnes en clair dans une migration suivante.
 4. **Journal et accès** : nouveaux champs au journal, « qui a consulté mon dossier » pour
@@ -242,13 +246,10 @@ eue en main, et sinon une fois par an. Le paragraphe « Fuite suspectée » de
    de santé contient du clair, test qui refuse un `WHERE` ou un `ORDER BY` sur une colonne
    chiffrée, retrait de la dérivation depuis `BETTER_AUTH_SECRET`.
 
-## 6. Questions pour Alex
+## 6. Décisions d'Alex (06/12/2026)
 
-1. **Personne à contacter chiffrée** : elle reste lisible des coachs dans l'application ;
-   seule la recherche « par nom du contact » disparaît. D'accord ?
-2. **Noms des fichiers médicaux** : on chiffre le nom du fichier déposé mais on garde le
-   nom de la règle (« Certificat d'aptitude ») pour que les listes restent lisibles.
-   D'accord ?
-3. **Qui garde la copie hors ligne de la clé** : le président seul, ou le président et le
-   trésorier (deux enveloppes) ?
-4. **Rotation annuelle automatique** ou seulement sur incident ?
+1. **Personne à contacter** : **pas chiffrée**. Elle reste en clair et trouvable.
+2. **Noms des fichiers médicaux** : **chiffrés**. Le nom du type de document (« Certificat
+   d'aptitude ») reste visible pour que les listes restent lisibles.
+3. **Copie de secours de la clé** : **Alex seul** la garde.
+4. **Rotation** : **seulement en cas d'incident**, pas de rotation annuelle.
