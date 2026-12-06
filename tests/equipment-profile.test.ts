@@ -1,3 +1,4 @@
+import { profileClassificationsOf } from "../src/domains/sports/catalogue";
 import { describe, expect, it } from "vitest";
 import {
   commandSchema as equipmentCommand,
@@ -102,9 +103,13 @@ describe("player attendance figures", () => {
       sportNotes: "",
     };
     expect(profileCommand.safeParse(sport).success).toBe(true);
+    // Multi-sport, step 2: the command checks the shape of a class, the
+    // service checks it belongs to the club's sport (catalogue).
     expect(
-      profileCommand.safeParse({ ...sport, classification: "A" }).success,
+      profileCommand.safeParse({ ...sport, classification: "P F1" }).success,
     ).toBe(false);
+    expect(profileClassificationsOf("powerchair_football")).not.toContain("A");
+    expect(profileClassificationsOf("powerchair_football")).toContain("PF1");
     expect(
       profileCommand.safeParse({ ...sport, control: "joystick" }).success,
     ).toBe(false);

@@ -1,5 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { fedCan } from "../access/policy";
+import { isClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import { resolveScope, teamMembers } from "../scope/service";
 import { mfaSatisfied } from "../../lib/security-policy";
 import {
@@ -209,7 +211,7 @@ export async function clubLicensesExecute(
       return { ok: true as const };
     }
     const sport = await c.query(
-      "UPDATE player_sport_profile SET classification_status='requested',classification_note='' WHERE profile_id=$1 AND organization_id=$2 AND classification IN ('PF1','PF2','pending') RETURNING profile_id",
+      "UPDATE player_sport_profile SET classification_status='requested',classification_note='' WHERE profile_id=$1 AND organization_id=$2 AND classification<>'not_classified' RETURNING profile_id",
       [command.profileId, org],
     );
     if (!sport.rowCount) throw new AccessError("NO_CLASSIFICATION", 409);
@@ -446,6 +448,8 @@ export async function federationLicensesExecute(
         return { ok: true as const };
       }
       if (command.decision === "validated" && !command.classification)
+        throw new AccessError("INVALID_INPUT", 400);
+      if (command.classification && !isClassOf(await organizationSport(c, fed), command.classification))
         throw new AccessError("INVALID_INPUT", 400);
       const row = (
         await c.query(
