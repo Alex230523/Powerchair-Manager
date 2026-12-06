@@ -50,8 +50,21 @@ Règles de ces onglets :
 
 Ajouter un écran : choisir son groupe dans le tableau ci-dessus ; si le groupe a déjà cinq entrées, en faire l'onglet d'une entrée voisine plutôt qu'une sixième entrée. `tests/navigation-menu.test.ts` vérifie les limites et l'absence de doublon pour chaque profil.
 
+## Les briques pour ranger un écran
+
+Trois composants partagés appliquent les règles 5 à 8. Un écran qu'on range les utilise plutôt que d'écrire son propre geste. On les voit tous, en clair et en sombre, dans la galerie `/fr/design` (développement seulement).
+
+| Brique | Fichier | Règle | Comment l'utiliser |
+| --- | --- | --- | --- |
+| « Plus d'actions » | `PageHeader({ more })` dans `ui.tsx`, `MoreMenu` dans `more-menu.tsx` | 5 et 8 | Le bouton principal reste dans `actions` ; les autres gestes (exporter, imprimer, importer, archiver…) vont dans `more`, sous forme d'action (`run`) ou de page (`href`). Le bouton montre une icône **et** le mot « Plus d'actions », juste avant le bouton principal. |
+| Bloc dépliable | `Fold` dans `fold.tsx` | 6 | `title`, `icon`, `badge` (compteur ou montant lisible replié). `defaultOpen` pour un bloc qui signale un manque ou un retard (il s'ouvre aussi quand l'alerte arrive avec les données). `sensitive` pour la santé : replié, le contenu n'est pas dans la page. `actions` dans l'en-tête, hors du bouton qui replie. |
+| « Filtrer » | `Filters` dans `filters.tsx` | 7 | `active` = nombre de filtres choisis, affiché sur le bouton et lu par le lecteur d'écran ; `onClear` ajoute « Effacer les filtres ». Les champs restent montés quand le panneau est fermé : un choix n'est jamais perdu. La recherche libre reste visible au-dessus de la liste. |
+
+Les mots viennent de `bricks-copy.ts` (fr, nl, en). Les styles sont dans `src/app/pages.css`. Le premier écran passé au bloc dépliable est « Absences annoncées » (page Présences) ; les autres suivent, écran par écran, aux étapes 3 à 8.
+
 ## Historique
 
 | Date | Étape | Ce qui a changé |
 | --- | --- | --- |
 | 05/12/2026 | 1. Le menu | Groupes revus pour les cinq profils, doublons retirés (Tournois, Documents, Transferts), onglets de section, « Cotisations » en tête du groupe Argent, « Règlement et pays » dans Administration |
+| 06/12/2026 | 2. Les briques | « Plus d'actions » dans l'en-tête des pages (icône et mot), bloc dépliable unique `Fold`, bouton « Filtrer » avec le nombre de filtres actifs ; « Absences annoncées » passe au nouveau bloc |

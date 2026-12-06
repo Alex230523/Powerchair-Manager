@@ -1,7 +1,10 @@
 "use client";
 import { useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { bricksCopy } from "./bricks-copy";
 import { designCopy } from "./design-copy";
+import { Filters } from "./filters";
+import { Fold } from "./fold";
 import { Badge, Button, Card, DataTable, EmptyState, Field, IconTile, KpiCard, PageHeader, Segmented, Tabs, describedBy } from "./ui";
 import { ChartFrame, LineChart, StackedBarChart, type ChartSeries } from "./charts";
 import { PaletteSample } from "./club-appearance";
@@ -29,7 +32,9 @@ export function DesignGallery({ locale }: { locale: Locale }) {
 function Samples({ locale, theme }: { locale: Locale; theme: "light" | "dark" }) {
   const t = designCopy[locale];
   const [tab, setTab] = useState("0"),
-    [view, setView] = useState("0");
+    [view, setView] = useState("0"),
+    [team, setTeam] = useState(""),
+    [mine, setMine] = useState(false);
   const id = (k: string) => `${theme}-${k}`;
   return (
     <div className="design-samples">
@@ -40,13 +45,37 @@ function Samples({ locale, theme }: { locale: Locale; theme: "light" | "dark" })
           crumbsLabel={t.header.crumbsLabel}
           title={t.header.title}
           subtitle={t.header.subtitle}
-          actions={
-            <>
-              <Button variant="secondary">{t.header.secondary}</Button>
-              <Button>{t.header.primary}</Button>
-            </>
-          }
+          more={{ label: bricksCopy[locale].more, items: [t.header.secondary, ...t.tidy.more].map((label) => ({ label, run: () => undefined })) }}
+          actions={<Button>{t.header.primary}</Button>}
         />
+      </section>
+      <section aria-labelledby={id("h-tidy")}>
+        <h3 id={id("h-tidy")}>{t.tidy.section}</h3>
+        <Filters locale={locale} active={(team ? 1 : 0) + (mine ? 1 : 0)} onClear={() => { setTeam(""); setMine(false); }}>
+          <label className="compact-field">
+            {t.tidy.team}
+            <select value={team} onChange={(e) => setTeam(e.target.value)}>
+              {t.tidy.teams.map((label, i) => (
+                <option key={label} value={i ? label : ""}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+            {t.tidy.mine}
+          </label>
+        </Filters>
+        <Fold level={3} icon="calendar" title={t.tidy.fold} badge={3} actions={<Button variant="secondary" size="sm" icon="plus">{t.tidy.add}</Button>}>
+          <p>{t.tidy.foldBody}</p>
+        </Fold>
+        <Fold level={3} icon="alert" title={t.tidy.alert} badge={2} defaultOpen>
+          <p>{t.tidy.alertBody}</p>
+        </Fold>
+        <Fold level={3} icon="lock" title={t.tidy.health} sensitive>
+          <p>{t.tidy.healthBody}</p>
+        </Fold>
       </section>
       <section aria-labelledby={id("h-buttons")}>
         <h3 id={id("h-buttons")}>{t.sections.buttons}</h3>
