@@ -157,4 +157,13 @@ describe("design tokens", () => {
     expect(css).not.toMatch(/font-weight: (bold|bolder)/);
     expect(css).toMatch(/strong \{[^}]*font-weight: 600/s);
   });
+  it("keeps one tight type scale: 12, 13, 14, 16, 18, 20 and 26 px (design refresh, docs/DESIGN.md)", () => {
+    const scale = Object.fromEntries([...root.matchAll(/--text-([a-z0-9]+): ([0-9.]+)rem;/g)].map((m) => [m[1], Number(m[2]) * 16]));
+    expect(scale).toEqual({ xs: 12, sm: 13, base: 14, md: 16, lg: 18, xl: 20, "2xl": 26 });
+    // Fields write at the body size and weight, never at their label's.
+    expect(css).toMatch(/input,\nselect,\ntextarea \{\n  font: inherit;[^}]*font-size: var\(--text-base\);[^}]*font-weight: 400;/s);
+    expect(css).toMatch(/label \{[^}]*font-weight: 500;/s);
+    // Buttons have one size: no list or row shrinks them below 13 px.
+    expect(css).not.toMatch(/\.(row-actions|player-directory) \.button \{[^}]*--text-xs/s);
+  });
 });
