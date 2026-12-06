@@ -130,6 +130,10 @@ it("keeps six squares, replaces one whose module is off, and counts each player 
   }
   const metrics = Object.fromEntries((await dashboardView(db, presidentA)).metrics.map((m) => [m.key, m.value]));
   expect(metrics).toMatchObject({ seasonPlayers: 2, seasonTeams: 2, seasonCoaches: 1, trainingsDone: 1, matchesPlayed: 2 });
+  // Multi-sport, step 3: the players by class of the club's sport, PF1 then PF2 for powerchair; Zoé in two teams counts once.
+  await db.query("INSERT INTO player_sport_profile(profile_id,organization_id,classification,updated_by) VALUES($1,$2,'PF2',$3)", [zoe, clubA, presidentA.userId]);
+  const split = (await dashboardView(db, presidentA)).metrics.find((m) => m.key === "seasonPlayers")?.split;
+  expect(split).toEqual({ classes: [{ key: "PF1", n: 0 }, { key: "PF2", n: 1 }], other: 1 });
   // Not for the coach.
   expect((await dashboardView(db, coachA)).metrics.some((m) => m.key === "seasonPlayers")).toBe(false);
 });
