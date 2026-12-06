@@ -6,6 +6,19 @@ l'équipe PRET. Alex a validé tous les blocs le 06/12/2026 (« Oui parfait pour
 tout »). Ce document est la référence des étapes suivantes ; le suivi est dans le
 ticket [#185](https://github.com/Alex230523/Powerchair-Manager/issues/185).
 
+### Un hub pour plusieurs handisports
+
+La plateforme s'appellera probablement **ParaClub** et servira d'autres handisports
+que le powerchair football (note d'Alex du 06/12/2026). Le hub ne fige donc pas le
+powerchair :
+
+- il parle d'**organisations** (clubs, fédérations), de **sports** et de
+  **personnes**, jamais de « joueurs de powerchair » dans ses libellés ;
+- chaque organisation, chaque prospect et chaque indicateur porte le ou les **sports**
+  concernés, et l'accueil se filtre par sport ;
+- le nom affiché vient d'un réglage, pas du code, pour que le renommage ne touche
+  aucun écran du hub.
+
 ## 1. Le point de départ : la console existe déjà
 
 On ne part pas de zéro. La **console** (`/console`) livrée en novembre 2026 couvre
@@ -111,7 +124,7 @@ groupes se replient. Sur téléphone, le menu passe dans le bouton « Menu ».
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ PCM · Hub de la plateforme     [ Rechercher un club, une personne… ]  Assistant  Moi ▾ │
+│ Hub de la plateforme           [ Rechercher un club, une personne… ]  Assistant  Moi ▾ │
 ├───────────────────────┬──────────────────────────────────────────────────────┤
 │ ⌂ Accueil             │ Bonjour Alex. Voici ce qui demande ton attention.   │
 │                       │                                                      │
@@ -176,8 +189,8 @@ latéral, disponible depuis n'importe quelle page du hub.
 
 **Organisations › Contacts et prospects** (le carnet de la plateforme)
 - Trois onglets : *Clients* (organisations sur la plateforme), *Prospects* (clubs et
-  fédérations à convaincre), *Autres* (journalistes, centres, classificateurs…).
-- Une fiche par organisation et par personne : coordonnées, état de la relation
+  fédérations à convaincre, de tous les handisports), *Autres* (journalistes, centres, classificateurs…).
+- Une fiche par organisation et par personne : sports concernés, coordonnées, état de la relation
   (à contacter, contacté, en discussion, essai, client, perdu), échanges (appel,
   e-mail, rencontre, note), **prochaine action** avec sa date : en retard en rouge,
   cette semaine en orange ; elle remonte dans « À faire aujourd'hui ».
@@ -249,13 +262,16 @@ plateforme sait déjà, puis chaque nouvelle donnée y arrive seule.
 Il appartient au club, qui l'a rempli pour lui ; le copier dans le hub serait un
 usage que ses contacts n'ont pas accepté.
 
-Et les prospects publics : les fédérations nationales de powerchair football,
-listées par la FIPFA et l'EPFA. Ce sont des **organisations**, sans aucun nom de
+Et les prospects publics. Pour commencer, les fédérations nationales de powerchair
+football, listées par la FIPFA et l'EPFA, et les fédérations handisport belges
+multisports, qui touchent les autres sports visés. La liste des autres handisports
+s'allonge quand leur périmètre est décidé, sport par sport. Ce sont des **organisations**, sans aucun nom de
 personne ; les coordonnées se complètent à la main au premier contact.
 
 | Pays            | Fédération ou association                                   | Site                          | Source |
 | --------------- | ----------------------------------------------------------- | ----------------------------- | ------ |
 | Belgique        | Fédération Multisports Adaptés (FéMA), membre associé EPFA  | sportadapte.be                | EPFA   |
+| Belgique        | Ligue Handisport Francophone (multisport)                   | handisport.be                 | site LHF |
 | France          | Fédération Française Handisport                             | foot-fauteuil.fr              | EPFA   |
 | Angleterre      | The Wheelchair Football Association                         | thewfa.org.uk                 | EPFA   |
 | Écosse          | Scottish Powerchair Football Association                    | thespfa.org                   | EPFA   |
@@ -272,7 +288,8 @@ personne ; les coordonnées se complètent à la main au premier contact.
 | Aussi FIPFA     | Pologne, Portugal, Turquie (membres ; nom à compléter)      | —                             | FIPFA  |
 
 Sources : [membres de l'EPFA](https://europeanpfa.com/member-countries),
-[FIPFA sur Wikipédia](https://en.wikipedia.org/wiki/FIPFA), lues le 06/12/2026. Les
+[FIPFA sur Wikipédia](https://en.wikipedia.org/wiki/FIPFA),
+[liste des clubs labellisés LHF 2026](https://www.handisport.be/app/uploads/2026/02/Liste-clubs-labellises-LHF-2026.pdf), lues le 06/12/2026. Les
 clubs belges ne sont pas listés : aucune liste publique fiable n'a été trouvée ; ils
 arrivent par les invitations et les demandes d'adhésion, ou à la main.
 
