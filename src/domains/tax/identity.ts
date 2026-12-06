@@ -1,3 +1,4 @@
+import { keyedHash, type DataKey } from "../notifications/crypto";
 /**
  * B8: the identifiers of a tax receipt. The Belgian national number (11
  * digits, the last two a modulo 97 check of the first nine, preceded by a 2
@@ -34,3 +35,8 @@ export const normalizeCompanyNumber = (raw: string) => {
 };
 /** 0123.456.749 */
 export const formatCompanyNumber = (n: string) => `${n.slice(0, 4)}.${n.slice(4, 7)}.${n.slice(7, 10)}`;
+
+/** Empreinte d'un numéro national pour repérer un donateur en double (clé des données). */
+export function nationalHash(org: string, n: string, key?: DataKey) {
+  return keyedHash("tax-national", org + ":" + n, key);
+}

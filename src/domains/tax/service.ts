@@ -6,7 +6,7 @@ import { mfaSatisfied } from "../../lib/security-policy";
 import { seal, unseal } from "../notifications/crypto";
 import { publish } from "../notifications/queue";
 import { brusselsToday } from "../people/service";
-import { formatNationalNumber, maskedNationalNumber, normalizeCompanyNumber, normalizeNationalNumber, validCompanyNumber, validNationalNumber } from "./identity";
+import { formatNationalNumber, maskedNationalNumber, nationalHash, normalizeCompanyNumber, normalizeNationalNumber, validCompanyNumber, validNationalNumber } from "./identity";
 import { approvalAlert, belcotaxDeadline, controlReport, purgeAfter, yearTotals, type DonorRow, type GiftRow } from "./rules";
 import { buildBelcotax, checkBelcotax, type Fiche, type Issue } from "./belcotax";
 import { receiptPdf, type ReceiptPrint, type ReceiptSnapshot } from "./receipt-pdf";
@@ -61,11 +61,6 @@ function open(s: Scope, write: boolean) {
   if (!s.read || (write && !s.manage)) throw new AccessError("FORBIDDEN");
 }
 const aad = (donor: string) => "tax-donor:" + donor;
-function nationalHash(org: string, n: string) {
-  const secret = process.env.BETTER_AUTH_SECRET ?? "";
-  if (secret.length < 32) throw new Error("MAIL_KEY_MISSING");
-  return createHash("sha256").update(`pfm-tax-v1:${secret}:${org}:${n}`).digest("hex");
-}
 const token = () => randomBytes(32).toString("base64url");
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const base = () => process.env.BETTER_AUTH_URL ?? "";
