@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import type { consoleOrganizations } from "@/domains/console/service";
 import { consoleCopy } from "../console-copy";
@@ -7,6 +8,7 @@ import { errors } from "../access-copy";
 import { Badge, EmptyState } from "../ui";
 import { useData } from "../use-api";
 import { fill } from "./shared";
+import { createCopy } from "./create-copy";
 
 type Organizations = Awaited<ReturnType<typeof consoleOrganizations>>;
 
@@ -27,6 +29,12 @@ export function OrganizationsView({ locale, open, day }: { locale: Locale; open:
   return (
     <div className="stack">
       {error && <p role="alert">{error}</p>}
+      {/* Hub, step 2: the screen's one main button; the server refuses the read only roles anyway. */}
+      <p className="actions">
+        <Link className="button" href={`/${locale}/console/organizations/new`}>
+          {createCopy[locale].create}
+        </Link>
+      </p>
       <div className="toolbar-filters" role="search">
         <label>
           {o.search}

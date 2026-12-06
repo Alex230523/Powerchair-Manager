@@ -308,6 +308,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/console/operators` |  |  |  |  |  |  |  |  |  |   |
 | `/console/organizations` |  |  |  |  |  |  |  |  |  |   |
 | `/console/organizations/[id]` |  |  |  |  |  |  |  |  |  |   |
+| `/console/organizations/new` |  |  |  |  |  |  |  |  |  |   |
 | `/console/requests` |  |  |  |  |  |  |  |  |  |   |
 | `/console/supervision` |  |  |  |  |  |  |  |  |  |   |
 | `/console/support` |  |  |  |  |  |  |  |  |  |   |

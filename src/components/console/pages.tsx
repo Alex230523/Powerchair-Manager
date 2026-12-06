@@ -19,6 +19,8 @@ import { SupervisionView } from "./supervision";
 import { CountriesView } from "./countries";
 import { OperatorsView } from "./operators";
 import { AssistantView } from "./assistant";
+import { CreateOrganizationView } from "./create";
+import { createCopy } from "./create-copy";
 
 type Home = Awaited<ReturnType<typeof consoleHome>>;
 
@@ -70,6 +72,15 @@ export function HubOrganizationPage({ locale, id }: { locale: Locale; id: string
   return (
     <HubFrame locale={locale}>
       <OrganizationView locale={locale} id={id} back={() => router.push(`/${locale}/console/organizations`)} day={day} when={when} />
+    </HubFrame>
+  );
+}
+
+/** Hub, step 2: « Créer une organisation », under "Clubs et fédérations" in the menu. */
+export function HubCreatePage({ locale }: { locale: Locale }) {
+  return (
+    <HubFrame locale={locale} title={createCopy[locale].create}>
+      <CreateOrganizationView locale={locale} />
     </HubFrame>
   );
 }
