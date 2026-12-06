@@ -39,7 +39,7 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (x: Ctx) => 
   }
 }
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
-const tourAudience: Record<string, string> = { coach: "coach", player: "player", guardian: "parent", referee: "referee" };
+const tourAudience: Record<string, string> = { coach: "coach", player: "player", guardian: "parent", referee: "referee", federation_worker: "federation" };
 
 /** 3: a journey given to one person: its steps, their tasks and documents, then what is already done. */
 export async function startRun(c: PoolClient, org: string, templateId: string, userId: string, createdBy: string) {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FirstSteps } from "./first-steps";
+import { FirstSteps, PageTourButton } from "./first-steps";
 import { DemoSwitch } from "./demo-switch";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { dropShared, installChangeSignal, sharedFetch } from "@/lib/shared-fetch";
@@ -23,6 +23,9 @@ export { menuGroups, type Workspace };
 import { Badge } from "./ui";
 import { settingsEntries, visibleCategories } from "./settings-nav";
 import { settingsHubCopy } from "./settings-hub-copy";
+
+/** 05/12/2026: a menu entry is named after its address for the guided tours (« /federation/clubs » → nav-federation-clubs). */
+const tourName = (route: string) => "nav-" + (route.replace(/^\//, "").replace(/[^a-z0-9]+/g, "-") || "home");
 export { shellCopy };
 type Copy = (typeof shellCopy)[Locale];
 export function initials(name: string) {
@@ -465,7 +468,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
       fresh = news?.badges.includes(route);
     // 20: « Nouveau » is a description, not part of the entry's name.
     return (
-      <Link key={route} href={`/${locale}${route}`} aria-current={current(route)} aria-describedby={fresh ? "nav-new-description" : undefined}>
+      <Link key={route} href={`/${locale}${route}`} aria-current={current(route)} aria-describedby={fresh ? "nav-new-description" : undefined} data-tour={tourName(route)}>
         <span className="nav-icon">
           <Icon name={icon} />
         </span>
@@ -758,10 +761,11 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               {club && !member && <ScopeBar t={t} />}
               {/* G10: « Aide », the how-to sheet of this page for the reader's role (or all the sheets). */}
               {state?.selected && (
-                <Link className="icon-button help-link" href={helpHref} aria-label={t.help} title={t.help}>
+                <Link className="icon-button help-link" href={helpHref} aria-label={t.help} title={t.help} data-tour="help">
                   <Icon name="help" size={18} />
                 </Link>
               )}
+              {state?.selected && <PageTourButton locale={locale} path={path} role={role} />}
               {state?.selected && (
                 <div className="bell">
                   <button
@@ -827,7 +831,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           {children}
           <ToastHost locale={locale} />
         </div>
-        {signedIn && <FirstSteps locale={locale} role={role} />}
+        {signedIn && <FirstSteps locale={locale} role={role} path={path} />}
         {/* 8: « Vos informations sont-elles toujours exactes ? » once a season, at sign-in. */}
         {signedIn && club && <SeasonCheckPrompt locale={locale} contextId={selectedId} />}
         {bottom.length > 0 && (
@@ -835,7 +839,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             {bottom.map((i) => {
               const todo = badgeOf(i.route);
               return (
-                <Link key={i.route} href={`/${locale}${i.route}`} aria-current={current(i.route)}>
+                <Link key={i.route} href={`/${locale}${i.route}`} aria-current={current(i.route)} data-tour={tourName(i.route)}>
                   <span className="bottom-icon">
                     <Icon name={i.icon} size={22} />
                     {todo && todo.count > 0 && (

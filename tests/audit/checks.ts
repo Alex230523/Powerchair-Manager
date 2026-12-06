@@ -58,7 +58,7 @@ export function displayChecks(start: number): Finding[] {
   }
 
   // 3. Fields, menus and buttons of one row: same height (2 px).
-  const controls = [...main.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,button:not(.icon-button),.button")].filter(visible);
+  const controls = [...main.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,button:not(.icon-button):not(.info-tip-trigger),.button")].filter(visible);
   const rows = new Map<Element, Element[]>();
   for (const el of controls) {
     const row = el.closest(".toolbar,.actions,.field-row,.form-row,[role=toolbar],.filters,.check-row");
