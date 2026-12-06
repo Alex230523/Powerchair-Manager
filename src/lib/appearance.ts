@@ -12,7 +12,7 @@ import { getDb } from "./db";
 export type Appearance = { palette: "night" | "bordeaux" | "aubergine" | "brown"; tint: "neutral" | "light" | "strong" };
 export const defaultAppearance: Appearance = { palette: "night", tint: "light" };
 /** The primary colour of each palette (light theme), for the browser's theme-color. */
-export const paletteColor: Record<Appearance["palette"], string> = { night: "#213c60", bordeaux: "#592b41", aubergine: "#40345e", brown: "#4d3828" };
+export const paletteColor: Record<Appearance["palette"], string> = { night: "#16181b", bordeaux: "#592b41", aubergine: "#40345e", brown: "#4d3828" };
 
 const read = (row: { theme_palette?: string; theme_tint?: string } | undefined): Appearance =>
   row ? { palette: (row.theme_palette ?? "night") as Appearance["palette"], tint: (row.theme_tint ?? "light") as Appearance["tint"] } : defaultAppearance;

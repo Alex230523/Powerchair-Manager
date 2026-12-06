@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "roles": ["all"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Des écrans plus sobres",
+    "text": "Le bleu nuit laisse place au noir, au gris et au blanc. Les boutons principaux sont maintenant noirs. Bientôt, chaque club pourra choisir sa propre couleur."
+  },
+  "nl": {
+    "title": "Rustigere schermen",
+    "text": "Het nachtblauw maakt plaats voor zwart, grijs en wit. De hoofdknoppen zijn nu zwart. Binnenkort kiest elke club zijn eigen kleur."
+  },
+  "en": {
+    "title": "Calmer screens",
+    "text": "Night blue gives way to black, grey and white. Main buttons are now black. Soon, each club will be able to choose its own colour."
+  }
+}
