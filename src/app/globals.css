@@ -50,7 +50,8 @@
   --info-soft: #e4f0f9;
   /* #2f73a8 reads at 4.4:1 on the info background: the ink is one step darker. */
   --info-ink: #29679a;
-  --logo-accent: #f97316;
+  /* Couleur de la plateforme (logo Parasport Manager, docs/LOGO.md) : le point du symbole, rien d'autre. */
+  --logo-accent: #12a08c;
   --backdrop: rgb(22 24 27 / 55%);
   /* Shadows: the colour is a token (light-dark() only takes colours), the geometry is fixed. */
   --shadow-card-ink: rgb(22 24 27 / 4%);
@@ -167,7 +168,7 @@
     --info: light-dark(#4b91c8, #7fb4e0);
     --info-soft: light-dark(#e4f0f9, rgb(127 180 224 / 14%));
     --info-ink: light-dark(#29679a, #bbd7f0);
-    --logo-accent: light-dark(#f97316, #fb923c);
+    --logo-accent: #12a08c;
     --medal-gold: light-dark(#a87b06, #e3bb4a);
     --medal-silver: light-dark(#6f7c8a, #b7c2ce);
     --medal-bronze: light-dark(#9a5a2c, #d99a6a);

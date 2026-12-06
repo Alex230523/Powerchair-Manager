@@ -28,6 +28,7 @@ L'appli doit pouvoir servir **tous les clubs et fédérations de Powerchair Foot
 | Caractère                                   | Réponses à un match en petits carrés remplis (7 sur 9), forme de l'équipe en lettres V / N / D, gros chiffres en demi-gras.                                                       |
 | Thèmes                                      | Clair et sombre restent, comme aujourd'hui (`light-dark()`).                                                                                                                      |
 | Couleurs de statut, d'équipe, de graphiques | Inchangées : elles ne suivent jamais la couleur du club.                                                                                                                          |
+| Logo                                        | Symbole « L'élan » de Parasport Manager (anneau ouvert et point sarcelle `#12A08C`), choisi par Alex le 6 décembre 2026. Règles et fichiers : [LOGO.md](LOGO.md), ticket #193.    |
 
 Valeurs de la maquette, reprises dans les jetons de `globals.css` à l'étape 2 :
 
