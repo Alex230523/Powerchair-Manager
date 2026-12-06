@@ -178,6 +178,8 @@
 .expense-threshold > summary {
   cursor: pointer;
   font-weight: 600;
+}
+
 /* Hub, step 1 (06/12/2026): the console's side menu, one address per page. */
 .hub-layout {
   display: grid;
