@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "roles": ["all"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Un nouveau logo",
+    "text": "La plateforme a un nouveau symbole : un anneau ouvert d'où part un point, comme une balle ou un élan. Il apparaît dans l'onglet du navigateur, sur l'icône de l'application et dans le menu quand votre club n'a pas encore de logo."
+  },
+  "nl": {
+    "title": "Een nieuw logo",
+    "text": "Het platform heeft een nieuw symbool: een open ring waaruit een punt vertrekt, zoals een bal of een vertrek. Je ziet het in het tabblad van de browser, op het app-icoon en in het menu als je club nog geen logo heeft."
+  },
+  "en": {
+    "title": "A new logo",
+    "text": "The platform has a new symbol: an open ring with a dot flying out of it, like a ball or a burst of momentum. It appears in the browser tab, on the app icon and in the menu when your club has no logo yet."
+  }
+}

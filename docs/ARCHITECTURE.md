@@ -114,4 +114,4 @@ Le module `equipment/` (fauteuils) est un bon exemple récent et compact à suiv
 4. **Route** `src/app/api/<module>/route.ts` : copier `api/equipment/route.ts` et remplacer le service.
 5. **Interface** `src/components/<module>.tsx` + textes FR/NL/EN, page `src/app/[locale]/<module>/page.tsx`, lien dans le bon groupe de `menuGroups()` (`app-shell.tsx`).
 6. **Tests** : unitaires pour les fonctions pures, intégration pour les droits (deux clubs, rôle autorisé, rôle refusé), E2E pour le parcours principal.
-7. **Documentation** : une note dans `docs/evolutions/` et une ligne dans le README si une commande change.
+7. **Documentation** : une note dans `docs/evolutions/` et une ligne dans le README racine si une commande change (pas dans `docs/README.md`, qui ne liste plus les notes).
