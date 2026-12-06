@@ -1,0 +1,74 @@
+# Design de Powerchair Manager — la référence
+
+Ce document fixe le design décidé avec Alex le 5 décembre 2026 et le plan pour l'appliquer. **Toute session qui touche à l'interface le lit d'abord**, et le met à jour quand une étape avance ou qu'une décision change.
+
+Maquettes (privées, ouvertes par Alex) :
+
+- Planche des styles et version finale : <https://claude.ai/artifact/EUYAwpoL6kiRbvEwRRxeRZ> (artboards « Version finale · orange » et « Version finale · bleu »).
+- Plan détaillé, avec les points à trancher : <https://claude.ai/artifact/MKEpExtTmhUfjQdvooGiEZ>.
+
+Ce document reprend tout ce qu'elles contiennent d'utile : il suffit à lui seul pour continuer.
+
+## Pourquoi une refonte
+
+L'appli doit pouvoir servir **tous les clubs et fédérations de Powerchair Football**, pas seulement les Tigerstorms. Le design doit donc être neutre et prendre l'identité de chaque club par **une seule couleur**, choisie par le club. Il doit aussi rester très lisible : joueurs en fauteuil, parents, coachs, arbitres, fédération (WCAG 2.2 AA au minimum).
+
+## Décisions
+
+| Sujet                                       | Décision                                                                                                                                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mise en page                                | Celle du style « A » : menu à gauche, bloc du prochain match en grand, rangée de chiffres, « À venir » et résultats en bas.                                                       |
+| Police                                      | **Lexend** partout (titres, chiffres, texte). Graisses chargées : 400, 500, 600. **Jamais plus gras que 600** : l'ancien gras 700 était « un poil trop gras ».                    |
+| Base                                        | Neutre : encre presque noire, gris, blanc, fond gris très clair. Pas de bleu nuit, pas de teinte « Tigerstorms ».                                                                 |
+| Couleur du club                             | **Une seule**, choisie par le club dans ses réglages (pas une liste fermée). Les Tigerstorms prennent l'orange (`#E8631A`).                                                       |
+| Rôle de la couleur du club                  | L'identité seulement : bloc du prochain match, entrée active du menu, monogramme du club. Les **boutons principaux sont à l'encre**, pas dans la couleur du club.                 |
+| Lisibilité sur la couleur                   | Le texte posé sur la couleur du club passe **tout seul en noir ou en blanc**, selon le meilleur contraste (calculé sur les deux bouts du dégradé).                                |
+| Formes gardées                              | Dégradés (de la couleur du club vers une version plus sombre d'elle-même), cartes arrondies avec ombre douce, pastilles colorées de statut, icônes. Alex a demandé de les garder. |
+| Icônes                                      | Toujours avec un mot à côté dans le menu (accessibilité).                                                                                                                         |
+| Caractère                                   | Réponses à un match en petits carrés remplis (7 sur 9), forme de l'équipe en lettres V / N / D, gros chiffres en demi-gras.                                                       |
+| Thèmes                                      | Clair et sombre restent, comme aujourd'hui (`light-dark()`).                                                                                                                      |
+| Couleurs de statut, d'équipe, de graphiques | Inchangées : elles ne suivent jamais la couleur du club.                                                                                                                          |
+
+Valeurs de la maquette (à reprendre dans les jetons de `globals.css`, étape 2) :
+
+| Jeton                         | Clair     | Sombre    |
+| ----------------------------- | --------- | --------- |
+| Fond                          | `#F1F3F5` | `#0F1012` |
+| Surface (cartes)              | `#FFFFFF` | `#1A1B1F` |
+| Encre (texte)                 | `#16181B` | `#ECEDEF` |
+| Gris (texte secondaire)       | `#575E67` | `#A2A8B0` |
+| Filets                        | `#E2E5E9` | `#2D3035` |
+| Fond doux (pastilles neutres) | `#EDEFF2` | `#2A2C31` |
+
+Les contrastes sont à **remesurer** à l'étape 2 (4,5:1 pour le texte, 3:1 pour les bordures de champs), comme le tableau de la vague 13.
+
+## Le plan : cinq étapes, une pull request chacune, vers `main`
+
+Chaque étape laisse l'appli utilisable, passe `npm run check`, les tests d'intégration et les tests de bout en bout (axe compris), et part de `main` une fois la précédente fusionnée.
+
+| Étape                    | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | État                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1. Police Lexend         | `src/app/fonts.ts` (Lexend 400/500/600, Fontsource, OFL), `--font-ui` et `--font-display` sur Lexend, aucune graisse au-dessus de 600 dans `globals.css`, `strong` et `b` à 600.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | **En cours** (branche `claude/project-thread-tdk8kb`) |
+| 2. Base neutre           | Remplacer le bleu nuit des fonds, bordures et textes par les neutres ci-dessus, en clair et en sombre. Boutons principaux à l'encre. Remesurer les contrastes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | À faire                                               |
+| 3. Couleur du club libre | Migration : colonne `organization.theme_accent` (code couleur strict), remplie depuis la palette actuelle de chaque club (`night` `#213c60`, `bordeaux` `#592b41`, `aubergine` `#40345e`, `brown` `#4d3828`) pour que personne ne change sans le vouloir. Le serveur calcule l'encre posée dessus, la version sombre (dégradé) et la version pâle (fonds), et les pose dès le premier affichage. Réglages : sélecteur de couleur, couleurs prêtes à l'emploi, aperçu en direct. Pages publiques (inscription, cagnotte) : la couleur du club qui les publie. La fédération a aussi sa couleur ; le fond teinté (`theme_tint`) est gardé ; une couleur peu lisible est ajustée, jamais refusée. | À faire                                               |
+| 4. Tableau de bord       | `src/components/home.tsx`, `home-focus.tsx` selon la maquette : bloc du prochain match en dégradé avec les réponses en carrés, « À faire » avec icônes et pastilles, rangée de chiffres, « À venir », forme V / N / D. Chaque profil garde ses blocs.                                                                                                                                                                                                                                                                                                                                                                                                                                          | À faire                                               |
+| 5. Nettoyage             | Retirer les 4 palettes fixes (`[data-palette]`, `club-palette.tsx`), mettre à jour la page de démonstration du design (`design-gallery.tsx`), `theme-color`, les polices du rapport PowerPoint (`src/domains/report/pptx.ts`) et de l'e-mail récapitulatif (`src/domains/digest/build.ts`), les tests de design.                                                                                                                                                                                                                                                                                                                                                                               | À faire                                               |
+
+## Décisions complémentaires (Alex, 6 décembre 2026)
+
+- **Couleur peu lisible** : quand ni le noir ni le blanc n'atteignent 4,5:1 sur la couleur choisie, l'appli **ajuste légèrement la couleur** (plus sombre ou plus claire) jusqu'à 4,5:1, et le dit dans l'aperçu des réglages. Elle ne refuse pas la couleur.
+- **Fédération** : la fédération **choisit aussi sa couleur**, comme un club. Un club garde la sienne quand on le voit depuis la fédération.
+- **Fond teinté** (`theme_tint` : neutre, léger, fort) : **gardé**, appliqué à la couleur du club ou de la fédération.
+
+## Points encore ouverts
+
+- **Sécurité** : la politique de sécurité (`src/lib/csp.ts`) n'accepte que les styles du site et ceux qui portent son `nonce`. La couleur passera par un petit bloc de style signé du `nonce`, généré par le serveur à partir d'une valeur vérifiée (code couleur strict) à l'enregistrement et à la lecture. Jamais une valeur collée telle quelle dans la page.
+- **Néerlandais** : Lexend est plus large que DM Sans ; les mots longs peuvent passer sur deux lignes. À vérifier écran par écran.
+
+## Règles pour la suite
+
+- Aucune graisse au-dessus de 600 ; aucun `font-weight: bold`. Le test `tests/wave13-design.test.ts` le vérifie.
+- La couleur du club ne porte jamais de texte sans l'encre calculée pour elle, et ne remplace jamais une couleur de statut.
+- Couleurs uniquement par les variables de `globals.css` (règle de `CONTRIBUTING.md`).
+- Polices servies par le site, jamais par Google.
+- Une étape terminée : mettre à jour la colonne « État » ci-dessus, et ajouter l'entrée de `docs/evolutions/` et de `content/changelog/`.
