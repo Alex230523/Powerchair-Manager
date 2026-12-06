@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "roles": [
+    "coach",
+    "president"
+  ],
+  "link": "/tasks",
+  "image": null,
+  "fr": {
+    "title": "Un joueur décroche ? Ses coachs le savent",
+    "text": "Trois absences d'affilée ou moins de 50 % de présence : les coachs de l'équipe reçoivent une tâche pour prendre des nouvelles. Une absence excusée ne compte pas ; seuils dans Paramètres › Activités. La to-do reprend aussi les appels à clôturer, les inscriptions et documents à traiter, les mineurs sans représentant et les demandes de matériel."
+  },
+  "nl": {
+    "title": "Haakt een speler af? Zijn coaches weten het",
+    "text": "Drie afwezigheden na elkaar of minder dan 50 % aanwezig: de coaches van de ploeg krijgen een taak om nieuws te vragen. Verontschuldigd telt niet; drempels bij Instellingen › Activiteiten. De takenlijst neemt ook af te sluiten aanwezigheden, inschrijvingen, documenten, minderjarigen zonder vertegenwoordiger en materiaalaanvragen op."
+  },
+  "en": {
+    "title": "A player drifting away? Their coaches know",
+    "text": "Three absences in a row or under 50% attendance: the team's coaches get a task to check in with the player. Excused absences do not count; thresholds in Settings › Activities. The to-do also picks up registers to close, registrations and documents to handle, minors without a guardian and equipment requests."
+  }
+}
