@@ -31,7 +31,7 @@ describe("president menu (wave 14)", () => {
     // « Joueurs » holds the former players and the classification as tabs.
     expect(routes.people).toEqual(["/players", "/coaches", "/registrations", "/contacts"]);
     // A2: « Subsides & sponsors » has its own entry; « Cotisations » first.
-    expect(routes.money).toEqual(["/dues", "/funding", "/funding/grants-sponsors", "/fundraising"]);
+    expect(routes.money).toEqual(["/dues", "/funding", "/expenses", "/funding/grants-sponsors", "/fundraising"]);
     // 12: « Gestion du club » went to Réglages; Communication joined the club group (step 1).
     expect(routes.clubGroup).toEqual(["/communication", "/documents", "/club/public", "/club/association", "/equipment"]);
     expect(routes.federationGroup).toEqual(["/club/federation", "/transfers"]);
@@ -48,7 +48,8 @@ describe("president menu (wave 14)", () => {
     expect(routes).not.toContain("/offline-book");
     const few = menuGroups(base("club_president", ["people.read"]));
     // Wave 17 (O1): a president always plans the club's tasks.
-    expect(few.map((g) => g.id)).toEqual(["agenda", "sport", "people", "clubGroup", "federationGroup"]);
+    // Finances ASBL, étape 2 : « Mes notes de frais » garde le groupe Argent ouvert à tout le staff.
+    expect(few.map((g) => g.id)).toEqual(["agenda", "sport", "people", "money", "clubGroup", "federationGroup"]);
   });
   it("labels every group and item in the three languages", () => {
     for (const locale of ["fr", "nl", "en"] as const)
@@ -63,13 +64,16 @@ describe("other roles", () => {
   // 13/11/2026: a coach has the president's order, with the entries of his rights.
   it("a coach sees the modules of their rights (Réglages apart, 12)", () => {
     const groups = menuGroups(base("coach", ["calendar.read", "people.read", "attendance.manage"]));
-    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "clubGroup", "federationGroup"]);
+    expect(groups.map((g) => g.id)).toEqual(["agenda", "sport", "people", "money", "clubGroup", "federationGroup"]);
+    // Finances ASBL, étape 2 : sans droit sur l'argent, le groupe Argent ne porte que ses notes de frais.
+    expect(groups.find((g) => g.id === "money")!.items.map((i) => i.route)).toEqual(["/expenses"]);
     expect(groups.flatMap((g) => g.items.map((i) => i.route))).not.toContain("/access");
   });
   // 13/11/2026: a player's ten entries in three groups.
   it("a player has Mon espace, Au club and Compétitions (and Réglages, apart, 12)", () => {
     const groups = menuGroups(base("player", []));
     expect(groups.map((g) => g.id)).toEqual(["mine", "atClub", "competitions"]);
+    expect(groups.find((g) => g.id === "atClub")!.items.map((i) => i.route)).toContain("/expenses");
   });
 });
 
