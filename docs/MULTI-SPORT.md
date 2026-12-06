@@ -68,23 +68,38 @@ tableau.
 
 ### 4.1 Où vit le sport
 
-- Chaque **organisation** (club ou fédération) déclare **le ou les sports**
-  qu'elle pratique. Par défaut : un seul, le powerchair football, pour toutes
-  les organisations existantes. Rien ne change pour Tigerstorms.
-- Chaque **équipe** a **un** sport, choisi parmi ceux du club. Quand le club n'a
-  qu'un sport, la question n'apparaît jamais à l'écran.
-- Les **matchs, compétitions, tournois et journées de classification** prennent
-  le sport de leur équipe ou de leur fédération.
-- Un **club affilié** ne peut ouvrir que les sports de sa fédération (une
-  fédération multisport, comme une ligue handisport, en déclare plusieurs).
-- La **classification** d'un joueur est **par sport** : la même personne peut
-  être PF2 en powerchair football et BC3 en boccia.
+Décisions d'Alex du 06/12/2026 : la plateforme vise les **clubs de handisport**,
+à l'**international** ; **un club = un seul sport**, choisi **à la création** ;
+une même personne (président, coach) peut être dans **plusieurs clubs** et passe
+de l'un à l'autre avec **un seul compte**.
 
-Pourquoi pas « un sport par organisation » tout court ? Parce que les ligues
-handisport belges sont multisport, et que des clubs omnisports existent. Le
-coût de prévoir l'équipe dès le départ est faible ; le coût de le rajouter plus
-tard serait une migration de toutes les tables de match. L'écran, lui, reste
-simple : un club d'un seul sport ne voit aucune différence.
+- Chaque **club** a **un** sport (`organization.sport`). Toutes les organisations
+  existantes reçoivent le powerchair football. Rien ne change pour Tigerstorms.
+- Les **équipes, matchs, tournois et journées de classification** prennent le
+  sport de leur club ou de leur fédération : aucune question à l'écran.
+- Une **fédération** a, elle aussi, un sport. Une fédération multisport (une
+  ligue handisport) est possible plus tard, si un cas réel se présente : elle
+  aurait la liste des sports qu'elle encadre, et chacun de ses clubs en
+  choisirait un. Ce n'est pas dans les étapes ci-dessous.
+- Un **club affilié** a le sport de sa fédération.
+- La **classification** d'un joueur va avec le sport : la même personne peut
+  être PF2 dans un club de powerchair et BC3 dans un club de boccia. Chaque club
+  ayant sa propre fiche de la personne, c'est déjà le cas ; seul le registre
+  fédéral reçoit une colonne `sport`.
+
+### 4.1 bis Une personne, plusieurs clubs
+
+Le compte est déjà unique : une personne peut avoir un rôle dans plusieurs
+organisations (`organization_membership`, `role_assignment`), et le sélecteur de
+contexte de la barre du haut (`app-shell.tsx`) change de club sans se
+reconnecter. Ce qui change :
+
+- Le sélecteur montre **le pictogramme et le nom du sport** à côté de chaque
+  club, pour qu'un coach de deux clubs sache toujours où il est.
+- Une **invitation** dans un deuxième club, reçue à une adresse déjà connue,
+  ajoute le rôle au même compte (comportement actuel, vérifié à l'étape 6).
+- Les notifications et le résumé de la semaine disent de **quel club** il
+  s'agit dès que la personne en a plusieurs.
 
 ### 4.2 Le catalogue des sports
 
@@ -124,11 +139,11 @@ ces écrans peuvent changer (« match » reste « match » ; « but » devient
 
 ### 4.4 Les données
 
-- `organization.sports text[]` (défaut `{powerchair_football}`), `team.sport`.
+- `organization.sport text NOT NULL DEFAULT 'powerchair_football'`.
 - Les colonnes de classification gardent leur nom mais **perdent leur liste
   figée** : la valeur est vérifiée par le catalogue du sport, côté serveur, et
-  une colonne `sport` est ajoutée là où la valeur se lit
-  (`player_sport_profile`, `classification_session`, `person_registry`).
+  le sport se lit dans l'organisation ; une colonne `sport` est ajoutée au
+  registre fédéral (`person_registry`), qui survit aux changements de club.
 - `national_team.max_pf2` devient une **règle de composition** générale
   (`lineup_rule jsonb`), remplie à partir de l'ancienne valeur.
 - `match_live_event.kind` accepte les événements du sport du match.
@@ -141,14 +156,31 @@ ces écrans peuvent changer (« match » reste « match » ; « but » devient
 
 ### 5.1 Inscription et premiers pas
 
-| Profil                                               | Aujourd'hui                                    | Demain                                                                                                                                 |
-| ---------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Président d'un **club indépendant** (`/inscription`) | nom, pays, ville, président                    | + « Quel sport pratiquez-vous ? » avec image et une phrase par sport ; seuls les sports ouverts dans son pays sont proposés            |
-| Président d'un **club affilié**                      | invité par sa fédération                       | le sport vient de la fédération ; s'il y en a plusieurs, la fédération coche ceux du club                                              |
-| **Fédération**                                       | créée en ligne de commande                     | créée depuis le hub (étape 2 du hub) avec son ou ses sports                                                                            |
-| **Premiers pas** du club (`src/domains/setup/`)      | 9 étapes                                       | + une étape « Votre sport » en tête, cochée d'office quand il n'y en a qu'un, qui montre ce que le sport règle (classification, match) |
-| **Coach, joueur, famille, arbitre**                  | parcours d'accueil (`src/domains/onboarding/`) | inchangés ; les textes proposés (« charger les batteries ») viennent du sport                                                          |
-| **Visites guidées** (#180)                           | écrites pour le powerchair                     | une phrase par sport là où l'écran dépend du sport (classification, match, matériel)                                                   |
+| Profil                                               | Aujourd'hui                                    | Demain                                                                                                                                  |
+| ---------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Président d'un **club indépendant** (`/inscription`) | nom, pays, ville, président                    | + « Quel sport pratiquez-vous ? » en premier, avec image et une phrase par sport ; seuls les sports ouverts dans son pays sont proposés |
+| Président d'un **club affilié**                      | invité par sa fédération                       | le sport vient de la fédération, sans question                                                                                          |
+| **Fédération**                                       | créée en ligne de commande                     | créée depuis le hub (étape 2 du hub) avec son sport                                                                                     |
+| **Premiers pas** du club (`src/domains/setup/`)      | 9 étapes                                       | + une étape « Votre sport », déjà cochée, qui montre ce que le sport règle (classification, match, matériel)                            |
+| **Coach, joueur, famille, arbitre**                  | parcours d'accueil (`src/domains/onboarding/`) | inchangés ; les textes proposés (« charger les batteries ») viennent du sport                                                           |
+| **Visites guidées** (#180)                           | écrites pour le powerchair                     | une phrase par sport là où l'écran dépend du sport (classification, match, matériel)                                                    |
+
+### 5.1 bis Qui choisit le sport, et peut-on le changer ?
+
+Proposition, à valider :
+
+- **Qui choisit** : la personne qui crée l'organisation. Le président d'un club
+  indépendant à l'inscription ; la fédération quand elle crée un club affilié
+  (son sport, d'office) ; le gestionnaire de plateforme quand il crée une
+  fédération ou un club depuis le hub.
+- **Changer après coup** : le président le fait lui-même dans Réglages › Club
+  **tant qu'aucun match, aucune classification et aucun tournoi n'existe**, avec
+  une confirmation qui dit ce qui va changer. Ensuite, seul le **gestionnaire de
+  plateforme** peut le faire, depuis le hub, avec une raison écrite au journal :
+  les matchs et classifications déjà saisis gardent leur sport d'origine et
+  restent lisibles.
+- Un club qui veut **un second sport** crée **un second club** (même président,
+  même compte).
 
 ### 5.2 Navigation
 
@@ -157,13 +189,13 @@ Aucun nouveau menu. Les règles de `docs/NAVIGATION.md` restent. Deux effets :
 - Une entrée **disparaît** quand le sport ne s'en sert pas (l'atelier de
   vitesse pour un sport en fauteuil manuel, la classification pour un sport à
   éligibilité seule), comme un module coupé aujourd'hui.
-- Un club **multisport** voit un sélecteur de sport en haut des écrans Équipes,
-  Matchs et Classification seulement, jamais ailleurs.
+- Le sélecteur de club de la barre du haut montre le sport de chaque club (§4.1 bis).
 
 ### 5.3 Hub du gestionnaire de plateforme (`docs/HUB-PLATEFORME.md`, #185)
 
-- **Organisations** : colonne et filtre « Sport » ; la fiche montre les sports.
-- **Créer une fédération ou un club** (étape 2 du hub) : choix du ou des sports.
+- **Organisations** : colonne et filtre « Sport » ; la fiche montre le sport.
+- **Créer une fédération ou un club** (étape 2 du hub) : choix du sport.
+- **Changer le sport** d'un club qui a déjà joué (§5.1 bis), avec raison.
 - **Pays** : quels sports sont ouverts à l'inscription dans quel pays.
 - **Catalogue des sports** : page en lecture qui montre les réglages de chaque
   sport et le nombre de clubs qui le pratiquent. Un sport « en préparation » est
@@ -188,18 +220,19 @@ Aucun nouveau menu. Les règles de `docs/NAVIGATION.md` restent. Deux effets :
 
 ## 6. Les étapes (une PR chacune, vers `main`, la suivante après fusion)
 
-| #   | Étape                                                                                                                            | Ce qui se voit                                            | Risque pour Tigerstorms                                              |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------- |
-| 0   | **Proposition** : ce document et le ticket                                                                                       | rien                                                      | aucun                                                                |
-| 1   | **Catalogue des sports** et colonnes `sports` / `sport` (tout à `powerchair_football`)                                           | le sport s'affiche, en lecture, dans les réglages du club | aucun : rien ne change de comportement                               |
-| 2   | **Classification générale** : classes, points, éligibilité ; badges, journées, registre, sélections lisent le catalogue          | rien pour le powerchair                                   | faible, couvert par les tests existants                              |
-| 3   | **Match et tournoi** : périodes, événements, points, départage, feuille de match, suivi en direct, statistiques                  | rien pour le powerchair                                   | moyen : écrans les plus utilisés, tests de bout en bout obligatoires |
-| 4   | **Matériel et logistique** : matériel du sport, atelier seulement si le sport a une vitesse limite                               | rien pour le powerchair                                   | faible                                                               |
-| 5   | **Mots et nom** : vocabulaire par sport, textes neutres là où « powerchair » n'est pas nécessaire, tableau tactique              | quelques textes reformulés                                | faible                                                               |
-| 6   | **Parcours** : choix du sport à l'inscription, étape « Votre sport », textes d'accueil et visites par sport, menu selon le sport | nouvelle question à l'inscription                         | faible                                                               |
-| 7   | **Hub** : filtre, catalogue, sports par pays, indicateurs par sport                                                              | dans le hub seulement                                     | aucun                                                                |
-| 8   | **Premier nouveau sport ouvert**, avec club de démonstration et tests                                                            | le sport choisi par Alex                                  | aucun                                                                |
-| 9+  | Un sport par PR ensuite ; **club multisport** activé à l'écran quand un club en a besoin                                         | —                                                         | —                                                                    |
+| #   | Étape                                                                                                                                                                                  | Ce qui se voit                                            | Risque pour Tigerstorms                                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------- |
+| 0   | **Proposition** : ce document et le ticket                                                                                                                                             | rien                                                      | aucun                                                                |
+| 1   | **Catalogue des sports** et colonne `organization.sport` (tout à `powerchair_football`)                                                                                                | le sport s'affiche, en lecture, dans les réglages du club | aucun : rien ne change de comportement                               |
+| 2   | **Classification générale** : classes, points, éligibilité ; badges, journées, registre, sélections lisent le catalogue                                                                | rien pour le powerchair                                   | faible, couvert par les tests existants                              |
+| 3   | **Match et tournoi** : périodes, événements, points, départage, feuille de match, suivi en direct, statistiques                                                                        | rien pour le powerchair                                   | moyen : écrans les plus utilisés, tests de bout en bout obligatoires |
+| 4   | **Matériel et logistique** : matériel du sport, atelier seulement si le sport a une vitesse limite                                                                                     | rien pour le powerchair                                   | faible                                                               |
+| 5   | **Mots et nom** : vocabulaire par sport, textes neutres là où « powerchair » n'est pas nécessaire, tableau tactique                                                                    | quelques textes reformulés                                | faible                                                               |
+| 6   | **Parcours** : choix du sport à l'inscription, étape « Votre sport », changement de sport, sport dans le sélecteur de club, textes d'accueil et visites par sport, menu selon le sport | nouvelle question à l'inscription                         | faible                                                               |
+| 7   | **Hub** : filtre, catalogue, sports par pays, indicateurs par sport                                                                                                                    | dans le hub seulement                                     | aucun                                                                |
+| 8   | **Premier nouveau sport ouvert**, avec club de démonstration et tests                                                                                                                  | le sport choisi par Alex                                  | aucun                                                                |
+| 9   | **Nouveau nom** de la plateforme (§8), si Alex le choisit                                                                                                                              | nom, logo, mails                                          | faible, voir §8                                                      |
+| 10+ | Un sport par PR ensuite                                                                                                                                                                | —                                                         | —                                                                    |
 
 Les étapes 1 à 7 ne changent **rien** pour un club de powerchair football : ce
 sont des déménagements derrière le même écran. C'est voulu : la plateforme reste
@@ -216,15 +249,51 @@ utilisable à chaque fusion.
 - Le chiffrement des données de santé (#187) et le hub (#185) ne dépendent pas
   de ce chantier ; l'étape 7 se cale après l'étape 2 du hub.
 
-## 8. Questions ouvertes (posées à Alex le 06/12/2026)
+## 8. Un nom plus large
 
-1. Quels sports viser en premier après le powerchair football ?
-2. Un club peut-il pratiquer plusieurs sports, ou un sport par club suffit-il
-   pour l'instant (le modèle le permet dans les deux cas) ?
-3. Garder le nom « Powerchair Manager », ou un nom neutre pour la plateforme
-   avec « Powerchair » comme première édition ?
-4. Les sports en fauteuil manuel (basket, rugby, handball) entrent-ils dans le
-   périmètre, ou seulement les sports en fauteuil électrique au début ?
+Alex demande un nom qui ne dise pas seulement « powerchair ». Les noms ci-dessous
+n'ont pas d'homonyme évident parmi les logiciels de gestion de club trouvés en
+ligne le 06/12/2026 ; **une vraie vérification** (marque Benelux et européenne,
+nom de domaine, magasins d'applications) reste à faire avant de trancher.
+
+| Nom                           | Ce qu'il dit             | Pour                                                                                                                                                            | Contre                                                                               |
+| ----------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **ParaClub**                  | le club de parasport     | court, compris dans toutes les langues (« para » est le mot du mouvement paralympique) ; se décline : « ParaClub · Powerchair football », « ParaClub · Boccia » | en français familier, « para » évoque aussi le parachutisme                          |
+| **Parasport Manager**         | le logiciel du parasport | garde « Manager », proche du nom actuel ; très clair                                                                                                            | long, générique, difficile à protéger comme marque                                   |
+| **Handiclub**                 | le club handisport       | très parlant en français, y compris pour un public peu habitué au numérique                                                                                     | « handi » se comprend mal en néerlandais et en anglais : gênant pour l'international |
+| **Adaptiv**                   | le sport adapté          | moderne, international (« adaptive sports »)                                                                                                                    | ne dit pas « club » : il faut l'expliquer                                            |
+| Garder **Powerchair Manager** | —                        | rien à changer                                                                                                                                                  | freine l'arrivée des autres sports                                                   |
+
+**Recommandation : ParaClub**, avec le sport en second mot dans l'application.
+
+**Ce qu'un changement de nom implique** (étape 9, après les autres) :
+
+- **Textes** : « Powerchair Football Manager » apparaît 158 fois dans 137
+  fichiers (écrans, mails, PDF, mentions légales), en trois langues.
+- **Mails** : nom de l'expéditeur, pied de page, adresse d'envoi ; un nouveau
+  domaine demande de refaire SPF, DKIM et DMARC chez Brevo.
+- **Application installée** (PWA) : nom, icône, manifeste ; les téléphones la
+  renomment à la mise à jour suivante.
+- **Adresse web** : un nouveau domaine ; l'ancien redirige vers le nouveau.
+- **Dépôt GitHub** : peut être renommé ; GitHub redirige l'ancienne adresse.
+- **Documents officiels** : conditions d'utilisation, vie privée, contrat de
+  sous-traitance, factures.
+- **Contrat SYLAS** et clés d'API : le nom du service dans les réponses.
+- **Logo** (`docs/logo-pcm.svg`) et référence du design (#176).
+
+## 9. Questions ouvertes
+
+Réponses d'Alex du 06/12/2026 : clubs de handisport, visée internationale ; un
+club, un seul sport ; une personne peut passer d'un club à l'autre ; le sport se
+choisit à la création ; proposer un nom plus large.
+
+Restent :
+
+1. Quels sports ouvrir en premier après le powerchair football ? Recommandé :
+   le hockey en fauteuil électrique, qui réutilise tout le matériel, puis le
+   foot fauteuil électrique en France (même sport, autre fédération).
+2. Le nom : ParaClub, un autre de la liste, ou un nom de votre choix ?
+3. Qui peut changer le sport d'un club : la règle du §5.1 bis convient-elle ?
 
 ## Sources
 
