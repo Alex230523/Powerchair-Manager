@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { allEntries, badgeRoutes, concerns, entriesOfRoute, isFresh, newsEntry, newsRoleOf, popupEntry } from "../src/domains/news/schema";
-import { changelogFiles, indexSource } from "../scripts/changelog-index";
+import { changelogFiles, indexSource } from "../scripts/changelog-index.mjs";
 import { newsCopy } from "../src/components/news-copy";
 
 /** 20: « Nouveautés »: every file complete and indexed; the role's filter, the badge's 14 days, the window once. */
