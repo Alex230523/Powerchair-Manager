@@ -115,7 +115,7 @@ it("lets a reader see, the treasurer complete, then freezes the approved version
   await expect(accountsExecute(db, president, { action: "approve", yearStart: y("01-01"), on: `${Number(lastYear) + 1}-04-20` }, clubA)).rejects.toMatchObject({ code: "ACCOUNTS_LOCKED" });
   await accountsExecute(db, president, { action: "verify", yearStart: y("01-01"), name: "Claire Trésorière", on: `${Number(lastYear) + 1}-03-01` }, clubA);
   await accountsExecute(db, president, { action: "approve", yearStart: y("01-01"), on: `${Number(lastYear) + 1}-04-20` }, clubA);
-  // Frozen: the ledger refuses a new line in the approved year (migration 0151), and the accounts cannot be saved.
+  // Frozen: the ledger refuses a new line in the approved year (migration 0152), and the accounts cannot be saved.
   await expect(tx(clubA, president.userId, y("12-15"), "in", "dues", 1000)).rejects.toMatchObject({ message: "FINANCE_PERIOD_CLOSED" });
   v = await accountsView(db, president);
   expect([v.record?.status, v.figures.statement.income.dues, v.deadlines.filing]).toEqual(["approved", 50000, `${Number(lastYear) + 1}-05-20`]);
