@@ -87,6 +87,8 @@ test("player listing, personal then sporting profile, former players and dedicat
       page.getByRole("row").filter({ hasText: "Camille Test" }),
     ).toContainText("Gardien");
     await page.screenshot({ path: "test-results/player-list.png" });
+    // Navigation, step 3: one main button; the shortcuts sit in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await expect(
       page
         .locator("main")
@@ -97,6 +99,15 @@ test("player listing, personal then sporting profile, former players and dedicat
         .locator("main")
         .getByRole("link", { name: "Cotisations", exact: true }),
     ).toHaveAttribute("href", "/fr/dues");
+    await expect(page.locator("main").getByRole("button", { name: "Exporter", exact: true })).toBeVisible();
+    await expect(page.locator("main").getByRole("button", { name: "Importer (Excel)", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    // The team and position filters sit behind « Filtrer », with their count.
+    const filter = page.locator("main").getByRole("button", { name: /^Filtrer/ });
+    await expect(page.locator("#directory-team")).toBeHidden();
+    await filter.click();
+    await expect(filter).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#directory-team")).toBeVisible();
     await page
       .getByRole("button", { name: "Vers les anciens joueurs", exact: true })
       .click();
