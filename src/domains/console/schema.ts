@@ -3,7 +3,31 @@ import { z } from "zod";
 /** Console, step 1 (05/11/2026): pure parts, shared with the screens. */
 export const operatorRoles = ["owner", "support", "finance", "readonly"] as const;
 export type OperatorRole = (typeof operatorRoles)[number];
+const president = {
+  firstName: z.string().trim().min(1).max(60),
+  lastName: z.string().trim().min(1).max(60),
+  email: z.email().max(254),
+};
+/** Hub, step 2 (06/12/2026): a federation or a club created from the screen, its first president invited. */
+export const createOrganization = z
+  .object({
+    action: z.literal("createOrganization"),
+    kind: z.enum(["club", "federation"]),
+    name: z.string().trim().min(2).max(120),
+    countryCode: z.string().regex(/^[A-Z]{2}$/),
+    city: z.string().trim().max(80).default(""),
+    contactEmail: z.union([z.literal(""), z.email().max(254)]).default(""),
+    /** A club only: the federation receives an affiliation request, and decides. */
+    federationId: z.uuid().nullable().default(null),
+    president: z.object(president),
+  })
+  .refine((v) => v.kind === "club" || !v.federationId, { path: ["federationId"], message: "FEDERATION_FOR_CLUB_ONLY" });
 export const consoleCommand = z.discriminatedUnion("action", [
+  createOrganization,
+  /** Hub, step 2: the first president of an organisation that has none; the earlier platform link stops. */
+  z.object({ action: z.literal("invitePresident"), organizationId: z.uuid(), ...president }),
+  z.object({ action: z.literal("resendInvitation"), id: z.uuid() }),
+  z.object({ action: z.literal("cancelInvitation"), id: z.uuid() }),
   z.object({ action: z.literal("note"), organizationId: z.uuid(), text: z.string().trim().min(1).max(2000) }),
   z.object({ action: z.literal("addOperator"), email: z.email().max(200), role: z.enum(operatorRoles) }),
   z.object({ action: z.literal("revokeOperator"), userId: z.string().min(1).max(100) }),

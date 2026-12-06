@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { clubRequestSchema, clubRequestCommand, mails, openCountries } from "../src/domains/independent/service";
 import { billingCommand, discountCode, discountOf } from "../src/domains/billing/schema";
 import { nextDay, yearOn } from "../src/domains/billing/service";
-import { menuGroups, type Workspace } from "../src/components/menu";
+import { menuPages, menuGroups, type Workspace } from "../src/components/menu";
 import { joinClubCopy, joinCopy } from "../src/components/join-copy";
 import { independentCopy } from "../src/components/independent-copy";
 import { limits } from "../src/lib/rate-limit";
@@ -59,7 +59,7 @@ describe("club without a federation", () => {
       selected: { id: "m", organization_id: "o", organization_name: "Club", kind: "club", federation_id, logo_version: null },
       permissions: ["people.read", "teams.manage", "calendar.manage", "attendance.manage", "members.read", "mandates.manage"],
     });
-    const routes = (w: Workspace) => menuGroups(w).flatMap((g) => g.items.map((i) => i.route));
+    const routes = (w: Workspace) => menuPages(menuGroups(w)).map((i) => i.route);
     for (const r of ["/transfers", "/classification", "/club/federation"]) {
       expect(routes(ws(null))).not.toContain(r);
       expect(routes(ws("f"))).toContain(r);

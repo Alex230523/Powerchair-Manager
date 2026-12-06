@@ -106,8 +106,8 @@ test("saved profiles, English preferences, sidebar and a 250 EUR debt in four in
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await expect(rate).toHaveCount(0);
     // Changing a rate once dues exist asks the president to confirm (checked below).
-    // The president's menu groups money matters under "Finances" (wave 14, renamed in wave 17).
-    await openMenuGroup(page, "Finances");
+    // The president's menu groups money matters under "Money" (navigation, step 1).
+    await openMenuGroup(page, "Money");
     await page
       .locator("nav")
       .getByRole("link", { name: "Dues", exact: true })
@@ -200,8 +200,8 @@ test("saved profiles, English preferences, sidebar and a 250 EUR debt in four in
         exact: true,
       }),
     ).toHaveCount(0);
-    // A player only has "My space" in the menu: calendar, file, documents, dues.
-    await openMenuGroup(page, "My space");
+    // A player's menu starts with "My week": calendar, file, tasks.
+    await openMenuGroup(page, "My week");
     await expect(
       page.locator("nav").getByRole("link", { name: "Players", exact: true }),
     ).toHaveCount(0);

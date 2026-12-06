@@ -63,6 +63,18 @@ afterAll(async () => {
   await root.end();
 });
 
+// Multi-sport, step 1 (docs/MULTI-SPORT.md §4.1): every organization plays
+// powerchair football by default, and a club opened by its federation plays
+// the federation's sport. The column only checks the shape of the code.
+it("gives a club opened by its federation the federation's sport", async () => {
+  expect((await db.query("SELECT sport FROM organization WHERE id=$1", [fedA])).rows[0].sport).toBe("powerchair_football");
+  // A federation of its own, so the other tests keep their clubs as they expect them.
+  const fedC = (await db.query("INSERT INTO organization(name,kind,sport) VALUES('Fédération C','federation','wheelchair_basketball') RETURNING id")).rows[0].id as string;
+  const id = (await newClub(await actor(fedC, "federation_president"), fedC, "Paniers de Liège", "paniers@example.test")).id!;
+  expect((await db.query("SELECT sport FROM organization WHERE id=$1", [id])).rows[0].sport).toBe("wheelchair_basketball");
+  await expect(db.query("UPDATE organization SET sport='Basket Fauteuil' WHERE id=$1", [fedC])).rejects.toMatchObject({ code: "23514" });
+});
+
 let club: string;
 it("creates a club and invites its president, who arrives in the club", async () => {
   club = (await newClub(presidentA, fedA, "Lions de Namur", "claire@example.test", "BPCF-012")).id!;

@@ -53,9 +53,7 @@ export function Tournaments({ locale, initialYear }: { locale: Locale; initialYe
                 ))}
               </select>
             </label>
-            <Link className="button secondary" href={`/${locale}/tournaments/trophies`}>
-              <Icon name="trophy" size={16} /> {t.gallery}
-            </Link>
+            {/* Navigation, step 1: the trophy gallery is a tab of « Tournois » now. */}
             {data?.canCreate && (
               <Button icon="plus" onClick={() => setCreating(true)}>
                 {t.add}

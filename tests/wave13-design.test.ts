@@ -63,8 +63,8 @@ describe("design tokens", () => {
     expect(root).toMatch(new RegExp(`${token}:`));
   });
   it("writes each colour once for both themes, with light-dark()", () => {
-    expect(root).toMatch(/--primary: light-dark\(#213c60, #8fb3e0\)/);
-    expect(root).toMatch(/--background: light-dark\(#f9fbfe, #10151c\)/);
+    expect(root).toMatch(/--primary: light-dark\(#16181b, #ecedef\)/);
+    expect(root).toMatch(/--background: light-dark\(#f1f3f5, #0f1012\)/);
     // The two theme switches only flip color-scheme: no second copy of the palette.
     expect(css.match(/prefers-color-scheme: dark/g)?.length).toBe(1);
     expect(css.match(/:root\[data-theme="dark"\]/g)?.length).toBe(1);

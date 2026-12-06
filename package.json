@@ -37,7 +37,9 @@
     "attendance:worker": "tsx --env-file=.env.local scripts/attendance-worker.ts",
     "i18n:export": "tsx scripts/i18n-export.ts",
     "postinstall": "node scripts/changelog-index.mjs",
-    "docs:list": "node scripts/docs-list.mjs"
+    "docs:list": "node scripts/docs-list.mjs",
+    "key:new": "tsx scripts/data-key.ts new",
+    "key:check": "tsx --env-file=.env.local scripts/data-key.ts check"
   },
   "dependencies": {
     "better-auth": "1.7.10",

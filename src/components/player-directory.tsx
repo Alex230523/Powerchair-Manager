@@ -431,18 +431,12 @@ export function PlayerDirectory({
               query={`organizationId=${data.context.id}&status=all&directoryRole=${role}&former=${former}&q=${encodeURIComponent(q)}&team=${team}&playingPosition=${encodeURIComponent(position)}`}
             />
           )}
-          <Link
-            className="button secondary"
-            href={`/${locale}/${route}${former ? "" : "/former"}`}
-          >
-            {role === "player"
-              ? former
-                ? t.active
-                : t.former
-              : former
-                ? t.activeCoach
-                : t.formerCoach}
-          </Link>
+          {/* Navigation, step 1: current and former players are tabs of « Joueurs »; the coaches keep their button. */}
+          {role === "coach" && (
+            <Link className="button secondary" href={`/${locale}/${route}${former ? "" : "/former"}`}>
+              {former ? t.activeCoach : t.formerCoach}
+            </Link>
+          )}
           {manager && !former && data && (
             <PlayerImport
               key={importKey}

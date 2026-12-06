@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { redactForModel, redactText, withheldField } from "../src/lib/redact";
 import { subprocessors } from "../src/domains/legal/texts";
 
@@ -10,6 +10,8 @@ import { subprocessors } from "../src/domains/legal/texts";
  * personal data keeps its words; the people concerned are told where it goes.
  */
 const read = (f: string) => readFileSync(f, "utf8");
+// Hub, step 1 (06/12/2026): the console is split into one file per page.
+const consoleUi = () => readdirSync("src/components/console").sort().map((f) => read(`src/components/console/${f}`)).join("\n");
 
 describe("data leaking to an AI", () => {
   it("masks what reaches or identifies a person, in free text, and keeps what the tools need", () => {
@@ -43,7 +45,7 @@ describe("data leaking to an AI", () => {
     // Nothing of the conversation is kept by the server, nor in the browser's storage.
     const assistant = read("src/domains/assistant/service.ts");
     expect(assistant).not.toMatch(/INSERT INTO[^"`]*(message|conversation)/i);
-    expect(read("src/components/console.tsx")).not.toMatch(/(local|session)Storage/);
+    expect(consoleUi()).not.toMatch(/(local|session)Storage/);
   });
 
   it("tells the people concerned where it goes", () => {
@@ -53,7 +55,7 @@ describe("data leaking to an AI", () => {
     for (const s of subprocessors.filter((s) => /Anthropic|GitHub/.test(s.name.fr))) expect(typeof s.region === "string" ? s.region : s.region.fr).toMatch(/États-Unis/);
     const copy = read("src/components/console-copy.ts");
     expect(copy.match(/leaves: "[^"]*(Anthropic)[^"]*"/g)).toHaveLength(3);
-    expect(read("src/components/console.tsx")).toContain('<p className="muted small">{a.leaves}</p>');
+    expect(consoleUi()).toContain('<p className="muted small">{a.leaves}</p>');
     expect(read("src/components/public-copy.ts").match(/mcpHint: "[^"]*(fournisseur|leverancier|provider)[^"]*"/g)).toHaveLength(3);
   });
 });

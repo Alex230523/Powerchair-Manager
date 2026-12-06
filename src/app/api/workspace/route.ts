@@ -7,6 +7,7 @@ import {
   commandSchema,
   AccessError,
 } from "@/domains/access/service";
+import { isOperator } from "@/domains/console/service";
 import { ZodError } from "zod";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -33,9 +34,10 @@ export async function GET(request: Request) {
   try {
     // ?brief=1 (the menu): without the members, invitations and journal of the settings.
     const brief = new URL(request.url).searchParams.get("brief") === "1";
-    return Response.json(await workspace(getDb(), await principal(request), { brief }), {
-      headers,
-    });
+    const p = await principal(request);
+    // Hub, step 1 (06/12/2026): « Mes espaces » lists the hub for an operator only.
+    const [view, operator] = await Promise.all([workspace(getDb(), p, { brief }), isOperator(getDb(), p)]);
+    return Response.json({ ...view, operator }, { headers });
   } catch (e) {
     return failure(e);
   }

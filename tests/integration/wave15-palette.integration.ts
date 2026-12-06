@@ -44,7 +44,7 @@ afterAll(async () => {
   await root.end();
 });
 
-it("starts on night blue with a light tint", async () => {
+it("starts on the default (neutral) palette with a light tint", async () => {
   expect(await look(clubA)).toEqual({ theme_palette: "night", theme_tint: "light" });
 });
 

@@ -12,9 +12,11 @@ function shape(o: unknown): unknown {
 /** Wave 17 (N1): finances restructured. */
 describe("wave 17, N1: finances", () => {
   it("names the menu « Finances » in the three languages", () => {
-    expect([shellCopy.fr.groupMoney, shellCopy.nl.groupMoney, shellCopy.en.groupMoney]).toEqual(["Finances", "Financiën", "Finances"]);
+    // Navigation, step 1 (05/12/2026): the group is « Argent », its « Finances » entry keeps the name.
+    expect([shellCopy.fr.groupMoney, shellCopy.nl.groupMoney, shellCopy.en.groupMoney]).toEqual(["Argent", "Geld", "Money"]);
+    expect([shellCopy.fr.finances, shellCopy.nl.finances, shellCopy.en.finances]).toEqual(["Finances", "Financiën", "Finances"]);
     expect([shellCopy.fr.groupFinance, shellCopy.nl.groupFinance, shellCopy.en.groupFinance]).toEqual(["Finances", "Financiën", "Finances"]);
-    expect(JSON.stringify(shellCopy)).not.toContain("Argent");
+    expect(JSON.stringify(shellCopy)).not.toContain("Rentrées");
   });
   it("orders the tabs as the review asks", () => {
     // « tax » (B8) last, shown only to a club approved for tax receipts.

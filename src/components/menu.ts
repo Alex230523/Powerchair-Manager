@@ -36,8 +36,20 @@ export type Workspace = {
   avatarVersion?: string | null;
   seasons?: SeasonOption[];
   teams?: TeamOption[];
+  /** Hub, step 1 (06/12/2026): the person may open the platform's hub (« Mes espaces »). */
+  operator?: boolean;
 };
-export type NavItem = { route: string; label: keyof Copy; icon: IconName };
+export type NavItem = {
+  route: string;
+  label: keyof Copy;
+  icon: IconName;
+  /**
+   * Navigation, step 1 (05/12/2026): pages reached from this entry, shown as
+   * tabs at the top of each of them (see docs/NAVIGATION.md). The first tab is
+   * the entry itself. Each tab already passed the rights check.
+   */
+  tabs?: NavItem[];
+};
 export type NavGroup = {
   id: string;
   label: keyof Copy;
@@ -47,12 +59,24 @@ export type NavGroup = {
   folded?: boolean;
 };
 /**
+ * One menu entry for several related pages: the pages the person may open
+ * become tabs. A single page left is a plain entry, under its own name; none
+ * left, no entry.
+ */
+function entry(label: keyof Copy, icon: IconName, pages: NavItem[]): NavItem[] {
+  if (pages.length === 0) return [];
+  if (pages.length === 1) return [pages[0]];
+  return [{ route: pages[0].route, label, icon, tabs: pages }];
+}
+/**
  * Menu structure. Since wave 10 the menu follows the role: club presidents see
  * every module; coaches see the modules their rights cover; players and
- * guardians see their own space only. Wave 14 regroups the president's menu
- * (Équipes, Activités, Communication, Argent, Club, Plus); the other roles
- * keep the wave 10 groups. Each page still enforces its own permissions
- * server-side. "Mon espace" lives in the account menu at the foot of the bar.
+ * guardians see their own space only. Each page still enforces its own
+ * permissions server-side.
+ *
+ * Navigation, step 1 (05/12/2026, docs/NAVIGATION.md): six groups at most,
+ * five entries at most per group, each page in one place only; related pages
+ * are one entry with tabs (« Compétitions » = Matchs · Tournois · Trophées).
  */
 export function menuGroups(state: Workspace | null): NavGroup[] {
   const perms = new Set(state?.permissions ?? []);
@@ -68,25 +92,20 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
     label: manager ? "registrations" : "mine",
     icon: "userPlus",
   };
-  const item = (route: string, label: keyof Copy, icon: IconName, allowed = true): NavItem[] =>
-    allowed ? [{ route, label, icon }] : [];
+  const item = (route: string, label: keyof Copy, icon: IconName, allowed = true): NavItem[] => (allowed ? [{ route, label, icon }] : []);
   const off = new Set(state?.selected?.disabled_modules ?? []);
   // 12/11/2026: a club without a federation has no transfers, classification, discipline nor circulars to show.
   const affiliated = kind !== "club" || state?.selected?.federation_id !== null;
   const president = kind === "club" && role === "club_president";
-  /*
-   * 13/11/2026: one order for every club profile, the president's and the staff's
-   * alike (each entry still follows its rights): what one does every day first.
-   *   Agenda · Sport · Personnes · Communication · Finances · Club · Fédération
-   * The members (players, parents): Mon espace · Au club · Compétitions.
-   */
   const staff = president || role === "coach";
+  // The tournaments and their trophy gallery (the gallery was a button on the tournaments page).
+  const tournaments = (allowed = true) => [...item("/tournaments", "tournaments", "trophy", allowed), ...item("/tournaments/trophies", "trophies", "trophy", allowed)];
   const club: NavGroup[] =
     kind === "club" && member
       ? [
           {
             id: "mine",
-            label: "mySpace",
+            label: "groupMyWeek",
             icon: "user",
             items: [
               // 27: the parents' space, every child of every club.
@@ -101,25 +120,18 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
             id: "atClub",
             label: "groupAtClub",
             icon: "club",
-            items: [
-              ...item("/documents", "documents", "document"),
-              ...item("/dues", "dues", "dues"),
-              // Finances ASBL, étape 2 : la note de frais d'un parent qui a avancé une dépense.
-              ...item("/expenses", "myExpenses", "funding"),
-              registrations,
-              ...item("/fundraising", "fundraising", "piggyBank", !!state?.fundraisingOpen),
-            ],
+            items: [...item("/dues", "dues", "dues"), ...item("/documents", "documents", "document"), ...item("/expenses", "myExpenses", "funding"), registrations, ...item("/fundraising", "fundraising", "piggyBank", !!state?.fundraisingOpen)],
           },
           {
             id: "competitions",
             label: "groupCompetitions",
             icon: "trophy",
             items: [
-              ...item("/tournaments", "tournaments", "trophy"),
-              // Wave 17 (J3): « Visible par les autres clubs », the player's or the parent's choice.
-              ...item("/transfers", "transfers", "handshake", affiliated),
+              ...entry("tournaments", "trophy", tournaments()),
               // 12/11/2026: the federation's page (its circulars, tournaments, transfers, clubs).
               ...item("/club/federation", "clubFederation", "landmark", affiliated),
+              // Wave 17 (J3): « Visible par les autres clubs », the player's or the parent's choice.
+              ...item("/transfers", "transfers", "handshake", affiliated),
             ],
           },
         ]
@@ -147,8 +159,7 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                 ...item("/teams", "teams", "team", has("people.read", "teams.manage") || role === "coach"),
                 // 13/11/2026: a coach takes the roll of the teams he coaches, whatever his rights.
                 ...item("/attendance", "attendance", "attendance", has("attendance.manage", "calendar.manage") || role === "coach"),
-                ...item("/matches", "matches", "trophy", has("calendar.read", "calendar.manage")),
-                ...item("/tournaments", "tournaments", "trophy"),
+                ...entry("groupCompetitions", "trophy", [...item("/matches", "matches", "trophy", has("calendar.read", "calendar.manage")), ...tournaments()]),
                 // Wave 16 (E2): the coaches' exercise sheets.
                 ...item("/exercises", "exercises", "clipboardList", staff || has("calendar.manage", "calendar.read")),
                 ...item("/statistics", "statistics", "chart", has("attendance.manage", "calendar.manage", "people.read", "teams.manage") || role === "coach"),
@@ -159,22 +170,14 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
               label: "groupPeople",
               icon: "players",
               items: [
-                ...item("/players", "players", "players", has("people.read")),
+                ...entry("players", "players", [
+                  ...item("/players", "players", "players", has("people.read")),
+                  ...item("/players/former", "formerPlayers", "players", has("people.read")),
+                  ...item("/classification", "classification", "badgeCheck", affiliated && has("people.read")),
+                ]),
                 ...item("/coaches", "coaches", "whistle", has("members.read", "mandates.manage")),
                 ...(manager ? [registrations] : []),
                 ...item("/contacts", "contacts", "message", role === "coach" || has("mandates.manage", "people.manage", "notifications.manage")),
-              ],
-            },
-            {
-              id: "communication",
-              label: "groupCommunication",
-              icon: "megaphone",
-              items: [
-                // Club mails: newsletters (notifications.manage), event mails (planners).
-                ...item("/communication", "communication", "megaphone", has("notifications.manage", "calendar.manage") || role === "coach"),
-                ...item("/documents", "documents", "document"),
-                // B6: the public page, widgets, API keys and webhooks.
-                ...item("/club/public", "publicPage", "globe", president || has("mandates.manage")),
               ],
             },
             {
@@ -182,14 +185,14 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
               label: "groupMoney",
               icon: "funding",
               items: [
-                // Wave 17 (N1): one « Finances » page with tabs, and « Cotisations » kept apart (often opened).
-                ...item("/funding", "finances", "funding", has("dues.read", "dues.manage")),
+                // « Cotisations » first: the money page opened most often.
                 ...item("/dues", "dues", "dues", has("dues.read", "dues.manage")),
+                // Wave 17 (N1): one « Finances » page with tabs.
+                ...item("/funding", "finances", "funding", has("dues.read", "dues.manage")),
                 // Finances ASBL, étape 2 : tout le staff dépose ses notes de frais, droit sur l'argent ou non.
                 ...item("/expenses", "myExpenses", "funding"),
                 // A2: grants and sponsors in one page, two views.
                 ...item("/funding/grants-sponsors", "grantsSponsors", "handshake", has("dues.read", "dues.manage")),
-                // 9: the fundraising in the menu (no more row of « Rentrées »).
                 ...item("/fundraising", "fundraising", "piggyBank", has("dues.read", "dues.manage")),
               ],
             },
@@ -198,7 +201,15 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
               label: "groupClub",
               icon: "club",
               items: [
-                // 17: the register of members and the assemblies, for the presidency (the secretary reaches it from the invitation).
+                // Club mails (newsletters, event mails) and their templates (formerly a button on the page).
+                ...entry("communication", "megaphone", [
+                  ...item("/communication", "communication", "megaphone", has("notifications.manage", "calendar.manage") || role === "coach"),
+                  ...item("/communication/templates", "mailTemplates", "document", has("notifications.manage", "calendar.manage") || role === "coach"),
+                ]),
+                ...item("/documents", "documents", "document"),
+                // B6: the public page, widgets, API keys and webhooks.
+                ...item("/club/public", "publicPage", "globe", president || has("mandates.manage")),
+                // 17: the register of members and the assemblies, for the presidency.
                 ...item("/club/association", "association", "landmark", president || has("mandates.manage")),
                 ...item("/equipment", "equipment", "wheelchair", has("equipment.manage")),
               ],
@@ -210,7 +221,6 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
               items: [
                 // 12/11/2026: the federation's page (circulars, tournaments, transfers, discipline, clubs).
                 ...item("/club/federation", "clubFederation", "landmark", affiliated),
-                ...item("/classification", "classification", "badgeCheck", affiliated && has("people.read")),
                 // Wave 17 (J3): the transfer market between the federation's clubs.
                 ...item("/transfers", "transfers", "handshake", affiliated && has("people.read")),
               ],
@@ -220,24 +230,31 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
           ? [
               {
                 id: "federation",
-                label: "groupFederation",
+                label: "groupMyMatches",
                 icon: "whistle",
                 items: [
                   { route: "/referee", label: "refereeSpace", icon: "whistle" },
-                  { route: "/tournaments", label: "tournaments", icon: "trophy" },
+                  { route: "/calendar", label: "calendar", icon: "calendar" },
+                  { route: "/tasks", label: "tasks", icon: "clipboardList" },
+                ],
+              },
+              {
+                id: "info",
+                label: "groupInfo",
+                icon: "megaphone",
+                items: [
                   // 33: the circulars (written by communication, read by the referees).
                   ...item("/circulars", "circulars", "megaphone", affiliated),
-                  { route: "/calendar", label: "calendar", icon: "calendar" },
+                  ...entry("tournaments", "trophy", tournaments()),
                   { route: "/venues", label: "venues", icon: "pin" },
                   { route: "/documents", label: "documents", icon: "document" },
-                  { route: "/tasks", label: "tasks", icon: "clipboardList" },
                 ],
               },
             ]
           : kind === "federation"
             ? [
                 /*
-                 * 13/11/2026: the federation's 21 entries in five groups, the day first:
+                 * 13/11/2026: the federation's entries in five groups, the day first:
                  * Agenda · Clubs et licences · Compétitions · Formation · Administration. 32: each entry by competence.
                  */
                 {
@@ -250,7 +267,11 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                     { route: "/tasks", label: "tasks", icon: "clipboardList" },
                     // 33: the circulars (written by communication, read by the clubs and the referees).
                     ...item("/circulars", "circulars", "megaphone", affiliated),
-                    { route: "/documents", label: "documents", icon: "document" },
+                    {
+                      route: "/documents",
+                      label: "documents",
+                      icon: "document",
+                    },
                     { route: "/venues", label: "venues", icon: "pin" },
                   ],
                 },
@@ -261,13 +282,13 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                   items: [
                     ...item("/federation/clubs", "federationClubs", "club", fed("federation.licences")),
                     ...item("/federation/teams", "federationTeams", "players", fed("federation.licences")),
-                    ...item("/federation/licenses", "federationLicenses", "badgeCheck", fed("federation.licences", "federation.classification")),
-                    // International, step 3 (06/11/2026): the registry of classifications.
-                    ...item("/federation/registry", "registry", "medal", fed("federation.licences", "federation.classification", "federation.competitions", "federation.discipline")),
+                    // The licences and, as a tab, the registry of classifications (International, step 3).
+                    ...entry("federationLicenses", "badgeCheck", [
+                      ...item("/federation/licenses", "federationLicenses", "badgeCheck", fed("federation.licences", "federation.classification")),
+                      ...item("/federation/registry", "registry", "medal", fed("federation.licences", "federation.classification", "federation.competitions", "federation.discipline")),
+                    ]),
                     ...item("/federation/affiliations", "affiliations", "landmark", fed("federation.licences", "federation.finance")),
                     ...item("/transfers", "transfers", "handshake", fed("federation.licences")),
-                    // International (05/11/2026): the federation's rulebook (amounts) and country.
-                    ...item("/federation/policy", "policy", "globe", fed("federation.licences")),
                   ],
                 },
                 {
@@ -275,14 +296,15 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                   label: "groupCompetitions",
                   icon: "trophy",
                   items: [
-                    ...item("/tournaments", "tournaments", "trophy", fed("federation.competitions")),
+                    ...entry("tournaments", "trophy", tournaments(fed("federation.competitions"))),
                     // 6: the federation's national teams.
                     ...item("/federation/national", "national", "medal", fed("federation.competitions")),
                     ...item("/federation/referees", "designations", "whistle", fed("federation.referees")),
-                    // 34: sanctions, appeals and fines.
-                    ...item("/federation/discipline", "discipline", "shield", fed("federation.discipline")),
-                    // Lot 6 (05/11/2026): the commission's decisions, signed by its members.
-                    ...item("/federation/commission", "commission", "document", fed("federation.licences", "federation.discipline")),
+                    // 34: sanctions, appeals and fines; Lot 6: the commission's decisions, as a tab.
+                    ...entry("discipline", "shield", [
+                      ...item("/federation/discipline", "discipline", "shield", fed("federation.discipline")),
+                      ...item("/federation/commission", "commission", "document", fed("federation.licences", "federation.discipline")),
+                    ]),
                   ],
                 },
                 {
@@ -297,7 +319,7 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                     ...item("/equipment", "equipment", "wheelchair", fed("federation.competitions")),
                   ],
                 },
-                // 35: the federation as an ASBL: its own books and its assembly, by the finance competence; 32: its team.
+                // 35: the federation as an ASBL: its team, its books, its assembly and its rulebook.
                 {
                   id: "finance",
                   label: "groupAdministration",
@@ -308,18 +330,29 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
                     ...item("/funding", "finances", "funding", fed("federation.finance")),
                     ...item("/funding/grants-sponsors", "grantsSponsors", "handshake", fed("federation.finance")),
                     ...item("/club/association", "association", "landmark", fed("federation.finance")),
+                    // International (05/11/2026): the federation's rulebook (amounts) and country.
+                    ...item("/federation/policy", "policy", "globe", fed("federation.licences")),
                   ],
                 },
               ]
             : [];
   // Modules the club switched off leave the menu (their routes refuse too).
-  const shown = (items: NavItem[]) =>
-    items.filter((i) => {
-      const m = moduleOfPath(i.route);
-      return !m || !off.has(m);
-    });
+  const allowed = (i: NavItem) => {
+    const m = moduleOfPath(i.route);
+    return !m || !off.has(m);
+  };
+  const shown = (items: NavItem[]) => items.flatMap((i) => (i.tabs ? entry(i.label, i.icon, i.tabs.filter(allowed)) : allowed(i) ? [i] : []));
   // 13/11/2026: the national staff (a club's coach, a federation account) finds its selection, whatever the profile.
-  const national: NavGroup[] = state?.nationalStaff ? [{ id: "national", label: "groupNational", icon: "medal", items: [{ route: "/national", label: "nationalStaff", icon: "medal" }] }] : [];
+  const national: NavGroup[] = state?.nationalStaff
+    ? [
+        {
+          id: "national",
+          label: "groupNational",
+          icon: "medal",
+          items: [{ route: "/national", label: "nationalStaff", icon: "medal" }],
+        },
+      ]
+    : [];
   const groups = [...club.map((g) => ({ ...g, items: shown(g.items) })), ...national].filter((g) => g.items.length > 0);
   if (president) return groups;
   // 12: without a profile chosen, the registrations; « Réglages » is the shell's last entry (settingsItem).
@@ -330,6 +363,19 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
     items: !state?.selected && state ? [registrations] : [],
   };
   return [...groups, admin].filter((g) => g.items.length > 0);
+}
+
+/** Every page the menu reaches, tabs included (search, tests). */
+export function menuPages(groups: NavGroup[]): NavItem[] {
+  return groups.flatMap((g) => g.items.flatMap((i) => i.tabs ?? [i]));
+}
+
+/**
+ * The entry whose tabs include this very page. Only an exact match: a page
+ * under a tab (a player's sheet, a tournament) shows no tabs.
+ */
+export function tabsFor(groups: NavGroup[], route: string): NavItem | undefined {
+  return groups.flatMap((g) => g.items).find((i) => i.tabs?.some((t) => t.route === route));
 }
 
 /**
@@ -349,7 +395,7 @@ export const settingsItem: NavItem = { route: "/settings", label: "settings", ic
 
 export function bottomNav(state: Workspace | null, openTasks = 0): NavItem[] {
   if (!state?.selected) return [];
-  const all = menuGroups(state).flatMap((g) => g.items);
+  const all = menuPages(menuGroups(state));
   const role = state.contexts.find((c) => c.id === state.selected?.id)?.role;
   const wanted =
     role === "club_president"

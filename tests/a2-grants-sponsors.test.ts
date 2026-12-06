@@ -23,7 +23,8 @@ describe("A2 grants and sponsors", () => {
   });
   it("puts grants and sponsors in the Finances group of the menu, with no extra row of tabs (9)", () => {
     const money = menuGroups(workspace("club_president", ["dues.read", "dues.manage"])).find((g) => g.id === "money")!;
-    expect(money.items.map((i) => i.route)).toEqual(["/funding", "/dues", "/expenses", "/funding/grants-sponsors", "/fundraising"]);
+    // Navigation, step 1: « Cotisations » first, the money page opened most often.
+    expect(money.items.map((i) => i.route)).toEqual(["/dues", "/funding", "/expenses", "/funding/grants-sponsors", "/fundraising"]);
     expect(JSON.stringify(financeNavCopy)).not.toContain("Rentrées");
   });
   it("reads an instalment and the new fields", () => {

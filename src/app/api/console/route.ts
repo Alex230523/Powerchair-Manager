@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { consoleCommand, consoleCountries, consoleCountryExecute, consoleExecute, consoleHome, consoleOperators, consoleOrganization, consoleOrganizations, consoleSupervision } from "@/domains/console/service";
+import { consoleCommand, consoleCountries, consoleCountryExecute, consoleCreateOptions, consoleExecute, consoleHome, consoleOperators, consoleOrganization, consoleOrganizations, consoleSupervision } from "@/domains/console/service";
 import { countryCommand } from "@/domains/console/schema";
 import { principal, origin, bounded, noStore, failure } from "@/lib/http";
 import { z } from "zod";
@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const db = getDb();
     if (view === "organizations") return Response.json(await consoleOrganizations(db, p, { q: url.searchParams.get("q") ?? "", kind: url.searchParams.get("kind") ?? "", country: url.searchParams.get("country") ?? "" }), { headers: noStore });
     if (view === "organization") return Response.json(await consoleOrganization(db, p, z.uuid().parse(url.searchParams.get("id"))), { headers: noStore });
+    if (view === "create") return Response.json(await consoleCreateOptions(db, p), { headers: noStore });
     if (view === "supervision") return Response.json(await consoleSupervision(db, p), { headers: noStore });
     if (view === "operators") return Response.json(await consoleOperators(db, p), { headers: noStore });
     if (view === "countries") return Response.json(await consoleCountries(db, p), { headers: noStore });
