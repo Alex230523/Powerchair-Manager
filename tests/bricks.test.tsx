@@ -43,6 +43,16 @@ describe("Fold", () => {
     expect(out).not.toContain("Allergie");
     expect(out).not.toContain("aria-controls");
   });
+
+  it("keeps the « Modifier » of health data until it is opened, and its dashed frame", () => {
+    const out = html(
+      <Fold title="Handicap et santé" sensitive tone="confidential" actions={<button>Modifier</button>}>
+        <p>Notes</p>
+      </Fold>,
+    );
+    expect(out).toContain('data-tone="confidential"');
+    expect(out).not.toContain("Modifier");
+  });
 });
 
 describe("Filters", () => {

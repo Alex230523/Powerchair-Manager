@@ -195,6 +195,16 @@
 .fold-body {
   padding: 0 var(--space-6) var(--space-5);
 }
+.fold[data-tone="confidential"] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+}
+/* A folding block in the player's sheet sits in its grid like the other cards. */
+.profile-grid > .fold {
+  min-width: 0;
+  margin: 0;
+}
 /* « Filtrer » (filters.tsx): one button, the count, the fields under it. */
 .filter-box {
   margin-bottom: var(--space-3);
