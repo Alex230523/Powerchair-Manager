@@ -21,6 +21,11 @@ import { OperatorsView } from "./operators";
 import { AssistantView } from "./assistant";
 import { CreateOrganizationView } from "./create";
 import { createCopy } from "./create-copy";
+import type { ContactTab } from "@/domains/console/contacts";
+import { contactsCopy } from "./contacts-copy";
+import { ContactsView } from "./contacts";
+import { ContactView, NewContactView } from "./contact";
+import { PartnersView } from "./partners";
 
 type Home = Awaited<ReturnType<typeof consoleHome>>;
 
@@ -77,10 +82,43 @@ export function HubOrganizationPage({ locale, id }: { locale: Locale; id: string
 }
 
 /** Hub, step 2: « Créer une organisation », under "Clubs et fédérations" in the menu. */
-export function HubCreatePage({ locale }: { locale: Locale }) {
+export function HubCreatePage({ locale, from }: { locale: Locale; from: string | null }) {
   return (
     <HubFrame locale={locale} title={createCopy[locale].create}>
-      <CreateOrganizationView locale={locale} />
+      <CreateOrganizationView locale={locale} from={from} />
+    </HubFrame>
+  );
+}
+
+/** Hub, step 3: the contact book, one address per tab. */
+export function HubContactsPage({ locale, tab }: { locale: Locale; tab: ContactTab }) {
+  const { day } = useHubDates(locale);
+  return (
+    <HubFrame locale={locale} title={contactsCopy[locale].title}>
+      <ContactsView locale={locale} tab={tab} day={day} />
+    </HubFrame>
+  );
+}
+export function HubNewContactPage({ locale, category, parent }: { locale: Locale; category: "prospect" | "other"; parent: string | null }) {
+  return (
+    <HubFrame locale={locale} title={contactsCopy[locale].title}>
+      <NewContactView locale={locale} category={category} parent={parent} />
+    </HubFrame>
+  );
+}
+export function HubContactPage({ locale, id }: { locale: Locale; id: string }) {
+  const { day } = useHubDates(locale);
+  return (
+    <HubFrame locale={locale} title={contactsCopy[locale].title}>
+      <ContactView locale={locale} id={id} day={day} />
+    </HubFrame>
+  );
+}
+export function HubPartnersPage({ locale }: { locale: Locale }) {
+  const { day } = useHubDates(locale);
+  return (
+    <HubFrame locale={locale} title={contactsCopy[locale].partnersTitle}>
+      <PartnersView locale={locale} day={day} />
     </HubFrame>
   );
 }
