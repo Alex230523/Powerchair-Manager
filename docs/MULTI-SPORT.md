@@ -3,7 +3,7 @@
 Proposition du 06/12/2026, demandée par Alex : que la plateforme serve d'autres
 handisports que le powerchair football, pour pouvoir s'étendre facilement.
 **Rien n'est codé avant qu'Alex ait validé ce document.** Le suivi est dans le
-ticket de suivi « Plusieurs handisports : suivi des étapes ».
+ticket [#189](https://github.com/Alex230523/Powerchair-Manager/issues/189).
 
 ## 1. En une phrase
 
