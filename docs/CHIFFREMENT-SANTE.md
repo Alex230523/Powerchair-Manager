@@ -142,11 +142,13 @@ restauration, on compare des empreintes, jamais des clés.
 
 ### 4.4 Vérifier que c'est la bonne clé
 
-Une petite table `data_key_check` garde, par clé connue, son empreinte et un témoin
-chiffré. Au démarrage et avant toute migration, le serveur déchiffre le témoin : une
-sauvegarde restaurée avec la mauvaise clé est arrêtée **avant** d'écrire, comme le
-`key-check.ts` de PRET. Sans ce garde-fou, une base finit chiffrée avec deux clés, dont une
-moitié illisible.
+Chaque valeur chiffrée porte l'empreinte de sa clé. `npm run key:check` compte les
+valeurs par empreinte dans toutes les colonnes chiffrées (`SEALED_COLUMNS`,
+`src/domains/notifications/data-key-check.ts`) : si l'une d'elles n'est ni la clé posée
+ni l'ancienne, la base a été écrite avec une clé absente (sauvegarde restaurée, variable
+effacée). Le build des aperçus lance ce contrôle après les migrations et **s'arrête**
+avant d'écrire, comme le `key-check.ts` de PRET. Sans ce garde-fou, une base finit
+chiffrée avec deux clés, dont une moitié illisible.
 
 ### 4.5 La rotation (ce que PRET n'outille pas encore)
 
@@ -227,10 +229,13 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
 
 0. **Cette proposition** : ce document et le ticket de suivi.
 1. **Une clé à part** : `PFM_DATA_KEY`, format `pfm2` avec empreinte, lecture de l'ancien
-   format, refus de démarrer sans clé en production, `npm run key:new`, table
-   `data_key_check`, `.env.example`, `PRODUCTION.md` (variables, coffre, paragraphe
-   « Fuite suspectée » corrigé). Aucune donnée ne bouge encore.
-2. **Rechiffrer l'existant** avec la nouvelle clé : tâche par lots, compteur dans la
+   format, `npm run key:new` et `npm run key:check`, `.env.example`, `PRODUCTION.md`
+   (variables, coffre, paragraphe « Fuite suspectée » corrigé). Aucune donnée ne bouge
+   encore. _Ajusté à la réalisation (06/12/2026)_ : pas de table `data_key_check` ;
+   l'empreinte portée par chaque valeur suffit à repérer une clé absente (le build des
+   aperçus s'arrête). Sans `PFM_DATA_KEY`, l'écriture garde l'ancien format, pour ne pas
+   casser les aperçus ; le **refus de démarrer sans clé passe à l'étape 2**.
+2. **Rechiffrer l'existant** avec la nouvelle clé, puis refuser de démarrer sans elle : tâche par lots, compteur dans la
    console, reprise après arrêt, tests d'intégration sur deux clubs.
 3. **Chiffrer ce qui reste en clair** (§ 3.2) : besoins d'accompagnement, sécurité,
    notes de soins en déplacement, notes de classification, noms de
