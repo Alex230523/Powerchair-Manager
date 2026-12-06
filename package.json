@@ -6,13 +6,19 @@
     "node": ">=22.15.0 <23"
   },
   "scripts": {
+    "predev": "node scripts/changelog-index.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/changelog-index.mjs",
     "build": "next build",
     "start": "next start",
     "check": "npm run lint && npm run typecheck && npm test",
+    "prelint": "node scripts/changelog-index.mjs",
     "lint": "eslint .",
+    "pretypecheck": "node scripts/changelog-index.mjs",
     "typecheck": "tsc --noEmit",
+    "pretest": "node scripts/changelog-index.mjs",
     "test": "vitest run",
+    "pretest:integration": "node scripts/changelog-index.mjs",
     "test:integration": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:db": "node --env-file=.env.local scripts/e2e-db.mjs",
@@ -29,7 +35,8 @@
     "mail:worker": "tsx --env-file=.env.local scripts/mail-worker.ts",
     "docs:worker": "tsx --env-file=.env.local scripts/documents-worker.ts",
     "attendance:worker": "tsx --env-file=.env.local scripts/attendance-worker.ts",
-    "i18n:export": "tsx scripts/i18n-export.ts"
+    "i18n:export": "tsx scripts/i18n-export.ts",
+    "postinstall": "node scripts/changelog-index.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.10",
