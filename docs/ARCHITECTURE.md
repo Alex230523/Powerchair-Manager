@@ -85,6 +85,7 @@ Les erreurs métier sont des `AccessError(code, status)` (`FORBIDDEN`, `CONTEXT_
 - **Dates** : fuseau `Europe/Brussels` ; les événements gardent aussi l'heure locale saisie (`local_start`).
 - **Fichiers** : stockés chiffrés en base (`content_ciphertext`, clé dérivée de `BETTER_AUTH_SECRET`). Ne jamais régénérer ce secret sur une base existante.
 - **Historique** : les modules écrivent un journal (`*_history`, `audit_log`) plutôt que d'effacer.
+- **Grand livre** (`finance_transaction`) : la base elle-même numérote chaque opération, refuse toute suppression et toute écriture datée dans une période clôturée ou un exercice approuvé (déclencheurs de la migration 0153). Un service qui écrit au livre n'a rien à vérifier de plus : l'erreur `FINANCE_PERIOD_CLOSED` remonte en 409 `PERIOD_CLOSED` par `failure()`. Voir [finances/CONFORMITE-ASBL.md](finances/CONFORMITE-ASBL.md).
 
 ## Tâches de fond
 

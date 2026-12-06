@@ -90,6 +90,25 @@ test("annual accounts: draft, manual line, verified, approved, printed; financia
     await expect(page.locator(".accounts-bar")).toBeHidden();
     await page.emulateMedia({ media: "screen" });
 
+    // 4b. Finances aux normes ASBL, étape 1 : clôturer jusqu'à la fin du mois dernier, télécharger le livre.
+    const closing = page.getByRole("region", { name: "Clôture et livre des recettes et dépenses" });
+    await expect(closing).toContainText("Exercices approuvés par l’AG");
+    await closing.getByRole("button", { name: "Clôturer", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Période clôturée." })).toBeVisible();
+    await expect(closing).toContainText("Clôturé jusqu’au");
+    await closing.getByText("Historique des clôtures").click();
+    await expect(closing.locator(".closing-history li")).toHaveCount(1);
+    const book = await page.request.get(`/api/accounts/book?year=${last}-01-01&locale=fr`);
+    expect(book.status()).toBe(200);
+    expect(book.headers()["content-disposition"]).toContain(`livre-${last}.xlsx`);
+    await axe(page, "accounts closing");
+    await page.goto("/fr/funding/operations");
+    await expect(page.getByRole("note").filter({ hasText: "sont clôturées" })).toBeVisible();
+    const row = page.getByRole("row").filter({ hasText: "Opération" }).first();
+    await expect(row).toContainText("Clôturée");
+    await expect(row.getByRole("button", { name: /^Annuler/ })).toHaveCount(0);
+    await axe(page, "operations closed");
+
     // 5. The financial year in Settings > Money.
     await page.goto("/fr/settings/money");
     const fiscal = page.getByRole("region", { name: "Début de l’exercice comptable" });

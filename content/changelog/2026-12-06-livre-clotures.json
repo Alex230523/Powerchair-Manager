@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06",
+  "roles": [
+    "president"
+  ],
+  "link": "/funding/annual-accounts",
+  "image": null,
+  "fr": {
+    "title": "Clôturez vos mois, téléchargez le livre légal",
+    "text": "Chaque opération a maintenant un numéro et ne s'efface plus : une erreur s'annule avec un motif et reste visible. Dans Comptes annuels, clôturez un mois une fois le relevé vérifié : plus rien ne change dedans. Le livre des recettes et dépenses se télécharge en Excel, banque et caisse séparées."
+  },
+  "nl": {
+    "title": "Sluit uw maanden af, download het wettelijke boek",
+    "text": "Elke verrichting heeft nu een nummer en wordt niet meer gewist: een fout annuleer je met een reden, ze blijft zichtbaar. Sluit in Jaarrekening een maand af zodra het uittreksel nagekeken is: daarna verandert er niets meer. Het boek van ontvangsten en uitgaven download je in Excel, bank en kas apart."
+  },
+  "en": {
+    "title": "Close your months, download the legal book",
+    "text": "Every operation now has a number and is never erased: a mistake is cancelled with a reason and stays visible. In Annual accounts, close a month once the bank statement is checked: nothing changes in it any more. The book of income and expenses downloads as Excel, bank and cash apart."
+  }
+}

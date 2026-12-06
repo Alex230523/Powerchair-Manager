@@ -75,13 +75,19 @@ export function controls(input: {
   outside: number;
   uncategorised: number;
   previousClosing: number | null;
+  /** Expenses without a supporting document (undefined in accounts approved before the check existed). */
+  missingReceipts?: number;
+  /** Whether the whole year is closed (null: the year is not over yet). */
+  closed?: boolean | null;
 }) {
   return {
+    receipts: input.missingReceipts === undefined ? "na" : input.missingReceipts === 0 ? "ok" : "fail",
+    closed: input.closed === undefined || input.closed === null ? "na" : input.closed ? "ok" : "fail",
     balance: input.totalIn - input.totalOut === input.closing - input.opening ? "ok" : "fail",
     categories: input.uncategorised === 0 ? "ok" : "fail",
     dates: input.outside === 0 ? "ok" : "fail",
     carried: input.previousClosing === null ? "na" : input.previousClosing === input.opening ? "ok" : "fail",
-  } as Record<"balance" | "categories" | "dates" | "carried", "ok" | "fail" | "na">;
+  } as Record<"balance" | "categories" | "dates" | "carried" | "receipts" | "closed", "ok" | "fail" | "na">;
 }
 
 const text = (n: number) => z.string().trim().max(n);
@@ -102,5 +108,9 @@ export const accountsCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("file"), yearStart: z.iso.date(), on: z.iso.date() }),
   /** Back to a draft after verification, or a new version of approved accounts. */
   z.object({ action: z.literal("reopen"), yearStart: z.iso.date() }),
+  /** Closes the book up to a day (included): nothing dated then changes any more. */
+  z.object({ action: z.literal("closePeriod"), until: z.iso.date() }),
+  /** Moves the closing back (or removes it), with the reason kept in the history. */
+  z.object({ action: z.literal("reopenPeriod"), until: z.iso.date().nullable(), reason: text(500).min(10) }),
 ]);
 export type AccountsCommand = z.infer<typeof accountsCommand>;

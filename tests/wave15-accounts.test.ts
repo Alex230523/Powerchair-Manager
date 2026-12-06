@@ -46,8 +46,8 @@ describe("statements", () => {
     expect([s.totalIn, s.totalOut, s.result]).toEqual([150000, 50000, 100000]);
   });
   it("checks the balance, the categories, the dates and the carried balances", () => {
-    expect(controls({ totalIn: 1000, totalOut: 400, opening: 200, closing: 800, outside: 0, uncategorised: 0, previousClosing: null })).toEqual({ balance: "ok", categories: "ok", dates: "ok", carried: "na" });
-    expect(controls({ totalIn: 1000, totalOut: 400, opening: 200, closing: 700, outside: 1, uncategorised: 2, previousClosing: 150 })).toEqual({ balance: "fail", categories: "fail", dates: "fail", carried: "fail" });
+    expect(controls({ totalIn: 1000, totalOut: 400, opening: 200, closing: 800, outside: 0, uncategorised: 0, previousClosing: null })).toEqual({ balance: "ok", categories: "ok", dates: "ok", carried: "na", receipts: "na", closed: "na" });
+    expect(controls({ totalIn: 1000, totalOut: 400, opening: 200, closing: 700, outside: 1, uncategorised: 2, previousClosing: 150 })).toEqual({ balance: "fail", categories: "fail", dates: "fail", carried: "fail", receipts: "na", closed: "na" });
   });
   it("has the same texts in three languages, without long dashes", () => {
     expect(keys(accountsCopy.nl)).toEqual(keys(accountsCopy.fr));

@@ -113,7 +113,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.stubEnv("PFM_MFA_SUSPENDED", "false");
   await db.query("DELETE FROM dues_history WHERE receivable_id IS NOT NULL");
-  await db.query("DELETE FROM finance_transaction WHERE receivable_id IS NOT NULL");
+  // The ledger refuses any deletion (migration 0153); only a test resets it, triggers off.
+  await db.query("BEGIN; SET LOCAL session_replication_role = replica; DELETE FROM finance_transaction WHERE receivable_id IS NOT NULL; COMMIT");
   await db.query("DELETE FROM dues_installment");
   await db.query("DELETE FROM dues_receivable");
   await db.query("DELETE FROM guardian_relationship");

@@ -154,6 +154,8 @@ export async function financeView(db: Pool, p: Principal, raw: { season?: string
     return {
       organization_id: org,
       can_edit: edit,
+      /** Étape 1 ASBL : tout ce qui est daté jusqu'à ce jour est clôturé. */
+      locked_until: (await c.query("SELECT finance_locked_until::text AS d FROM organization WHERE id=$1", [org])).rows[0].d as string | null,
       owed,
       trips,
       teams: await teamNames(c, org),
@@ -180,6 +182,7 @@ export async function financeView(db: Pool, p: Principal, raw: { season?: string
 
 export type Operation = (Entry & {
       id: string;
+      entry_no: number;
       label: string;
       method: string;
       counterparty: string;
@@ -210,7 +213,7 @@ async function operationsPage(c: PoolClient, org: string, teamId: string | null,
   const after = decodeCursor(f.after, 3);
   const rows = (
     await c.query(
-      `SELECT t.id,t.occurred_on::text,t.label,t.direction,t.category,t.amount_cents,t.method,t.counterparty,t.reference,t.notes,t.source,t.cancelled_at,t.cancel_reason,t.receivable_id,t.trip_id,COALESCE(t.team_id,tr.team_id) AS team_id,tm.name AS team_name,tm.color AS team_color,u.name AS author,t.created_at::text AS cursor_at,
+      `SELECT t.id,t.entry_no,t.occurred_on::text,t.label,t.direction,t.category,t.amount_cents,t.method,t.counterparty,t.reference,t.notes,t.source,t.cancelled_at,t.cancel_reason,t.receivable_id,t.trip_id,COALESCE(t.team_id,tr.team_id) AS team_id,tm.name AS team_name,tm.color AS team_color,u.name AS author,t.created_at::text AS cursor_at,
               COALESCE((SELECT json_agg(json_build_object('id',r.id,'filename',r.filename) ORDER BY r.uploaded_at) FROM finance_receipt r WHERE r.transaction_id=t.id AND r.removed_at IS NULL),'[]') AS receipts,
               ${originSql} AS origin
          FROM finance_transaction t JOIN "user" u ON u.id=t.created_by LEFT JOIN trip tr ON tr.id=t.trip_id LEFT JOIN team tm ON tm.id=COALESCE(t.team_id,tr.team_id)

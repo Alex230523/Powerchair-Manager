@@ -71,7 +71,7 @@ it("prepares last year's accounts from the ledger of the club only", async () =>
   expect(v.figures.statement.expenses).toMatchObject({ goods_out: 30000, services: 20000, other_out: 5000 });
   expect([v.figures.opening, v.figures.closing, v.figures.statement.result]).toEqual([100000, 215000, 115000]);
   expect(v.figures.assets).toMatchObject({ treasury: 215000, grants: 600000, equipment: 950000 });
-  expect(v.controls).toEqual({ balance: "ok", categories: "fail", dates: "ok", carried: "na" });
+  expect(v.controls).toEqual({ balance: "ok", categories: "fail", dates: "ok", carried: "na", receipts: "fail", closed: "fail" });
   // Totals match the ledger of the year.
   const ledger = await accountsLedger(db, president, v.year.from);
   const net = ledger.rows.reduce((n, r) => n + (r.direction === "in" ? r.amount_cents : -r.amount_cents), 0);
@@ -115,14 +115,15 @@ it("lets a reader see, the treasurer complete, then freezes the approved version
   await expect(accountsExecute(db, president, { action: "approve", yearStart: y("01-01"), on: `${Number(lastYear) + 1}-04-20` }, clubA)).rejects.toMatchObject({ code: "ACCOUNTS_LOCKED" });
   await accountsExecute(db, president, { action: "verify", yearStart: y("01-01"), name: "Claire Trésorière", on: `${Number(lastYear) + 1}-03-01` }, clubA);
   await accountsExecute(db, president, { action: "approve", yearStart: y("01-01"), on: `${Number(lastYear) + 1}-04-20` }, clubA);
-  // Frozen: a new line in the ledger does not change the approved accounts, and they cannot be saved.
-  await tx(clubA, president.userId, y("12-15"), "in", "dues", 1000);
+  // Frozen: the ledger refuses a new line in the approved year (migration 0153), and the accounts cannot be saved.
+  await expect(tx(clubA, president.userId, y("12-15"), "in", "dues", 1000)).rejects.toMatchObject({ message: "FINANCE_PERIOD_CLOSED" });
   v = await accountsView(db, president);
   expect([v.record?.status, v.figures.statement.income.dues, v.deadlines.filing]).toEqual(["approved", 50000, `${Number(lastYear) + 1}-05-20`]);
   await expect(accountsExecute(db, president, { action: "save", yearStart: y("01-01"), manual: [], commitments: "" }, clubA)).rejects.toMatchObject({ code: "ACCOUNTS_LOCKED" });
   await expect(accountsExecute(db, presidentB, { action: "file", yearStart: y("01-01"), on: `${Number(lastYear) + 1}-05-01` }, clubB)).rejects.toMatchObject({ code: "ACCOUNTS_LOCKED" });
   // A correction: version 2, a draft again, with the new figures; the approved one stays in the history.
   await accountsExecute(db, president, { action: "reopen", yearStart: y("01-01") }, clubA);
+  await tx(clubA, president.userId, y("12-15"), "in", "dues", 1000);
   v = await accountsView(db, president);
   expect([v.record?.version, v.record?.status, v.figures.statement.income.dues, v.record?.manual.length]).toEqual([2, "draft", 51000, 1]);
   expect(v.versions.map((x) => [x.version, x.status, !!x.superseded_at])).toEqual([

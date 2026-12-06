@@ -13,6 +13,8 @@ import { Badge, Button, Card, DataTable, EmptyState, PageHeader, type Tone } fro
 import { FinanceNav } from "./finance-nav";
 import { financeSectionsCopy } from "./finance-sections-copy";
 import { Icon } from "./icons";
+import { BookClosing } from "./book-closing";
+import { bookCopy } from "./book-copy";
 
 type View = Awaited<ReturnType<typeof accountsView>>;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
@@ -242,10 +244,13 @@ export function AnnualAccounts({ locale, year: initialYear }: { locale: Locale; 
               </Badge>{" "}
               {a.checkNames[k]}
               {k === "categories" && state === "fail" && <span className="muted small"> · {fill(a.uncategorised, { n: fig.uncategorised })}</span>}
+              {k === "receipts" && state === "fail" && <span className="muted small"> · {fill(bookCopy[locale].missingReceipts, { n: fig.missingReceipts ?? 0 })}</span>}
             </li>
           ))}
         </ul>
       </Card>
+
+      <BookClosing locale={locale} data={data} busy={busy} send={send} day={day} />
 
       <Card title={a.workflow} id="accounts-workflow" className="no-print">
         <p className="muted">{fill(a.deadlineAssembly, { date: day(data.deadlines.assembly) })}</p>
