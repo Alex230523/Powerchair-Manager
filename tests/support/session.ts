@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import type { Pool } from "pg";
 import { createAuth } from "../../src/lib/auth";
+import { tutorialAudiences } from "../../src/domains/tutorial/schema";
+import { pageTours } from "../../src/components/page-tours";
 
 /**
  * Accounts are created on invitation only since wave 16 (I1): the public
@@ -11,7 +13,9 @@ import { createAuth } from "../../src/lib/auth";
 export async function createAccount(db: Pool, name: string, email: string, password: string) {
   const user = (await createAuth(db).api.signUpEmail({ body: { name, email, password } })).user;
   // The first-connection tour (wave 17, O1) is tested in coaches.spec; elsewhere it stays out of the way.
-  await db.query("INSERT INTO user_tutorial(user_id,audience,tutorial_seen_at) SELECT $1,a,now() FROM unnest(ARRAY['coach','player','parent']) a ON CONFLICT DO NOTHING", [user.id]);
+  await db.query("INSERT INTO user_tutorial(user_id,audience,tutorial_seen_at) SELECT $1,a,now() FROM unnest($2::text[]) a ON CONFLICT DO NOTHING", [user.id, [...tutorialAudiences]]);
+  // The page tours (05/12/2026) too: tested in coaches.spec.
+  await db.query("INSERT INTO user_page_tour(user_id,tour) SELECT $1,t FROM unnest($2::text[]) t ON CONFLICT DO NOTHING", [user.id, pageTours.map((t) => t.id)]);
   return user;
 }
 

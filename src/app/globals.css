@@ -2449,51 +2449,14 @@ caption {
   max-width: 1320px;
   padding-top: 22px;
 }
-/*
- * Navigation, step 1 (docs/NAVIGATION.md): pages reached from one menu entry
- * (Compétitions = Matchs · Tournois · Trophées) are tabs above the page.
- */
-.section-tabs {
+/* Navigation, step 1 (docs/NAVIGATION.md): related pages as tabs above the page; the look is .finance-nav's. */
+.finance-nav.section-tabs {
   max-width: 1320px;
   margin: 0 auto;
   padding: 16px 18px 0;
-  overflow-x: auto;
-}
-.section-tabs ul {
-  display: flex;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--border);
 }
 .section-tabs a {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-bottom: 3px solid transparent;
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.section-tabs a:hover {
-  color: var(--heading);
-}
-.section-tabs a[aria-current="page"] {
-  color: var(--heading);
-  border-bottom-color: var(--primary);
-}
-.section-tabs a:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-@media (max-width: 760px) {
-  .section-tabs {
-    padding: 12px 16px 0;
-  }
 }
 @media print {
   .section-tabs {
@@ -14099,4 +14062,74 @@ main :is(.toolbar-filters, .directory-filters) select:not(.capsule select) {
 }
 main :is(.toolbar-filters, .directory-filters) label:not(.check) {
   font-weight: 500;
+}
+
+/* 05/12/2026: « (i) », the explanation of a word where it is read (InfoTip).
+   The button is 24 px (WCAG 2.5.8); the bubble is placed against the window,
+   like HoverBubble, and opens in the page on a touch screen. */
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: var(--space-1);
+}
+.info-tip-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--primary);
+  cursor: help;
+}
+.info-tip-trigger:hover,
+.info-tip-trigger[aria-expanded="true"] {
+  background: var(--surface-soft);
+}
+.info-tip-trigger:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.info-tip-bubble {
+  position: fixed;
+  z-index: 60;
+  inset-inline-start: var(--bubble-x, 0);
+  top: var(--bubble-y, 0);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--heading);
+  color: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  box-shadow: var(--shadow-card);
+  display: none;
+}
+.info-tip-bubble[data-open] {
+  display: block;
+}
+@media (hover: none), (pointer: coarse) {
+  .info-tip {
+    flex-wrap: wrap;
+  }
+  .info-tip-bubble[data-open] {
+    position: static;
+    flex-basis: 100%;
+    margin-top: var(--space-1);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+}
+@media print {
+  .info-tip {
+    display: none;
+  }
 }

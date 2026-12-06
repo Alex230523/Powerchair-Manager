@@ -126,7 +126,7 @@ describe("navigation, step 1", () => {
       for (const l of ["fr", "nl", "en"] as const)
         expect(shellCopy[l][k], `${l} ${k}`).toBeTruthy();
     const shell = readFileSync("src/components/app-shell.tsx", "utf8");
-    expect(shell).toContain('className="section-tabs"');
+    expect(shell).toContain('className="finance-nav section-tabs"');
     expect(shell).toContain("menuPages(groups)");
     expect(readFileSync("docs/NAVIGATION.md", "utf8")).toContain(
       "Six groupes au plus",
