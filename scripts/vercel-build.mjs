@@ -55,6 +55,10 @@ function run(command, args, env = childEnv) {
 }
 
 run("node", ["scripts/migrate.mjs"]);
+// Étape 1 de docs/CHIFFREMENT-SANTE.md : une base dont des valeurs ont été
+// chiffrées avec une clé absente (sauvegarde restaurée, variable effacée)
+// s'arrête ici, avant qu'une écriture ne mélange deux clés.
+run("npx", ["tsx", "scripts/data-key.ts", "check"]);
 
 const lock = new pg.Client({ connectionString: childEnv.DATABASE_URL, connectionTimeoutMillis: 10000 });
 await lock.connect();
