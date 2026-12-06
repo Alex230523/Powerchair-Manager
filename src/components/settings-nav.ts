@@ -104,6 +104,7 @@ export const settingsEntries = [
   { id: "onboarding", category: "members", anchor: "settings-onboarding" },
   { id: "offboarding", category: "members", anchor: "settings-offboarding" },
   { id: "presence", category: "activities", anchor: "settings-presence" },
+  { id: "dropout", category: "activities", anchor: "settings-dropout" },
   { id: "teamPlaces", category: "activities", anchor: "settings-team-places" },
   { id: "eventTypes", category: "activities", anchor: "settings-event-types" },
   { id: "holidays", category: "activities", anchor: "settings-holidays" },
