@@ -34,6 +34,6 @@ Poser `PFM_DATA_KEY` dans l'environnement _Preview_ de Vercel (une clé de démo
 
 ## Vérification
 
-`npm run check` (980 tests), tests d'intégration avec la clé posée, et sur une base de
+`npm run check` (1 023 tests), tests d'intégration avec la clé posée, et sur une base de
 démonstration : contrôle vert avec la bonne clé, en échec avec une autre, vert pendant
 une rotation (nouvelle clé + ancienne).
