@@ -301,6 +301,38 @@ Sources : [membres de l'EPFA](https://europeanpfa.com/member-countries),
 clubs belges ne sont pas listés : aucune liste publique fiable n'a été trouvée ; ils
 arrivent par les invitations et les demandes d'adhésion, ou à la main.
 
+### Passer d'un espace à l'autre
+
+Une même personne appartient souvent à plusieurs organisations : Alex gère la
+plateforme **et** préside son club ; un président de fédération est aussi souvent
+dirigeant d'un club. Alex a demandé le 06/12/2026 une bascule simple entre ces
+espaces.
+
+Aujourd'hui :
+- le changement de profil existe, mais il est caché dans le menu du compte, sous
+  forme de liste déroulante (`app-shell.tsx`) ; il passe déjà d'un mandat à l'autre
+  (fédération, club) ;
+- la console n'y figure pas : on y entre en tapant son adresse, et on en sort par
+  « Retour à l'application ».
+
+Ce que le hub change (étape 1) :
+- un bouton **« Mon espace »** toujours visible en haut, à gauche du nom, avec le nom
+  de l'espace en cours et son icône (hub, fédération, club) ;
+- il ouvre la liste de **tous** les espaces de la personne, en une seule liste :
+  « Hub de la plateforme » (seulement pour un gestionnaire), puis chaque fédération et
+  chaque club où elle a un mandat, avec son rôle (« Tigerstorms · Président ») ;
+- un clic suffit pour changer ; on arrive sur l'accueil de l'espace choisi, avec son
+  menu ; la couleur du bandeau dit où l'on est (le hub garde sa couleur à lui) ;
+- le dernier espace utilisé est retenu à la connexion suivante ;
+- le même bouton, au même endroit, dans le hub et dans l'application ;
+- avec un seul espace, le bouton montre son nom sans liste.
+
+Ce que la bascule ne fait pas : elle ne donne aucun droit. Le hub n'apparaît que pour
+un gestionnaire (double authentification comprise, étape 4), et un club n'apparaît
+que si la personne y a un mandat. Un **accès de support** (§4) n'est pas un espace de
+la liste : il garde son bandeau rouge et sa durée. Chaque passage vers ou depuis le hub
+est écrit au journal des gestionnaires.
+
 ## 4. Les garde-fous
 
 ### Connexion « en tant que » (accès de support)
@@ -374,7 +406,7 @@ une entrée dans `docs/evolutions/`.
 | #  | Étape                                    | Contenu                                                                                                       |
 | -- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 0  | Proposition                              | Ce document et le ticket de suivi (aucun code).                                                               |
-| 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau. Aucune fonction ajoutée ni retirée. |
+| 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau, bouton « Mon espace » pour passer du hub à son club ou à sa fédération. Aucune fonction ajoutée ni retirée. |
 | 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). |
 | 3  | Carnet de contacts, prospects et partenaires | Tables propres à la plateforme (jamais celles des clubs), trois onglets, échanges, prochaine action, « Devenu client », partenaires et préavis, préremplissage décrit ci-dessus. |
 | 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
