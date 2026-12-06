@@ -20,4 +20,9 @@ describe("migrations", () => {
     expect(files.filter((n) => !lock[n])).toEqual([]);
     expect(Object.keys(lock).filter((n) => !files.includes(n))).toEqual([]);
   });
+  it("gives each migration its own number", () => {
+    // 06/12/2026: two branches each took 0151; the second to merge must take the next free number.
+    const prefixes = readdirSync("db/migrations").filter((n) => n.endsWith(".sql")).map((n) => n.split("_")[0]);
+    expect(prefixes.filter((p, i) => prefixes.indexOf(p) !== i), "renumber the newest migration to the next free number").toEqual([]);
+  });
 });
