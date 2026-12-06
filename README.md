@@ -37,8 +37,9 @@ Prérequis : Node 22 et npm, Docker (ou le PostgreSQL embarqué fourni).
 ```sh
 npm ci
 cp .env.example .env.local
-# Ajouter un secret aléatoire (ne jamais le régénérer ensuite : il chiffre aussi des données)
+# Secret des sessions, et clé des données de santé (ne jamais régénérer la clé : la perdre, c'est perdre ces données)
 node -e "console.log('BETTER_AUTH_SECRET='+require('node:crypto').randomBytes(48).toString('hex'))" >> .env.local
+node -e "console.log('PFM_DATA_KEY='+require('node:crypto').randomBytes(32).toString('base64'))" >> .env.local
 
 docker compose up -d --wait      # ou, sans Docker : npm run db:local (dans un terminal à part)
 npm run db:migrate

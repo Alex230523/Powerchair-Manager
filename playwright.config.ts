@@ -12,6 +12,9 @@ export default defineConfig({
       BETTER_AUTH_SECRET:
         process.env.BETTER_AUTH_SECRET ??
         "test-only-secret-at-least-32-characters-long",
+      // Clé de test, publique, qui ne protège rien : le serveur refuse de démarrer sans clé des données.
+      PFM_DATA_KEY:
+        process.env.PFM_DATA_KEY ?? Buffer.from("test-only-data-key-32-bytes-long").toString("base64"),
       PFM_LOCAL_MAIL: "true",
       PFM_MAIL_DIR: ".local/mail-e2e",
       // The internal design gallery is opened by the suite (hidden in production otherwise).
