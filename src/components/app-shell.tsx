@@ -21,6 +21,7 @@ import { SeasonCheckPrompt } from "./season-check";
 import { bottomNav, menuGroups, menuPages, settingsItem, tabsFor, type NavItem, type Workspace } from "./menu";
 export { menuGroups, type Workspace };
 import { Badge } from "./ui";
+import { SpacesMenu } from "./spaces-menu";
 import { settingsEntries, visibleCategories } from "./settings-nav";
 import { settingsHubCopy } from "./settings-hub-copy";
 
@@ -552,6 +553,10 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             <Badge tone="warning">{t.console}</Badge>
           </Link>
           <div className="guest-tools">
+            <SpacesMenu locale={locale} state={state} inHub busy={busy} onChange={(id) => void change(id)} />
+            <Link className="button secondary sm" href={`/${locale}/console/assistant`}>
+              {t.assistant}
+            </Link>
             <LanguageMenu t={t} locale={locale} />
             <Link className="button secondary sm" href={`/${locale}`}>
               {t.consoleBack}
@@ -758,6 +763,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               />
             </div>
             <div className="topbar-tools">
+              <SpacesMenu locale={locale} state={state} inHub={false} busy={busy} onChange={(id) => void change(id)} />
               {!state && (
                 <Link className="button secondary" href={`/${locale}/access`}>
                   {t.access}

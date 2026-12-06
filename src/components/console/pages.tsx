@@ -1,0 +1,75 @@
+"use client";
+import { useCallback } from "react";
+import { useRouter } from "next/navigation";
+import type { Locale } from "@/lib/locale";
+import type { consoleHome } from "@/domains/console/service";
+import { consoleCopy } from "../console-copy";
+import { errors } from "../access-copy";
+import { EmptyState } from "../ui";
+import { useData } from "../use-api";
+import { ClubRequestsCard } from "../console-independent";
+import { HubFrame, useHubDates, useOpenOrganization } from "./frame";
+import { fill } from "./shared";
+import { HomeView } from "./home";
+import { OrganizationsView } from "./organizations";
+import { OrganizationView } from "./organization";
+import { BillingView } from "./billing";
+import { SupportView } from "./support";
+import { SupervisionView } from "./supervision";
+import { CountriesView } from "./countries";
+import { OperatorsView } from "./operators";
+import { AssistantView } from "./assistant";
+
+type Home = Awaited<ReturnType<typeof consoleHome>>;
+
+/** Hub, step 1: the home keeps the console's title and says who is signed in. */
+export function HubHomePage({ locale }: { locale: Locale }) {
+  const t = consoleCopy[locale];
+  const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
+  const { data, error, denied } = useData<Home>("/api/console", failure);
+  const { when } = useHubDates(locale);
+  const open = useOpenOrganization(locale);
+  if (denied)
+    return (
+      <main id="main" className="access console">
+        <EmptyState title={t.denied} />
+      </main>
+    );
+  return (
+    <HubFrame locale={locale} title={t.title} subtitle={data ? fill(t.signedAs, { name: data.operator.name, role: t.roles[data.operator.role] }) : t.intro}>
+      {error && <p role="alert">{error}</p>}
+      {data && <HomeView locale={locale} data={data} open={open} when={when} />}
+    </HubFrame>
+  );
+}
+
+export type HubSection = "organizations" | "requests" | "countries" | "support" | "billing" | "supervision" | "operators" | "assistant";
+
+/** Every other page of the hub: the frame and the view the console already had. */
+export function HubSectionPage({ locale, section }: { locale: Locale; section: HubSection }) {
+  const { when, day } = useHubDates(locale);
+  const open = useOpenOrganization(locale);
+  return (
+    <HubFrame locale={locale}>
+      {section === "organizations" && <OrganizationsView locale={locale} open={open} day={day} />}
+      {section === "requests" && <ClubRequestsCard locale={locale} day={day} open={open} />}
+      {section === "countries" && <CountriesView locale={locale} when={when} />}
+      {section === "support" && <SupportView locale={locale} when={when} day={day} open={open} />}
+      {section === "billing" && <BillingView locale={locale} day={day} open={open} />}
+      {section === "supervision" && <SupervisionView locale={locale} when={when} day={day} />}
+      {section === "operators" && <OperatorsView locale={locale} day={day} />}
+      {section === "assistant" && <AssistantView locale={locale} />}
+    </HubFrame>
+  );
+}
+
+/** One organisation, at its own address; "back" returns to the list. */
+export function HubOrganizationPage({ locale, id }: { locale: Locale; id: string }) {
+  const { when, day } = useHubDates(locale);
+  const router = useRouter();
+  return (
+    <HubFrame locale={locale}>
+      <OrganizationView locale={locale} id={id} back={() => router.push(`/${locale}/console/organizations`)} day={day} when={when} />
+    </HubFrame>
+  );
+}

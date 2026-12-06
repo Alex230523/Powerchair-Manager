@@ -36,8 +36,7 @@ test("the owner reads the security journal, a wrong scheduler secret in it", asy
     await db.query("INSERT INTO security_alert(rule,hour,events,recipients) VALUES('lockouts',date_trunc('hour',now())-interval '1 hour',3,1) ON CONFLICT DO NOTHING");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Supervision" }).click();
+    await page.goto("/fr/console/supervision");
     const card = page.locator("#console-security");
     await expect(card.getByRole("heading", { name: "Journal de sécurité" })).toBeVisible();
     await expect(card.getByText("Adresse bloquée après 10 mots de passe faux").first()).toBeVisible();

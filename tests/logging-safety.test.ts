@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { eventKinds, securityEvent } from "../src/domains/security/events";
 import { alertRules } from "../src/domains/security/alerts";
 import { jobs } from "../src/domains/jobs/registry";
@@ -9,6 +9,8 @@ import { jobs } from "../src/domains/jobs/registry";
  * from where it is written, how it is kept, and when the owners are told.
  */
 const read = (f: string) => readFileSync(f, "utf8");
+// Hub, step 1 (06/12/2026): the console is split into one file per page.
+const consoleUi = () => readdirSync("src/components/console").sort().map((f) => read(`src/components/console/${f}`)).join("\n");
 
 describe("missing logging and alerting", () => {
   it("knows each kind of event and how serious it is; every critical one alerts at once", () => {
@@ -81,7 +83,7 @@ describe("missing logging and alerting", () => {
   });
 
   it("shows the journal in the console, in the three languages", () => {
-    const ui = read("src/components/console.tsx");
+    const ui = consoleUi();
     expect(ui).toContain('<Card title={s.security} id="console-security">');
     expect(ui).toContain("{e.source ? e.source.slice(0, 8) : \"\"}");
     const copy = read("src/components/console-copy.ts");

@@ -85,10 +85,17 @@ test("an operator reads the console; a club president is refused", async ({ page
     await page.goto("/fr/console");
     await expect(page.getByRole("heading", { level: 1, name: "Console de la plateforme" })).toBeVisible();
     await expect(page.locator(".console-bar")).toContainText("Console");
+    // « Mes espaces »: the hub is named as the current space.
+    await expect(page.locator(".console-bar .spaces-menu")).toContainText("Hub de la plateforme");
     await expect(page.locator(".console-tiles")).toContainText("Organisations");
     await axe(page, "console home");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    await page.getByRole("tab", { name: "Organisations" }).click();
+    // Hub, step 1: the side menu, its groups folded on a phone, each page at its own address.
+    const hub = page.getByRole("navigation", { name: "Menu du hub" });
+    await hub.getByText("Organisations", { exact: true }).click();
+    await hub.getByRole("link", { name: "Clubs et fédérations" }).click();
+    await expect(page).toHaveURL(/\/fr\/console\/organizations$/);
+    await expect(hub.getByRole("link", { name: "Clubs et fédérations" })).toHaveAttribute("aria-current", "page");
     await page.getByRole("searchbox").fill("Club console");
     await page.getByRole("button", { name: "Club console" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Club console" })).toBeVisible();
@@ -96,7 +103,7 @@ test("an operator reads the console; a club president is refused", async ({ page
     await page.getByRole("button", { name: "Ajouter la note" }).click();
     await expect(page.getByText("Premier contact.")).toBeVisible();
     await axe(page, "console organisation");
-    await page.getByRole("tab", { name: "Opérateurs" }).click();
+    await page.goto("/fr/console/operators");
     await expect(page.getByRole("rowheader", { name: "Alex Exploitant" }).first()).toBeVisible();
     // A key for the MCP server: the secret shown once, then listed by its prefix only.
     await page.getByLabel("Nom de la clé (par exemple : Claude sur mon portable)").fill("Claude portable");
@@ -141,12 +148,12 @@ test("an operator reads the console; a club president is refused", async ({ page
     await page.locator("#console-alerts").getByLabel("À partir de (heure, Bruxelles)").fill("8");
     await page.locator("#console-alerts").getByRole("button", { name: "Enregistrer mes alertes" }).click();
     await expect.poll(async () => (await db.query("SELECT hour FROM platform_alert_pref WHERE operator_id=$1", [user])).rows[0]?.hour).toBe(8);
-    await page.getByRole("tab", { name: "Supervision" }).click();
+    await page.goto("/fr/console/supervision");
     await expect(page.getByRole("heading", { name: "Tâches planifiées" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Rapports mensuels" })).toBeVisible();
     await axe(page, "console supervision");
     // The assistant without a key: says so, sends nothing.
-    await page.getByRole("tab", { name: "Assistant" }).click();
+    await page.locator(".console-bar").getByRole("link", { name: "Assistant" }).click();
     await expect(page.getByText(/ANTHROPIC_API_KEY/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Envoyer" })).toBeDisabled();
     await axe(page, "console assistant");
@@ -172,7 +179,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Facturation" }).click();
+    await page.goto("/fr/console/billing");
     await page.getByRole("button", { name: "Nouvelle formule" }).click();
     const dialog = page.getByRole("dialog", { name: "Nouvelle formule" });
     await dialog.getByLabel("Code").fill(`club-${stamp}`);
@@ -182,7 +189,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     await dialog.getByRole("button", { name: "Enregistrer la formule" }).click();
     await expect(page.locator(".console-plan strong", { hasText: "Club, annuel" }).first()).toBeVisible();
     // The subscription opens from the club's sheet.
-    await page.getByRole("tab", { name: "Organisations" }).click();
+    await page.goto("/fr/console/organizations");
     await page.getByRole("searchbox").fill("Club facturé");
     await page.getByRole("button", { name: "Club facturé" }).click();
     const planSelect = page.getByRole("form", { name: "Ouvrir un abonnement" }).getByRole("combobox", { name: "Formule" });
@@ -191,7 +198,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     await page.getByRole("button", { name: "Ouvrir un abonnement" }).click();
     await expect(page.getByText("Terminer aujourd'hui")).toBeVisible();
     // The invoice, created then sent.
-    await page.getByRole("tab", { name: "Facturation" }).click();
+    await page.goto("/fr/console/billing");
     await page.getByRole("button", { name: /Facturer une période : Club facturé/ }).click();
     await page.getByRole("button", { name: "Créer la facture" }).click();
     await expect(page.getByRole("rowheader", { name: /^F-\d{4}-\d{4}$/ }).first()).toBeVisible();
@@ -225,7 +232,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     expect(ublMine.body).toContain("<cbc:RegistrationName>Club facturé</cbc:RegistrationName>");
     await axe(presidentPage, "organisation billing");
     // Suspended: the president reads the reason and cannot write.
-    await page.getByRole("tab", { name: "Organisations" }).click();
+    await page.goto("/fr/console/organizations");
     await page.getByRole("searchbox").fill("Club facturé");
     await page.getByRole("button", { name: "Club facturé" }).click();
     await page.getByRole("button", { name: "Suspendre (lecture seule)" }).click();
@@ -249,7 +256,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     await expect(page).toHaveURL(/\/fr$/);
     await expect(page.locator(".brand-org")).toContainText("Club facturé", { timeout: 15000 });
     await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Organisations" }).click();
+    await page.goto("/fr/console/organizations");
     await page.getByRole("searchbox").fill("Club facturé");
     await page.getByRole("button", { name: "Club facturé" }).click();
     await page.getByRole("button", { name: "Terminer l'accès" }).click();
@@ -288,7 +295,7 @@ test("a president writes to the support, the operator answers from the console a
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'support')", [user]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Support" }).click();
+    await page.goto("/fr/console/support");
     await expect(page.getByText(/1 en attente/)).toBeVisible();
     await axe(page, "support desk");
     await page.getByRole("button", { name: "Facture introuvable : Ouvrir le ticket" }).click();
@@ -314,7 +321,7 @@ test("a president writes to the support, the operator answers from the console a
     await db.query("INSERT INTO organization_membership(organization_id,user_id) VALUES($1,$2)", [club, member]);
     const request = (await db.query("INSERT INTO data_request(organization_id,requester_id,kind,details,due_on) VALUES($1,$2,'access','Tout',CURRENT_DATE+3) RETURNING id", [club, member])).rows[0].id as string;
     await page.reload();
-    await page.getByRole("tab", { name: "Support" }).click();
+    await page.goto("/fr/console/support");
     await expect(page.getByText("3 jour(s) restant(s)")).toBeVisible();
     await page.getByRole("button", { name: "Rappeler la présidence : Club support" }).click();
     await expect(page.getByText(/1 rappel\(s\), dernier le/)).toBeVisible();
@@ -349,7 +356,7 @@ test("the sheet shows the first steps, the timeline and the duplicates; the club
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Organisations" }).click();
+    await page.goto("/fr/console/organizations");
     await page.getByRole("searchbox").fill("Club Jumeau A");
     await page.getByRole("button", { name: "Club Jumeau A" }).click();
     await expect(page.getByRole("heading", { name: "Premiers pas" })).toBeVisible();
@@ -362,7 +369,7 @@ test("the sheet shows the first steps, the timeline and the duplicates; the club
     await expect(page.getByText(/Doublons signalés par Alex Propriétaire/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     // The operators' tab: my session journaled, the keys in order.
-    await page.getByRole("tab", { name: "Opérateurs" }).click();
+    await page.goto("/fr/console/operators");
     await expect(page.getByRole("heading", { name: "Connexions à la console" })).toBeVisible();
     await expect(page.getByRole("row", { name: /Alex Propriétaire/ }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Revue des clés MCP" })).toBeVisible();
@@ -429,7 +436,7 @@ test("a president creates the club's MCP connector and asks it the teams; the ow
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
-    await page.getByRole("tab", { name: "Pays" }).click();
+    await page.goto("/fr/console/countries");
     await expect(page.getByRole("rowheader", { name: /Pays-Bas/ })).toBeVisible();
     await axe(page, "countries");
     await page.getByRole("button", { name: "Ajouter un pays" }).click();

@@ -302,6 +302,15 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/communication` |  |  |  |  |  |  |  |  |  |   |
 | `/communication/templates` |  |  |  |  |  |  |  |  |  |   |
 | `/console` |  |  |  |  |  |  |  |  |  |   |
+| `/console/assistant` |  |  |  |  |  |  |  |  |  |   |
+| `/console/billing` |  |  |  |  |  |  |  |  |  |   |
+| `/console/countries` |  |  |  |  |  |  |  |  |  |   |
+| `/console/operators` |  |  |  |  |  |  |  |  |  |   |
+| `/console/organizations` |  |  |  |  |  |  |  |  |  |   |
+| `/console/organizations/[id]` |  |  |  |  |  |  |  |  |  |   |
+| `/console/requests` |  |  |  |  |  |  |  |  |  |   |
+| `/console/supervision` |  |  |  |  |  |  |  |  |  |   |
+| `/console/support` |  |  |  |  |  |  |  |  |  |   |
 | `/contacts` |  |  |  |  |  |  |  |  |  |   |
 | `/design` |  |  |  |  |  |  |  |  |  |   |
 | `/desinscription/[id]` |  |  |  |  |  |  |  |  |  |   |
