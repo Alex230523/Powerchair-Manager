@@ -97,24 +97,32 @@ l'entreprise, échéances de la société, veille réglementaire, boîte mail pa
 Powerchair Manager garde l'accès de support (déjà livré), parce qu'Alex le demande ;
 les garde-fous du §4 le rendent plus strict.
 
-## 2 bis. Autre source d'inspiration : « Sportea »
+## 2 bis. Autre source d'inspiration : Sportéa
 
-Alex a demandé le 06/12/2026 de regarder aussi Sportea. Aucune plateforme de ce nom
-n'a été trouvée ; la plus proche est **SportEasy** (gestion d'équipes et de clubs,
-française). C'est l'hypothèse retenue, à corriger si Alex pensait à une autre.
+Alex a demandé le 06/12/2026 de regarder aussi [sportea.be](https://www.sportea.be).
+**Sportéa est la fédération belge du sport adapté**, l'ancienne Fédération
+Multisports Adaptés (FéMA), membre associé de l'EPFA. Ce n'est pas un logiciel : c'est
+à la fois une source d'idées et le **premier prospect** du carnet.
 
-Ce que les pages publiques en disent concerne le club, pas un hub d'administration :
-calendrier, convocations avec relances automatiques, disponibilités, compositions,
-statistiques, cotisations payées dans l'application, essai de 30 jours, offre
-gratuite pour une équipe jusqu'à 30 membres, prix par membre et par an.
+Ce que son site public montre, lu le 06/12/2026 :
+- une recherche de club par nom, **province ou région** (Brabant wallon, Bruxelles,
+  Hainaut, Liège, Luxembourg, Namur), **sport** et **type de handicap** (cognitif,
+  mental, moteur, psychique, sensoriel, cardiaque, maladie chronique, multihandicap,
+  polyhandicap) ; 41 clubs affichés ;
+- un catalogue de sports adaptés (accrobranche, aquagym, athlétisme, attelage adapté,
+  aviron, badminton, baseball, basket, biathlon…) ;
+- un calendrier de championnats, journées découverte et journées sportives ;
+- l'affiliation, une attestation d'assurance des membres, des formations pour
+  éducateurs et moniteurs, les dons.
 
-Repris pour le hub : l'**essai** visible sur la fiche (date de fin, jours restants) et
-un **prix lisible par membre** dans les formules (étape 8). Une remarque d'utilisateurs
-est à éviter : une contribution facultative ajoutée au paiement a troublé des
-parents ; le hub n'en ajoute aucune.
-
-Sources : [comparatif hackceleration](https://hackceleration.com/fr/labs/meilleur/logiciel-club-sportif),
-[fiche Appvizer](https://www.appvizer.fr/loisirs/clubs/sporteasy).
+Repris pour le hub :
+- dans le carnet, chaque organisation porte sa **province ou région**, ses **sports**
+  et les **types de handicap** qu'elle accueille, avec les mêmes listes que Sportéa,
+  pour filtrer les prospects comme on cherche un club ;
+- l'accueil du hub se filtre aussi par province ou région ;
+- Sportéa est inscrite comme prospect de type *fédération multisport* ; ses clubs
+  affiliés sont des prospects possibles, ajoutés à la main ou avec l'accord de la
+  fédération (leurs noms ne sont pas recopiés depuis son site).
 
 ## 3. La maquette
 
@@ -270,7 +278,7 @@ personne ; les coordonnées se complètent à la main au premier contact.
 
 | Pays            | Fédération ou association                                   | Site                          | Source |
 | --------------- | ----------------------------------------------------------- | ----------------------------- | ------ |
-| Belgique        | Fédération Multisports Adaptés (FéMA), membre associé EPFA  | sportadapte.be                | EPFA   |
+| Belgique        | Sportéa, fédération du sport adapté (ex-FéMA), membre associé EPFA | sportea.be             | EPFA, site Sportéa |
 | Belgique        | Ligue Handisport Francophone (multisport)                   | handisport.be                 | site LHF |
 | France          | Fédération Française Handisport                             | foot-fauteuil.fr              | EPFA   |
 | Angleterre      | The Wheelchair Football Association                         | thewfa.org.uk                 | EPFA   |
