@@ -6,6 +6,7 @@
 | ---------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
 | [ARCHITECTURE.md](ARCHITECTURE.md)                                           | Développeurs           | Couches, autorisations, données, ajout d'un module                           |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md)                                     | Développeurs           | Conventions, tests, définition de « terminé »                                |
+| [DESIGN.md](DESIGN.md) | Tous ceux qui touchent à l'interface | Décisions de design (Lexend, base neutre, couleur du club) et plan de la refonte en cinq étapes |
 | [GUIDE-LOCAL.md](GUIDE-LOCAL.md)                                             | Développeurs, testeurs | Installation locale complète, usage de chaque module, workers                |
 | [PRODUCTION.md](PRODUCTION.md)                                               | Responsable technique  | Mise en ligne à coût zéro : services gratuits, quotas, tâches de fond, sauvegardes, incident |
 | [HUB-PLATEFORME.md](HUB-PLATEFORME.md)                                       | Gestionnaire de plateforme | Hub d'administration globale : blocs, garde-fous, étapes (proposition du 06/12/2026) |
@@ -207,6 +208,7 @@ Changements livrés hors du découpage en lots, par ordre chronologique.
 | 13/11/2026 | [Réactivité : moins d'attente, moins d'actualisations ; la loupe des champs de recherche](evolutions/2026-11-13-reactivite.md) |
 | 13/11/2026 | [Un menu et des réglages mieux rangés](evolutions/2026-11-13-menu-reglages.md) |
 | 02/12/2026 | [Contrat SYLAS : la console vue depuis le méga hub d'Alex (lecture seule)](evolutions/2026-12-02-contrat-sylas.md) |
+| 06/12/2026 | [Refonte du design, étape 1 : la police Lexend](evolutions/2026-12-06-refonte-design-1-lexend.md) |
 
 ## Convention
 

@@ -17,6 +17,7 @@
 - **Trois langues.** Toute chaîne visible existe en `fr`, `nl` et `en`. Pas de texte en dur dans le JSX.
 - **Accessibilité WCAG 2.2 AA.** Libellés de formulaire, focus visible, contraste, utilisable au clavier et à 320 px de large.
 - **Couleurs via les variables CSS** de `src/app/globals.css`, jamais de code couleur dans un composant.
+- **Design** : suivre [docs/DESIGN.md](docs/DESIGN.md) (police Lexend jamais au-dessus de 600, base neutre, une seule couleur choisie par le club) et y tenir à jour l'état de la refonte.
 - **Pas de fausses données dans l'interface.** États vides honnêtes ; un bouton visible doit fonctionner.
 - **Next.js 16** : lire [AGENTS.md](AGENTS.md) ; certaines API diffèrent des versions précédentes.
 - **Nouveautés pour les utilisateurs.** Toute livraison visible ajoute son entrée dans `content/changelog/AAAA-MM-JJ-sujet.json` : titre et texte de deux ou trois phrases simples, sans jargon, en `fr`, `nl` et `en`, lien vers la page concernée, rôles concernés (`player`, `parent`, `coach`, `president`, `federation` ou `all`). Puis `npx tsx scripts/changelog-index.ts`. Le test `tests/news.test.ts` refuse un fichier incomplet ou absent de l'index.
