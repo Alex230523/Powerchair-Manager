@@ -75,6 +75,9 @@ test("the game guide, from the federation's drafts to a club's chair", async ({ 
     for (const box of await compliance.getByRole("checkbox").all()) await box.check();
     await compliance.getByRole("button", { name: "Enregistrer le contrôle" }).click();
     await expect(compliance.getByText("Conforme", { exact: true })).toBeVisible();
+    // axe counts a box half under the sticky top bar as too small: where the last click left the
+    // scroll depends on the font's line heights (Lexend moved it by a few pixels), not on the page.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await axe(page, "chair compliance");
     await noSideScroll(page);
     await page.screenshot({ path: "test-results/guide-390.png", fullPage: true });
