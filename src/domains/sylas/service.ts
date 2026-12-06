@@ -122,6 +122,13 @@ const ruleSql: Record<TaskRule, string> = {
   apiKeysIdle: `SELECT DISTINCT o.id,o.name,NULL::text AS due_on FROM api_key k JOIN organization o ON o.id=k.organization_id
     WHERE k.revoked_at IS NULL AND COALESCE(k.last_used_at,k.created_at)<now()-interval '90 days'`,
   suspended: "SELECT o.id,o.name,NULL::text AS due_on FROM organization o WHERE o.suspended_at IS NOT NULL",
+  // Hub, step 3: the id is the card's or the partner's; a person is never named to SYLAS.
+  partnersNotice: `SELECT p.id,p.name,p.contract_until::text AS due_on FROM hub_partner p
+    WHERE p.ended_on IS NULL AND p.contract_until IS NOT NULL AND p.contract_until-p.notice_days<=(now() AT TIME ZONE 'Europe/Brussels')::date`,
+  contactsDue: `SELECT h.id,CASE WHEN h.kind='person' THEN 'une personne du carnet' ELSE COALESCE(o.name,h.name) END AS name,h.next_action_on::text AS due_on
+    FROM hub_contact h LEFT JOIN organization o ON o.id=h.organization_id WHERE h.next_action_on<=(now() AT TIME ZONE 'Europe/Brussels')::date`,
+  contactsToErase: `SELECT h.id,'une personne du carnet' AS name,NULL::text AS due_on FROM hub_contact h
+    WHERE h.kind='person' AND h.category<>'client' AND COALESCE(h.last_exchange_at,h.created_at)<now()-make_interval(years => 3)`,
 };
 
 /**

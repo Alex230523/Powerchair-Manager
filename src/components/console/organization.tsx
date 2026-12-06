@@ -12,6 +12,7 @@ import { useData, usePost } from "../use-api";
 import { brusselsDay } from "@/lib/today";
 import { fill } from "./shared";
 import { PresidencyCard } from "./presidency";
+import { FollowUpCard } from "./exchanges";
 
 type Organization = Awaited<ReturnType<typeof consoleOrganization>>;
 
@@ -22,6 +23,7 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
   const { data, error, setError, reload } = useData<Organization>(`/api/console?view=organization&id=${id}`, failure);
   const { busy, message, post } = usePost("/api/console", reload, setError, failure);
   const bill = usePost("/api/console/billing", reload, setError, failure);
+  const book = usePost("/api/console/contacts", reload, setError, failure);
   const [note, setNote] = useState("");
   const [suspending, setSuspending] = useState(false);
   const [reason, setReason] = useState("");
@@ -58,7 +60,7 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
       </div>
       {error && <p role="alert">{error}</p>}
       <p role="status" className="sr-only">
-        {message || bill.message}
+        {message || bill.message || book.message}
       </p>
       <Card title={o.facts}>
         <dl className="console-facts">
@@ -290,6 +292,7 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
         )}
       </Card>
       <PresidencyCard locale={locale} organizationId={id} invitations={data.invitations} canWrite={data.canWrite} canInvite={data.canInvitePresident} busy={busy} post={post} day={day} />
+      <FollowUpCard locale={locale} organizationId={id} followUp={data.followUp} canWrite={data.canWrite} busy={book.busy} day={day} post={book.post} />
       <Card title={o.notes}>
         {data.notes.length ? (
           <ul className="plain-list">

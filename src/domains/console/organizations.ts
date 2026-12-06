@@ -3,6 +3,7 @@ import { AccessError, audit } from "../access/service";
 import { inviteProfile, resendInvitation } from "../access/invite";
 import { notice } from "../notifications/notice";
 import type { ConsoleCommand } from "./schema";
+import { linkClient } from "./contacts";
 
 /**
  * Hub, step 2 (06/12/2026): the platform's team creates a federation or a
@@ -128,6 +129,7 @@ export async function hubOrganizationExecute(
     await audit(c, id, o.userId, "organization.created_by_platform", id, {
       kind: command.kind,
     });
+    if (command.contactId) await linkClient(c, command.contactId, id);
     if (federation) {
       await audit(c, id, o.userId, "club.federation_requested", federation.id);
       await audit(c, federation.id, o.userId, "federation.club_requested", id);
