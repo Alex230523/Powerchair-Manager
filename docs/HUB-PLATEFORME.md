@@ -414,7 +414,7 @@ une entrée dans `docs/evolutions/`.
 | -- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 0  | Proposition                              | Ce document et le ticket de suivi (aucun code).                                                               |
 | 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau, bouton « Mes espaces » pour passer du hub à son club ou à sa fédération. Aucune fonction ajoutée ni retirée. **Livrée le 06/12/2026** (`docs/evolutions/2026-12-06-hub-etape-1-coquille.md`) ; l'assistant est une page ouverte depuis le bandeau en attendant le panneau. |
-| 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). |
+| 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). **Livrée le 06/12/2026** (`docs/evolutions/2026-12-06-hub-etape-2-creer.md`). |
 | 3  | Carnet de contacts, prospects et partenaires | Tables propres à la plateforme (jamais celles des clubs), trois onglets, échanges, prochaine action, « Devenu client », partenaires et préavis, préremplissage décrit ci-dessus. |
 | 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
 | 5  | Support et comptes                       | Écran Comptes (lien de mot de passe, déblocage, désactivation) ; accès de support durci (§4) ; recherche globale. |
@@ -431,9 +431,9 @@ selon les conventions du chantier « Aide intégrée » (attributs `data-tour`).
 
 Elles ne bloquent pas l'étape 1 ; elles seront tranchées à l'étape concernée.
 
-- Étape 2 : une fédération peut-elle déjà créer ses clubs elle-même, ou tout passe
-  par le hub ? (Proposition : les deux, la fédération invite ses clubs, le hub crée
-  les fédérations et les clubs indépendants.)
+- ~~Étape 2 : une fédération peut-elle déjà créer ses clubs elle-même ?~~ Tranché le
+  06/12/2026 : oui, c'était déjà le cas ; le hub crée les fédérations et les clubs, un
+  club placé dans une fédération reste une demande qu'elle accepte.
 - Étape 8 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?
 - Étape 10 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
   garder l'organisation en lecture seule sans limite ?

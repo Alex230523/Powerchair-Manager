@@ -265,6 +265,7 @@ export const pages: Record<string, PageAccess> = {
   "/console/operators": {},
   "/console/organizations": {},
   "/console/organizations/[id]": {},
+  "/console/organizations/new": {},
   "/console/requests": {},
   "/console/supervision": {},
   "/console/support": {},

@@ -11,6 +11,7 @@ import { Badge, Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
 import { brusselsDay } from "@/lib/today";
 import { fill } from "./shared";
+import { PresidencyCard } from "./presidency";
 
 type Organization = Awaited<ReturnType<typeof consoleOrganization>>;
 
@@ -288,6 +289,7 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
           <p className="muted">{o.officersNone}</p>
         )}
       </Card>
+      <PresidencyCard locale={locale} organizationId={id} invitations={data.invitations} canWrite={data.canWrite} canInvite={data.canInvitePresident} busy={busy} post={post} day={day} />
       <Card title={o.notes}>
         {data.notes.length ? (
           <ul className="plain-list">
