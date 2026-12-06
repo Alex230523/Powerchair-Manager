@@ -38,6 +38,8 @@ export type Sport = {
   periods: number;
   periodMinutes: number;
   standings: { win: number; draw: number; loss: number };
+  /** A knockout draw is settled by a shootout (otherwise by the competition's own rule, written by the organizer). */
+  shootout: boolean;
   /** Live match events (match_live_event.kind) the sport records. */
   liveEvents: readonly string[];
   /** Speed a chair must not exceed in play; null when the sport has none. */
@@ -60,6 +62,7 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     periods: 2,
     periodMinutes: 20,
     standings: { win: 3, draw: 1, loss: 0 },
+    shootout: true,
     liveEvents: ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout", "corner", "corner_against"],
     speedLimitKmh: 10,
     openForSignup: true,

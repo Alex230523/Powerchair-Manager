@@ -468,6 +468,8 @@ function AttendanceCard({ locale, register }: { locale: Locale; register: Regist
 
 type HeadcountData = Spanned & {
   view: "teams" | "age" | "classification" | "coaches";
+  /** Multi-sport, step 3: the classes of the club's sport, then « pending » and « not classified ». */
+  classOrder?: string[];
   historyStart: string | null;
   seasons: {
     id: string;
@@ -495,7 +497,7 @@ function HeadcountCard({ locale, register }: { locale: Locale; register: Registe
   const keys = useMemo(() => {
     if (!data) return [] as { id: string; label: string; color: string }[];
     if (data.view === "age") return ageBands.map((k, i) => ({ id: k, label: h.ages[k], color: palette(i) }));
-    if (data.view === "classification") return classOrder.map((k, i) => ({ id: k, label: h.classes[k], color: palette(i) }));
+    if (data.view === "classification") return (data.classOrder ?? classOrder).map((k, i) => ({ id: k, label: (h.classes as Record<string, string>)[k] ?? k, color: palette(i) }));
     const out: { id: string; label: string; color: string }[] = [];
     for (const s of data.seasons) for (const x of s.teams) if (!out.some((k) => k.id === x.name)) out.push({ id: x.name, label: x.name, color: colorOf(x.color, out.length) });
     return out;

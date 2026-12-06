@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sportOf } from "../sports/catalogue";
 
 /**
  * Tournaments (21 October 2026). Formats, rules, commands, and the pure
@@ -34,11 +35,21 @@ export const rulesSchema = z.object({
 export type Rules = z.infer<typeof rulesSchema>;
 /** Powerchair football defaults: two halves of twenty minutes, 3, 1 and 0 points. */
 export const defaultRules: Rules = { legs: 1, groups: 2, qualifiers: 2, win: 3, draw: 1, loss: 0, halves: 2, halfMinutes: 20, tiebreak: "goalDiff", shootout: true, other: "" };
+/**
+ * Multi-sport, step 3 (docs/MULTI-SPORT.md §5.4): a new tournament starts
+ * from its organizer's sport (periods, points, shootout); the organizer
+ * changes them as before. Powerchair gives defaultRules unchanged.
+ */
+export function rulesFor(sport: string | null | undefined): Rules {
+  const s = sportOf(sport);
+  return { ...defaultRules, halves: s.periods, halfMinutes: s.periodMinutes, win: s.standings.win, draw: s.standings.draw, loss: s.standings.loss, shootout: s.shootout };
+}
 /** Stored rules, completed with the defaults (older or partial rows never break a page). */
-export function readRules(raw: unknown): Rules {
-  const merged = { ...defaultRules, ...(raw && typeof raw === "object" ? raw : {}) };
+export function readRules(raw: unknown, sport?: string | null): Rules {
+  const base = rulesFor(sport);
+  const merged = { ...base, ...(raw && typeof raw === "object" ? raw : {}) };
   const parsed = rulesSchema.safeParse(merged);
-  return parsed.success ? parsed.data : defaultRules;
+  return parsed.success ? parsed.data : base;
 }
 
 const tournamentFields = {

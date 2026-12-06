@@ -161,6 +161,8 @@ it("14: marks presences from the pitch side, takes an assist and a timeout, file
   const actual = (await db.query("SELECT cp.full_name,i.actual FROM attendance_invitation i JOIN club_person cp ON cp.id=i.profile_id WHERE i.profile_id=ANY($1::uuid[]) ORDER BY cp.full_name", [[ana, bilal]])).rows;
   expect(actual).toEqual([{ full_name: "Ana", actual: "present" }, { full_name: "Bilal", actual: "excused" }]);
   await run(coach, { action: "live", clientId: randomUUID(), kind: "assist", profileId: ana, minute: 5 });
+  // Multi-sport, step 3: an event the club's sport does not record (a basketball three-pointer here) is refused.
+  await expect(run(coach, { action: "live", clientId: randomUUID(), kind: "three_pointer", profileId: ana, minute: 5 })).rejects.toMatchObject({ code: "INVALID_INPUT" });
   await run(coach, { action: "live", clientId: randomUUID(), kind: "timeout", profileId: null, minute: 6 });
   // 04/11/2026: corners, ours and theirs, name nobody.
   await run(coach, { action: "live", clientId: randomUUID(), kind: "corner", profileId: null, minute: 7 });
