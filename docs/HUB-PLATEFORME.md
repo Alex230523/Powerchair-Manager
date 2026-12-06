@@ -295,6 +295,13 @@ personne ; les coordonnées se complètent à la main au premier contact.
 | Hors Europe     | Argentine, Australie, Brésil, Canada, Corée du Sud, États-Unis, Inde, Japon, Mexique, Nouvelle-Zélande, Singapour, Uruguay (membres FIPFA ; nom à compléter) | — | FIPFA |
 | Aussi FIPFA     | Pologne, Portugal, Turquie (membres ; nom à compléter)      | —                             | FIPFA  |
 
+Une seconde liste, préparée dans le chantier multi-sport, s'importe aussi :
+`docs/prospects/organisations-handisport.csv` (PR 190 ; 18 organisations publiques
+belges et internationales de plusieurs handisports, avec une colonne « à vérifier »).
+Les lignes marquées à vérifier arrivent en *Prospect* avec cette mention, jamais comme
+une donnée sûre. Le sélecteur d'espaces est décrit aussi dans `docs/MULTI-SPORT.md`
+§4.1 bis ; les deux textes disent la même chose et il est livré à l'étape 1 ici.
+
 Sources : [membres de l'EPFA](https://europeanpfa.com/member-countries),
 [FIPFA sur Wikipédia](https://en.wikipedia.org/wiki/FIPFA),
 [liste des clubs labellisés LHF 2026](https://www.handisport.be/app/uploads/2026/02/Liste-clubs-labellises-LHF-2026.pdf), lues le 06/12/2026. Les
@@ -316,7 +323,7 @@ Aujourd'hui :
   « Retour à l'application ».
 
 Ce que le hub change (étape 1) :
-- un bouton **« Mon espace »** toujours visible en haut, à gauche du nom, avec le nom
+- un bouton **« Mes espaces »** toujours visible en haut, à gauche du nom, avec le nom
   de l'espace en cours et son icône (hub, fédération, club) ;
 - il ouvre la liste de **tous** les espaces de la personne, en une seule liste :
   « Hub de la plateforme » (seulement pour un gestionnaire), puis chaque fédération et
@@ -406,7 +413,7 @@ une entrée dans `docs/evolutions/`.
 | #  | Étape                                    | Contenu                                                                                                       |
 | -- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 0  | Proposition                              | Ce document et le ticket de suivi (aucun code).                                                               |
-| 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau, bouton « Mon espace » pour passer du hub à son club ou à sa fédération. Aucune fonction ajoutée ni retirée. |
+| 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau, bouton « Mes espaces » pour passer du hub à son club ou à sa fédération. Aucune fonction ajoutée ni retirée. |
 | 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). |
 | 3  | Carnet de contacts, prospects et partenaires | Tables propres à la plateforme (jamais celles des clubs), trois onglets, échanges, prochaine action, « Devenu client », partenaires et préavis, préremplissage décrit ci-dessus. |
 | 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
