@@ -35,6 +35,8 @@ les fichiers `*console*` et `*acces-support*` du même dossier.
 - **Créer une fédération** : seulement en ligne de commande (`npm run admin:bootstrap`).
   Créer un club affilié ou indépendant depuis l'écran non plus.
 - **Archiver** et **fusionner** deux organisations.
+- Un **carnet de contacts et de prospects de la plateforme**. Le domaine `src/domains/crm`
+  existe, mais il appartient à chaque club (son carnet à lui) ; la console n'en a pas.
 - **Réinitialiser un mot de passe** et **débloquer un compte** depuis l'écran
   (aujourd'hui `npm run admin:account`, activation seulement).
 - **Double authentification** des gestionnaires (elle avait été retirée : voir §5).
@@ -60,25 +62,46 @@ Rien n'est copié : on reprend des idées, écrites à la façon de Powerchair M
 | ------------------------------------------------------------------- | --------------------------------------------- | ----- |
 | Menu latéral, une adresse par page, entrées « bientôt » non cliquables | Coquille du hub                              | 1     |
 | Inviter une organisation depuis l'écran, relancer, annuler l'invitation | Créer une fédération ou un club             | 2     |
-| Double authentification de l'équipe avant toute session, codes de secours | Sécurité des gestionnaires                | 3     |
-| Droits par page (aucun, lecture, modification) selon le rôle        | Rôles des gestionnaires, page par page        | 3     |
-| Recherche globale dans le hub                                       | Barre de recherche du hub                     | 4     |
-| Liste « À faire » assignable, avec report, calculée depuis les faits | « À faire aujourd'hui » enrichi              | 5     |
-| Fil d'actualités (organisation créée, abonnement payé…)             | Bloc « Ce qui s'est passé »                   | 5     |
-| Seuils d'alerte (un chiffre passe une limite, une fenêtre s'ouvre)  | Seuils sur les indicateurs                    | 5     |
-| Journal filtrable par personne, action et dates, exportable         | Journal des actions sensibles                 | 6     |
-| Boîte d'envoi : chaque modèle de mail rendu comme le destinataire le voit | Contrôle des mails                       | 6     |
-| Codes de réduction, une utilisation, avec le nom de qui l'a pris    | Remises et tarif solidaire                    | 7     |
-| Message à une organisation depuis sa fiche                          | Annonces                                      | 8     |
+| Double authentification de l'équipe avant toute session, codes de secours | Sécurité des gestionnaires                | 4     |
+| Droits par page (aucun, lecture, modification) selon le rôle        | Rôles des gestionnaires, page par page        | 4     |
+| Recherche globale dans le hub                                       | Barre de recherche du hub                     | 5     |
+| Liste « À faire » assignable, avec report, calculée depuis les faits | « À faire aujourd'hui » enrichi              | 6     |
+| Fil d'actualités (organisation créée, abonnement payé…)             | Bloc « Ce qui s'est passé »                   | 6     |
+| Seuils d'alerte (un chiffre passe une limite, une fenêtre s'ouvre)  | Seuils sur les indicateurs                    | 6     |
+| Journal filtrable par personne, action et dates, exportable         | Journal des actions sensibles                 | 7     |
+| Boîte d'envoi : chaque modèle de mail rendu comme le destinataire le voit | Contrôle des mails                       | 7     |
+| Codes de réduction, une utilisation, avec le nom de qui l'a pris    | Remises et tarif solidaire                    | 8     |
+| Message à une organisation depuis sa fiche                          | Annonces                                      | 9     |
+| Carnet : onglets Clients, Prospects, Autres ; dernier contact ; prochaine action en couleur ; « Devenu client » | Carnet de contacts et prospects | 3 |
+| Partenaires : à qui l'on paie quoi, jusqu'à quand, qui touche aux données ; préavis avant renouvellement | Partenaires | 3 |
+| Prospect sans nouvelles depuis trois ans : proposer de l'effacer (RGPD) | Carnet de contacts et prospects | 3 |
 
-**Non repris pour l'instant** (propre à l'entreprise PRET, pas demandé) : carnet de
-prospects et clients, partenaires et contrats, équipe salariée et paie, fiche de
+**Non repris pour l'instant** (propre à l'entreprise PRET, pas demandé) : équipe salariée et paie, fiche de
 l'entreprise, échéances de la société, veille réglementaire, boîte mail partagée,
 « ouvrir la démo ». Ils pourront revenir plus tard si Alex le demande.
 
 **Une différence voulue** : le hub de PRET n'entre jamais dans une unité. Celui de
 Powerchair Manager garde l'accès de support (déjà livré), parce qu'Alex le demande ;
 les garde-fous du §4 le rendent plus strict.
+
+## 2 bis. Autre source d'inspiration : « Sportea »
+
+Alex a demandé le 06/12/2026 de regarder aussi Sportea. Aucune plateforme de ce nom
+n'a été trouvée ; la plus proche est **SportEasy** (gestion d'équipes et de clubs,
+française). C'est l'hypothèse retenue, à corriger si Alex pensait à une autre.
+
+Ce que les pages publiques en disent concerne le club, pas un hub d'administration :
+calendrier, convocations avec relances automatiques, disponibilités, compositions,
+statistiques, cotisations payées dans l'application, essai de 30 jours, offre
+gratuite pour une équipe jusqu'à 30 membres, prix par membre et par an.
+
+Repris pour le hub : l'**essai** visible sur la fiche (date de fin, jours restants) et
+un **prix lisible par membre** dans les formules (étape 8). Une remarque d'utilisateurs
+est à éviter : une contribution facultative ajoutée au paiement a troublé des
+parents ; le hub n'en ajoute aucune.
+
+Sources : [comparatif hackceleration](https://hackceleration.com/fr/labs/meilleur/logiciel-club-sportif),
+[fiche Appvizer](https://www.appvizer.fr/loisirs/clubs/sporteasy).
 
 ## 3. La maquette
 
@@ -96,6 +119,8 @@ groupes se replient. Sur téléphone, le menu passe dans le bouton « Menu ».
 │   Clubs et fédérations│ │ Clubs  42   ││ Joueurs     ││ Inscriptions││Retards││
 │   Demandes d'adhésion │ │ Fédér.  3   ││ actifs 610  ││ du mois  27 ││  5   ││
 │   Pays                │ └─────────────┘└─────────────┘└─────────────┘└──────┘│
+│   Contacts, prospects │                                                      │
+│   Partenaires         │                                                      │
 │                       │ ┌─────────────┐┌─────────────┐                       │
 │ ▾ Support             │ │ Mails 7 j   ││ Incidents   │                       │
 │   Demandes            │ │ 1 240 · 2 ✕ ││ techniques 1│                       │
@@ -149,6 +174,23 @@ latéral, disponible depuis n'importe quelle page du hub.
   *Notes internes*, *Frise*, *Interventions*. « Plus d'actions » : accès de support,
   écrire à la présidence, suspendre, archiver, fusionner.
 
+**Organisations › Contacts et prospects** (le carnet de la plateforme)
+- Trois onglets : *Clients* (organisations sur la plateforme), *Prospects* (clubs et
+  fédérations à convaincre), *Autres* (journalistes, centres, classificateurs…).
+- Une fiche par organisation et par personne : coordonnées, état de la relation
+  (à contacter, contacté, en discussion, essai, client, perdu), échanges (appel,
+  e-mail, rencontre, note), **prochaine action** avec sa date : en retard en rouge,
+  cette semaine en orange ; elle remonte dans « À faire aujourd'hui ».
+- Sur chaque liste : dernier contact (date, type) et qui l'a eu.
+- « Devenu client » : crée l'organisation (étape 2) avec ce que la fiche sait déjà.
+- Données personnelles : base légale (intérêt légitime ou consentement), accord
+  pour être contacté, effacement proposé après trois ans sans nouvelles.
+
+**Organisations › Partenaires**
+- Les prestataires de la plateforme : ce qu'ils font, combien, jusqu'à quand,
+  préavis, et **s'ils touchent aux données** (sous-traitants au sens du RGPD).
+- Le préavis de renouvellement arrive dans « À faire » trente jours avant.
+
 **Support**
 - *Demandes* : les tickets (existant).
 - *Comptes* : chercher une personne par adresse e-mail ; voir son état (actif,
@@ -187,6 +229,52 @@ latéral, disponible depuis n'importe quelle page du hub.
   plateforme » et ne peut pas le rallumer.
 - *Gestionnaires* : qui peut entrer dans le hub, avec quel rôle, sessions,
   double authentification, clés MCP et SYLAS (existant, regroupé).
+
+### Ce que le carnet contient dès le premier jour
+
+Le carnet n'est pas vide à l'ouverture : l'étape 3 le remplit depuis ce que la
+plateforme sait déjà, puis chaque nouvelle donnée y arrive seule.
+
+| Source dans Powerchair Manager                     | Devient                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| Chaque club et fédération réels (pas la démo)      | Fiche *Client*, avec pays, fédération, abonnement, date d'arrivée   |
+| Leurs présidences et responsables (mandats actifs) | Personnes de la fiche, rôle et adresse e-mail                      |
+| Invitations de président envoyées, non acceptées   | Fiche *Prospect*, état « contacté »                                |
+| Demandes de clubs indépendants (`club_request`)     | *Prospect* « en discussion » (en attente), « perdu » (refusée), *Client* (acceptée) |
+| Tickets de support                                 | Échanges sur la fiche de la personne et de son organisation        |
+| Fédérations des autres pays (transferts internationaux, onglet Pays) | Fiche d'organisation *Autres* ou *Prospect*       |
+| Prestataires de `docs/PRODUCTION.md` (Vercel, Neon, Brevo, Mollie, Anthropic pour l'assistant) | *Partenaires*, avec « touche aux données : oui »        |
+
+**Jamais importé** : le carnet de contacts d'un club (`contact`, `contact_organization`).
+Il appartient au club, qui l'a rempli pour lui ; le copier dans le hub serait un
+usage que ses contacts n'ont pas accepté.
+
+Et les prospects publics : les fédérations nationales de powerchair football,
+listées par la FIPFA et l'EPFA. Ce sont des **organisations**, sans aucun nom de
+personne ; les coordonnées se complètent à la main au premier contact.
+
+| Pays            | Fédération ou association                                   | Site                          | Source |
+| --------------- | ----------------------------------------------------------- | ----------------------------- | ------ |
+| Belgique        | Fédération Multisports Adaptés (FéMA), membre associé EPFA  | sportadapte.be                | EPFA   |
+| France          | Fédération Française Handisport                             | foot-fauteuil.fr              | EPFA   |
+| Angleterre      | The Wheelchair Football Association                         | thewfa.org.uk                 | EPFA   |
+| Écosse          | Scottish Powerchair Football Association                    | thespfa.org                   | EPFA   |
+| Irlande         | Association of Irish Powerchair Football                    | aipf.ie                       | EPFA   |
+| Irlande du Nord | Irish Football Association                                  | irishfa.com                   | EPFA   |
+| Allemagne       | Powerchair Football Germany                                 | e-rolli-fussball.de           | EPFA   |
+| Autriche        | E-Rolli Fußball Österreich                                  | erolifussball.at              | EPFA   |
+| Suisse          | Swiss Powerchair Football Association                       | —                             | EPFA   |
+| Danemark        | Powerchair Football Denmark                                 | —                             | EPFA   |
+| Finlande        | Suomen Palloliitto                                          | —                             | EPFA   |
+| Espagne         | Asociación de Clubes Powerchair Football España             | acpfe.es                      | EPFA   |
+| Italie          | Federazione Italiana Paralimpica Powerchair Sport           | fipps.it                      | EPFA   |
+| Hors Europe     | Argentine, Australie, Brésil, Canada, Corée du Sud, États-Unis, Inde, Japon, Mexique, Nouvelle-Zélande, Singapour, Uruguay (membres FIPFA ; nom à compléter) | — | FIPFA |
+| Aussi FIPFA     | Pologne, Portugal, Turquie (membres ; nom à compléter)      | —                             | FIPFA  |
+
+Sources : [membres de l'EPFA](https://europeanpfa.com/member-countries),
+[FIPFA sur Wikipédia](https://en.wikipedia.org/wiki/FIPFA), lues le 06/12/2026. Les
+clubs belges ne sont pas listés : aucune liste publique fiable n'a été trouvée ; ils
+arrivent par les invitations et les demandes d'adhésion, ou à la main.
 
 ## 4. Les garde-fous
 
@@ -254,7 +342,7 @@ plateforme**. La décision devient :
 
 ## 6. Les étapes
 
-Une PR par étape, vers `main`, la suivante après fusion de la précédente. Chaque
+Dix étapes après la proposition. Une PR par étape, vers `main`, la suivante après fusion de la précédente. Chaque
 étape met à jour ce document, `docs/MATRICE-DROITS.md` si une route change, et ajoute
 une entrée dans `docs/evolutions/`.
 
@@ -263,13 +351,14 @@ une entrée dans `docs/evolutions/`.
 | 0  | Proposition                              | Ce document et le ticket de suivi (aucun code).                                                               |
 | 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau. Aucune fonction ajoutée ni retirée. |
 | 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). |
-| 3  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
-| 4  | Support et comptes                       | Écran Comptes (lien de mot de passe, déblocage, désactivation) ; accès de support durci (§4) ; recherche globale. |
-| 5  | Accueil                                  | Les six tuiles, « À faire » assignable et reportable, fil d'actualités, seuils d'alerte.                       |
-| 6  | Technique                                | Journal filtrable et exportable, erreurs récentes, contrôle des mails, état des sauvegardes, interrupteurs de fonction. |
-| 7  | Argent                                   | Essais, codes de réduction, tarif solidaire, impayés consolidés.                                              |
-| 8  | Communication                            | Annonces ciblées, bandeau, publication des nouveautés.                                                        |
-| 9  | Archiver et fusionner                    | Les deux actions destructrices avec leurs garde-fous, en dernier parce qu'elles s'appuient sur le journal, la double authentification et l'export. |
+| 3  | Carnet de contacts, prospects et partenaires | Tables propres à la plateforme (jamais celles des clubs), trois onglets, échanges, prochaine action, « Devenu client », partenaires et préavis, préremplissage décrit ci-dessus. |
+| 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
+| 5  | Support et comptes                       | Écran Comptes (lien de mot de passe, déblocage, désactivation) ; accès de support durci (§4) ; recherche globale. |
+| 6  | Accueil                                  | Les six tuiles, « À faire » assignable et reportable, fil d'actualités, seuils d'alerte.                       |
+| 7  | Technique                                | Journal filtrable et exportable, erreurs récentes, contrôle des mails, état des sauvegardes, interrupteurs de fonction. |
+| 8  | Argent                                   | Essais, codes de réduction, tarif solidaire, impayés consolidés.                                              |
+| 9  | Communication                            | Annonces ciblées, bandeau, publication des nouveautés.                                                        |
+| 10 | Archiver et fusionner                    | Les deux actions destructrices avec leurs garde-fous, en dernier parce qu'elles s'appuient sur le journal, la double authentification et l'export. |
 
 Chaque page nouvelle reçoit sa visite guidée de première visite et ses infobulles,
 selon les conventions du chantier « Aide intégrée » (attributs `data-tour`).
@@ -281,6 +370,6 @@ Elles ne bloquent pas l'étape 1 ; elles seront tranchées à l'étape concerné
 - Étape 2 : une fédération peut-elle déjà créer ses clubs elle-même, ou tout passe
   par le hub ? (Proposition : les deux, la fédération invite ses clubs, le hub crée
   les fédérations et les clubs indépendants.)
-- Étape 7 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?
-- Étape 9 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
+- Étape 8 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?
+- Étape 10 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
   garder l'organisation en lecture seule sans limite ?
