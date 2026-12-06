@@ -77,7 +77,8 @@ describe("wave 17, O1: licence and courses", () => {
 describe("wave 17, O1: first connection", () => {
   it("has a tour for coaches, in five steps and three languages", () => {
     expect(tutorialAudience("coach")).toBe("coach");
-    expect(tutorialAudience("club_president")).toBeNull();
+    expect(tutorialAudience("club_president")).toBe("president");
+    expect(tutorialAudience("federation_worker")).toBe("federation");
     for (const l of ["fr", "nl", "en"] as const) expect(tutorialCopy[l].steps.coach).toHaveLength(5);
     expect(tutorialCopy.fr.steps.coach!.map((s) => s.title)).toEqual(["La saison", "Le calendrier", "L'appel des présences", "À faire", "Votre profil"]);
     expect(tutorialCommand.safeParse({ action: "reset" }).success).toBe(true);
