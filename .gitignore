@@ -11,3 +11,6 @@ test-results/
 
 .next-*/
 audit-report/
+
+# Generated from content/changelog (scripts/changelog-index.mjs)
+src/domains/news/entries.ts
