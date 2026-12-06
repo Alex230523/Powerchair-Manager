@@ -77,9 +77,13 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/exercises/library` (+ écriture) | connexion | oui | oui | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/exercises/library/[id]/diagram` | connexion | introuvable | introuvable | refusé | refusé | introuvable | refusé | introuvable | introuvable | introuvable |
 | `/api/exercises/program/[eventId]` | connexion | introuvable | introuvable | refusé | refusé | refusé | refusé | refusé | introuvable | refusé |
+| `/api/expenses` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
+| `/api/expenses/file/[id]` | connexion | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable |
 | `/api/exports` (+ écriture) | · | · | · | · | · | · | · | · | · | · |
 | `/api/family` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/federal-calendar` | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
+| `/api/finance/expenses` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
+| `/api/finance/expenses/batch/[id]` | connexion | introuvable | refusé | refusé | refusé | introuvable | refusé | introuvable | introuvable | introuvable |
 | `/api/fines` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/federation/commission` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
 | `/api/federation/policy` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -240,7 +244,11 @@ Notes :
 - `/api/dues/attestations/settings` : Signataire et signature (administrateurs), envoi automatique des attestations (point 9)
 - `/api/dues/split` : Deux foyers : qui reçoit les cotisations et les attestations d'un enfant, répartition en % (point 29)
 - `/api/equipment/compliance` : Conforme pour un match : contrôles d'un fauteuil (lecture si le fauteuil est visible, saisie avec equipment.manage)
+- `/api/expenses` : Notes de frais : chacun dépose les siennes et ne voit qu'elles (finances ASBL, étape 2)
+- `/api/expenses/file/[id]` : Pièce d'une note : son auteur et qui lit les finances
 - `/api/family` : Ma famille : les enfants de tous les clubs, réponses, autorisations, part des cotisations ; ses propres coordonnées (points 27 à 29)
+- `/api/finance/expenses` : Notes de frais côté trésorerie : quatre yeux, seuil de la présidence, lots SEPA
+- `/api/finance/expenses/batch/[id]` : Fichier SEPA pain.001 d'un lot de remboursements
 - `/api/support` : Écrire au support de la plateforme (06/11/2026) : chaque compte, ses propres demandes et leurs réponses ; vingt ouvertes au plus ; écrit même quand l'organisation est suspendue
 - `/api/feedback` : Signaler un problème dans l'application (point 19) : chaque compte, ses propres signalements et leur état ; 10 par jour ; envoi vers GitHub par le serveur, jeton jamais exposé
 - `/api/feedback/shot/[token]` : Capture d'un signalement (déjà masquée), par jeton imprévisible, liée depuis l'issue d'un dépôt privé ; 404 sans jeton valide
@@ -309,6 +317,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/documents` |  |  |  |  |  |  |  |  |  |   |
 | `/don/[token]` |  |  |  |  |  |  |  |  |  |   |
 | `/dues` |  |  |  |  |  |  |  |  |  |   |
+| `/expenses` |  |  |  |  |  |  |  |  |  |   |
 | `/family` |  |  |  |  |  |  |  |  |  |   |
 | `/dues/attestations` |  |  |  |  |  |  |  |  |  |   |
 | `/equipment` |  |  |  |  |  |  |  |  |  |   |
@@ -329,6 +338,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/federation/discipline` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/licenses` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/national` |  |  |  |  |  |  |  |  |  |   |
+| `/funding/expenses` |  |  |  |  |  |  |  |  |  |   |
 | `/national` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/referees` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/team` |  |  |  |  |  |  |  |  |  |   |

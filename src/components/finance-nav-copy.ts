@@ -1,6 +1,6 @@
 /** Wave 17 (N1): the tabs of the « Finances » page and their names. */
 /** « tax » (B8) shows only for a club approved for tax receipts. */
-export const financeSections = ["overview", "operations", "budget", "forecast", "reserved", "affiliations", "statements", "accounts", "tax"] as const;
+export const financeSections = ["overview", "operations", "expenses", "budget", "forecast", "reserved", "affiliations", "statements", "accounts", "tax"] as const;
 export type FinanceSection = (typeof financeSections)[number];
 
 export const financeNavCopy = {
@@ -9,6 +9,7 @@ export const financeNavCopy = {
     sections: {
       overview: "Vue d'ensemble",
       operations: "Opérations",
+      expenses: "Notes de frais",
       budget: "Budget",
       forecast: "Prévisions",
       reserved: "Fonds réservés",
@@ -23,6 +24,7 @@ export const financeNavCopy = {
     sections: {
       overview: "Overzicht",
       operations: "Verrichtingen",
+      expenses: "Onkostennota's",
       budget: "Begroting",
       forecast: "Prognose",
       reserved: "Bestemde fondsen",
@@ -37,6 +39,7 @@ export const financeNavCopy = {
     sections: {
       overview: "Overview",
       operations: "Operations",
+      expenses: "Expense claims",
       budget: "Budget",
       forecast: "Forecast",
       reserved: "Reserved funds",

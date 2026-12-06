@@ -86,6 +86,7 @@ Les erreurs métier sont des `AccessError(code, status)` (`FORBIDDEN`, `CONTEXT_
 - **Fichiers** : stockés chiffrés en base (`content_ciphertext`, clé dérivée de `BETTER_AUTH_SECRET`). Ne jamais régénérer ce secret sur une base existante.
 - **Historique** : les modules écrivent un journal (`*_history`, `audit_log`) plutôt que d'effacer.
 - **Grand livre** (`finance_transaction`) : la base elle-même numérote chaque opération, refuse toute suppression et toute écriture datée dans une période clôturée ou un exercice approuvé (déclencheurs de la migration 0153). Un service qui écrit au livre n'a rien à vérifier de plus : l'erreur `FINANCE_PERIOD_CLOSED` remonte en 409 `PERIOD_CLOSED` par `failure()`. Voir [finances/CONFORMITE-ASBL.md](finances/CONFORMITE-ASBL.md).
+- **Notes de frais** (`src/domains/expenses`, migration 0154) : `expense_claim` (une note, sa pièce dans `expense_claim_file`), `expense_batch` (un virement groupé, son fichier SEPA pain.001 calculé à la demande par `pain001.ts`, fonction pure). Les quatre yeux sont une contrainte de la base (`expense_claim_four_eyes`) en plus du service. « Payé » écrit une dépense automatique par note (`auto_source = 'expenseClaim'`) et y déplace la pièce : le livre et ses déclencheurs font le reste.
 
 ## Tâches de fond
 

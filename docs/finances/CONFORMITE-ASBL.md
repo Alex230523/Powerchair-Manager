@@ -77,14 +77,17 @@ Un volontaire est défrayé **soit au forfait, soit sur frais réels prouvés**,
 | Inventaire, état du patrimoine, droits et engagements | Comptes annuels : trésorerie, créances, subsides à recevoir, matériel, lignes manuelles | vague 15 |
 | AG dans les six mois, dépôt dans les trente jours | Échéances au calendrier et sur l'accueil | vague 15 |
 | Budget présenté à l'AG | Budget par saison | vague 2 |
+| Une pièce pour chaque dépense avancée par un volontaire | Note de frais : la pièce est obligatoire au dépôt, et devient la pièce de l'écriture au paiement | étape 2 |
+| Séparation des tâches (bonne pratique de contrôle interne) | Quatre yeux : la personne qui valide n'est jamais celle qui demande, vérifié par la base ; au-dessus d'un seuil réglable (200 € par défaut), la présidence | étape 2 |
+| Paiement traçable | Virement groupé en fichier SEPA pain.001.001.03 (format Febelfin), validé contre le schéma ISO officiel ; chaque note payée devient une dépense numérotée au livre | étape 2 |
 
 ## 3. Les étapes
 
 Une étape = une pull request vers `main`, une chose à la fois. Elle met à jour ce document et le ticket de suivi.
 
 1. **Livre et clôtures** (fait) : numéro de pièce, aucun effacement, clôture des périodes et réouverture motivée, export du livre légal, contrôles « pièces » et « exercice clôturé ».
-2. **Notes de frais et virements groupés** : le volontaire dépose son ticket ; validation à quatre yeux (jamais par le demandeur), seuil au-delà duquel seul le trésorier ou le président décide ; régime forfait ou frais réels par volontaire et par année ; lot de remboursements en fichier SEPA pain.001 à importer dans la banque ; chaque remboursement payé devient une dépense avec sa pièce.
-3. **Valeurs légales datées** : un seul endroit pour les plafonds des volontaires, l'indemnité kilométrique, les seuils de taille, avec date d'effet et source ; alerte quand un volontaire approche son plafond annuel ; signal « le club approche les seuils de la comptabilité simplifiée » ; avertissement TVA quand du sponsoring est encaissé.
+2. **Notes de frais et virements groupés** (fait) : le volontaire dépose son ticket ; validation à quatre yeux (jamais par le demandeur), seuil au-delà duquel seule la présidence décide ; lot de remboursements en fichier SEPA pain.001 à importer dans la banque ; chaque remboursement payé devient une dépense avec sa pièce. Le régime forfait ou frais réels passe à l'étape 3 (voir les décisions).
+3. **Valeurs légales datées** : le régime de chaque volontaire pour l'année (forfait ou frais réels) et les indemnités kilométriques ; un seul endroit pour les plafonds des volontaires, l'indemnité kilométrique, les seuils de taille, avec date d'effet et source ; alerte quand un volontaire approche son plafond annuel ; signal « le club approche les seuils de la comptabilité simplifiée » ; avertissement TVA quand du sponsoring est encaissé.
 4. **Export pour le comptable en partie double** : catégories vers le plan comptable minimum normalisé, écritures déduites, correspondance modifiable par le club.
 5. **Relevé bancaire** : doublons signalés (même jour, même montant, même communication) et fraîcheur (« dernier relevé lu il y a 23 jours »).
 6. **Tarif solidaire discret** : une demande sans justificatif, lue par une seule personne, sans badge visible des autres.
@@ -99,3 +102,9 @@ Hors périmètre, à la demande d'Alex : la buvette et les caisses comptées bil
 - **06/12/2026, étape 1.** Les liens d'analyse (équipe, déplacement, fonds affecté, créance) restent modifiables dans une période close : ils ne figurent pas au livre légal. Tout ce qui y figure (date, libellé, sens, catégorie, montant, moyen, tiers, référence, annulation) est figé.
 - **06/12/2026, étape 1.** On peut toujours **ajouter** une pièce justificative à une opération close (la loi veut une pièce ; mieux vaut tard), jamais en **retirer** une.
 - **06/12/2026, étape 1.** « Supprimer » une opération reste possible dans une période ouverte (doublon, erreur de saisie) mais n'efface rien : la ligne sort des totaux, reste au livre avec son motif, et garde son numéro.
+- **06/12/2026, étape 2.** Au-dessus du seuil, c'est la **présidence** qui valide, pas « le trésorier ou le président » : dans PCM, tout responsable de l'argent a le même droit (« Gérer les cotisations »), donc seul le mandat de présidence distingue quelqu'un. Quand c'est la présidence qui demande, un autre responsable de l'argent valide, sinon sa note ne pourrait jamais l'être. Le seuil se règle sur l'écran, par la présidence seule.
+- **06/12/2026, étape 2.** Les quatre yeux sont aussi une contrainte de la base (`expense_claim_four_eyes`) : même une écriture directe ne peut pas faire valider une note par son auteur.
+- **06/12/2026, étape 2.** Une note est toujours un remboursement de **frais réels prouvés** : la pièce est obligatoire au dépôt. Le choix forfait ou frais réels par volontaire et par année, et l'indemnité kilométrique, demandent les montants légaux datés : ils arrivent avec l'étape 3, qui pourra alors refuser une note de frais réels à un volontaire au forfait (hors 2 000 km).
+- **06/12/2026, étape 2.** Le fichier SEPA n'est pas stocké : il se recalcule à chaque téléchargement depuis le lot (même lot, même fichier). Préparer un lot est refusé depuis un accès du support, parce qu'il décide où part l'argent. L'IBAN d'un volontaire n'apparaît ni dans le journal d'audit ni dans les notifications.
+- **06/12/2026, étape 2.** « Payé » est un geste du trésorier après avoir vu le virement passer, pas une déduction : PCM n'a pas de retour de la banque à ce moment-là. La date choisie est celle de l'écriture ; une date dans une période clôturée est refusée et le lot reste à payer.
+- **06/12/2026, étape 2.** La pièce d'une note compte dans le stockage du club dès le dépôt ; au paiement elle est **déplacée** vers la pièce de l'écriture, pas copiée, pour ne pas compter deux fois.

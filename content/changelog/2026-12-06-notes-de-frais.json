@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06",
+  "roles": [
+    "all"
+  ],
+  "link": "/expenses",
+  "image": null,
+  "fr": {
+    "title": "Vos notes de frais, depuis votre téléphone",
+    "text": "Vous avez payé quelque chose pour le club ? Dans « Mes notes de frais », photographiez le ticket et donnez votre numéro de compte. Une autre personne que vous valide la note, puis le trésorier vous rembourse par un virement groupé. Vous suivez l'état de chaque note au même endroit."
+  },
+  "nl": {
+    "title": "Uw onkostennota's, vanaf uw telefoon",
+    "text": "Iets betaald voor de club? Neem in « Mijn onkostennota's » een foto van het bonnetje en geef uw rekeningnummer. Iemand anders dan u keurt de nota goed, daarna betaalt de penningmeester u terug via een groepsoverschrijving. U volgt de status van elke nota op dezelfde plek."
+  },
+  "en": {
+    "title": "Your expense claims, from your phone",
+    "text": "Paid for something for the club? In « My expense claims », take a photo of the receipt and give your account number. Someone other than you approves the claim, then the treasurer pays you back in a grouped transfer. You follow each claim in the same place."
+  }
+}
