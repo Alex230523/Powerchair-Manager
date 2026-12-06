@@ -4,6 +4,8 @@ import {
   Ban,
   CheckCheck,
   CircleHelp,
+  Info,
+  Signpost,
   ArrowDown,
   ArrowUp,
   Copy,
@@ -79,6 +81,10 @@ import {
 const icons = {
   /** G10: « Aide », the how-to sheet of a page. */
   help: CircleHelp,
+  /** 05/12/2026: « (i) », a short explanation next to a word (InfoTip). */
+  info: Info,
+  /** 05/12/2026: « Visite guidée de cette page », the guided tour of a page. */
+  tour: Signpost,
   /** Wave 17 (J2): « Tout présent » and « Non pointé ». */
   checkAll: CheckCheck,
   ban: Ban,

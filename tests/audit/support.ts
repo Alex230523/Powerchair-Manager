@@ -2,6 +2,8 @@ import type { APIRequestContext } from "@playwright/test";
 import type { Pool } from "pg";
 import { createAccount } from "../support/session";
 import { federationCompetences } from "../../src/domains/access/policy";
+import { tutorialAudiences } from "../../src/domains/tutorial/schema";
+import { pageTours } from "../../src/components/page-tours";
 
 /**
  * Audits 23 and 26: the demo accounts (scripts/demo-seed.ts, public
@@ -57,8 +59,10 @@ export async function prepareAudit(db: Pool) {
     await db.query("INSERT INTO finance_transaction(organization_id,occurred_on,label,direction,category,amount_cents,created_by) VALUES($1,CURRENT_DATE,$2,'in','donation',4321,$3)", [clubB, secretsB[1], presidentB]);
   // The first-connection tour stays out of the way.
   await db.query(
-    "INSERT INTO user_tutorial(user_id,audience,tutorial_seen_at) SELECT u.id,a,now() FROM \"user\" u, unnest(ARRAY['coach','player','parent']) a WHERE u.email LIKE '%@demo.pfm' ON CONFLICT DO NOTHING",
+    "INSERT INTO user_tutorial(user_id,audience,tutorial_seen_at) SELECT u.id,a,now() FROM \"user\" u, unnest($1::text[]) a WHERE u.email LIKE '%@demo.pfm' ON CONFLICT DO NOTHING",
+    [[...tutorialAudiences]],
   );
+  await db.query("INSERT INTO user_page_tour(user_id,tour) SELECT u.id,t FROM \"user\" u, unnest($1::text[]) t WHERE u.email LIKE '%@demo.pfm' ON CONFLICT DO NOTHING", [pageTours.map((t) => t.id)]);
   return { clubB, fedB, demoFed };
 }
 

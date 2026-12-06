@@ -172,12 +172,26 @@ it("invites a new coach by email", async () => {
 });
 
 it("shows the coach's tour once, then again on demand", async () => {
-  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: false });
+  const none = { pages: [], off: false };
+  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: false, ...none });
   await tutorialExecute(db, coachA, { action: "seen" });
-  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: true });
+  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: true, ...none });
   await tutorialExecute(db, coachA, { action: "reset" });
-  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: false });
-  // Each account its own; nothing for a president today.
-  expect(await tutorialView(db, otherCoachA)).toEqual({ audience: "coach", seen: false });
-  expect(await tutorialView(db, presidentA)).toEqual({ audience: null, seen: true });
+  expect(await tutorialView(db, coachA)).toEqual({ audience: "coach", seen: false, ...none });
+  // Each account its own; since 05/12/2026 the president has a tour too.
+  expect(await tutorialView(db, otherCoachA)).toEqual({ audience: "coach", seen: false, ...none });
+  expect(await tutorialView(db, presidentA)).toEqual({ audience: "president", seen: false, ...none });
+});
+
+it("remembers the page tours and the « no tour » switch per account (05/12/2026)", async () => {
+  await tutorialExecute(db, coachA, { action: "pageSeen", tour: "documents" });
+  await tutorialExecute(db, coachA, { action: "pageSeen", tour: "documents" });
+  await tutorialExecute(db, coachA, { action: "toursOff", off: true });
+  expect(await tutorialView(db, coachA)).toMatchObject({ pages: ["documents"], off: true });
+  // Another account of the same club sees nothing of it.
+  expect(await tutorialView(db, otherCoachA)).toMatchObject({ pages: [], off: false });
+  await tutorialExecute(db, coachA, { action: "toursOff", off: false });
+  expect(await tutorialView(db, coachA)).toMatchObject({ pages: ["documents"], off: false });
+  // The id of a tour is checked twice: by the schema, and by the table.
+  await expect(db.query("INSERT INTO user_page_tour(user_id,tour) VALUES($1,'Pas Valide !')", [coachA.userId])).rejects.toThrow();
 });

@@ -29,6 +29,7 @@ test("coach: first-connection tour, tasks by type, licence, course request; pres
     const user = (await db.query('SELECT id FROM "user" WHERE email=$1', [email])).rows[0].id;
     // This account has never seen the tour.
     await db.query("DELETE FROM user_tutorial WHERE user_id=$1", [user]);
+    await db.query("DELETE FROM user_page_tour WHERE user_id=$1", [user]);
     const federation = (await db.query("INSERT INTO organization(name,kind) VALUES('O1 fédération','federation') RETURNING id")).rows[0].id;
     const club = (await db.query("INSERT INTO organization(name,kind,federation_id) VALUES('O1 club','club',$1) RETURNING id", [federation])).rows[0].id;
     await db.query("INSERT INTO organization_membership(organization_id,user_id) VALUES($1,$2)", [club, user]);
@@ -69,6 +70,31 @@ test("coach: first-connection tour, tasks by type, licence, course request; pres
     await expect(page.getByRole("dialog", { name: "La saison" })).toBeVisible();
     await page.locator(".first-steps").getByRole("button", { name: "Passer" }).click();
     await expect(page.locator(".first-steps")).toHaveCount(0);
+
+    // 05/12/2026: the tour of an important page, once; the top bar shows it again; the settings stop them all.
+    await page.goto("/fr/documents");
+    const pageTour = page.getByRole("dialog", { name: "Les documents" });
+    await expect(pageTour).toBeVisible();
+    await expect(pageTour).toContainText("Visite de la page · Étape 1 sur 3");
+    await expect(pageTour).toBeFocused();
+    await axe(page, "page tour");
+    // Escape closes it, from the window that has the focus.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".first-steps")).toHaveCount(0);
+    await expect.poll(async () => (await db.query("SELECT count(*)::int AS n FROM user_page_tour WHERE user_id=$1 AND tour='documents'", [user])).rows[0].n).toBe(1);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Visite guidée de cette page" })).toBeVisible();
+    await page.waitForTimeout(3500);
+    await expect(page.locator(".first-steps")).toHaveCount(0);
+    await page.getByRole("button", { name: "Visite guidée de cette page" }).click();
+    await expect(pageTour).toBeVisible();
+    await page.locator(".first-steps").getByRole("button", { name: "Suivant" }).click();
+    await expect(page.getByRole("dialog", { name: "Dossiers ou liste" })).toBeVisible();
+    await expect(page.locator('[data-tour="page-tabs"]')).toHaveAttribute("data-tour-target", "");
+    await page.locator(".first-steps").getByRole("button", { name: "Passer" }).click();
+    await page.goto("/fr/settings/account");
+    await page.getByLabel("Ne plus me proposer de visite guidée").check();
+    await expect.poll(async () => (await db.query("SELECT tours_off FROM user_help_preference WHERE user_id=$1", [user])).rows[0]?.tours_off).toBe(true);
 
     // 2. Tasks (A1): « Mes tâches », one section per category, each sorted by date.
     await page.goto("/fr/tasks");
