@@ -218,8 +218,9 @@ export async function federationClubsExecute(db: Pool, p: Principal, command: Fe
         const club = (
           await s.c.query(
             // 21: a club opened by its federation waits for its president's acceptance of the processing agreement.
-            `INSERT INTO organization(name,kind,federation_id,city,affiliation_number,company_number,legal_form,contact_email,dpa_required)
-             VALUES($1,'club',$2,$3,$4,$5,$6,$7,true) RETURNING id`,
+            // Multi-sport (docs/MULTI-SPORT.md §4.1): an affiliated club plays its federation's sport.
+            `INSERT INTO organization(name,kind,federation_id,city,affiliation_number,company_number,legal_form,contact_email,dpa_required,sport)
+             VALUES($1,'club',$2,$3,$4,$5,$6,$7,true,(SELECT f.sport FROM organization f WHERE f.id=$2)) RETURNING id`,
             [command.name, s.fed, command.city, command.affiliationNumber, command.companyNumber, command.legalForm, command.contactEmail || null],
           ).catch((e: { code?: string }) => {
             if (e.code === "23505") throw new AccessError("AFFILIATION_TAKEN", 409);

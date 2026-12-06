@@ -71,13 +71,13 @@ const plural = (pair: [string, string], n: number, extra: Record<string, string>
  * variables: the light theme of the design tokens (globals.css).
  */
 const mail = {
-  background: "#f9fbfe",
+  background: "#f1f3f5",
   surface: "#ffffff",
-  border: "#e5ebf2",
-  heading: "#1a3655",
-  text: "#283444",
-  muted: "#5a697b",
-  primary: "#213c60",
+  border: "#e2e5e9",
+  heading: "#16181b",
+  text: "#24272c",
+  muted: "#575e67",
+  primary: "#16181b",
   onPrimary: "#ffffff",
 };
 const serif = "'Source Serif 4',Georgia,'Times New Roman',serif";

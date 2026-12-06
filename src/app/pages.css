@@ -230,4 +230,155 @@
   .page-more {
     display: none;
   }
+/* Hub, step 1 (06/12/2026): the console's side menu, one address per page. */
+.hub-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+/* Not `margin: auto` like every main: in a grid it would size the page to its widest table. */
+.hub-layout > .hub-content {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.hub-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-group {
+  margin-top: var(--space-2);
+}
+.hub-group > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hub-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-xs);
+  color: var(--heading);
+  text-decoration: none;
+}
+a.hub-link:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+a.hub-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  font-weight: 700;
+}
+.hub-link.soon {
+  color: var(--muted);
+}
+.hub-soon {
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+}
+@media (min-width: 900px) {
+  .hub-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .hub-nav {
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+  }
+}
+
+/* « Mes espaces »: the person's spaces, in the hub and in the application. */
+.spaces-menu {
+  position: relative;
+}
+.spaces-menu > summary,
+.spaces-menu.single {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  list-style: none;
+}
+.spaces-menu.single {
+  cursor: default;
+}
+.spaces-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.spaces-label {
+  color: var(--muted);
+}
+.spaces-name {
+  max-width: 16rem;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spaces-list {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  min-width: 16rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  list-style: none;
+}
+.spaces-list a,
+.spaces-list button,
+.spaces-list span[aria-current] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--heading);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.spaces-list span[aria-current] {
+  font-weight: 700;
+  cursor: default;
+}
+.spaces-list a:hover,
+.spaces-list button:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+@media (max-width: 640px) {
+  .spaces-label {
+    display: none;
+  }
+  .spaces-name {
+    max-width: 9rem;
+  }
 }

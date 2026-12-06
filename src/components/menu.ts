@@ -36,6 +36,8 @@ export type Workspace = {
   avatarVersion?: string | null;
   seasons?: SeasonOption[];
   teams?: TeamOption[];
+  /** Hub, step 1 (06/12/2026): the person may open the platform's hub (« Mes espaces »). */
+  operator?: boolean;
 };
 export type NavItem = {
   route: string;

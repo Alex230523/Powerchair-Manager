@@ -81,7 +81,7 @@ test("a club asks to open without a federation, the owner makes a code and accep
     await expect(owner.getByRole("button", { name: "Se déconnecter" })).toBeVisible({ timeout: 15000 });
     await owner.setViewportSize({ width: 390, height: 844 });
     await owner.goto("/fr/console");
-    await owner.getByRole("tab", { name: "Facturation" }).click();
+    await owner.goto("/fr/console/billing");
     await owner.getByRole("button", { name: "Nouveau code" }).click();
     const dialog = owner.getByRole("dialog");
     // The label carries the « required » star (hidden from the accessible name).
@@ -93,7 +93,7 @@ test("a club asks to open without a federation, the owner makes a code and accep
     await expect(owner.getByText(code, { exact: true })).toBeVisible();
     await axe(owner, "discount codes");
 
-    await owner.getByRole("tab", { name: "Organisations" }).click();
+    await owner.goto("/fr/console/requests");
     const card = owner.locator(".club-requests");
     await expect(card.getByText(club, { exact: true })).toBeVisible();
     await expect(card.getByText(`Code de réduction : ${code}`)).toBeVisible();

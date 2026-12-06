@@ -17,6 +17,7 @@ import { jobStates, overdueMails } from "../jobs/health";
 import { consoleCommand, keyReview, onboardingSteps, operatorRoles, operatorSessionHours, type ConsoleCommand, type OnboardingStep, type OperatorRole } from "./schema";
 import { securityEvent } from "../security/events";
 import { securityJournal } from "../security/alerts";
+import { createOptions, hubOrganizationExecute, presidencyInvitations } from "./organizations";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
 export type Operator = { userId: string; name: string; role: OperatorRole };
@@ -389,6 +390,9 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
       onboarding: await onboarding(c, id, org.kind as "club" | "federation"),
       duplicates: await duplicatesOf(c, id),
       officers,
+      // Hub, step 2: the presidency invitations, and whether the hub may name a first president now.
+      invitations: await presidencyInvitations(c, id, canWrite(o)),
+      canInvitePresident: canWrite(o) && !officers.some((f) => f.role === (org.kind === "federation" ? "federation_president" : "club_president")),
       notes,
       actions,
       canWrite: canWrite(o),
@@ -399,6 +403,11 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
       myBorrow: myBorrow ? { id: myBorrow.id, mandateId: myBorrow.mandate_id, expiresAt: myBorrow.expires_at } : null,
     };
   });
+}
+
+/** Hub, step 2: the countries and federations of the « Créer une organisation » form. */
+export async function consoleCreateOptions(db: Pool, p: Principal) {
+  return operatorScope(db, p, async (c, o) => ({ ...(await createOptions(c)), canWrite: canWrite(o) }));
 }
 
 export async function consoleSupervision(db: Pool, p: Principal) {
@@ -467,6 +476,11 @@ export async function consoleOperators(db: Pool, p: Principal) {
 
 export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCommand) {
   return operatorScope(db, p, async (c, o) => {
+    if (command.action === "createOrganization" || command.action === "invitePresident" || command.action === "resendInvitation" || command.action === "cancelInvitation") {
+      // Hub, step 2: owner and support create and invite; finance and read only see.
+      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      return hubOrganizationExecute(c, o, command);
+    }
     if (command.action === "note") {
       if (!canWrite(o)) throw new AccessError("FORBIDDEN");
       const ok = (await c.query("SELECT 1 FROM organization WHERE id=$1", [command.organizationId])).rowCount;

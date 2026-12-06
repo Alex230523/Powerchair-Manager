@@ -10,6 +10,7 @@ Tous les réglages ci-dessous concernent l’environnement **Preview** uniquemen
 | --- | --- |
 | Base de données | Neon, reliée au seul environnement Preview (`DATABASE_URL`, et `DATABASE_URL_UNPOOLED` si présent) |
 | `BETTER_AUTH_SECRET` | Suite aléatoire de 32 caractères au moins (`openssl rand -base64 32`) |
+| `PFM_DATA_KEY` | Clé **de démonstration**, jamais celle de la production (`npm run key:new`). Sans elle, l'aperçu chiffre encore avec l'ancienne clé dérivée |
 | `PFM_DEMO_PASSWORD` | Mot de passe des comptes de démo en ligne, 12 caractères au moins, connu de toi seul |
 | `MAIL_TRANSPORT` | `local` : aucun mail ne part |
 | Deployment Protection | « Vercel Authentication » activé : seules les personnes connectées à l’équipe Vercel ouvrent un aperçu |

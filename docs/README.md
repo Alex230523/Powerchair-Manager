@@ -11,6 +11,7 @@ Ce sommaire ne liste que ce qui ne bouge pas. **N'y ajoutez pas de ligne** pour 
 | [DESIGN.md](DESIGN.md) | Tous ceux qui touchent à l'interface | Décisions de design (Lexend, base neutre, couleur du club) et plan de la refonte |
 | [GUIDE-LOCAL.md](GUIDE-LOCAL.md)                                             | Développeurs, testeurs | Installation locale complète, usage de chaque module, workers                |
 | [PRODUCTION.md](PRODUCTION.md)                                               | Responsable technique  | Mise en ligne à coût zéro : services gratuits, quotas, tâches de fond, sauvegardes, incident |
+| [MULTI-SPORT.md](MULTI-SPORT.md)                                             | Tous                   | Proposition : ouvrir la plateforme à d'autres handisports, réglages par sport, étapes |
 | [cahier-des-charges/](cahier-des-charges/Powerchair_Football_Manager_v2.pdf) | Tous                   | Cahier des charges v2.0 : 20 modules, 7 profils, feuille de route en 21 lots |
 
 Les autres références (design, aide intégrée, droits, hub, aperçus Vercel…) sont les fichiers en capitales de ce dossier : [voir la liste](.).

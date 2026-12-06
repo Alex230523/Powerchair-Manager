@@ -1,4 +1,7 @@
 export const englishErrors: Record<string, string> = {
+  NAME_TAKEN: "An organisation of this kind already has this name in this country. Open its page rather than creating a second one.",
+  COUNTRY_UNKNOWN: "This country is not open yet. Add it first in Countries.",
+  PRESIDENT_IN_OFFICE: "This organisation already has a president. The change goes through its own succession.",
   AFFILIATION_TAKEN: "Another club of the federation already has this affiliation number.",
   ACCOUNT_EXISTS: "An account already exists with this address. Sign in to accept the invitation.",
   INVITATION_REQUIRED: "An invitation is required to create an account. Ask the person in charge of your club or federation.",

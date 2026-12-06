@@ -310,6 +310,21 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Verifieer eerst uw e-mailadres.",
     en: englishErrors["VERIFY_EMAIL"] ?? "Action unavailable.",
   },
+  NAME_TAKEN: {
+    fr: "Une organisation de ce type porte déjà ce nom dans ce pays. Ouvrez sa fiche plutôt que d'en créer une seconde.",
+    nl: "Een organisatie van dit type draagt deze naam al in dit land. Open haar fiche in plaats van een tweede aan te maken.",
+    en: englishErrors["NAME_TAKEN"] ?? "Action unavailable.",
+  },
+  COUNTRY_UNKNOWN: {
+    fr: "Ce pays n'est pas encore ouvert. Ajoutez-le d'abord dans Pays.",
+    nl: "Dit land is nog niet geopend. Voeg het eerst toe in Landen.",
+    en: englishErrors["COUNTRY_UNKNOWN"] ?? "Action unavailable.",
+  },
+  PRESIDENT_IN_OFFICE: {
+    fr: "Cette organisation a déjà un président. Le changement passe par sa propre succession.",
+    nl: "Deze organisatie heeft al een voorzitter. De wissel verloopt via haar eigen opvolging.",
+    en: englishErrors["PRESIDENT_IN_OFFICE"] ?? "Action unavailable.",
+  },
   AFFILIATION_TAKEN: {
     fr: "Un autre club de la fédération a déjà ce numéro d'affiliation.",
     nl: "Een andere club van de federatie heeft dit aansluitingsnummer al.",
