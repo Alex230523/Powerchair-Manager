@@ -81,7 +81,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="page-header">
+    <header className="page-header" data-tour="page-header">
       {crumbs && crumbs.length > 0 && (
         <nav className="crumbs" aria-label={crumbsLabel}>
           <ol>
@@ -99,7 +99,11 @@ export function PageHeader({
           <h1>{title}</h1>
           {subtitle && <p className="page-subtitle">{subtitle}</p>}
         </div>
-        {actions && <div className="page-actions">{actions}</div>}
+        {actions && (
+          <div className="page-actions" data-tour="page-actions">
+            {actions}
+          </div>
+        )}
       </div>
       {children}
     </header>
@@ -374,7 +378,7 @@ export function Tabs({
   const generated = useId();
   const base = idPrefix ?? generated;
   return (
-    <div className="tabs" role="tablist" aria-label={label} onKeyDown={roving}>
+    <div className="tabs" role="tablist" aria-label={label} onKeyDown={roving} data-tour="page-tabs">
       {items.map((it) => (
         <button
           key={it.id}

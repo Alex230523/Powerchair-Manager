@@ -32,7 +32,7 @@ describe("PageHeader", () => {
     expect(out).toContain('<nav class="crumbs" aria-label="Fil">');
     expect(out).toContain('<a href="/fr/players">Joueurs</a>');
     expect(out).toContain('<li aria-current="page"><span>Camille</span></li>');
-    expect(out).toContain('<div class="page-actions"><button class="button">Modifier</button></div>');
+    expect(out).toContain('<div class="page-actions" data-tour="page-actions"><button class="button">Modifier</button></div>');
   });
 });
 

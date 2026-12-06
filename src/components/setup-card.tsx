@@ -51,6 +51,7 @@ export function SetupCard({
       className="setup-card dash-section"
       title={t.title}
       id={where === "home" ? "dash-setup" : "settings-setup"}
+      data={{ tour: "setup-card" }}
       subtitle={where === "settings" ? t.settingsIntro : undefined}
       actions={
         where === "home" ? (

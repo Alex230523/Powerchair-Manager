@@ -33,8 +33,8 @@ describe("welcome journeys", () => {
     expect(selfSteps).toEqual(["message", "read", "sign", "training"]);
     expect(() => onboardingCommand.parse({ action: "saveTemplate", name: "X", audience: "coach", trigger: "invitation", steps: [] })).toThrow();
   });
-  it("gives the guided tour to the player and the referee", () => {
-    expect([tutorialAudience("coach"), tutorialAudience("player"), tutorialAudience("referee"), tutorialAudience("guardian")]).toEqual(["coach", "player", "referee", null]);
+  it("gives the guided tour to the player, the referee and, since 05/12/2026, the parent", () => {
+    expect([tutorialAudience("coach"), tutorialAudience("player"), tutorialAudience("referee"), tutorialAudience("guardian")]).toEqual(["coach", "player", "referee", "parent"]);
     for (const l of ["fr", "nl", "en"] as const) {
       expect(tutorialCopy[l].steps.player?.length).toBe(4);
       expect(tutorialCopy[l].steps.referee?.length).toBe(4);
