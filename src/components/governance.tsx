@@ -14,6 +14,7 @@ import {
 } from "@/domains/access/rights";
 import type { DuesRules } from "@/domains/dues/rules";
 import type { PresenceRules } from "@/domains/dashboard/presence";
+import type { DropoutRules } from "@/domains/attendance/dropout";
 import { governanceCopy } from "./governance-copy";
 import { settingsCopy } from "./settings-copy";
 import { errors } from "./access-copy";
@@ -24,6 +25,7 @@ export type Governance = {
   organizationId: string;
   disabled: string[];
   presence: PresenceRules;
+  dropout: DropoutRules;
   dues: DuesRules;
   can: {
     modules: boolean;
@@ -388,6 +390,42 @@ export function PresencePanel({
         </div>
         <button className="button" disabled={busy}>
           {g.savePresence}
+        </button>
+      </form>
+    </Card>
+  );
+}
+
+/** 06/12/2026: when a player's absences become a task for the team's coaches. */
+export function DropoutPanel({ locale, gov, busy, post }: { locale: Locale; gov: Governance; busy: boolean; post: Post }) {
+  const g = governanceCopy[locale];
+  const [rules, setRules] = useState(gov.dropout);
+  const num = (key: "streak" | "after" | "rate", min: number, max: number) => (
+    <label>
+      {g.dropoutField[key]}
+      <input type="number" min={min} max={max} value={rules[key]} disabled={!rules.on} onChange={(e) => setRules({ ...rules, [key]: Number(e.target.value || min) })} />
+    </label>
+  );
+  return (
+    <Card title={g.dropoutTitle} labelledBy="settings-dropout" headingId="settings-dropout">
+      <p className="muted">{g.dropoutIntro}</p>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void post("/api/governance", { action: "dropout", rules, organizationId: gov.organizationId }, g.dropoutSaved);
+        }}
+      >
+        <label className="check">
+          <input type="checkbox" checked={rules.on} onChange={(e) => setRules({ ...rules, on: e.target.checked })} />
+          {g.dropoutOn}
+        </label>
+        {num("streak", 2, 10)}
+        {num("after", 3, 40)}
+        {num("rate", 10, 90)}
+        <p className="muted small">{g.dropoutExcused}</p>
+        <button className="button" disabled={busy}>
+          {g.saveDropout}
         </button>
       </form>
     </Card>

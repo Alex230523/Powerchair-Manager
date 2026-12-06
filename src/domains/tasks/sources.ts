@@ -3,6 +3,8 @@ import { accountsDeadlines } from "../accounts/service";
 import { brusselsToday } from "../people/service";
 import type { Category } from "./schema";
 import { publish } from "../notifications/queue";
+import { dropoutOf, dropoutRules, type Mark } from "../attendance/dropout";
+import { minorsWithoutGuardianSql } from "../dashboard/service";
 
 /**
  * A1: the tasks the application creates by itself. Each cause gives one
@@ -12,7 +14,9 @@ import { publish } from "../notifications/queue";
  * language from source_kind and source_params; the stored title is the
  * French fallback.
  */
-export const sourceKinds = ["grantDeadline", "grantOpening", "grantReport", "partnerRenewal", "partnerContact", "chairService", "documentExpiry", "potDeadline", "accountsAssembly", "accountsFiling", "matchPrep", "grantReopen", "seasonNext"] as const;
+export const sourceKinds = ["grantDeadline", "grantOpening", "grantReport", "partnerRenewal", "partnerContact", "chairService", "documentExpiry", "potDeadline", "accountsAssembly", "accountsFiling", "matchPrep", "grantReopen", "seasonNext", "registrationsReview", "documentsReview", "registerClose", "minorsGuardian", "equipmentWish", "playerDropoutStreak", "playerDropoutRate"] as const;
+/** 06/12/2026: the sources whose wording carries a count that moves: refreshed at each sync. */
+const counted: SourceKind[] = ["registrationsReview", "documentsReview", "minorsGuardian", "playerDropoutStreak", "playerDropoutRate"];
 export type SourceKind = (typeof sourceKinds)[number];
 type Desired = {
   key: string;
@@ -32,6 +36,9 @@ type Desired = {
   match?: string;
   team?: string;
   crew?: string[];
+  /** 06/12/2026: a register to close; more words for the title (a count, a rate, a person). */
+  event?: string;
+  params?: Record<string, string | number>;
 };
 const fallback: Record<SourceKind, string> = {
   grantDeadline: "Déposer le dossier de subside",
@@ -47,6 +54,13 @@ const fallback: Record<SourceKind, string> = {
   matchPrep: "Préparer le match",
   grantReopen: "L'appel rouvre bientôt : préparer le nouveau dossier",
   seasonNext: "Préparer la saison suivante",
+  registrationsReview: "Traiter les demandes d'inscription",
+  documentsReview: "Vérifier les documents déposés",
+  registerClose: "Pointer et clôturer les présences",
+  minorsGuardian: "Ajouter un représentant légal aux joueurs mineurs",
+  equipmentWish: "Répondre à une demande de matériel",
+  playerDropoutStreak: "Prendre des nouvelles d'un joueur absent plusieurs fois d'affilée",
+  playerDropoutRate: "Prendre des nouvelles d'un joueur souvent absent",
 };
 const addDays = (iso: string, n: number) => {
   const d = new Date(iso + "T12:00:00Z");
@@ -140,7 +154,89 @@ async function desired(c: PoolClient, org: string, today: string): Promise<Desir
     add({ key: `season_next:${se.id}`, category: "admin", kind: "documents", source: "seasonNext", about: se.name, due: addDays(se.ends, -14) < today ? today : addDays(se.ends, -14) });
   for (const d of await accountsDeadlines(c, org))
     add({ key: `${d.kind}:${d.year.from}`, category: "admin", kind: "other", source: d.kind, about: d.year.label, due: d.date });
+  await inboxes(c, org, today, add);
+  await dropouts(c, org, today, add);
   return out;
+}
+
+const coachesSql = `COALESCE((SELECT array_agg(DISTINCT tm.profile_id) FROM team_membership tm JOIN club_person cp ON cp.id=tm.profile_id AND cp.status='active'
+   WHERE tm.team_id=t.id AND tm.role='coach' AND NOT tm.cancelled AND tm.closed_at IS NULL AND (tm.ends_on IS NULL OR tm.ends_on>=$2::date)),'{}')`;
+
+/**
+ * 06/12/2026: what the dashboard counted under « À faire » without it ever
+ * reaching the to-do. A waiting pile gives one task, anchored on its oldest
+ * item: when the pile empties the task closes, and the next pile is a new one.
+ */
+async function inboxes(c: PoolClient, org: string, today: string, add: (d: Omit<Desired, "title">) => void) {
+  const pile = async (sql: string) => (await c.query(sql, [org])).rows[0] as { n: number; first: string | null } | undefined;
+  const reg = await pile(
+    `SELECT count(*)::int AS n,(array_agg(id ORDER BY submitted_at,id))[1]::text AS first FROM registration_application
+      WHERE organization_id=$1 AND submitted_at IS NOT NULL AND status IN ('submitted','review')`,
+  );
+  if (reg?.n && reg.first)
+    add({ key: `registrations_review:${reg.first}`, category: "admin", kind: "documents", source: "registrationsReview", about: String(reg.n), params: { n: reg.n }, due: today });
+  // Only a count: the to-do never names whose document waits (some are sensitive).
+  const docs = await pile(
+    `SELECT count(*)::int AS n,(array_agg(id ORDER BY updated_at,id))[1]::text AS first FROM club_document WHERE organization_id=$1 AND status IN ('uploaded','review')`,
+  );
+  if (docs?.n && docs.first)
+    add({ key: `documents_review:${docs.first}`, category: "admin", kind: "documents", source: "documentsReview", about: String(docs.n), params: { n: docs.n }, due: addDays(today, 7) });
+  const minors = Number((await c.query(minorsWithoutGuardianSql, [org])).rows[0]?.count ?? 0);
+  if (minors) {
+    const first = (
+      await c.query(
+        minorsWithoutGuardianSql.replace("SELECT count(*) FROM", "SELECT cp.id::text AS id FROM") + " ORDER BY cp.created_at,cp.id LIMIT 1",
+        [org],
+      )
+    ).rows[0]?.id as string | undefined;
+    if (first) add({ key: `minors_guardian:${first}`, category: "admin", kind: "documents", source: "minorsGuardian", about: String(minors), params: { n: minors }, due: null });
+  }
+  for (const w of (
+    await c.query("SELECT id,title FROM equipment_wish WHERE organization_id=$1 AND status='pending' ORDER BY created_at LIMIT 50", [org])
+  ).rows as { id: string; title: string }[])
+    add({ key: `equipment_wish:${w.id}`, category: "equipment", kind: "equipment", source: "equipmentWish", about: w.title, due: null });
+  // A session of the last month that ended with its register still open: its coaches point it.
+  for (const r of (
+    await c.query(
+      `SELECT e.id,e.title||' · '||to_char(e.starts_at AT TIME ZONE 'Europe/Brussels','DD/MM') AS about,e.team_id,${coachesSql} AS coaches
+         FROM attendance_register r JOIN calendar_event e ON e.id=r.event_id AND e.organization_id=r.organization_id LEFT JOIN team t ON t.id=e.team_id
+        WHERE r.organization_id=$1 AND r.closed_at IS NULL AND e.status='scheduled' AND e.ends_at<now() AND e.ends_at>=$2::date-30
+        ORDER BY e.starts_at LIMIT 100`,
+      [org, today],
+    )
+  ).rows as { id: string; about: string; team_id: string | null; coaches: string[] }[])
+    add({ key: `register_close:${r.id}`, category: "sport", kind: "training", source: "registerClose", about: r.about, due: today, event: r.id, team: r.team_id ?? undefined, responsible: r.coaches[0] ?? null, crew: r.coaches });
+}
+
+/** 06/12/2026: a player drifting away, told to the team's coaches (the rule: attendance/dropout.ts). */
+async function dropouts(c: PoolClient, org: string, today: string, add: (d: Omit<Desired, "title">) => void) {
+  const rules = dropoutRules((await c.query("SELECT dropout_rules FROM organization WHERE id=$1", [org])).rows[0]?.dropout_rules);
+  if (!rules.on) return;
+  const rows = (
+    await c.query(
+      `SELECT tm.profile_id,cp.full_name,t.id AS team_id,t.name AS team,s.id AS season_id,${coachesSql} AS coaches,
+              COALESCE((SELECT json_agg(json_build_object('day',(e.starts_at AT TIME ZONE 'Europe/Brussels')::date::text,'actual',i.actual) ORDER BY e.starts_at)
+                 FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id AND r.organization_id=i.organization_id
+                 JOIN calendar_event e ON e.id=r.event_id AND e.organization_id=r.organization_id
+                WHERE i.organization_id=$1 AND i.profile_id=tm.profile_id AND i.withdrawn_at IS NULL AND e.team_id=t.id AND e.status='scheduled'
+                  AND e.ends_at<now() AND e.starts_at>=GREATEST(s.starts_on,COALESCE(tm.starts_on,s.starts_on)) AND i.actual<>'unchecked'),'[]') AS marks
+         FROM team_membership tm JOIN team t ON t.id=tm.team_id JOIN season s ON s.id=t.season_id AND s.organization_id=t.organization_id
+         JOIN club_person cp ON cp.id=tm.profile_id AND cp.organization_id=t.organization_id AND cp.status='active'
+        WHERE t.organization_id=$1 AND tm.role='player' AND NOT tm.cancelled AND tm.closed_at IS NULL AND (tm.ends_on IS NULL OR tm.ends_on>=$2::date)
+          AND NOT s.archived AND s.starts_on<=$2::date AND s.ends_on>=$2::date`,
+      [org, today],
+    )
+  ).rows as { profile_id: string; full_name: string; team_id: string; team: string; season_id: string; coaches: string[]; marks: Mark[] }[];
+  for (const r of rows) {
+    const d = dropoutOf(r.marks, rules);
+    if (!d) continue;
+    const base = { category: "sport" as const, kind: "training" as const, about: `${r.full_name} · ${r.team}`, due: addDays(today, 7), team: r.team_id, responsible: r.coaches[0] ?? null, crew: r.coaches };
+    // A streak is anchored on its first absence: a new streak after a return is a new task.
+    if (d.reason === "streak")
+      add({ ...base, key: `player_dropout:${r.profile_id}:${r.team_id}:${d.since}`, source: "playerDropoutStreak", params: { profile: r.profile_id, n: d.n } });
+    // A low rate once per season: a coach who has called the family is not asked again.
+    else add({ ...base, key: `player_dropout_rate:${r.profile_id}:${r.team_id}:${r.season_id}`, source: "playerDropoutRate", params: { profile: r.profile_id, rate: d.rate, n: d.n } });
+  }
 }
 
 /** Creates the missing tasks and closes the ones whose cause is resolved. Idempotent. */
@@ -156,16 +252,24 @@ export async function syncSources(c: PoolClient, org: string, today = brusselsTo
   if (creator)
     for (const d of want) {
       const r = await c.query(
-        `INSERT INTO task(organization_id,kind,category,title,due_on,grant_id,chair_id,document_id,pot_id,origin,source_key,source_kind,source_params,created_by,partner_id,responsible_id,match_id,team_id)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'template',$10,$11,$12,$13,$14,$15,$16,$17)
+        `INSERT INTO task(organization_id,kind,category,title,due_on,grant_id,chair_id,document_id,pot_id,origin,source_key,source_kind,source_params,created_by,partner_id,responsible_id,match_id,team_id,event_id)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'template',$10,$11,$12,$13,$14,$15,$16,$17,$18)
          ON CONFLICT (organization_id,source_key) WHERE source_key IS NOT NULL DO NOTHING RETURNING id`,
-        [org, d.kind, d.category, d.title, d.due, d.grant ?? null, d.chair ?? null, d.document ?? null, d.pot ?? null, d.key, d.source, JSON.stringify({ about: d.about }), creator, d.partner ?? null, d.responsible ?? null, d.match ?? null, d.team ?? null],
+        [org, d.kind, d.category, d.title, d.due, d.grant ?? null, d.chair ?? null, d.document ?? null, d.pot ?? null, d.key, d.source, JSON.stringify({ ...d.params, about: d.about }), creator, d.partner ?? null, d.responsible ?? null, d.match ?? null, d.team ?? null, d.event ?? null],
       );
       created += r.rowCount ?? 0;
       // Everyone in charge (the first is the responsible, already there): the hourly task tells them.
       if (r.rows[0] && d.crew?.length)
         for (const profile of d.crew.slice(1, 20)) await c.query("INSERT INTO task_assignee(task_id,organization_id,profile_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [r.rows[0].id, org, profile]);
     }
+  // A count that moved (5 registrations waiting, then 3): the open task says the new one.
+  const moving = want.filter((d) => counted.includes(d.source));
+  if (moving.length)
+    await c.query(
+      `UPDATE task t SET source_params=v.params::jsonb,title=v.title,updated_at=now() FROM unnest($2::text[],$3::text[],$4::text[]) AS v(key,params,title)
+        WHERE t.organization_id=$1 AND t.source_key=v.key AND t.status<>'done' AND t.source_params IS DISTINCT FROM v.params::jsonb`,
+      [org, moving.map((d) => d.key), moving.map((d) => JSON.stringify({ ...d.params, about: d.about })), moving.map((d) => d.title)],
+    );
   // A grant given its own check-list (wave 15) keeps only those steps: no double.
   await c.query(
     `DELETE FROM task t WHERE t.organization_id=$1 AND t.source_kind IN ('grantDeadline','grantOpening','grantReport') AND t.status<>'done'
