@@ -146,6 +146,34 @@ reconnecter. Ce qui change :
 - Les notifications et le résumé de la semaine disent de **quel club** il
   s'agit dès que la personne en a plusieurs.
 
+**Le sélecteur d'espace** (demandé par Alex le 06/12/2026). Aujourd'hui,
+changer de club ou de fédération se fait par une liste cachée dans le menu du
+profil, et **aucun lien** ne mène de l'application à la console : il faut taper
+`/console` ; dans l'autre sens, la console n'offre que « Retour à
+l'application ». Proposition :
+
+- Un bouton **« Mes espaces »** toujours visible en haut, à gauche du profil,
+  avec le nom et la couleur de l'espace actif. Il n'apparaît que pour une
+  personne qui a au moins deux espaces.
+- Il liste, en un clic chacun, **tous les espaces de la personne** :
+  - **Hub de la plateforme** (seulement pour un gestionnaire de plateforme),
+  - chaque **fédération** où elle a un rôle (président, collaborateur),
+  - chaque **club** où elle a un rôle, avec son sport et son rôle
+    (« Tigerstorms · Powerchair football · Président »).
+- Le même bouton est dans la barre du hub, pour revenir à un club ou à une
+  fédération **précis**, et non plus seulement « à l'application ».
+- Changer d'espace ne demande pas de se reconnecter ; la double
+  authentification exigée pour le hub (#185, étape 3) reste demandée en entrant
+  dans le hub.
+- Le dernier espace utilisé est rouvert à la connexion suivante.
+- Raccourci clavier pour les habitués, et une visite guidée d'une étape la
+  première fois qu'une personne a deux espaces.
+
+Cas d'Alex : hub ↔ Tigerstorms. Cas d'un **président de fédération** qui est
+aussi président ou coach de son club : fédération ↔ club, dans le même bouton.
+Ce sélecteur est commun à tous ; il est livré avec l'étape 1 du hub (coquille)
+ou, à défaut, avec l'étape 6 de ce chantier.
+
 ### 4.2 Le catalogue des sports
 
 Un fichier de code pur, testé, sans base de données :
@@ -413,8 +441,8 @@ prospects (`docs/prospects/organisations-handisport.csv`).
 Le hub n'a **pas** de carnet de prospects aujourd'hui : le carnet de contacts
 existant (`src/domains/crm/`) appartient à **chaque club** (sponsors,
 fournisseurs), et `docs/HUB-PLATEFORME.md` l'avait mis de côté (« non repris
-pour l'instant »). Proposition : l'ajouter au hub (nouvelle étape du ticket
-#185), sur le modèle du carnet « Prospects / Clients » de PRET.
+pour l'instant »). **Alex l'a validé le 06/12/2026** : il entre dans le hub (ticket #185), sur le
+modèle du carnet « Prospects / Clients » de PRET.
 
 En attendant, les organisations trouvées pendant ce travail sont rangées dans
 `docs/prospects/organisations-handisport.csv` (18 lignes : fédérations
@@ -436,9 +464,10 @@ Décisions d'Alex du 06/12/2026 :
 - Règle en cas de doute : §7 bis.
 - Nom : **Parasport Manager** (ParaClub déconseillé après vérification, §8).
 
-Restent :
+Décidé ensuite :
 
-1. Ajouter le carnet de prospects au hub (§8 ter) ?
+- Carnet de prospects du hub : **oui** (Alex, 06/12/2026), confié au chantier du hub (#185).
+- Sélecteur d'espace hub ↔ club ↔ fédération : **oui** (§4.1 bis).
 
 ## Sources
 
