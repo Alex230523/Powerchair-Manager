@@ -20,6 +20,7 @@
 - **Design** : suivre [docs/DESIGN.md](docs/DESIGN.md) (police Lexend jamais au-dessus de 600, base neutre, une seule couleur choisie par le club) et y tenir à jour l'état de la refonte.
 - **Pas de fausses données dans l'interface.** États vides honnêtes ; un bouton visible doit fonctionner.
 - **Next.js 16** : lire [AGENTS.md](AGENTS.md) ; certaines API diffèrent des versions précédentes.
+- **Index partagés.** Aucune PR n'ajoute de ligne à une liste commune : `docs/README.md` renvoie aux dossiers (`npm run docs:list`), les nouveautés et les empreintes de migration (`db/checksums/`) sont un fichier par entrée.
 - **Nouveautés pour les utilisateurs.** Toute livraison visible ajoute son entrée dans `content/changelog/AAAA-MM-JJ-sujet.json` : titre et texte de deux ou trois phrases simples, sans jargon, en `fr`, `nl` et `en`, lien vers la page concernée, rôles concernés (`player`, `parent`, `coach`, `president`, `federation` ou `all`). L'index `src/domains/news/entries.ts` n'est pas dans Git : npm le recrée seul (installation, `dev`, `build`, `lint`, `typecheck`, `test`), pour que deux branches qui ajoutent chacune une nouveauté ne se mettent plus en conflit. Le test `tests/news.test.ts` refuse un fichier incomplet.
 
 ## Style de code
