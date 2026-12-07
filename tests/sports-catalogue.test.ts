@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { classesOf, DEFAULT_SPORT, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { MAX_MATCH_SPEED_KMH } from "../src/domains/equipment/schema";
-import { defaultRules } from "../src/domains/tournaments/schema";
+import { defaultRules, readRules, rulesFor } from "../src/domains/tournaments/schema";
+import { liveKinds } from "../src/domains/competitions/journey";
 
 // Multi-sport, step 1: the catalogue only moves values the code already uses.
 // If one of these fails, a powerchair constant changed without the catalogue.
@@ -71,5 +72,15 @@ describe("classification selon le sport", () => {
     } finally {
       (sports.powerchair_football as { classification: unknown }).classification = original;
     }
+  });
+});
+
+// Step 3: tournaments and the live sideline start from the sport.
+describe("matchs et tournois selon le sport", () => {
+  it("donne au powerchair les mêmes règles de tournoi et événements qu'avant", () => {
+    expect(rulesFor("powerchair_football")).toEqual(defaultRules);
+    expect(readRules({})).toEqual(defaultRules);
+    expect(readRules({ halfMinutes: 25 }, "powerchair_football").halfMinutes).toBe(25);
+    expect([...liveKinds]).toEqual([...sports.powerchair_football.liveEvents]);
   });
 });

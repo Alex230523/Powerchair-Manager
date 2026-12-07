@@ -538,8 +538,8 @@ function MetricCard({ locale, metric }: { locale: Locale; metric: Metric }) {
   // 04/11/2026: on hover or focus, the players by classification in a small grey bubble.
   const b = boardCopy[locale];
   const parts = [
-    { key: "pf1", label: "PF1", n: metric.split.pf1 },
-    { key: "pf2", label: "PF2", n: metric.split.pf2 },
+    // Multi-sport, step 3: the classes of the club's sport (PF1, PF2 for powerchair), in catalogue order.
+    ...metric.split.classes.map((x) => ({ key: x.key.toLowerCase(), label: x.key, n: x.n })),
     { key: "other", label: b.splitOther, n: metric.split.other },
   ].filter((x) => x.n > 0);
   return (

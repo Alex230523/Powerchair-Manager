@@ -1,3 +1,4 @@
+import { organizationSport } from "../sports/service";
 import { designateFromTournament } from "../referees/mirror";
 import { recordCards, suspensionsFor, type Card } from "../discipline/service";
 import { emitWebhook } from "../integrations/webhooks";
@@ -201,6 +202,8 @@ export async function tournamentsView(db: Pool, p: Principal, year: number) {
       ...club,
       organization_id: s.a.organization_id,
       kind: s.a.kind,
+      // Multi-sport, step 3: a new tournament starts from the organizer's sport.
+      sport: await organizationSport(s.c, s.a.organization_id),
       year,
       years: [...new Set([now, year, ...years])].sort((x, y) => y - x),
       tournaments,

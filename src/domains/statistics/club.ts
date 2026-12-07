@@ -6,6 +6,8 @@ import { resolveScope, seasonOptions, teamOptions } from "../scope/service";
 import { today } from "../calendar/access";
 import { storageOf, largestFiles } from "../storage/service";
 import { seasonKeyFigures, treasury } from "./key-figures";
+import { profileClassificationsOf, shownClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import { monthsBetween, percentage, retention } from "./summary";
 import { parsePeriod, resolvePeriod, type PeriodKind, type SeasonSpan } from "./period";
 import { ageBand, ageBands, categoryCounts, rateSeries, teamCounts, weeksBetween } from "./club-math";
@@ -20,7 +22,8 @@ export const clubCharts = ["summary", "attendance", "headcount", "results", "sto
 export type ClubChart = (typeof clubCharts)[number];
 export const headcountViews = ["teams", "age", "classification", "coaches"] as const;
 export type HeadcountView = (typeof headcountViews)[number];
-export const classifications = ["PF1", "PF2", "pending", "not_classified"] as const;
+/** Powerchair's values; the headcount reads the club's sport (multi-sport, step 3). */
+export const classifications = profileClassificationsOf("powerchair_football");
 export type ClubQuery = { season?: string; team?: string; period?: string; grain?: string; view?: string };
 
 type Db = Pool | PoolClient;
@@ -196,6 +199,9 @@ async function headcount(c: Db, x: Context, q: ClubQuery) {
       classOf.set(s.id, map);
     }
   }
+  // Multi-sport, step 3: the classes of the club's sport, then the two states (PF1, PF2, pending, not classified for powerchair).
+  const sport = await organizationSport(c, x.org);
+  const classOrder = profileClassificationsOf(sport);
   const members = (id: string) => [...new Set(rows.filter((r) => r.season_id === id).map((r) => r.profile_id))];
   const kept = retention([...(before ? [before] : []), ...seasons].map((s) => ({ name: s.name, members: members(s.id) }))).slice(before ? 1 : 0);
   return {
@@ -204,6 +210,7 @@ async function headcount(c: Db, x: Context, q: ClubQuery) {
     to: span.to,
     names: span.seasons.map((s) => s.name),
     view,
+    classOrder,
     historyStart,
     seasons: seasons.map((s, i) => {
       const mine = rows.filter((r) => r.season_id === s.id);
@@ -217,8 +224,8 @@ async function headcount(c: Db, x: Context, q: ClubQuery) {
         classes:
           view === "classification"
             ? categoryCounts(
-                mine.map((r) => ({ profile: r.profile_id, category: (classOf.get(s.id)?.get(r.profile_id) ?? "not_classified") as (typeof classifications)[number] })),
-                classifications,
+                mine.map((r) => ({ profile: r.profile_id, category: shownClassOf(sport, classOf.get(s.id)?.get(r.profile_id)) })),
+                classOrder,
               )
             : null,
         // Before the history existed, today's classification stands in.
