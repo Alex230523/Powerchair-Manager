@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { classesOf, DEFAULT_SPORT, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
-import { MAX_MATCH_SPEED_KMH } from "../src/domains/equipment/schema";
+import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
+import { speedState } from "../src/domains/equipment/workshop";
 import { defaultRules, readRules, rulesFor } from "../src/domains/tournaments/schema";
 import { liveKinds } from "../src/domains/competitions/journey";
 
@@ -82,5 +83,18 @@ describe("matchs et tournois selon le sport", () => {
     expect(readRules({})).toEqual(defaultRules);
     expect(readRules({ halfMinutes: 25 }, "powerchair_football").halfMinutes).toBe(25);
     expect([...liveKinds]).toEqual([...sports.powerchair_football.liveEvents]);
+  });
+});
+
+// Step 4: speed checks only where the sport has a speed limit.
+describe("matériel selon le sport", () => {
+  it("garde la vitesse du powerchair et n'en impose aucune à un sport sans limite", () => {
+    expect(overMatchSpeed(10.4)).toBe(true);
+    expect(overMatchSpeed(9.5)).toBe(false);
+    expect(overMatchSpeed(10.4, sports.powerchair_football.speedLimitKmh)).toBe(true);
+    expect(overMatchSpeed(30, null)).toBe(false);
+    expect(speedState(null, { limit: 10, days: 180 }, "2026-12-07")).toBe("missing");
+    expect(speedState(null, { limit: null, days: 180 }, "2026-12-07")).toBe("ok");
+    expect(speedState({ speed: 25, on: "2020-01-01" }, { limit: null, days: 180 }, "2026-12-07")).toBe("ok");
   });
 });
