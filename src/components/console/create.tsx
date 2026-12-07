@@ -1,14 +1,16 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import type { consoleCreateOptions } from "@/domains/console/service";
+import type { prefillFrom } from "@/domains/console/contacts";
 import { errors } from "../access-copy";
 import { Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
 import { createCopy } from "./create-copy";
 
 type Options = Awaited<ReturnType<typeof consoleCreateOptions>>;
+type Prefill = Awaited<ReturnType<typeof prefillFrom>>;
 
 /**
  * Hub, step 2 (06/12/2026): « Créer une organisation », at its own address.
@@ -16,7 +18,7 @@ type Options = Awaited<ReturnType<typeof consoleCreateOptions>>;
  * join, and the first president who receives the link. Done, the hub opens
  * the new organisation's page, where the invitation is followed.
  */
-export function CreateOrganizationView({ locale }: { locale: Locale }) {
+export function CreateOrganizationView({ locale, from = null }: { locale: Locale; from?: string | null }) {
   const k = createCopy[locale];
   const router = useRouter();
   const failure = useCallback(
@@ -33,8 +35,22 @@ export function CreateOrganizationView({ locale }: { locale: Locale }) {
     setError,
     failure,
   );
-  const [kind, setKind] = useState<"club" | "federation">("club");
-  if (!data) return error ? <p role="alert">{error}</p> : null;
+  const [picked, setKind] = useState<"club" | "federation" | null>(null);
+  // Hub, step 3: « Devenu client » fills the form from the prospect's card, then links the card.
+  const [p, setPrefill] = useState<Prefill | null | undefined>(from ? undefined : null);
+  useEffect(() => {
+    if (!from) return;
+    let gone = false;
+    fetch(`/api/console/contacts?prefill=${from}`, { cache: "no-store" })
+      .then(async (r) => (r.ok ? ((await r.json()) as Prefill) : null))
+      .then((v) => !gone && setPrefill(v))
+      .catch(() => !gone && setPrefill(null));
+    return () => {
+      gone = true;
+    };
+  }, [from]);
+  if (!data || p === undefined) return error ? <p role="alert">{error}</p> : null;
+  const kind = picked ?? p?.kind ?? "club";
   if (!data.canWrite) return <p className="muted">{k.readonly}</p>;
   const countryName = (c: Options["countries"][number]) =>
     locale === "nl" ? c.name_nl : locale === "en" ? c.name_en : c.name_fr;
@@ -61,6 +77,7 @@ export function CreateOrganizationView({ locale }: { locale: Locale }) {
               contactEmail: s("contactEmail"),
               federationId:
                 kind === "club" && s("federation") ? s("federation") : null,
+              contactId: p?.id ?? null,
               president: {
                 firstName: s("firstName"),
                 lastName: s("lastName"),
@@ -96,6 +113,7 @@ export function CreateOrganizationView({ locale }: { locale: Locale }) {
             minLength={2}
             maxLength={120}
             autoComplete="organization"
+            defaultValue={p?.name ?? ""}
           />
         </label>
         <label>
@@ -103,7 +121,7 @@ export function CreateOrganizationView({ locale }: { locale: Locale }) {
           <select
             name="country"
             required
-            defaultValue={data.countries[0]?.code ?? "BE"}
+            defaultValue={p?.countryCode || data.countries[0]?.code || "BE"}
           >
             {data.countries.map((c) => (
               <option key={c.code} value={c.code}>
@@ -118,7 +136,7 @@ export function CreateOrganizationView({ locale }: { locale: Locale }) {
         </label>
         <label>
           {k.contactEmail}
-          <input name="contactEmail" type="email" maxLength={254} />
+          <input name="contactEmail" type="email" maxLength={254} defaultValue={p?.contactEmail ?? ""} />
         </label>
         {kind === "club" && (
           <label>

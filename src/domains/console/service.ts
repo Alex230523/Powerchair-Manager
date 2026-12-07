@@ -18,6 +18,7 @@ import { consoleCommand, keyReview, onboardingSteps, operatorRoles, operatorSess
 import { securityEvent } from "../security/events";
 import { securityJournal } from "../security/alerts";
 import { createOptions, hubOrganizationExecute, presidencyInvitations } from "./organizations";
+import { bookTodos, clientFollowUp } from "./contacts";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
 export type Operator = { userId: string; name: string; role: OperatorRole };
@@ -126,7 +127,8 @@ async function migrations(c: PoolClient, limit: number) {
 }
 const presidentRole = "r.role IN ('club_president','federation_president') AND r.revoked_at IS NULL AND r.valid_from<=now() AND (r.valid_until IS NULL OR r.valid_until>now())";
 
-export type Todo = { key: string; count: number; organizations: { id: string; name: string }[] };
+/** An item opens its organisation, or the address it carries (hub, step 3: the contact book, the partners). */
+export type Todo = { key: string; count: number; organizations: { id: string; name: string; href?: string }[] };
 async function todos(c: PoolClient): Promise<Todo[]> {
   const rule = async (key: string, sql: string) => {
     const rows = (await c.query(sql)).rows as { id: string; name: string }[];
@@ -149,6 +151,7 @@ async function todos(c: PoolClient): Promise<Todo[]> {
     await rule("noDpa", `SELECT o.id,o.name FROM organization o WHERE o.kind='club' AND NOT EXISTS(SELECT 1 FROM club_dpa_acceptance d WHERE d.organization_id=o.id) ORDER BY o.name`),
     await rule("suspended", "SELECT o.id,o.name FROM organization o WHERE o.suspended_at IS NOT NULL ORDER BY o.suspended_at DESC"),
     await rule("invoicesLate", "SELECT DISTINCT o.id,o.name FROM billing_invoice i JOIN organization o ON o.id=i.organization_id WHERE i.state='sent' AND i.due_on<CURRENT_DATE ORDER BY o.name"),
+    ...(await bookTodos(c)),
   ];
 }
 
@@ -392,6 +395,8 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
       officers,
       // Hub, step 2: the presidency invitations, and whether the hub may name a first president now.
       invitations: await presidencyInvitations(c, id, canWrite(o)),
+      // Hub, step 3: its follow-up in the platform's contact book.
+      followUp: await clientFollowUp(c, id),
       canInvitePresident: canWrite(o) && !officers.some((f) => f.role === (org.kind === "federation" ? "federation_president" : "club_president")),
       notes,
       actions,

@@ -68,7 +68,7 @@ type Copy = {
   month: string;
   todo: string;
   todoNone: string;
-  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "invoicesLate", string>;
+  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "invoicesLate" | "contactsDue" | "partnersNotice" | "contactsToErase", string>;
   more: string;
   recentActions: string;
   recentNone: string;
@@ -546,6 +546,9 @@ const fr: Copy = {
     noDpa: "Clubs sans accord de traitement",
     suspended: "Organisations suspendues",
     invoicesLate: "Factures en retard",
+    contactsDue: "Prochaines actions du carnet à faire",
+    partnersNotice: "Partenaires à renouveler (préavis atteint)",
+    contactsToErase: "Contacts sans nouvelles depuis 3 ans, à effacer",
   },
   more: "et {n} de plus",
   recentActions: "Dernières interventions",
@@ -1034,6 +1037,9 @@ const nl: Copy = {
     noDpa: "Clubs zonder verwerkersovereenkomst",
     suspended: "Geschorste organisaties",
     invoicesLate: "Facturen te laat",
+    contactsDue: "Volgende acties uit het adresboek",
+    partnersNotice: "Partners te vernieuwen (opzeg bereikt)",
+    contactsToErase: "Contacten zonder nieuws sinds 3 jaar, te wissen",
   },
   more: "en {n} meer",
   recentActions: "Laatste tussenkomsten",
@@ -1522,6 +1528,9 @@ const en: Copy = {
     noDpa: "Clubs without a processing agreement",
     suspended: "Suspended organisations",
     invoicesLate: "Invoices late",
+    contactsDue: "Next actions of the contact book due",
+    partnersNotice: "Partners to renew (notice reached)",
+    contactsToErase: "Contacts without news for 3 years, to erase",
   },
   more: "and {n} more",
   recentActions: "Latest interventions",
