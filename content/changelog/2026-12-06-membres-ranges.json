@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "roles": ["president", "coach"],
+  "link": "/players",
+  "image": null,
+  "fr": {
+    "title": "Joueurs, coachs et inscriptions mieux rangés",
+    "text": "Les listes de joueurs et de coachs n'ont plus qu'un bouton en haut ; le reste est dans « Plus d'actions ». Équipe et poste sont derrière « Filtrer ». Dans Inscriptions, les demandes viennent d'abord. « Handicap et santé » reste fermé jusqu'à ce que vous l'ouvriez."
+  },
+  "nl": {
+    "title": "Spelers, coaches en inschrijvingen beter geordend",
+    "text": "De lijsten van spelers en coaches hebben bovenaan nog maar één knop; de rest staat onder « Meer acties ». Team en positie zitten achter « Filteren ». In Inschrijvingen komen de aanvragen eerst. « Beperking en gezondheid » blijft dicht tot u het opent."
+  },
+  "en": {
+    "title": "Players, coaches and registrations, tidier",
+    "text": "The player and coach lists now have one button at the top; the rest is in « More actions ». Team and position sit behind « Filter ». In Registrations, applications come first. « Impairment and health » stays closed until you open it."
+  }
+}

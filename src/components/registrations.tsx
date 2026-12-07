@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
 import { Panel, Button, PageHeader, Card, Badge, Toolbar, type Tone, EmptyState, ExportButton } from "./ui";
+import { Fold } from "./fold";
 import { exportCopy } from "./export-copy";
 import {
   fieldVisible,
@@ -1197,121 +1198,6 @@ export function Registrations({
             </details>
           </Panel>
         )}
-        {mode === "admin" && data?.context && (
-          <>
-            <Card title={fc.forms} id="reg-forms">
-              {!data.seasons?.length && <p>{t.closed}</p>}
-              {data.forms?.length ? (
-                <FormsList
-                  locale={locale}
-                  forms={data.forms}
-                  selected={current?.id ?? ""}
-                  onSelect={(f) => {
-                    setEditing(f.id);
-                    setNotice("");
-                  }}
-                  onPreview={(f) => setPreviewing(f.id)}
-                  onReuse={(f) => {
-                    setEditing("clone:" + f.id);
-                    setNotice("");
-                    requestAnimationFrame(() => document.getElementById("form-title")?.focus());
-                  }}
-                  onShare={(f) => setSharing(f.id)}
-                  onArchive={(f) =>
-                    void act(async () => {
-                      await send({ action: "archive", id: f.id, archived: !f.archived });
-                      await load();
-                      showToast({ message: f.archived ? fc.restoredDone : fc.archivedDone, icon: "archive" });
-                    })
-                  }
-                  onSaveTemplate={(f) => setTemplating(f.id)}
-                />
-              ) : (
-                <EmptyState title={fc.empty} />
-              )}
-            </Card>
-            {creating && (
-              <NewFormDialog
-                locale={locale}
-                templates={data.templates ?? []}
-                close={() => setCreating(false)}
-                remove={(tpl) =>
-                  void act(async () => {
-                    await send({ action: "deleteTemplate", id: tpl.id });
-                    await load();
-                    showToast({ message: fc.templateDeleted, icon: "trash" });
-                  })
-                }
-                pick={(c) => {
-                  setCreating(false);
-                  if (c.kind === "scratch") {
-                    setEditing("new");
-                    setNotice("");
-                  } else if (c.kind === "platform") {
-                    setEditing("platform:" + c.id);
-                    setNotice(fill(fc.fromTemplateNotice, { name: fc.templateNames[c.id] }));
-                  } else {
-                    setEditing("club:" + c.template.id);
-                    setNotice(fill(fc.fromTemplateNotice, { name: c.template.name }));
-                  }
-                  requestAnimationFrame(() => document.getElementById("form-title")?.focus());
-                }}
-              />
-            )}
-            {previewing && data.forms?.some((f) => f.id === previewing) && (
-              <FormPreview locale={locale} form={data.forms.find((f) => f.id === previewing)!} close={() => setPreviewing("")} />
-            )}
-            {templating && data.forms?.some((f) => f.id === templating) && (
-              <SaveTemplateDialog
-                locale={locale}
-                form={data.forms.find((f) => f.id === templating)!}
-                busy={busy}
-                close={() => setTemplating("")}
-                save={(name) =>
-                  void act(async () => {
-                    await send({ action: "saveTemplate", formId: templating, name });
-                    setTemplating("");
-                    await load();
-                    showToast({ message: fc.templateSaved, icon: "check" });
-                  })
-                }
-              />
-            )}
-            {sharing && data.forms?.some((f) => f.id === sharing) && (
-              <ShareDialog
-                locale={locale}
-                form={data.forms.find((f) => f.id === sharing)!}
-                club={data.context.organization_name}
-                busy={busy}
-                close={() => setSharing("")}
-                save={(v) =>
-                  act(async () => {
-                    await send({ action: "publish", id: sharing, ...v });
-                    await load();
-                    showToast({ message: v.published ? fc.openSaved : fc.closeSaved, icon: "check" });
-                  })
-                }
-              />
-            )}
-            <FormEditor
-              key={editorKey}
-              locale={locale}
-              form={current}
-              template={template}
-              heading={heading}
-              notice={notice}
-              seasons={data.seasons ?? []}
-              busy={busy}
-              save={(body) =>
-                task(async () => {
-                  const result = await send(body);
-                  if (!body.id) setNotice(fc.savedClosed);
-                  setEditing(result.id);
-                })
-              }
-            />
-          </>
-        )}
         {data && (mode !== "public" || applicant) && (
           <Card title={mode === "admin" ? t.review : t.mine} subtitle={t.limits} id="reg-apps">
             {mode === "admin" && (
@@ -1797,6 +1683,122 @@ export function Registrations({
               ))}
             </ol>
           </Panel>
+        )}
+        {/* Navigation, step 3: the applications first (what one comes for); the forms and their editor fold under them, open when there is none or one is being edited. */}
+        {mode === "admin" && data?.context && (
+          <Fold className="reg-forms-fold" icon="clipboardList" title={fc.forms} badge={forms.length || undefined} defaultOpen={!forms.length || !!editing}>
+            <div id="reg-forms">
+              {!data.seasons?.length && <p>{t.closed}</p>}
+              {data.forms?.length ? (
+                <FormsList
+                  locale={locale}
+                  forms={data.forms}
+                  selected={current?.id ?? ""}
+                  onSelect={(f) => {
+                    setEditing(f.id);
+                    setNotice("");
+                  }}
+                  onPreview={(f) => setPreviewing(f.id)}
+                  onReuse={(f) => {
+                    setEditing("clone:" + f.id);
+                    setNotice("");
+                    requestAnimationFrame(() => document.getElementById("form-title")?.focus());
+                  }}
+                  onShare={(f) => setSharing(f.id)}
+                  onArchive={(f) =>
+                    void act(async () => {
+                      await send({ action: "archive", id: f.id, archived: !f.archived });
+                      await load();
+                      showToast({ message: f.archived ? fc.restoredDone : fc.archivedDone, icon: "archive" });
+                    })
+                  }
+                  onSaveTemplate={(f) => setTemplating(f.id)}
+                />
+              ) : (
+                <EmptyState title={fc.empty} />
+              )}
+            </div>
+            {creating && (
+              <NewFormDialog
+                locale={locale}
+                templates={data.templates ?? []}
+                close={() => setCreating(false)}
+                remove={(tpl) =>
+                  void act(async () => {
+                    await send({ action: "deleteTemplate", id: tpl.id });
+                    await load();
+                    showToast({ message: fc.templateDeleted, icon: "trash" });
+                  })
+                }
+                pick={(c) => {
+                  setCreating(false);
+                  if (c.kind === "scratch") {
+                    setEditing("new");
+                    setNotice("");
+                  } else if (c.kind === "platform") {
+                    setEditing("platform:" + c.id);
+                    setNotice(fill(fc.fromTemplateNotice, { name: fc.templateNames[c.id] }));
+                  } else {
+                    setEditing("club:" + c.template.id);
+                    setNotice(fill(fc.fromTemplateNotice, { name: c.template.name }));
+                  }
+                  requestAnimationFrame(() => document.getElementById("form-title")?.focus());
+                }}
+              />
+            )}
+            {previewing && data.forms?.some((f) => f.id === previewing) && (
+              <FormPreview locale={locale} form={data.forms.find((f) => f.id === previewing)!} close={() => setPreviewing("")} />
+            )}
+            {templating && data.forms?.some((f) => f.id === templating) && (
+              <SaveTemplateDialog
+                locale={locale}
+                form={data.forms.find((f) => f.id === templating)!}
+                busy={busy}
+                close={() => setTemplating("")}
+                save={(name) =>
+                  void act(async () => {
+                    await send({ action: "saveTemplate", formId: templating, name });
+                    setTemplating("");
+                    await load();
+                    showToast({ message: fc.templateSaved, icon: "check" });
+                  })
+                }
+              />
+            )}
+            {sharing && data.forms?.some((f) => f.id === sharing) && (
+              <ShareDialog
+                locale={locale}
+                form={data.forms.find((f) => f.id === sharing)!}
+                club={data.context.organization_name}
+                busy={busy}
+                close={() => setSharing("")}
+                save={(v) =>
+                  act(async () => {
+                    await send({ action: "publish", id: sharing, ...v });
+                    await load();
+                    showToast({ message: v.published ? fc.openSaved : fc.closeSaved, icon: "check" });
+                  })
+                }
+              />
+            )}
+            <FormEditor
+              key={editorKey}
+              locale={locale}
+              form={current}
+              template={template}
+              heading={heading}
+              notice={notice}
+              seasons={data.seasons ?? []}
+              busy={busy}
+              save={(body) =>
+                task(async () => {
+                  const result = await send(body);
+                  if (!body.id) setNotice(fc.savedClosed);
+                  setEditing(result.id);
+                })
+              }
+            />
+          </Fold>
         )}
         {dialog?.kind === "team" && (
           <TeamDialog

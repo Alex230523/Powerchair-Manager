@@ -26,8 +26,11 @@ export function Fold({
   level = 2,
   headingId,
   className = "",
+  tone,
   children,
 }: {
+  /** « confidential »: the dashed frame of private data. */
+  tone?: "confidential";
   title: ReactNode;
   icon?: IconName;
   badge?: ReactNode;
@@ -50,7 +53,7 @@ export function Fold({
   const Heading = level === 2 ? "h2" : "h3";
   const rendered = open || !sensitive;
   return (
-    <section className={`card fold ${className}`.trim()} data-open={open || undefined}>
+    <section className={`card fold ${className}`.trim()} data-open={open || undefined} data-tone={tone}>
       <div className="fold-head">
         <Heading className="fold-title" id={headingId}>
           <button type="button" className="fold-toggle" aria-expanded={open} aria-controls={rendered ? bodyId : undefined} onClick={() => setOpen((v) => !v)}>
@@ -66,7 +69,8 @@ export function Fold({
             </span>
           </button>
         </Heading>
-        {actions && <div className="fold-actions">{actions}</div>}
+        {/* Health data: its « Modifier » acts on what is shown, so it waits for the block to open. */}
+        {actions && (open || !sensitive) && <div className="fold-actions">{actions}</div>}
       </div>
       {rendered && (
         <div id={bodyId} className="card-body fold-body" hidden={!open}>

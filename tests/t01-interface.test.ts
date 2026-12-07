@@ -101,8 +101,10 @@ describe("renamings and withdrawals", () => {
   });
   it("leaves registrations and dues off the coaches' page, the export at the top, « Colonnes » on the table's bar", () => {
     const dir = readFileSync("src/components/player-directory.tsx", "utf8");
-    expect(dir).toContain('{role === "player" && (\n            <>\n              <Link');
-    expect(dir).toContain('{role === "coach" && data?.capabilities.canExport && (');
+    // Navigation, step 3: registrations and dues are « Plus d'actions » shortcuts of the players' page only; the export sits there too.
+    expect(dir).toContain('hidden: role !== "player",');
+    expect(dir).toContain('{ label: t.dues, icon: "dues", href: `/${locale}/dues`, hidden: role !== "player" }');
+    expect(dir).toContain('run: () => setDialog("export"), hidden: !data?.capabilities.canExport');
     expect(readFileSync("src/components/data-grid.tsx", "utf8")).toContain('<div className="dg-toolbar">');
   });
 });
