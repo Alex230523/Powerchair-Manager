@@ -31,6 +31,9 @@ import { tasksCopy } from "./tasks-copy";
 import { fill, todoCopy } from "./todo-copy";
 import { errors } from "./access-copy";
 import { Badge, Button, Card, EmptyState, PageHeader, Segmented, Toolbar } from "./ui";
+import { bricksCopy } from "./bricks-copy";
+import { Filters } from "./filters";
+import type { MoreItem } from "./more-menu";
 import { Icon } from "./icons";
 import { Modal } from "./modal";
 import { useData, usePost } from "./use-api";
@@ -251,28 +254,24 @@ export function Tasks({
       embedded={embedded}
       title={t.title}
       intro={t.intro}
+      // Navigation, step 4: « Nouvelle tâche » alone; the year, its view and the ready-made lists in « Plus d'actions ».
+      more={
+        anyAdd && data.can.manage
+          ? {
+              label: bricksCopy[locale].more,
+              items: [
+                { label: more.fromTemplate, icon: "copy", run: () => setFromTemplate(true), hidden: !!data.federation },
+                { label: more.year, icon: "calendar", run: () => setYearView(true) },
+                { label: t.yearOpen, icon: "clipboardList", run: () => setYear(true) },
+              ],
+            }
+          : undefined
+      }
       actions={
         anyAdd ? (
-          <>
-            {data.can.manage && (
-              <Button variant="secondary" icon="clipboardList" onClick={() => setYear(true)}>
-                {t.yearOpen}
-              </Button>
-            )}
-            {data.can.manage && (
-              <Button variant="secondary" icon="calendar" onClick={() => setYearView(true)}>
-                {more.year}
-              </Button>
-            )}
-            {!data.federation && data.can.manage && (
-              <Button variant="secondary" icon="copy" onClick={() => setFromTemplate(true)}>
-                {more.fromTemplate}
-              </Button>
-            )}
-            <Button icon="plus" onClick={() => setEditing({ category: category !== "all" && canAdd(category) ? category : all.find(canAdd)! })}>
-              {t.newTask}
-            </Button>
-          </>
+          <Button icon="plus" onClick={() => setEditing({ category: category !== "all" && canAdd(category) ? category : all.find(canAdd)! })}>
+            {t.newTask}
+          </Button>
         ) : undefined
       }
     >
@@ -294,35 +293,49 @@ export function Tasks({
             value={view}
             onChange={(v) => setFilter(v as Filter)}
           />
-          <label className="toolbar-field">
-            {t.category}
-            <select value={category} onChange={(e) => setCategory(e.target.value as Category | "all")}>
-              <option value="all">{t.views.all}</option>
-              {all.map((c) => (
-                <option key={c} value={c}>
-                  {t.categories[c]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {data.people.length > 0 && (
+        </Toolbar>
+      )}
+      {/* Navigation, step 4: the views stay in sight; category, person and done tasks sit behind « Filtrer ». */}
+      {!embedded && (
+        <Filters
+          locale={locale}
+          // Done tasks show by default: hiding them is what narrows the list.
+          active={(category !== "all" ? 1 : 0) + (who ? 1 : 0) + (showDone ? 0 : 1)}
+          onClear={() => {
+            setCategory("all");
+            setWho("");
+            setShowDone(true);
+          }}
+        >
             <label className="toolbar-field">
-              {t.responsible}
-              <select value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="">{t.everyone}</option>
-                {data.people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}
+              {t.category}
+              <select value={category} onChange={(e) => setCategory(e.target.value as Category | "all")}>
+                <option value="all">{t.views.all}</option>
+                {all.map((c) => (
+                  <option key={c} value={c}>
+                    {t.categories[c]}
                   </option>
                 ))}
               </select>
             </label>
-          )}
-          <label className="check">
-            <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
-            {t.showDone}
-          </label>
-        </Toolbar>
+            {data.people.length > 0 && (
+              <label className="toolbar-field">
+                {t.responsible}
+                <select value={who} onChange={(e) => setWho(e.target.value)}>
+                  <option value="">{t.everyone}</option>
+                  {data.people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.full_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="check">
+              <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
+              {t.showDone}
+            </label>
+        </Filters>
       )}
       {groups.some((g) => g.tasks.length > 0) || groups.some((g) => canAdd(g.category)) ? (
         <>
@@ -1303,11 +1316,11 @@ function YearModel({ locale, data, busy, send, close }: { locale: Locale; data: 
   );
 }
 
-function Wrapper({ embedded, title, intro, actions, children }: { embedded: boolean; title: string; intro?: string; actions?: ReactNode; children: ReactNode }) {
+function Wrapper({ embedded, title, intro, actions, more, children }: { embedded: boolean; title: string; intro?: string; actions?: ReactNode; more?: { label: string; items: MoreItem[] }; children: ReactNode }) {
   if (embedded) return <div className="tasks-embedded">{children}</div>;
   return (
     <main id="main" className="access tasks-page">
-      <PageHeader title={title} subtitle={intro} actions={actions} />
+      <PageHeader title={title} subtitle={intro} actions={actions} more={more} />
       <Card title={title}>{children}</Card>
     </main>
   );

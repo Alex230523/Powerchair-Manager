@@ -53,6 +53,8 @@ test("templates on demand, several people, the year", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
     // A template on demand: one person on the first line, the second line skipped.
+    // Navigation, step 4: in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Depuis un modèle" }).click();
     const dialog = page.getByRole("dialog", { name: "Depuis un modèle" });
     await expect(dialog.getByRole("group", { name: /Réserver le minibus/ })).toBeVisible();
@@ -68,6 +70,8 @@ test("templates on demand, several people, the year", async ({ page }) => {
     expect(made.map((r) => r.profile_id)).toEqual([people[0]]);
 
     // The year at a glance.
+    // Navigation, step 4: in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Année", exact: true }).click();
     const year = page.getByRole("dialog", { name: "L'année d'un coup d'œil" });
     await expect(year.getByText("Réserver le minibus")).toBeVisible();

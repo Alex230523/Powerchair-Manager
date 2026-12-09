@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "roles": ["president", "coach"],
+  "link": "/calendar",
+  "image": null,
+  "fr": {
+    "title": "Calendrier, tâches et déplacements mieux rangés",
+    "text": "Le calendrier et les tâches n'ont plus qu'un bouton en haut ; le reste est dans « Plus d'actions ». Les filtres sont derrière « Filtrer », qui compte ceux qui sont actifs. Dans un déplacement, documents, soins et budget se replient ; les soins s'ouvrent seuls les jours du déplacement."
+  },
+  "nl": {
+    "title": "Kalender, taken en verplaatsingen beter geordend",
+    "text": "De kalender en de taken hebben bovenaan nog maar één knop; de rest staat onder « Meer acties ». De filters zitten achter « Filteren », dat de actieve telt. In een verplaatsing klappen documenten, zorg en budget in; de zorg gaat vanzelf open op de dagen van de verplaatsing."
+  },
+  "en": {
+    "title": "Calendar, tasks and trips, tidier",
+    "text": "The calendar and the tasks now have one button at the top; the rest is in « More actions ». Filters sit behind « Filter », which counts the active ones. In a trip, documents, care and budget fold away; care opens by itself on the days of the trip."
+  }
+}

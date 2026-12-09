@@ -81,6 +81,8 @@ test("the task board: drag and drop, people in charge, material, a category, a r
     await expect(page.locator("summary").filter({ hasText: "Buvette" })).toBeVisible();
 
     // A ready-made list.
+    // Navigation, step 4: in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Depuis un modèle" }).click();
     const tpl = page.getByRole("dialog", { name: "Depuis un modèle" });
     await tpl.getByLabel("Modèle").selectOption({ label: "Match à domicile" });

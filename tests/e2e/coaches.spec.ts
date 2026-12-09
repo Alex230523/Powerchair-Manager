@@ -101,7 +101,10 @@ test("coach: first-connection tour, tasks by type, licence, course request; pres
     await expect(page.locator("main summary").filter({ hasText: "Événements" })).toContainText("1 ouverte(s)");
     await expect(page.locator("main summary").filter({ hasText: /^Sport/ })).toContainText("1 ouverte(s)");
     await expect(page.getByText("Pour personne")).toHaveCount(0);
+    // Navigation, step 4: the category sits behind « Filtrer », which then counts it.
+    await page.locator("main").getByRole("button", { name: /^Filtrer/ }).click();
     await page.getByRole("combobox", { name: "Catégorie", exact: true }).selectOption("events");
+    await expect(page.locator("main").getByRole("button", { name: /^Filtrer/ })).toHaveAccessibleName("Filtrer (1 filtre actif)");
     await expect(page.locator("main summary").filter({ hasText: /^Sport/ })).toHaveCount(0);
     await page.getByRole("checkbox", { name: "Marquer comme faite : Réserver la camionnette" }).click();
     // 04/11/2026: a done task stays in the list, struck through, and can be reopened.
