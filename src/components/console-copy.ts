@@ -310,7 +310,7 @@ type Copy = {
     search: string;
     columns: { subject: string; from: string; state: string; priority: string; last: string; assigned: string };
     states: Record<"open" | "answered" | "closed", string>;
-    categories: Record<"question" | "billing" | "bug" | "data" | "other", string>;
+    categories: Record<"question" | "billing" | "bug" | "data" | "other" | "sport", string>;
     priorities: Record<"low" | "normal" | "high", string>;
     none: string;
     open: string;
@@ -805,7 +805,7 @@ const fr: Copy = {
     search: "Rechercher un sujet, une personne, une organisation",
     columns: { subject: "Sujet", from: "De", state: "État", priority: "Priorité", last: "Dernier message", assigned: "Suivi par" },
     states: { open: "En attente de réponse", answered: "Répondu", closed: "Clos" },
-    categories: { question: "Question", billing: "Facturation", bug: "Problème", data: "Données personnelles", other: "Autre" },
+    categories: { question: "Question", billing: "Facturation", bug: "Problème", data: "Données personnelles", other: "Autre", sport: "Adaptation à un sport" },
     priorities: { low: "Basse", normal: "Normale", high: "Haute" },
     none: "Aucun ticket.",
     open: "Ouvrir le ticket",
@@ -1297,7 +1297,7 @@ const nl: Copy = {
     search: "Een onderwerp, persoon of organisatie zoeken",
     columns: { subject: "Onderwerp", from: "Van", state: "Status", priority: "Prioriteit", last: "Laatste bericht", assigned: "Opgevolgd door" },
     states: { open: "Wacht op antwoord", answered: "Beantwoord", closed: "Gesloten" },
-    categories: { question: "Vraag", billing: "Facturatie", bug: "Probleem", data: "Persoonsgegevens", other: "Andere" },
+    categories: { question: "Vraag", billing: "Facturatie", bug: "Probleem", data: "Persoonsgegevens", other: "Andere", sport: "Aanpassing aan een sport" },
     priorities: { low: "Laag", normal: "Normaal", high: "Hoog" },
     none: "Geen tickets.",
     open: "Ticket openen",
@@ -1789,7 +1789,7 @@ const en: Copy = {
     search: "Search a subject, a person, an organisation",
     columns: { subject: "Subject", from: "From", state: "State", priority: "Priority", last: "Last message", assigned: "Followed by" },
     states: { open: "Waiting for an answer", answered: "Answered", closed: "Closed" },
-    categories: { question: "Question", billing: "Billing", bug: "Problem", data: "Personal data", other: "Other" },
+    categories: { question: "Question", billing: "Billing", bug: "Problem", data: "Personal data", other: "Other", sport: "Adapting to a sport" },
     priorities: { low: "Low", normal: "Normal", high: "High" },
     none: "No tickets.",
     open: "Open the ticket",

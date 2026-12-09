@@ -8,6 +8,7 @@ export async function setupState(c: PoolClient, org: string): Promise<SetupState
   const r = (
     await c.query(
       `SELECT o.setup_hidden,
+              o.sport IS NOT NULL AS sport,
               EXISTS(SELECT 1 FROM organization_logo l WHERE l.organization_id=o.id) AS identity,
               EXISTS(SELECT 1 FROM season s WHERE s.organization_id=o.id AND NOT s.archived AND s.starts_on<=CURRENT_DATE AND s.ends_on>=CURRENT_DATE) AS season,
               EXISTS(SELECT 1 FROM team t JOIN season s ON s.id=t.season_id WHERE t.organization_id=o.id AND NOT t.archived AND NOT s.archived AND s.starts_on<=CURRENT_DATE AND s.ends_on>=CURRENT_DATE) AS team,

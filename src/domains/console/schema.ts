@@ -13,6 +13,12 @@ export const createOrganization = z
   .object({
     action: z.literal("createOrganization"),
     kind: z.enum(["club", "federation"]),
+    /**
+     * Multi-sport, step 6: the sport of the new organisation, among those
+     * open in its country. A club put in a federation plays the federation's:
+     * left out, it is taken from the federation; another one is refused.
+     */
+    sport: z.string().regex(/^[a-z][a-z_]{1,39}$/).nullable().default(null),
     name: z.string().trim().min(2).max(120),
     countryCode: z.string().regex(/^[A-Z]{2}$/),
     city: z.string().trim().max(80).default(""),

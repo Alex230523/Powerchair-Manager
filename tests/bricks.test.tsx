@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Fold } from "../src/components/fold";
 import { Filters } from "../src/components/filters";
-import { PageHeader, Button } from "../src/components/ui";
+import { PageHeader, Button, ExportButton } from "../src/components/ui";
 import { bricksCopy } from "../src/components/bricks-copy";
 
 /** Navigation, step 2: the shared tidying bricks (docs/NAVIGATION.md, rules 5 to 8). */
@@ -98,5 +98,15 @@ describe("PageHeader « Plus d'actions »", () => {
   it("shows nothing when every other action is hidden", () => {
     const out = html(<PageHeader title="Joueurs" more={{ label: "Plus d'actions", items: [{ label: "Exporter", run: () => undefined, hidden: true }] }} />);
     expect(out).not.toContain("more-menu");
+  });
+});
+
+describe("ExportButton opened from « Plus d'actions »", () => {
+  const props = { locale: "fr" as const, organizationId: "o", dataset: "matches" as const, subject: "Matchs", rows: [], columns: [] };
+  it("keeps its own button when the page does not drive it", () => {
+    expect(html(<ExportButton {...props} />)).toContain("Exporter en Excel</button>");
+  });
+  it("has no button of its own when the page drives it (navigation, step 5)", () => {
+    expect(html(<ExportButton {...props} open={false} onClose={() => undefined} />)).toBe("");
   });
 });

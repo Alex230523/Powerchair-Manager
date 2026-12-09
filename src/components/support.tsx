@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { supportView } from "@/domains/support/service";
-import { ticketCategories } from "@/domains/support/schema";
+import { ticketCategories, type TicketCategory } from "@/domains/support/schema";
 import { errors } from "./access-copy";
 import { supportCopy, fill } from "./support-copy";
 import { useData, usePost } from "./use-api";
@@ -12,12 +12,12 @@ type View = Awaited<ReturnType<typeof supportView>>;
 const tone = { open: "warning", answered: "info", closed: "neutral" } as const;
 
 /** Console, series C (06/11/2026): « Support », a person's tickets to the platform's operator. */
-export function SupportDesk({ locale }: { locale: Locale }) {
+export function SupportDesk({ locale, prefill }: { locale: Locale; prefill?: { category: TicketCategory; subject: string } }) {
   const t = supportCopy[locale];
   const failure = useCallback((code: string) => t.errors[code] ?? errors[code]?.[locale] ?? t.unavailable, [t, locale]);
   const { data, error, setError, reload } = useData<View>("/api/support", failure);
   const { post, busy, message } = usePost("/api/support", reload, setError, failure);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!prefill);
   const [replying, setReplying] = useState<string | null>(null);
   const when = (iso: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : `${locale}-BE`, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Brussels" }).format(new Date(iso));
   return (
@@ -41,7 +41,7 @@ export function SupportDesk({ locale }: { locale: Locale }) {
           >
             <label>
               {t.category}
-              <select name="category" defaultValue="question">
+              <select name="category" defaultValue={prefill?.category ?? "question"}>
                 {ticketCategories.map((c) => (
                   <option key={c} value={c}>
                     {t.categories[c]}
@@ -51,11 +51,16 @@ export function SupportDesk({ locale }: { locale: Locale }) {
             </label>
             <label>
               {t.subject}
-              <input name="subject" required minLength={3} maxLength={160} />
+              <input name="subject" required minLength={3} maxLength={160} defaultValue={prefill?.subject} />
             </label>
             <label>
               {t.text}
-              <textarea name="text" required rows={5} maxLength={4000} />
+              <textarea name="text" required rows={5} maxLength={4000} aria-describedby={prefill?.category === "sport" ? "support-sport-hint" : undefined} />
+              {prefill?.category === "sport" && (
+                <span id="support-sport-hint" className="field-help">
+                  {t.sportHint}
+                </span>
+              )}
             </label>
             <div className="console-row-actions">
               <Button type="submit" disabled={busy}>

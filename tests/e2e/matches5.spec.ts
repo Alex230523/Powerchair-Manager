@@ -45,6 +45,12 @@ test("the matches page and the team statistics", async ({ page }) => {
       // 04/11/2026: the score itself, green when won, says the result.
       await expect(played.locator('.match-score[data-outcome="win"]')).toHaveText("3-1Victoire 3 à 1");
       await expect(page.locator(".match-list > li").filter({ hasText: "Namur" })).toContainText("Match amical");
+      // Navigation, step 5: the kind sits behind « Filtrer », which then counts it.
+      await page.locator("main").getByRole("button", { name: "Filtrer", exact: true }).click();
+      await page.getByRole("group", { name: "Filtres" }).getByRole("combobox", { name: "Type" }).selectOption("friendly");
+      await expect(page.locator("main").getByRole("button", { name: "Filtrer (1 filtre actif)" })).toBeVisible();
+      await expect(page.locator(".match-list > li").filter({ hasText: "Gand" })).toHaveCount(0);
+      await page.getByRole("button", { name: "Effacer les filtres" }).click();
       await axe(page, `matches ${width}`);
       await noSideScroll(page);
       await page.screenshot({ path: `test-results/matches-${width}.png`, fullPage: true });

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["president", "coach"],
+  "link": "/matches",
+  "image": null,
+  "fr": {
+    "title": "Matchs et tournois mieux rangés",
+    "text": "Les matchs n'ont plus qu'un bouton en haut ; l'export est dans « Plus d'actions », l'équipe et le type derrière « Filtrer ». Dans un tournoi, « Ajouter une journée » reste seul ; modifier, inviter et clôturer sont dans « Plus d'actions ». Les statistiques des joueurs et les règles se replient."
+  },
+  "nl": {
+    "title": "Wedstrijden en toernooien beter geordend",
+    "text": "De wedstrijden hebben bovenaan nog maar één knop; de export staat onder « Meer acties », ploeg en type achter « Filteren ». In een toernooi blijft « Speeldag toevoegen » alleen; wijzigen, uitnodigen en afsluiten staan onder « Meer acties ». Spelersstatistieken en regels klappen in."
+  },
+  "en": {
+    "title": "Matches and tournaments, tidier",
+    "text": "Matches now have one button at the top; export is in « More actions », team and type behind « Filter ». In a tournament, « Add a match day » stays alone; edit, invite and close are in « More actions ». Player statistics and rules fold away."
+  }
+}

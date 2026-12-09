@@ -4,6 +4,7 @@ import { inviteProfile, resendInvitation } from "../access/invite";
 import { notice } from "../notifications/notice";
 import type { ConsoleCommand } from "./schema";
 import { linkClient } from "./contacts";
+import { DEFAULT_SPORT, isOpenSport } from "../sports/catalogue";
 
 /**
  * Hub, step 2 (06/12/2026): the platform's team creates a federation or a
@@ -85,22 +86,28 @@ export async function hubOrganizationExecute(
       ).rowCount
     )
       throw new AccessError("COUNTRY_UNKNOWN", 400);
-    let federation: { id: string; name: string } | null = null;
+    let federation: { id: string; name: string; sport: string } | null = null;
     if (command.federationId) {
       federation =
         (
           await c.query(
-            "SELECT id,name FROM organization WHERE id=$1 AND kind='federation' AND suspended_at IS NULL",
+            "SELECT id,name,sport FROM organization WHERE id=$1 AND kind='federation' AND suspended_at IS NULL",
             [command.federationId],
           )
         ).rows[0] ?? null;
       if (!federation) throw new AccessError("NOT_FOUND", 404);
     }
+    // Multi-sport, step 6: one sport per organisation; a club in a federation plays the federation's.
+    const sport = command.sport ?? federation?.sport ?? DEFAULT_SPORT;
+    if (federation && sport !== federation.sport)
+      throw new AccessError("SPORT_MISMATCH", 400);
+    if (!federation && !isOpenSport(sport, command.countryCode))
+      throw new AccessError("SPORT_NOT_OPEN", 400);
     const id = (
       await c.query(
         // 21: a club waits for its president's acceptance of the processing agreement, as every club.
-        `INSERT INTO organization(name,kind,city,country_code,contact_email,dpa_required,federation_request_id,federation_requested_at,federation_requested_by)
-         VALUES($1,$2,$3,$4,$5,$6,$7,CASE WHEN $7::uuid IS NULL THEN NULL ELSE now() END,CASE WHEN $7::uuid IS NULL THEN NULL ELSE $8 END) RETURNING id`,
+        `INSERT INTO organization(name,kind,city,country_code,contact_email,dpa_required,federation_request_id,federation_requested_at,federation_requested_by,sport)
+         VALUES($1,$2,$3,$4,$5,$6,$7,CASE WHEN $7::uuid IS NULL THEN NULL ELSE now() END,CASE WHEN $7::uuid IS NULL THEN NULL ELSE $8 END,$9) RETURNING id`,
         [
           command.name,
           command.kind,
@@ -110,6 +117,7 @@ export async function hubOrganizationExecute(
           command.kind === "club",
           federation?.id ?? null,
           o.userId,
+          sport,
         ],
       )
     ).rows[0].id as string;
@@ -122,6 +130,7 @@ export async function hubOrganizationExecute(
     });
     await log(c, o.userId, id, "organization.created", {
       kind: command.kind,
+      sport,
       country: command.countryCode,
       federationRequest: federation?.id ?? null,
       invitation: invitation.id,

@@ -53,6 +53,7 @@ import { exportCopy } from "./export-copy";
 import { Icon } from "./icons";
 import { AccountPanels } from "./account-settings";
 import { ClubIdentity } from "./club-identity";
+import { ClubSport } from "./club-sport";
 import { Privacy } from "./privacy";
 import { People } from "./people";
 import { SeasonCheckPanel } from "./season-check";
@@ -436,6 +437,7 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
           {shown && category === "notifications" && ws?.selected?.kind === "club" && <Automations locale={locale} />}
           {shown && category === "organisation" && gov?.can.modules && <SetupSettings locale={locale} />}
           {shown && category === "club" && ws?.selected?.kind === "club" && <ClubIdentity locale={locale} only="identity" />}
+          {shown && category === "club" && ws?.selected?.kind === "club" && <ClubSport locale={locale} />}
           {shown && category === "organisation" && <ClubObligations locale={locale} />}
           {/* 21: « Sécurité et données »: the agreement, the export, the closure, retention, the requests. */}
           {shown && category === "journals" && ws?.selected?.kind === "club" && <ClubSecurity locale={locale} />}

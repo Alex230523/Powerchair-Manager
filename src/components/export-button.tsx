@@ -40,6 +40,8 @@ export function ExportButton<R>({
   allRows,
   label,
   variant = "secondary",
+  open: shown,
+  onClose,
 }: {
   locale: Locale;
   organizationId: string;
@@ -53,13 +55,19 @@ export function ExportButton<R>({
   allRows?: () => Promise<R[]>;
   label?: string;
   variant?: "secondary" | "ghost";
+  /** Navigation, step 5: opened from « Plus d'actions », the window has no button of its own. */
+  open?: boolean;
+  onClose?: () => void;
 }) {
   const t = exportCopy[locale];
-  const [open, setOpen] = useState(false),
+  const [own, setOwn] = useState(false),
     [chosen, setChosen] = useState<string[]>(() => columns.filter((c) => c.selected !== false).map((c) => c.id)),
     [format, setFormat] = useState<"xlsx" | "csv">("xlsx"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const controlled = shown !== undefined;
+  const open = controlled ? shown : own;
+  const setOpen = (v: boolean) => (controlled ? !v && onClose?.() : setOwn(v));
   const picked = columns.filter((c) => chosen.includes(c.id));
   async function run() {
     setBusy(true);
@@ -82,12 +90,14 @@ export function ExportButton<R>({
   }
   return (
     <>
-      <button type="button" className={`button ${variant}`} onClick={() => setOpen(true)}>
-        <span className="button-icon" aria-hidden="true">
-          <Icon name="download" size={16} />
-        </span>
-        {label ?? t.openExcel}
-      </button>
+      {!controlled && (
+        <button type="button" className={`button ${variant}`} onClick={() => setOpen(true)}>
+          <span className="button-icon" aria-hidden="true">
+            <Icon name="download" size={16} />
+          </span>
+          {label ?? t.openExcel}
+        </button>
+      )}
       {open && (
         <Modal title={label ?? t.openExcel} close={() => setOpen(false)}>
           <p className="muted">{t.intro}</p>

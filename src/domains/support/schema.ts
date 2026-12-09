@@ -6,7 +6,8 @@ import { z } from "zod";
  * assign, priority, close, reopen, canned replies, a reminder to a
  * presidency about a GDPR request).
  */
-export const ticketCategories = ["question", "billing", "bug", "data", "other"] as const;
+/** Multi-sport, step 6: « sport » is a request to adapt a function to a sport (§7 bis). */
+export const ticketCategories = ["question", "billing", "bug", "data", "other", "sport"] as const;
 export const ticketStates = ["open", "answered", "closed"] as const;
 export const ticketPriorities = ["low", "normal", "high"] as const;
 export type TicketCategory = (typeof ticketCategories)[number];

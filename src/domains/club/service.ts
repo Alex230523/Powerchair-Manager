@@ -101,8 +101,10 @@ export async function clubView(db: Pool, p: Principal) {
     const federations =
       a.kind === "club"
         ? (
+            // Multi-sport, step 6: only the federations of the club's sport.
             await c.query(
-              "SELECT id,name FROM organization WHERE kind='federation' ORDER BY name",
+              "SELECT id,name FROM organization WHERE kind='federation' AND sport=(SELECT sport FROM organization WHERE id=$1) ORDER BY name",
+              [a.organization_id],
             )
           ).rows
         : [];
@@ -182,8 +184,10 @@ export async function clubExecute(
             }
           }
         } else if (input.federationId !== now.federation_id && input.federationId !== now.federation_request_id) {
-          const fed = (await c.query("SELECT id,name FROM organization WHERE id=$1 AND kind='federation'", [input.federationId])).rows[0] as { id: string; name: string } | undefined;
+          const fed = (await c.query("SELECT f.id,f.name,f.sport=o.sport AS same_sport FROM organization f, organization o WHERE f.id=$1 AND f.kind='federation' AND o.id=$2", [input.federationId, a.organization_id])).rows[0] as { id: string; name: string; same_sport: boolean } | undefined;
           if (!fed) throw new AccessError("NOT_FOUND", 404);
+          // Multi-sport, step 6: one sport per club; a federation only takes clubs of its sport.
+          if (!fed.same_sport) throw new AccessError("SPORT_MISMATCH", 409);
           await c.query("UPDATE organization SET federation_request_id=$2,federation_requested_at=now(),federation_requested_by=$3 WHERE id=$1", [a.organization_id, fed.id, p.userId]);
           await audit(c, a.organization_id, p.userId, "club.federation_requested", fed.id);
           await audit(c, fed.id, p.userId, "federation.club_requested", a.organization_id);

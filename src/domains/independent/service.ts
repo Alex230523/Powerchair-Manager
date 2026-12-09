@@ -10,6 +10,7 @@ import { brusselsToday } from "../people/service";
 import { createTransport, type Transport } from "../notifications/transport";
 import { escapeHtml } from "../../lib/html";
 import { logEvent } from "../../lib/log";
+import { DEFAULT_SPORT, isOpenSport } from "../sports/catalogue";
 
 /**
  * 12/11/2026: a club can use the platform without a federation. Its future
@@ -28,6 +29,8 @@ const locales = ["fr", "nl", "en"] as const;
 type Locale = (typeof locales)[number];
 
 export const clubRequestSchema = z.object({
+  /** Multi-sport, step 6: the club's sport, among those open in its country (one sport per club). */
+  sport: z.string().regex(/^[a-z][a-z_]{1,39}$/).default(DEFAULT_SPORT),
   clubName: z.string().trim().min(2).max(120),
   countryCode: z.enum(openCountries),
   city: z.string().trim().max(120).default(""),
@@ -38,7 +41,7 @@ export const clubRequestSchema = z.object({
   locale: z.enum(locales).default("fr"),
   acceptTerms: z.literal(true),
   website: z.string().max(0).optional(), // honeypot
-});
+}).refine((v) => isOpenSport(v.sport, v.countryCode), { path: ["sport"], message: "SPORT_NOT_OPEN" });
 export type ClubRequestInput = z.infer<typeof clubRequestSchema>;
 export const clubConfirmSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) });
 export const clubRequestCommand = z.discriminatedUnion("action", [
@@ -98,10 +101,10 @@ export async function requestClub(db: Pool, input: ClubRequestInput, env: Env = 
       await c.query("COMMIT");
       return { ok: true as const };
     }
-    const values = [input.clubName, input.countryCode, input.city, input.presidentName, email, input.message, input.discountCode, input.locale, hash(token)];
+    const values = [input.clubName, input.countryCode, input.city, input.presidentName, email, input.message, input.discountCode, input.locale, hash(token), input.sport];
     if (open)
-      await c.query("UPDATE club_request SET club_name=$1,country_code=$2,city=$3,president_name=$4,message=$6,discount_code=$7,locale=$8,token_hash=$9,created_at=now() WHERE id=$10 AND president_email=$5", [...values, open.id]);
-    else await c.query("INSERT INTO club_request(club_name,country_code,city,president_name,president_email,message,discount_code,locale,token_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)", values);
+      await c.query("UPDATE club_request SET club_name=$1,country_code=$2,city=$3,president_name=$4,message=$6,discount_code=$7,locale=$8,token_hash=$9,sport=$10,created_at=now() WHERE id=$11 AND president_email=$5", [...values, open.id]);
+    else await c.query("INSERT INTO club_request(club_name,country_code,city,president_name,president_email,message,discount_code,locale,token_hash,sport) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", values);
     await c.query("COMMIT");
     send = true;
   } catch (e) {
@@ -145,6 +148,7 @@ export async function confirmClub(db: Pool, token: string, env: Env = process.en
 export type ClubRequest = {
   id: string;
   club_name: string;
+  sport: string;
   country_code: string;
   city: string;
   president_name: string;
@@ -167,7 +171,7 @@ export async function clubRequestsView(db: Pool, p: Principal) {
     requireAccess(o, "requests");
     const rows = (
       await c.query(
-        `SELECT r.id,r.club_name,r.country_code,r.city,r.president_name,r.president_email,r.message,r.discount_code,r.locale,r.state,r.confirmed_at,r.decided_at,u.name AS decided_by_name,r.decision_reason,r.organization_id,
+        `SELECT r.id,r.club_name,r.sport,r.country_code,r.city,r.president_name,r.president_email,r.message,r.discount_code,r.locale,r.state,r.confirmed_at,r.decided_at,u.name AS decided_by_name,r.decision_reason,r.organization_id,
                 (r.discount_code<>'' AND EXISTS (SELECT 1 FROM billing_discount d WHERE d.code=r.discount_code AND d.active AND (d.valid_until IS NULL OR d.valid_until>=CURRENT_DATE) AND (d.max_uses IS NULL OR d.uses<d.max_uses))) AS discount_usable
            FROM club_request r LEFT JOIN "user" u ON u.id=r.decided_by
           WHERE r.state<>'unconfirmed' AND (r.state='pending' OR r.decided_at>now()-interval '90 days')
@@ -198,8 +202,9 @@ export async function clubRequestExecute(db: Pool, p: Principal, command: ClubRe
     const club = (
       await c.query(
         // Without a federation; 21: it waits for its president's acceptance of the processing agreement.
-        `INSERT INTO organization(name,kind,federation_id,city,country_code,contact_email,dpa_required) VALUES($1,'club',NULL,$2,$3,$4,true) RETURNING id`,
-        [r.club_name, r.city, r.country_code, r.president_email],
+        // Multi-sport, step 6: the sport chosen in the request (powerchair for the requests made before).
+        `INSERT INTO organization(name,kind,federation_id,city,country_code,contact_email,dpa_required,sport) VALUES($1,'club',NULL,$2,$3,$4,true,$5) RETURNING id`,
+        [r.club_name, r.city, r.country_code, r.president_email, r.sport],
       )
     ).rows[0].id as string;
     const today = brusselsToday();
