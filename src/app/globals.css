@@ -10806,6 +10806,11 @@ ul.task-page li {
   overflow-wrap: anywhere;
   margin: 0;
 }
+.bank-twin,
+.bank-freshness {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .bank-line {
   display: grid;
   gap: var(--space-2);

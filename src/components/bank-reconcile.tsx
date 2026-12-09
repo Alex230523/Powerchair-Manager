@@ -13,6 +13,8 @@ import { fill } from "./fleet-copy";
 import { Badge, Button, Card, EmptyState } from "./ui";
 import { Modal } from "./modal";
 import { useData } from "./use-api";
+import { AccountFreshness, TwinNote } from "./bank-checks";
+import type { Freshness, Twin } from "@/domains/bank/checks";
 
 /**
  * B1 (lot 09): in « Relevés de compte », the club's bank accounts, the
@@ -50,6 +52,8 @@ type View = {
   imports: { id: string; format: string; bank: string; filename: string; lines: number; created: number; matched: number; imported_at: string; author: string | null }[];
   mappings: Record<string, ColumnMap>;
   targets: { pots: Named[]; partners: Named[]; grants: Named[]; people: Named[] };
+  twins: Record<string, Twin>;
+  freshness: Freshness[];
 };
 type Target = "receivable" | "credit" | "pot" | "partner" | "grant" | "other";
 type Part = { target: Target; targetId: string; amount: string; category: string };
@@ -165,6 +169,7 @@ export function BankReconcile({ locale }: { locale: Locale }) {
                 <div>
                   <strong>{a.label}</strong> {a.for_dues && <Badge tone="success">{t.forDuesBadge}</Badge>} {a.archived && <Badge>{t.archived}</Badge>}
                   <p className="muted small bank-iban">{formatIban(a.iban)}</p>
+                  {!a.archived && <AccountFreshness locale={locale} fresh={data.freshness.find((x) => x.accountId === a.id)} day={day} />}
                 </div>
                 {data.can.manage && (
                   <div className="actions">
@@ -214,6 +219,7 @@ export function BankReconcile({ locale }: { locale: Locale }) {
                     <span>{l.counterparty || "…"}</span>
                   </div>
                   {l.communication && <p className="small bank-communication">{l.communication}</p>}
+                  <TwinNote locale={locale} twin={data.twins[l.id]} day={day} />
                   {l.allocations.length > 0 && <p className="small muted">{fill(t.left, { amount: money(left(l)) })}</p>}
                   {s.length > 0 && (
                     <div className="bank-suggestions" role="group" aria-label={t.suggestions}>
