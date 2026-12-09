@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sportsCopy } from "../src/components/console/sports-copy";
-import { classesOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, classLabelOf, pointsRangeOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { proposedFor } from "../src/domains/guide/by-sport";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
 import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
@@ -167,5 +168,21 @@ describe("hockey en fauteuil électrique (étape 8)", () => {
     expect(sportOptionsOf("powerchair_hockey", ["corners", "speed_check"])).toEqual(["corners"]);
     // Powerchair football: its own list, options ignored.
     expect(liveEventsOf("powerchair_football", ["corners"])).toEqual(sports.powerchair_football.liveEvents);
+  });
+});
+
+describe("textes selon le sport (étape 8b)", () => {
+  it("écrit les points avec la virgule de la langue, et laisse les classes telles quelles", () => {
+    expect(classLabelOf("powerchair_hockey", "2.5", "fr")).toBe("2,5");
+    expect(classLabelOf("powerchair_hockey", "2.5", "nl")).toBe("2,5");
+    expect(classLabelOf("powerchair_hockey", "2.5", "en")).toBe("2.5");
+    expect(classLabelOf("powerchair_football", "PF2", "fr")).toBe("PF2");
+    expect(classLabelOf("powerchair_hockey", "pending", "fr")).toBe("pending");
+    expect(pointsRangeOf("powerchair_hockey", "fr")).toEqual({ min: "0,5", max: "4,5", cap: "12" });
+    expect(pointsRangeOf("powerchair_football", "fr")).toBeNull();
+  });
+  it("ne propose le Guide du powerchair qu'au powerchair", () => {
+    expect(proposedFor("powerchair_football").chapters.length).toBe(7);
+    expect(proposedFor("powerchair_hockey")).toEqual({ chapters: [], terms: [] });
   });
 });

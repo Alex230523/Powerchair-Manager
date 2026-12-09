@@ -133,7 +133,7 @@ export const helpTips: Record<Locale, Record<HelpTipId, Tip>> = {
     },
     classificationStatus: {
       label: "Qu'est-ce que la classification ?",
-      text: "PF1 ou PF2 selon le besoin d'aide du joueur, fixé par un classificateur. Elle compte pour former une équipe en match.",
+      text: "La classe du joueur selon son besoin d'aide (PF1 ou PF2 au powerchair, des points au hockey), fixée par un classificateur. Elle compte pour former une équipe en match.",
     },
     attendanceStatuses: {
       label: "Comment lire l'appel ?",
@@ -263,7 +263,7 @@ export const helpTips: Record<Locale, Record<HelpTipId, Tip>> = {
     },
     classificationStatus: {
       label: "Wat is de classificatie?",
-      text: "PF1 of PF2 volgens de ondersteuningsnood van de speler, bepaald door een classificeerder. Ze telt mee om een wedstrijdteam samen te stellen.",
+      text: "De klasse van de speler volgens zijn ondersteuningsnood (PF1 of PF2 in powerchair football, punten in hockey), bepaald door een classificeerder. Ze telt mee om een wedstrijdteam samen te stellen.",
     },
     attendanceStatuses: {
       label: "Hoe leest u de aanwezigheidslijst?",
@@ -393,7 +393,7 @@ export const helpTips: Record<Locale, Record<HelpTipId, Tip>> = {
     },
     classificationStatus: {
       label: "What is the classification?",
-      text: "PF1 or PF2 according to how much support the player needs, set by a classifier. It counts when forming a match team.",
+      text: "The player's class according to how much support they need (PF1 or PF2 in powerchair football, points in hockey), set by a classifier. It counts when forming a match team.",
     },
     attendanceStatuses: {
       label: "How do I read the roll call?",

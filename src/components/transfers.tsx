@@ -168,6 +168,12 @@ function Players({ locale, view, open }: { locale: Locale; view: View; open: (wh
     [klass, setKlass] = useState(""),
     [province, setProvince] = useState(""),
     [age, setAge] = useState("");
+  // Step 8b: the classes of the market's sport, as the listed players carry them (PF1, PF2 or points).
+  const klassOptions = useMemo(() => {
+    const seen = [...new Set(view.players.map((p) => p.classification as string))].filter((k) => k !== "pending" && k !== "not_classified");
+    const own = seen.every((k) => k === "PF1" || k === "PF2") ? ["PF1", "PF2"] : seen.sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    return [...own, "pending", "not_classified"];
+  }, [view.players]);
   const clubs = useMemo(() => [...new Map(view.players.filter((p) => p.club_id).map((p) => [p.club_id!, p.club!])).entries()].sort((a, b) => a[1].localeCompare(b[1])), [view.players]);
   const shown = view.players.filter(
     (p) =>
@@ -200,9 +206,9 @@ function Players({ locale, view, open }: { locale: Locale; view: View; open: (wh
           {t.classification}
           <select value={klass} onChange={(e) => setKlass(e.target.value)}>
             <option value="">{t.allClasses}</option>
-            {(["PF1", "PF2", "pending", "not_classified"] as const).map((k) => (
+            {klassOptions.map((k) => (
               <option key={k} value={k}>
-                {classes[k]}
+                {(classes as Record<string, string>)[k] ?? k.replace(".", locale === "en" ? "." : ",")}
               </option>
             ))}
           </select>

@@ -497,11 +497,11 @@ function HeadcountCard({ locale, register }: { locale: Locale; register: Registe
   const keys = useMemo(() => {
     if (!data) return [] as { id: string; label: string; color: string }[];
     if (data.view === "age") return ageBands.map((k, i) => ({ id: k, label: h.ages[k], color: palette(i) }));
-    if (data.view === "classification") return (data.classOrder ?? classOrder).map((k, i) => ({ id: k, label: (h.classes as Record<string, string>)[k] ?? k, color: palette(i) }));
+    if (data.view === "classification") return (data.classOrder ?? classOrder).map((k, i) => ({ id: k, label: (h.classes as Record<string, string>)[k] ?? (locale === "en" ? k : k.replace(".", ",")), color: palette(i) }));
     const out: { id: string; label: string; color: string }[] = [];
     for (const s of data.seasons) for (const x of s.teams) if (!out.some((k) => k.id === x.name)) out.push({ id: x.name, label: x.name, color: colorOf(x.color, out.length) });
     return out;
-  }, [data, h]);
+  }, [data, h, locale]);
   const value = useCallback(
     (s: HeadcountData["seasons"][number], key: string) =>
       (data?.view === "age" ? s.ages?.find((x) => x.key === key)?.count : data?.view === "classification" ? s.classes?.find((x) => x.key === key)?.count : s.teams.find((x) => x.name === key)?.count) ?? 0,
