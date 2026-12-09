@@ -6,6 +6,7 @@ import { disposition, escapeHtml, externalHref, servedType } from "../src/lib/ht
 import { newNonce, scriptPolicy } from "../src/lib/csp";
 import { isWidgetPath, pageCsp, widgetCsp } from "../src/lib/security-headers";
 import { printablePage, printHandler } from "../src/domains/people/export";
+import { accentCss } from "../src/lib/accent";
 
 /**
  * Security (07/11/2026), cross-site scripting: what someone types is shown as
@@ -58,7 +59,20 @@ describe("cross-site scripting", () => {
     }
     expect(raw).toEqual([]);
     // The palette script is built from a closed list: nothing typed reaches it.
-    expect(readFileSync("src/components/club-palette.tsx", "utf8")).toMatch(/\["night", "bordeaux", "aubergine", "brown"\]\.includes/);
+    expect(readFileSync("src/components/club-palette.tsx", "utf8")).toMatch(/\["neutral", "light", "strong"\]\.includes/);
+    // 09/12/2026 (design overhaul, step 3): the club's colour reaches the page in a style block that
+    // carries the nonce and holds only what accentCss computed from a strict #rrggbb code.
+    for (const f of source.filter((f) => f.endsWith(".tsx"))) {
+      const s = readFileSync(f, "utf8");
+      for (const m of s.matchAll(/<style[^>]*>/g)) {
+        expect(["src/app/[locale]/layout.tsx", "src/components/club-palette.tsx"], f).toContain(f);
+        expect(m[0], f).toMatch(/^<style nonce=\{nonce\}>$/);
+      }
+    }
+    expect(accentCss("red;}body{display:none")).toBe("");
+    expect(accentCss("#ff0000</style><script>")).toBe("");
+    expect(accentCss("#E8631A")).toMatch(/^html\[data-club\]\{--club:#[0-9a-f]{6};--club-deep:#[0-9a-f]{6};--on-club:#(ffffff|16181b);--club-soft:#[0-9a-f]{6};--club-ink:#[0-9a-f]{6}\}@supports/);
+    expect(accentCss("#E8631A")).not.toMatch(/[<>"'\\]/);
   });
 
   it("makes a link only of a web address", () => {

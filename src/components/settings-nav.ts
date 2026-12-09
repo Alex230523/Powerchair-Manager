@@ -54,7 +54,8 @@ export function visibleCategories(a: SettingsAccess): SettingsCategory[] {
     // 12: « Mes données » for everyone; the club's personal data for audit.read or mandates.manage.
     data: true,
     // 13/11/2026: « Club » was a long page; its identity stays here, how it runs goes to « Fonctionnement ».
-    club: club && (admin || has("mandates.manage")),
+    // Design overhaul, step 3: a federation chooses its colour here too.
+    club: (club && (admin || has("mandates.manage"))) || (a.kind === "federation" && admin),
     organisation: club && (admin || has("mandates.manage")),
     // 12/11/2026: the platform's subscription, invoices, trial and discount code, for the presidency (out of the menu).
     subscription: admin,

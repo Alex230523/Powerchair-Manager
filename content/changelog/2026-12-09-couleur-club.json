@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["president", "federation"],
+  "link": "/settings/club",
+  "image": null,
+  "fr": {
+    "title": "Choisissez la couleur de votre club",
+    "text": "Dans Réglages, Club, choisissez n'importe quelle couleur pour votre club ou votre fédération. Elle marque le menu, le monogramme et vos pages publiques, et reste toujours lisible."
+  },
+  "nl": {
+    "title": "Kies de kleur van uw club",
+    "text": "Kies in Instellingen, Club, eender welke kleur voor uw club of federatie. Ze kleurt het menu, het monogram en uw openbare pagina's, en blijft altijd leesbaar."
+  },
+  "en": {
+    "title": "Choose your club's colour",
+    "text": "In Settings, Club, pick any colour for your club or federation. It marks the menu, the monogram and your public pages, and always stays readable."
+  }
+}

@@ -586,6 +586,11 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               {state?.selected?.logo_version ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="brand-mark" src={`/api/club/logo?org=${state.selected.organization_id}&v=${state.selected.logo_version}`} alt="" />
+              ) : state?.selected ? (
+                // Design overhaul, step 3: without a logo, the club's initials on its colour.
+                <span className="club-monogram" aria-hidden="true">
+                  {initials(state.selected.organization_name)}
+                </span>
               ) : (
                 <BrandMark />
               )}
@@ -741,6 +746,10 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               {state?.selected?.logo_version ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="brand-mark" src={`/api/club/logo?org=${state.selected.organization_id}&v=${state.selected.logo_version}`} alt="" />
+              ) : state?.selected ? (
+                <span className="club-monogram" aria-hidden="true">
+                  {initials(state.selected.organization_name)}
+                </span>
               ) : (
                 <BrandMark size={28} />
               )}

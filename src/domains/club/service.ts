@@ -14,7 +14,8 @@ import {
   refuseSupport,
 } from "../access/service";
 import { permissions } from "../access/policy";
-import { palettes, tints } from "./appearance";
+import { tints } from "./appearance";
+import { ACCENT_PATTERN } from "../../lib/accent";
 import { proposeObligations } from "./obligations";
 import { today } from "../calendar/access";
 import { notice } from "../notifications/notice";
@@ -48,7 +49,8 @@ export const logoSchema = z.object({
 });
 export const removeLogoSchema = z.object({ action: z.literal("removeLogo") });
 /** The club's palette and background tint (prompt 2.9). */
-export const appearanceSchema = z.object({ action: z.literal("appearance"), palette: z.enum(palettes), tint: z.enum(tints) });
+// Design overhaul, step 3: a free colour (a strict #rrggbb code, or null for the ink) instead of a palette.
+export const appearanceSchema = z.object({ action: z.literal("appearance"), accent: z.string().regex(ACCENT_PATTERN).nullable(), tint: z.enum(tints) });
 export const commandSchema = z.discriminatedUnion("action", [
   identitySchema,
   logoSchema,
@@ -80,7 +82,7 @@ export async function clubView(db: Pool, p: Principal) {
     const user = await account(c, p);
     const org = (
       await c.query(
-        "SELECT o.id,o.name,o.kind,o.sport,o.federation_id,o.federation_request_id,o.federation_requested_at,(SELECT f.name FROM organization f WHERE f.id=o.federation_request_id) AS federation_request_name,o.legal_form,o.founded_year,COALESCE(o.contact_email,'') AS contact_email,o.address,o.company_number,o.signatory,o.iban,o.theme_palette,o.theme_tint,extract(epoch FROM l.updated_at)::bigint::text AS logo_version FROM organization o LEFT JOIN organization_logo l ON l.organization_id=o.id WHERE o.id=$1",
+        "SELECT o.id,o.name,o.kind,o.sport,o.federation_id,o.federation_request_id,o.federation_requested_at,(SELECT f.name FROM organization f WHERE f.id=o.federation_request_id) AS federation_request_name,o.legal_form,o.founded_year,COALESCE(o.contact_email,'') AS contact_email,o.address,o.company_number,o.signatory,o.iban,o.theme_palette,o.theme_tint,o.theme_accent,extract(epoch FROM l.updated_at)::bigint::text AS logo_version FROM organization o LEFT JOIN organization_logo l ON l.organization_id=o.id WHERE o.id=$1",
         [a.organization_id],
       )
     ).rows[0];
@@ -194,8 +196,9 @@ export async function clubExecute(
         }
       }
     } else if (input.action === "appearance") {
-      if (a.kind !== "club") throw new AccessError("CLUB_ONLY");
-      await c.query("UPDATE organization SET theme_palette=$2,theme_tint=$3 WHERE id=$1", [a.organization_id, input.palette, input.tint]);
+      // A federation chooses its colour too (Alex, 06/12/2026).
+      if (a.kind !== "club" && a.kind !== "federation") throw new AccessError("CLUB_ONLY");
+      await c.query("UPDATE organization SET theme_accent=$2,theme_tint=$3 WHERE id=$1", [a.organization_id, input.accent, input.tint]);
     } else if (input.action === "logo") {
       const bytes = Buffer.from(input.data, "base64");
       if (!validLogo(input.mediaType, bytes))
