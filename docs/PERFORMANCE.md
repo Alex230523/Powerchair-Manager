@@ -80,6 +80,17 @@ Requêtes SQL de `/api/notifications?brief=1` (démo, après lecture de l'espace
 
 La cloche vérifie, pour chaque notification, que la personne peut encore voir ce qu'elle désigne. Ces vérifications relisaient les mêmes droits (rôle, équipes, enfants représentés) pour chacune des 100 dernières notifications.
 
+### Étape 4 : Présences
+
+L'écran Présences montre toutes les séances de la saison (ou de la période choisie). Avant, il lisait pour **chaque séance** son registre, ses invitations, son journal et ses candidats, et refaisait les contrôles de droits pour chaque séance et chaque joueur.
+
+| `/api/attendance` (président, saison de la démo) | Requêtes SQL | Temps de réponse |
+| --- | ---: | ---: |
+| Avant | 104 | 354 ms |
+| Après | **34** | **210 ms** |
+
+Registres, invitations et journaux (100 dernières lignes par séance, comme avant) se lisent en trois requêtes pour toute la période ; les candidats des séances que la personne gère en une (`audiences`, `src/domains/calendar/access.ts`) ; les contrôles de droits répétés passent par `sameReadsOnce`. L'écart grandit avec le nombre de séances.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -97,8 +108,9 @@ La cloche vérifie, pour chaque notification, que la personne peut encore voir c
 | --- | --- | --- |
 | 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | fusionnée (#231) |
 | 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | fusionnée (#236) |
-| 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | PR ouverte |
-| 4 | Écrans en cascade : Présences, Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
+| 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | fusionnée (#240) |
+| 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | PR ouverte |
+| 4 bis | Autres écrans en cascade : Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
 | 5 | Index sur les colonnes lues à chaque demande (migration au prochain numéro libre) | à faire |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |
 

@@ -10,12 +10,14 @@ import {
 import {
   canRead,
   audience,
+  audiences,
   ownProfiles,
   type Actor,
   type Event,
 } from "../calendar/access";
 import { manages, mayRespond } from "./access";
 import { staffSql } from "./staff";
+import { sameReadsOnce } from "../../lib/sql";
 import { publish } from "../notifications/queue";
 import { queuePush } from "../notifications/push-queue";
 import type { Command, responses } from "./schema";
@@ -566,51 +568,75 @@ export async function attendanceView(
       )
     ).rows as (Event & { team_name: string; season_id: string; place_name: string | null })[];
     const events: EventView[] = [];
+    // Performance, step 4 (09/12/2026, docs/PERFORMANCE.md): a season holds
+    // dozens of sessions. Their registers, invitations and journals are read in
+    // three queries for the whole period, no longer three per session, and the
+    // rights checks repeated per session and per player (the person's profiles,
+    // their team) are read once in this pass, which writes nothing.
+    const c = sameReadsOnce(s.c),
+      ids = all.map((e) => e.id);
+    const registers = new Map(
+      (await c.query("SELECT * FROM attendance_register WHERE event_id=ANY($1::uuid[])", [ids])).rows.map((r) => [r.event_id as string, r as Register]),
+    );
+    const registerIds = [...registers.values()].map((r) => r.id);
+    const invitationsOf = new Map<string, Invitation[]>();
+    for (const i of (
+      await c.query(
+        // 29: who answered (one parent's answer is seen by the other, with its author).
+        `SELECT i.*,p.full_name,ru.name AS responded_by_name,${staffSql("i.profile_id", "i.organization_id", "e.team_id", "e.starts_at", "p")} AS staff,
+                EXISTS(SELECT 1 FROM person pe WHERE pe.id=p.person_id AND pe.user_id=$2) AS self
+           FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN calendar_event e ON e.id=r.event_id
+           JOIN club_person p ON p.id=i.profile_id LEFT JOIN "user" ru ON ru.id=i.responded_by WHERE i.register_id=ANY($1::uuid[]) ORDER BY p.full_name`,
+        [registerIds, s.p.userId],
+      )
+    ).rows as Invitation[]) {
+      const list = invitationsOf.get(i.register_id) ?? [];
+      list.push(i);
+      invitationsOf.set(i.register_id, list);
+    }
+    const historyOf = new Map<string, History[]>();
+    for (const h of (
+      await c.query(
+        `SELECT x.id,x.register_id,x.invitation_id,x.action,x.before_data,x.after_data,x.reason,x.created_at,x.actor FROM (
+           SELECT h.*,u.name AS actor,row_number() OVER (PARTITION BY h.register_id ORDER BY h.created_at DESC,h.id) AS rank
+             FROM attendance_history h JOIN "user" u ON u.id=h.actor_id WHERE h.register_id=ANY($1::uuid[])) x
+          WHERE x.rank<=100 ORDER BY x.created_at DESC,x.id`,
+        [registerIds],
+      )
+    ).rows) {
+      const { register_id, ...row } = h;
+      const list = historyOf.get(register_id) ?? [];
+      list.push(row as History);
+      historyOf.set(register_id, list);
+    }
+    // The candidates of the sessions this person manages, in one query.
+    const managed: string[] = [];
+    for (const e of all) if (await manages(c, s.a, e)) managed.push(e.id);
+    const audienceOf = managed.length ? await audiences(c, s.a.organization_id, managed) : new Map<string, Awaited<ReturnType<typeof audience>>>();
     for (const e of all) {
-      const manage = await manages(s.c, s.a, e);
-      if (!manage && !(await canRead(s.c, s.a, e))) continue;
-      const r: Register | null =
-        (
-          await s.c.query(
-            "SELECT * FROM attendance_register WHERE event_id=$1",
-            [e.id],
-          )
-        ).rows[0] ?? null;
+      const manage = await manages(c, s.a, e);
+      if (!manage && !(await canRead(c, s.a, e))) continue;
+      const r: Register | null = registers.get(e.id) ?? null;
       const invitations: Invitation[] = [];
       if (r) {
-        for (const i of (
-          await s.c.query(
-            // 29: who answered (one parent's answer is seen by the other, with its author).
-            `SELECT i.*,p.full_name,ru.name AS responded_by_name,${staffSql("i.profile_id", "i.organization_id", "$2::uuid", "$3::timestamptz", "p")} AS staff,
-                    EXISTS(SELECT 1 FROM person pe WHERE pe.id=p.person_id AND pe.user_id=$4) AS self
-               FROM attendance_invitation i JOIN club_person p ON p.id=i.profile_id LEFT JOIN "user" ru ON ru.id=i.responded_by WHERE i.register_id=$1 ORDER BY p.full_name`,
-            [r.id, e.team_id, e.starts_at, s.p.userId],
-          )
-        ).rows) {
+        for (const i of invitationsOf.get(r.id) ?? []) {
           if (
             !manage &&
-            (i.withdrawn_at || !(await mayRespond(s.c, s.a, i.profile_id)))
+            (i.withdrawn_at || !(await mayRespond(c, s.a, i.profile_id)))
           )
             continue;
           invitations.push({
             ...i,
             canRespond:
               !i.withdrawn_at &&
-              (await mayRespond(s.c, s.a, i.profile_id, true)),
+              (await mayRespond(c, s.a, i.profile_id, true)),
           });
         }
       }
       if (!manage && !invitations.length) continue;
-      const candidates = manage ? await audience(s.c, e) : [];
-      const own = manage ? null : await ownProfiles(s.c, s.a);
-      const h = r
-        ? (
-            await s.c.query(
-              'SELECT h.id,h.invitation_id,h.action,h.before_data,h.after_data,h.reason,h.created_at,u.name AS actor FROM attendance_history h JOIN "user" u ON u.id=h.actor_id WHERE h.register_id=$1 ORDER BY h.created_at DESC,h.id LIMIT 100',
-              [r.id],
-            )
-          ).rows
-        : [];
+      const candidates = manage ? (audienceOf.get(e.id) ?? []) : [];
+      const own = manage ? null : await ownProfiles(c, s.a);
+      const h = r ? (historyOf.get(r.id) ?? []) : [];
       events.push({
         id: e.id,
         title: e.title,
