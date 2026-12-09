@@ -72,3 +72,16 @@ export const nearThreshold = (count: number, threshold: number) => threshold > 1
 export const remainingOf = (matches: number, served: number) => Math.max(0, matches - served);
 /** The appeal is open until its last day included. */
 export const appealOpen = (until: string | null, today: string) => !!until && today <= until;
+
+/**
+ * Multi-sport, step 8c ter: with penalty points (hockey), the suspensions a
+ * card opens: one for each odd total from `from` the card reaches (from 2 to
+ * 4 points, a red reaches 3). Pure.
+ */
+export function pointsTriggers(before: number, after: number, from: number) {
+  let n = 0;
+  for (let total = Math.max(before + 1, from); total <= after; total++) if (total % 2 === 1) n++;
+  return n;
+}
+/** One point away from the next suspension. */
+export const pointsNear = (total: number, from: number) => total + 1 >= from && (total + 1) % 2 === 1;

@@ -252,3 +252,11 @@ describe("formats de compétition et composition (étape 8c bis)", () => {
     expect(fieldCheck("powerchair_football", null, [...three, { classification: "PF1" }, { classification: "PF1" }]).problems).toEqual(["tooMany", "classLimit"]);
   });
 });
+
+describe("discipline et transferts du hockey (étape 8c ter)", () => {
+  it("donne au hockey ses points de pénalité, ses minutes de pénalité et un club par saison", () => {
+    expect(sportOf("powerchair_hockey")).toMatchObject({ penaltyPoints: { yellow: 1, red: 2, from: 3 }, penaltyMinutes: { yellow: 2, red: 5 }, oneClubPerSeason: true });
+    // Powerchair football keeps the federation's yellow threshold and nothing else.
+    expect(sportOf("powerchair_football")).toMatchObject({ penaltyPoints: null, penaltyMinutes: {}, oneClubPerSeason: false });
+  });
+});

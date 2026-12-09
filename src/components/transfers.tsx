@@ -541,6 +541,7 @@ function OfferRow({ locale, view, o, busy, send, talking, talk }: { locale: Loca
           {/* Point 7: what kind of transfer (BPCF 1/12), and a force majeure's reason. */}
           {o.kind && <Badge tone="info">{t.bpcf2.kinds[o.kind]}</Badge>}
           {o.force_majeure && !o.kind && <Badge tone="warning">{t.bpcf2.forceBadge}</Badge>}
+          {o.oneClubWarning && <Badge tone="warning">{t.bpcf2.oneClub}</Badge>}
           {o.force_majeure && o.force_majeure_reason && <span className="muted small"> · {o.force_majeure_reason}</span>}
           {o.decision_note && <span className="muted small"> · {o.decision_note}</span>}
           {o.federation_note && <span className="muted small"> · {o.federation_note}</span>}

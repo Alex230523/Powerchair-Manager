@@ -58,3 +58,14 @@ describe("discipline", () => {
     expect(JSON.stringify(disciplineCopy)).not.toMatch(/convoqu|opgeroep|summon|call-up/i);
   });
 });
+
+describe("points de pénalité du hockey (plusieurs handisports, étape 8c ter)", () => {
+  it("suspend à chaque total impair atteint à partir de 3", async () => {
+    const { pointsTriggers, pointsNear } = await import("../src/domains/discipline/schema");
+    expect([pointsTriggers(0, 1, 3), pointsTriggers(1, 2, 3), pointsTriggers(2, 3, 3)]).toEqual([0, 0, 1]);
+    // A red from 2 to 4 reaches 3; from 3 to 5 reaches 5; from 4 to 6 reaches 5.
+    expect([pointsTriggers(2, 4, 3), pointsTriggers(3, 5, 3), pointsTriggers(4, 6, 3)]).toEqual([1, 1, 1]);
+    expect(pointsTriggers(0, 2, 3)).toBe(0);
+    expect([pointsNear(1, 3), pointsNear(2, 3), pointsNear(3, 3), pointsNear(4, 3)]).toEqual([false, true, false, true]);
+  });
+});

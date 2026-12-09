@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { disciplineHistory, disciplineView } from "@/domains/discipline/service";
 import { competitions } from "@/domains/discipline/schema";
+import { sportName } from "@/domains/sports/catalogue";
 import { errors } from "./access-copy";
 import { disciplineCopy, fill } from "./discipline-copy";
 import { useData, usePost } from "./use-api";
@@ -105,12 +106,12 @@ export function FederationDiscipline({ locale }: { locale: Locale }) {
             )}
           </Card>
           <Card title={t.near} labelledBy="dis-near" headingId="dis-near">
-            <p className="muted">{t.nearHint}</p>
+            <p className="muted">{fed.points ? t.pointsHint : t.nearHint}</p>
             {fed.near.length ? (
               <ul className="records">
                 {fed.near.map((n) => (
                   <li key={n.profile_id}>
-                    <strong>{n.name}</strong> <span className="muted">· {n.club}</span> <Badge tone="warning">{fill(t.yellows, { n: n.n })}</Badge>
+                    <strong>{n.name}</strong> <span className="muted">· {n.club}</span> <Badge tone="warning">{fill(fed.points ? t.pointsOf : t.yellows, { n: n.n })}</Badge>
                   </li>
                 ))}
               </ul>
@@ -341,13 +342,19 @@ function Rules({ locale, fed, busy, act }: { locale: Locale; fed: Fed; busy: boo
           {t.season}
           <input id="dis-season" name="season" required pattern="\d{4}-\d{2}" defaultValue={fed.season} />
         </label>
+        {/* Multi-sport, step 8c ter: with penalty points the threshold of yellows is not used; it is kept as it was. */}
+        {fed.points && <p className="muted small">{fill(t.pointsRules, { sport: sportName(fed.sport, locale), yellow: fed.points.yellow, red: fed.points.red, from: fed.points.from })}</p>}
         <div className="form-pair">
-          <label htmlFor="dis-yt">
-            {t.yellowThreshold}
-            <input id="dis-yt" name="yellowThreshold" type="number" inputMode="numeric" min={1} max={20} required defaultValue={r.yellowThreshold} />
-          </label>
+          {fed.points ? (
+            <input type="hidden" name="yellowThreshold" value={r.yellowThreshold} />
+          ) : (
+            <label htmlFor="dis-yt">
+              {t.yellowThreshold}
+              <input id="dis-yt" name="yellowThreshold" type="number" inputMode="numeric" min={1} max={20} required defaultValue={r.yellowThreshold} />
+            </label>
+          )}
           <label htmlFor="dis-ym">
-            {t.yellowMatches}
+            {fed.points ? t.pointsMatches : t.yellowMatches}
             <input id="dis-ym" name="yellowMatches" type="number" inputMode="numeric" min={0} max={20} required defaultValue={r.yellowMatches} />
           </label>
         </div>

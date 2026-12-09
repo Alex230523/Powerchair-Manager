@@ -5,8 +5,9 @@ import { AccessError, account, active, audit, type Principal } from "../access/s
 import { fedCan } from "../access/policy";
 import { publish } from "../notifications/queue";
 import { autoEntry } from "../finance/auto";
-import { appealOpen, defaultRule, disciplineCommand, nearThreshold, remainingOf, seasonOfDay, yellowTriggers, type Competition, type DisciplineCommand, type Rule } from "./schema";
+import { appealOpen, defaultRule, disciplineCommand, nearThreshold, pointsNear, pointsTriggers, remainingOf, seasonOfDay, yellowTriggers, type Competition, type DisciplineCommand, type Rule } from "./schema";
 import type { z } from "zod";
+import { sportOf } from "../sports/catalogue";
 
 /**
  * 34: the federation's discipline. The cards of the validated reports and
@@ -40,6 +41,21 @@ async function ruleFor(c: PoolClient, fed: string, season: string): Promise<Rule
   };
 }
 
+/** Multi-sport, step 8c ter: the federation's sport counts penalty points (hockey), or null. */
+async function penaltyPointsOf(c: PoolClient, fed: string) {
+  return sportOf((await c.query("SELECT sport FROM organization WHERE id=$1", [fed])).rows[0]?.sport as string | undefined).penaltyPoints;
+}
+/** A player's penalty points under a rule: his yellows and reds in its competitions, this season or ever. */
+async function pointsOf(c: PoolClient, fed: string, profile: string, rule: Rule, season: string, points: { yellow: number; red: number }) {
+  const r = (
+    await c.query(
+      "SELECT count(*) FILTER (WHERE kind='yellow')::int AS y,count(*) FILTER (WHERE kind='red')::int AS r FROM discipline_card WHERE federation_id=$1 AND profile_id=$2 AND competition=ANY($3::text[]) AND ($4='never' OR season=$5)",
+      [fed, profile, rule.kinds, rule.reset, season],
+    )
+  ).rows[0];
+  return r.y * points.yellow + r.r * points.red;
+}
+
 export type Card = { organizationId: string; profileId: string; kind: "yellow" | "red"; competition: Competition; matchId?: string; tournamentMatchId?: string; playedAt: Date | string; seq?: number };
 /**
  * 2: the cards of a validated report or result. Each card is counted once
@@ -63,9 +79,24 @@ export async function recordCards(c: PoolClient, cards: Card[]) {
     if (!inserted) continue;
     const rule = await ruleFor(c, fed, season);
     if (!rule.kinds.includes(card.competition)) continue;
-    let cause: "red" | "yellows" | null = null;
-    if (card.kind === "red") cause = "red";
-    else {
+    let cause: "red" | "yellows" | "points" | null = null,
+      matches = 0;
+    const points = await penaltyPointsOf(c, fed);
+    if (points) {
+      // Multi-sport, step 8c ter: the player's points before and after this card, under the same rule.
+      const after = await pointsOf(c, fed, card.profileId, rule, season, points);
+      const crossed = pointsTriggers(after - (card.kind === "red" ? points.red : points.yellow), after, points.from);
+      if (card.kind === "red") {
+        cause = "red";
+        matches = rule.redMatches + crossed * rule.yellowMatches;
+      } else if (crossed) {
+        cause = "points";
+        matches = crossed * rule.yellowMatches;
+      }
+    } else if (card.kind === "red") {
+      cause = "red";
+      matches = rule.redMatches;
+    } else {
       const count = Number(
         (
           await c.query(
@@ -74,13 +105,16 @@ export async function recordCards(c: PoolClient, cards: Card[]) {
           )
         ).rows[0].n,
       );
-      if (yellowTriggers(count, rule.yellowThreshold)) cause = "yellows";
+      if (yellowTriggers(count, rule.yellowThreshold)) {
+        cause = "yellows";
+        matches = rule.yellowMatches;
+      }
     }
     if (!cause) continue;
     await c.query(
       `INSERT INTO discipline_sanction(federation_id,organization_id,profile_id,target,cause,card_id,season,rule_id,matches,kinds,fine_cents)
        VALUES($1,$2,$3,'player',$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING`,
-      [fed, card.organizationId, card.profileId, cause, inserted, season, rule.id, cause === "red" ? rule.redMatches : rule.yellowMatches, rule.kinds, cause === "red" ? rule.redFineCents : rule.yellowFineCents],
+      [fed, card.organizationId, card.profileId, cause, inserted, season, rule.id, matches, rule.kinds, cause === "red" ? rule.redFineCents : rule.yellowFineCents],
     );
     proposed++;
   }
@@ -95,7 +129,7 @@ type SanctionRow = {
   profile_id: string | null;
   name: string | null;
   target: "player" | "coach" | "club";
-  cause: "yellows" | "red" | "manual";
+  cause: "yellows" | "red" | "manual" | "points";
   season: string;
   matches: number;
   kinds: string[];
@@ -286,11 +320,14 @@ export async function disciplineView(db: Pool, p: Principal) {
         x.c,
         (await x.c.query(`${sanctionSql} WHERE s.federation_id=$1 AND (s.status='proposed' OR (s.status='confirmed' AND s.created_at>now()-interval '400 days')) ORDER BY s.created_at DESC LIMIT 300`, [x.org])).rows as SanctionRow[],
       );
+      // Multi-sport, step 8c ter: with penalty points, n is the player's points (a yellow 1, a red 2 in hockey).
+      const points = await penaltyPointsOf(x.c, x.org);
       const yellows = (
         await x.c.query(
-          `SELECT dc.profile_id,cp.full_name AS name,o.name AS club,count(*)::int AS n FROM discipline_card dc JOIN club_person cp ON cp.id=dc.profile_id JOIN organization o ON o.id=dc.organization_id
-            WHERE dc.federation_id=$1 AND dc.kind='yellow' AND dc.competition=ANY($2::text[]) AND ($3='never' OR dc.season=$4) GROUP BY dc.profile_id,cp.full_name,o.name ORDER BY cp.full_name`,
-          [x.org, rule.kinds, rule.reset, season],
+          `SELECT dc.profile_id,cp.full_name AS name,o.name AS club,(count(*) FILTER (WHERE dc.kind='yellow')*$5::int+count(*) FILTER (WHERE dc.kind='red')*$6::int)::int AS n
+             FROM discipline_card dc JOIN club_person cp ON cp.id=dc.profile_id JOIN organization o ON o.id=dc.organization_id
+            WHERE dc.federation_id=$1 AND ($7::boolean OR dc.kind='yellow') AND dc.competition=ANY($2::text[]) AND ($3='never' OR dc.season=$4) GROUP BY dc.profile_id,cp.full_name,o.name ORDER BY cp.full_name`,
+          [x.org, rule.kinds, rule.reset, season, points?.yellow ?? 1, points?.red ?? 0, !!points],
         )
       ).rows as { profile_id: string; name: string; club: string; n: number }[];
       const appeals = (
@@ -324,7 +361,9 @@ export async function disciplineView(db: Pool, p: Principal) {
         proposed: sanctions.filter((s) => s.status === "proposed"),
         running: sanctions.filter((s) => s.status === "confirmed" && s.remaining > 0),
         decided: sanctions.filter((s) => s.status === "confirmed" && s.remaining === 0).slice(0, 50),
-        near: yellows.filter((y) => nearThreshold(y.n, rule.yellowThreshold)),
+        near: yellows.filter((y) => (points ? pointsNear(y.n, points.from) : nearThreshold(y.n, rule.yellowThreshold))),
+        points,
+        sport: sportOf((await x.c.query("SELECT sport FROM organization WHERE id=$1", [x.org])).rows[0]?.sport as string | undefined).code,
         appeals,
         fines,
         clubs,
