@@ -20,6 +20,7 @@ import { securityJournal } from "../security/alerts";
 import { createOptions, hubOrganizationExecute, presidencyInvitations } from "./organizations";
 import { bookTodos, clientFollowUp } from "./contacts";
 import { endBorrow, expireBorrows, openBorrow, revokeBorrows } from "./borrow";
+import { homeExtras } from "./home";
 import { accessOf, atLeast, type AccessLevel, type AccessOverride, type HubAccess, type HubPage } from "./hub-access";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
@@ -249,6 +250,8 @@ export async function consoleHome(db: Pool, p: Principal) {
           'SELECT a.id,a.kind,a.reason,a.created_at,u.name AS operator,o.name AS organization FROM platform_action a JOIN "user" u ON u.id=a.operator_id LEFT JOIN organization o ON o.id=a.organization_id ORDER BY a.created_at DESC LIMIT 20',
         )
       ).rows as { id: string; kind: string; reason: string; created_at: string; operator: string; organization: string | null }[],
+      // Hub, step 6: the six tiles, the thresholds, the planning of « À faire » and the news.
+      ...(await homeExtras(db, c, o)),
     };
   });
 }

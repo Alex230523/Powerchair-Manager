@@ -412,6 +412,16 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Het account van een platformbeheerder wordt beheerd in Beheerders, niet hier.",
     en: englishErrors["ACCOUNT_OPERATOR"] ?? "Action unavailable.",
   },
+  TODO_ASSIGNEE: {
+    fr: "Cette personne n'est pas gestionnaire de la plateforme : choisissez quelqu'un dans la liste.",
+    nl: "Deze persoon is geen platformbeheerder: kies iemand uit de lijst.",
+    en: englishErrors["TODO_ASSIGNEE"] ?? "Action unavailable.",
+  },
+  SNOOZE_RANGE: {
+    fr: "Choisissez un jour entre demain et dans 90 jours.",
+    nl: "Kies een dag tussen morgen en binnen 90 dagen.",
+    en: englishErrors["SNOOZE_RANGE"] ?? "Action unavailable.",
+  },
   ACCOUNT_SELF: {
     fr: "Vous ne pouvez pas désactiver votre propre compte.",
     nl: "U kunt uw eigen account niet deactiveren.",
