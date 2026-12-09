@@ -9,20 +9,21 @@ import {
 /**
  * Chiffrement des données sensibles (santé, documents, mails en file, secrets).
  *
- * Étape 1 de docs/CHIFFREMENT-SANTE.md (06/12/2026) : la clé ne vient plus du
- * secret des sessions. `BETTER_AUTH_SECRET` doit pouvoir changer après une fuite
- * sans rendre illisibles toute la santé et tous les documents ; la donnée a donc
- * sa propre clé, `PFM_DATA_KEY` (32 octets en base64), et chaque valeur dit avec
- * quelle clé elle a été écrite (son empreinte), ce qui rend la rotation possible.
+ * docs/CHIFFREMENT-SANTE.md. La clé ne vient plus du secret des sessions :
+ * `BETTER_AUTH_SECRET` doit pouvoir changer après une fuite sans rendre
+ * illisibles toute la santé et tous les documents. La donnée a sa propre clé,
+ * `PFM_DATA_KEY` (32 octets en base64), et chaque valeur dit avec quelle clé
+ * elle a été écrite (son empreinte), ce qui rend la rotation possible.
  *
  * Deux formats se lisent :
- * - `pfm2.<empreinte>.<iv>.<signature>.<données>` : le format actuel ;
+ * - `pfm2.<empreinte>.<iv>.<signature>.<données>` : le seul qui s'écrit ;
  * - `<iv>.<signature>.<données>` : l'ancien, avec la clé dérivée de
- *   `BETTER_AUTH_SECRET`. Il reste lisible jusqu'à ce que l'étape 2 ait
- *   rechiffré l'existant ; ensuite cette dérivation disparaît.
+ *   `BETTER_AUTH_SECRET`. Il reste lisible pour une base ou une sauvegarde
+ *   d'avant l'étape 2 ; `npm run key:rekey` le rechiffre.
  *
- * Tant que `PFM_DATA_KEY` n'est pas posée, l'écriture garde l'ancien format :
- * un aperçu ou un poste qui n'a pas encore la variable continue de marcher.
+ * Étape 2 : sans `PFM_DATA_KEY`, plus rien ne s'écrit (sauf dans les tests
+ * unitaires, qui n'ont pas de base) : une écriture avec l'ancienne clé
+ * redeviendrait dépendante du secret des sessions.
  */
 
 const FORMAT = "pfm2";
@@ -59,6 +60,15 @@ export function dataKeys(
   return { current, previous };
 }
 
+/** La clé d'écriture ; lève `DATA_KEY_MISSING` si elle n'est pas posée. */
+export function requireDataKey(
+  env: Record<string, string | undefined> = process.env,
+) {
+  const { current } = dataKeys(env);
+  if (!current) throw new Error("DATA_KEY_MISSING");
+  return current;
+}
+
 function legacyKey() {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("MAIL_KEY_MISSING");
@@ -67,51 +77,70 @@ function legacyKey() {
     .digest();
 }
 
-function encrypt(key: Buffer, value: unknown, aad: string) {
+function encryptBytes(key: Buffer, plain: Buffer, aad: string) {
   const iv = randomBytes(12),
     cipher = createCipheriv("aes-256-gcm", key, iv);
   cipher.setAAD(Buffer.from(aad));
-  const content = Buffer.concat([
-    cipher.update(JSON.stringify(value), "utf8"),
-    cipher.final(),
-  ]);
+  const content = Buffer.concat([cipher.update(plain), cipher.final()]);
   return [iv, cipher.getAuthTag(), content]
     .map((b) => b.toString("base64url"))
     .join(".");
 }
 
-function decrypt<T>(key: Buffer, parts: string[], aad: string): T {
+function decryptBytes(key: Buffer, parts: string[], aad: string) {
   const [iv, tag, content] = parts.map((v) => Buffer.from(v, "base64url"));
   const decipher = createDecipheriv("aes-256-gcm", key, iv);
   decipher.setAAD(Buffer.from(aad));
   decipher.setAuthTag(tag);
-  return JSON.parse(
-    Buffer.concat([decipher.update(content), decipher.final()]).toString(
-      "utf8",
-    ),
-  ) as T;
+  return Buffer.concat([decipher.update(content), decipher.final()]);
 }
 
-/** Chiffre une valeur, liée à `aad` (souvent le type et l'identifiant de sa ligne). */
-export function seal(value: unknown, aad: string) {
-  const { current } = dataKeys();
-  if (!current) return encrypt(legacyKey(), value, aad);
-  return (
-    FORMAT + "." + current.fingerprint + "." + encrypt(current.key, value, aad)
-  );
-}
-
-/** Déchiffre une valeur écrite par `seal`, dans l'un ou l'autre format. */
-export function unseal<T>(value: string, aad: string): T {
+/** Le contenu en clair d'une valeur, dans l'un ou l'autre format. */
+function open(value: string, aad: string) {
   const parts = value.split(".");
-  if (parts.length === 3) return decrypt<T>(legacyKey(), parts, aad);
+  if (parts.length === 3) return decryptBytes(legacyKey(), parts, aad);
   if (parts.length !== 5 || parts[0] !== FORMAT)
     throw new Error("SEALED_FORMAT_UNKNOWN");
   const { current, previous } = dataKeys();
   const key = [current, previous].find((k) => k?.fingerprint === parts[1]);
   // Une valeur écrite avec une clé qu'on n'a pas : on le dit, plutôt qu'un échec de signature anonyme.
   if (!key) throw new Error("DATA_KEY_UNKNOWN");
-  return decrypt<T>(key.key, parts.slice(2), aad);
+  return decryptBytes(key.key, parts.slice(2), aad);
+}
+
+function close(key: DataKey, plain: Buffer, aad: string) {
+  return (
+    FORMAT + "." + key.fingerprint + "." + encryptBytes(key.key, plain, aad)
+  );
+}
+
+/** Chiffre une valeur, liée à `aad` (souvent le type et l'identifiant de sa ligne). */
+export function seal(value: unknown, aad: string) {
+  const plain = Buffer.from(JSON.stringify(value), "utf8");
+  const { current } = dataKeys();
+  if (current) return close(current, plain, aad);
+  // Les tests unitaires n'ont ni base ni clé ; partout ailleurs la clé est obligatoire.
+  if (process.env.NODE_ENV === "test")
+    return encryptBytes(legacyKey(), plain, aad);
+  throw new Error("DATA_KEY_MISSING");
+}
+
+/** Déchiffre une valeur écrite par `seal`, dans l'un ou l'autre format. */
+export function unseal<T>(value: string, aad: string): T {
+  return JSON.parse(open(value, aad).toString("utf8")) as T;
+}
+
+/**
+ * La même valeur, rechiffrée avec la clé d'écriture ; `null` si elle l'est
+ * déjà. Le contenu passe octet pour octet, sans être relu comme JSON.
+ */
+export function reseal(
+  value: string,
+  aad: string,
+  key: DataKey = requireDataKey(),
+) {
+  if (sealedFingerprint(value) === key.fingerprint) return null;
+  return close(key, open(value, aad), aad);
 }
 
 /** Empreinte d'une valeur chiffrée au format actuel, `legacy` pour l'ancien. */
@@ -119,4 +148,20 @@ export function sealedFingerprint(value: string) {
   const parts = value.split(".");
   if (parts.length === 3) return "legacy";
   return parts.length === 5 && parts[0] === FORMAT ? parts[1] : null;
+}
+
+/**
+ * Empreinte d'une valeur pour la retrouver sans la stocker en clair (doublons
+ * de donateurs par numéro national). Liée à la clé des données, comme le
+ * chiffrement, et plus au secret des sessions ; `npm run key:rekey` recalcule
+ * celles d'avant.
+ */
+export function keyedHash(
+  label: string,
+  input: string,
+  key: DataKey = requireDataKey(),
+) {
+  return createHmac("sha256", key.key)
+    .update("pfm-hash-v1:" + label + ":" + input)
+    .digest("hex");
 }
