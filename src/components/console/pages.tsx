@@ -37,8 +37,8 @@ type Home = Awaited<ReturnType<typeof consoleHome>>;
 export function HubHomePage({ locale }: { locale: Locale }) {
   const t = consoleCopy[locale];
   const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
-  const { data, error, denied } = useData<Home>("/api/console", failure);
-  const { when } = useHubDates(locale);
+  const { data, error, setError, denied, reload } = useData<Home>("/api/console", failure);
+  const { when, day } = useHubDates(locale);
   const open = useOpenOrganization(locale);
   if (denied)
     return (
@@ -49,7 +49,7 @@ export function HubHomePage({ locale }: { locale: Locale }) {
   return (
     <HubFrame locale={locale} title={t.title} subtitle={data ? fill(t.signedAs, { name: data.operator.name, role: t.roles[data.operator.role] }) : t.intro}>
       {error && <p role="alert">{error}</p>}
-      {data && <HomeView locale={locale} data={data} open={open} when={when} />}
+      {data && <HomeView locale={locale} data={data} open={open} when={when} day={day} reload={reload} setError={setError} />}
     </HubFrame>
   );
 }

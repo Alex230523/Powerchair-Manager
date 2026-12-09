@@ -88,7 +88,7 @@ test("an operator reads the console; a club president is refused", async ({ page
     await expect(page.locator(".console-bar")).toContainText("Console");
     // « Mes espaces »: the hub is named as the current space.
     await expect(page.locator(".console-bar .spaces-menu")).toContainText("Hub de la plateforme");
-    await expect(page.locator(".console-tiles")).toContainText("Organisations");
+    await expect(page.locator(".hub-tiles")).toContainText("Clubs et fédérations");
     await axe(page, "console home");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     // Hub, step 1: the side menu, its groups folded on a phone, each page at its own address.

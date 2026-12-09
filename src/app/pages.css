@@ -645,3 +645,53 @@ a.hub-link[aria-current="page"] {
   flex: 1;
   min-width: 0;
 }
+
+/* Hub, step 6 (09/12/2026): the home page. A tile that reaches its threshold
+   says it in words (the badge) as well as in colour. */
+.hub-tile-value {
+  margin: var(--space-1) 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hub-tile.alert {
+  border-color: var(--warning);
+  border-width: 2px;
+}
+.hub-tile-lines {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.hub-todo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.hub-todo-actions select,
+.hub-todo-later input {
+  min-height: 44px;
+}
+.hub-todo-later {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hub-thresholds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+.hub-thresholds label {
+  display: grid;
+  gap: var(--space-1);
+}
+.hub-thresholds p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
