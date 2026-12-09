@@ -8,6 +8,11 @@ import { draftTerms, moreDrafts } from "./drafts-more";
  * football (FIPFA laws) are never proposed to another sport: until its own
  * are written and checked, its federation writes its guide itself.
  */
-export function proposedFor(sport: string | null | undefined): { chapters: Draft[]; terms: typeof draftTerms } {
-  return sportOf(sport).code === "powerchair_football" ? { chapters: [...drafts, ...moreDrafts], terms: draftTerms } : { chapters: [], terms: [] };
+export function proposedFor(sport: string | null | undefined): {
+  chapters: Draft[];
+  terms: typeof draftTerms;
+} {
+  return sportOf(sport).code === "powerchair_football"
+    ? { chapters: [...drafts, ...moreDrafts], terms: draftTerms }
+    : { chapters: [], terms: [] };
 }
