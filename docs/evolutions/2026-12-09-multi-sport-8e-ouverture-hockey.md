@@ -1,6 +1,6 @@
 # Multi-sport, étape 8e : audit refait et hockey ouvert (09/12/2026)
 
-Ticket #189, PR #246.
+Ticket #189, PR #249.
 
 ## Ce qui change pour l'utilisateur
 
