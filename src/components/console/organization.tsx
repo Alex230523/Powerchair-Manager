@@ -13,6 +13,7 @@ import { brusselsDay } from "@/lib/today";
 import { fill } from "./shared";
 import { PresidencyCard } from "./presidency";
 import { FollowUpCard } from "./exchanges";
+import { OrganizationSportCard } from "./sports";
 import { BorrowCard } from "./borrow";
 
 type Organization = Awaited<ReturnType<typeof consoleOrganization>>;
@@ -89,6 +90,8 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
           </p>
         )}
       </Card>
+      {/* Multi-sport, step 7: the sport, and its change with a reason. */}
+      <OrganizationSportCard locale={locale} id={id} onChanged={reload} />
       <BorrowCard locale={locale} id={id} data={data} when={when} reload={reload} />
       {/* Series D: the first steps, the probable duplicates, the timeline. */}
       <Card title={o.onboarding} id="console-onboarding">

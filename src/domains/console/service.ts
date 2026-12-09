@@ -257,6 +257,8 @@ export type OrganizationRow = {
   id: string;
   name: string;
   kind: "club" | "federation";
+  /** Multi-sport, step 7: the organisation's sport (catalogue code). */
+  sport: string;
   country: string;
   federation: string | null;
   created_at: string;
@@ -267,26 +269,28 @@ export type OrganizationRow = {
   disabled_modules: number;
   suspended_at: string | null;
 };
-export async function consoleOrganizations(db: Pool, p: Principal, raw: { q?: string; kind?: string; country?: string }) {
+export async function consoleOrganizations(db: Pool, p: Principal, raw: { q?: string; kind?: string; country?: string; sport?: string }) {
   return operatorScope(db, p, async (c, o) => {
     requireAccess(o, "organizations");
     const q = (raw.q ?? "").trim().slice(0, 80);
     const rows = (
       await c.query(
-        `SELECT o.id,o.name,o.kind,o.country_code AS country,f.name AS federation,o.created_at,
+        `SELECT o.id,o.name,o.kind,o.sport,o.country_code AS country,f.name AS federation,o.created_at,
                 (SELECT count(*)::int FROM organization_membership m WHERE m.organization_id=o.id AND m.active) AS members,
                 (SELECT count(*)::int FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'player'=ANY(cp.directory_roles)) AS players,
                 (SELECT count(*)::int FROM role_assignment r WHERE r.organization_id=o.id AND ${presidentRole}) AS presidents,
                 (SELECT max(a.created_at) FROM audit_log a WHERE a.organization_id=o.id) AS last_activity,
                 COALESCE(array_length(o.disabled_modules,1),0) AS disabled_modules,o.suspended_at
            FROM organization o LEFT JOIN organization f ON f.id=o.federation_id
-          WHERE ($1='' OR o.name ILIKE '%'||$1||'%') AND ($2='' OR o.kind=$2) AND ($3='' OR o.country_code=$3)
+          WHERE ($1='' OR o.name ILIKE '%'||$1||'%') AND ($2='' OR o.kind=$2) AND ($3='' OR o.country_code=$3) AND ($4='' OR o.sport=$4)
           ORDER BY o.kind DESC,lower(o.name) LIMIT 500`,
-        [escapeLike(q), raw.kind === "club" || raw.kind === "federation" ? raw.kind : "", /^[A-Z]{2}$/.test(raw.country ?? "") ? raw.country : ""],
+        [escapeLike(q), raw.kind === "club" || raw.kind === "federation" ? raw.kind : "", /^[A-Z]{2}$/.test(raw.country ?? "") ? raw.country : "", /^[a-z][a-z_]{1,39}$/.test(raw.sport ?? "") ? raw.sport : ""],
       )
     ).rows as OrganizationRow[];
     const countries = (await c.query("SELECT DISTINCT country_code AS code FROM organization ORDER BY code")).rows.map((r) => r.code as string);
-    return { organizations: rows, countries };
+    // Multi-sport, step 7: the sports present, for the filter (hidden while there is one).
+    const sports = (await c.query("SELECT DISTINCT sport FROM organization ORDER BY sport")).rows.map((r) => r.sport as string);
+    return { organizations: rows, countries, sports };
   });
 }
 
@@ -350,7 +354,7 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
     requireAccess(o, "organizations");
     const org = (
       await c.query(
-        `SELECT o.id,o.name,o.kind,o.country_code AS country,f.name AS federation,o.created_at,o.disabled_modules,o.province,o.training_format,o.suspended_at,o.suspended_reason,
+        `SELECT o.id,o.name,o.kind,o.sport,o.country_code AS country,f.name AS federation,o.created_at,o.disabled_modules,o.province,o.training_format,o.suspended_at,o.suspended_reason,
                 (SELECT count(*)::int FROM organization_membership m WHERE m.organization_id=o.id AND m.active) AS members,
                 (SELECT count(*)::int FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'player'=ANY(cp.directory_roles)) AS players,
                 (SELECT count(*)::int FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'coach'=ANY(cp.directory_roles)) AS coaches,
