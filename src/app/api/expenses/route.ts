@@ -7,7 +7,7 @@ import { receiptMaxBytes } from "@/domains/finance/schema";
 import { bounded, failure, noStore, origin, principalIn } from "@/lib/http";
 export const dynamic = "force-dynamic";
 
-/** Finances ASBL, étape 2 : ses propres notes de frais (toute personne active dans le club). */
+/** Finances ASBL, étapes 2 et 3 : ses propres notes de frais (toute personne active dans le club). */
 export async function GET(request: Request) {
   try {
     return Response.json(await myClaims(getDb(), await principalIn(request, "finance")), { headers: noStore });
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** Une note avec sa pièce (multipart, champ « file »), ou une commande JSON (retirer). */
+/** Une note, avec sa pièce s'il y en a une (multipart, champ « file »), ou une commande JSON (retirer). */
 export async function POST(request: Request) {
   try {
     origin(request);
@@ -33,11 +33,12 @@ export async function POST(request: Request) {
     } catch {
       throw new AccessError("RECEIPT_REQUIRED", 400);
     }
+    // Une pièce est obligatoire pour des frais réels, facultative pour un forfait ou des kilomètres (le service décide).
     const f = d.get("file");
-    if (!(f instanceof File) || f.size === 0) throw new AccessError("RECEIPT_REQUIRED", 400);
+    const file = f instanceof File && f.size > 0 ? { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) } : null;
     const parsed = claimInput.safeParse(Object.fromEntries([...d.entries()].filter(([, v]) => typeof v === "string")));
     if (!parsed.success) throw new AccessError(parsed.error.issues.some((i) => i.message === "IBAN_INVALID") ? "IBAN_INVALID" : "INVALID_INPUT", 400);
-    return Response.json(await submitClaim(getDb(), p, parsed.data, { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }, z.uuid().parse(d.get("organizationId"))), { headers: noStore });
+    return Response.json(await submitClaim(getDb(), p, parsed.data, file, z.uuid().parse(d.get("organizationId"))), { headers: noStore });
   } catch (e) {
     return failure(e);
   }

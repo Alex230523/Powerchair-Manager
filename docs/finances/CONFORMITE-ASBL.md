@@ -57,10 +57,14 @@ Montants 2026 ([Securex](https://www.securex.be/fr/lex4you/employeur/actualites/
 | Forfait par jour | 44,02 € |
 | Forfait par an | 1 760,83 € |
 | Forfait par an, volontaires sportifs (entraîneur, arbitre…) et transport de malades | 3 233,91 € |
-| Frais de voiture en plus du forfait | 2 000 km par an au plus, 0,4326 €/km (du 1er janvier au 31 mars 2026, indexé chaque trimestre) |
+| Frais de voiture en plus du forfait | 2 000 km par an au plus ; 0,4326 €/km au 1er trimestre 2026, 0,4327 au 2e (sous réserve de confirmation), 0,4440 au 3e, 0,4452 au 4e ([Securex, avril](https://www.securex.be/fr/lex4you/employeur/actualites/nouvelle-indemnite-kilometrique-avec-indexation-trimestrielle-a-partir-du-1er-avril-2026), [Securex, octobre](https://www.securex.be/fr/lex4you/employeur/actualites/nouvelle-indemnite-kilometrique-avec-indexation-trimestrielle-a-partir-du-1er-octobre-2026)) |
 | Vélo | 0,37 €/km |
 
-Un volontaire est défrayé **soit au forfait, soit sur frais réels prouvés**, jamais les deux la même année ; seule exception, les frais de déplacement dans la limite des 2 000 km. Un plafond dépassé fait de toute la somme une rémunération imposable. Ces chiffres changent chaque année : PCM les gardera datés et sourcés, jamais écrits en dur (étape 3), et l'écran dira qu'une valeur n'est pas confirmée plutôt que d'en inventer une.
+Un volontaire est défrayé **soit au forfait, soit sur frais réels prouvés**, jamais les deux la même année ; seule exception, les frais de déplacement dans la limite des 2 000 km. Un plafond dépassé fait de toute la somme une rémunération imposable. Ces chiffres changent chaque année : PCM les garde datés et sourcés dans `src/domains/legal-values/values.ts`, jamais écrits en dur (étape 3), et l'écran dit qu'une valeur n'est pas confirmée plutôt que d'en inventer une.
+
+### Taille de l'ASBL et TVA
+
+Très petite ASBL (comptabilité simplifiée) : ne pas dépasser plus d'un des critères suivants, pour les exercices commençant après le 31 décembre 2023 : 5 travailleurs (équivalents temps plein), 391 000 € de recettes hors non récurrentes et hors TVA, 1 562 000 € d'avoirs ([IBR](https://www.ibr-ire.be/fr/actualites/presse-detail/modification-des-crit-res-de-taille-des-asbl-et-fondations)). Franchise de TVA des petites entreprises : 25 000 € de chiffre d'affaires annuel depuis le 1er janvier 2025 ([RSM](https://www.rsm.global/belgium/fr/insights/petites-entreprises-regime-de-la-franchise-tva-2025)).
 
 ## 2. Ce que PCM en fait
 
@@ -80,6 +84,11 @@ Un volontaire est défrayé **soit au forfait, soit sur frais réels prouvés**,
 | Une pièce pour chaque dépense avancée par un volontaire | Note de frais : la pièce est obligatoire au dépôt, et devient la pièce de l'écriture au paiement | étape 2 |
 | Séparation des tâches (bonne pratique de contrôle interne) | Quatre yeux : la personne qui valide n'est jamais celle qui demande, vérifié par la base ; au-dessus d'un seuil réglable (200 € par défaut), la présidence | étape 2 |
 | Paiement traçable | Virement groupé en fichier SEPA pain.001.001.03 (format Febelfin), validé contre le schéma ISO officiel ; chaque note payée devient une dépense numérotée au livre | étape 2 |
+| Forfait ou frais réels, jamais les deux la même année | Régime par volontaire et par année civile, choisi par la trésorerie ; le formulaire et le serveur refusent l'autre sorte de note, et le régime ne change plus une fois des notes de l'autre sorte déposées | étape 3 |
+| Plafonds du forfait (par jour, par an, sportif) et 2 000 km en voiture | Montant calculé par PCM au tarif légal du jour ; une note qui dépasserait un plafond est refusée ; alerte à 80 % et au plafond | étape 3 |
+| Montants légaux à jour | Une table unique, datée et sourcée (`src/domains/legal-values`) ; une date non couverte refuse le calcul | étape 3 |
+| Une pièce pour un défraiement sans ticket | Décompte PDF (qui, quand, combien, tarif, validé par qui) attaché à l'écriture au paiement | étape 3 |
+| Seuils de la comptabilité simplifiée, TVA | Signal dans les comptes annuels, à vérifier avec un comptable | étape 3 |
 
 ## 3. Les étapes
 
@@ -87,7 +96,7 @@ Une étape = une pull request vers `main`, une chose à la fois. Elle met à jou
 
 1. **Livre et clôtures** (fait) : numéro de pièce, aucun effacement, clôture des périodes et réouverture motivée, export du livre légal, contrôles « pièces » et « exercice clôturé ».
 2. **Notes de frais et virements groupés** (fait) : le volontaire dépose son ticket ; validation à quatre yeux (jamais par le demandeur), seuil au-delà duquel seule la présidence décide ; lot de remboursements en fichier SEPA pain.001 à importer dans la banque ; chaque remboursement payé devient une dépense avec sa pièce. Le régime forfait ou frais réels passe à l'étape 3 (voir les décisions).
-3. **Valeurs légales datées** : le régime de chaque volontaire pour l'année (forfait ou frais réels) et les indemnités kilométriques ; un seul endroit pour les plafonds des volontaires, l'indemnité kilométrique, les seuils de taille, avec date d'effet et source ; alerte quand un volontaire approche son plafond annuel ; signal « le club approche les seuils de la comptabilité simplifiée » ; avertissement TVA quand du sponsoring est encaissé.
+3. **Valeurs légales datées** (fait) : le régime de chaque volontaire pour l'année (forfait ou frais réels) et les indemnités kilométriques ; un seul endroit pour les plafonds des volontaires, l'indemnité kilométrique, les seuils de taille, avec date d'effet et source ; alerte quand un volontaire approche son plafond annuel ; signal « le club approche les seuils de la comptabilité simplifiée » ; avertissement TVA quand du sponsoring est encaissé.
 4. **Export pour le comptable en partie double** : catégories vers le plan comptable minimum normalisé, écritures déduites, correspondance modifiable par le club.
 5. **Relevé bancaire** : doublons signalés (même jour, même montant, même communication) et fraîcheur (« dernier relevé lu il y a 23 jours »).
 6. **Tarif solidaire discret** : une demande sans justificatif, lue par une seule personne, sans badge visible des autres.
@@ -108,3 +117,10 @@ Hors périmètre, à la demande d'Alex : la buvette et les caisses comptées bil
 - **06/12/2026, étape 2.** Le fichier SEPA n'est pas stocké : il se recalcule à chaque téléchargement depuis le lot (même lot, même fichier). Préparer un lot est refusé depuis un accès du support, parce qu'il décide où part l'argent. L'IBAN d'un volontaire n'apparaît ni dans le journal d'audit ni dans les notifications.
 - **06/12/2026, étape 2.** « Payé » est un geste du trésorier après avoir vu le virement passer, pas une déduction : PCM n'a pas de retour de la banque à ce moment-là. La date choisie est celle de l'écriture ; une date dans une période clôturée est refusée et le lot reste à payer.
 - **06/12/2026, étape 2.** La pièce d'une note compte dans le stockage du club dès le dépôt ; au paiement elle est **déplacée** vers la pièce de l'écriture, pas copiée, pour ne pas compter deux fois.
+- **09/12/2026, étape 3.** Les montants légaux ne sont pas en base mais dans le code (`src/domains/legal-values/values.ts`), une ligne par période avec sa source : ils sont les mêmes pour tous les clubs, et une mise à jour passe par une PR relue, comme une loi. Une note garde le tarif appliqué (`expense_claim.rate`) : une correction ultérieure ne change pas une note déposée.
+- **09/12/2026, étape 3.** Sans régime choisi, un volontaire est aux **frais réels** : c'est le cas sans risque (chaque euro a sa pièce). Le forfait se choisit par la trésorerie, pas par le volontaire, parce qu'il engage le club vis-à-vis du fisc.
+- **09/12/2026, étape 3.** L'année du régime et des plafonds est l'**année civile** de l'activité (celle de la loi), pas l'exercice du club ni la saison.
+- **09/12/2026, étape 3.** Les kilomètres comptent dans la limite des 2 000 km **seulement au forfait et en voiture** : aux frais réels, le trajet est lui-même le frais réel ; le vélo n'a pas cette limite.
+- **09/12/2026, étape 3.** Une note qui ferait dépasser un plafond est **refusée, pas réduite** : un plafond dépassé transforme toute la somme en rémunération imposable, c'est une conversation entre le volontaire et la trésorerie, pas un arrondi silencieux.
+- **09/12/2026, étape 3.** Les signaux de taille et de TVA **signalent et ne concluent rien** : les recettes du livre comptent tout, la loi exclut les recettes non récurrentes, et seul un comptable tranche la TVA du sponsoring. Les autres critères de taille (avoirs, travailleurs) ne sont pas mesurés par PCM.
+- **09/12/2026, étape 3.** Les défraiements d'arbitres (`refereeExpense`, forfait et kilomètres au tarif de la fédération) restent à part et ne comptent pas encore dans les plafonds du volontaire : à rapprocher dans une étape suivante.
