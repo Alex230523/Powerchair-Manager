@@ -150,5 +150,5 @@ it("applies the rights page by page: defaults as before, an owner's change, and 
   await enrol(finance);
   await run(owner, { action: "rights", role: "finance", page: "organizations", level: "write" });
   const org = (await db.query("SELECT id FROM organization LIMIT 1")).rows[0].id as string;
-  await expect(consoleExecute(db, finance, { action: "borrow", organizationId: org, reason: "Vérifier un réglage", minutes: 10 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  await expect(consoleExecute(db, finance, { action: "borrow", organizationId: org, reason: "Vérifier un réglage", minutes: 10, write: false, writeReason: "" })).rejects.toMatchObject({ code: "FORBIDDEN" });
 });

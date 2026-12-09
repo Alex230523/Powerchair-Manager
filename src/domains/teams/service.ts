@@ -1,7 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { mfaSatisfied } from "../../lib/security-policy";
-import { AccessError, account, active, type Principal } from "../access/service";
+import { AccessError, account, active, supportRights, type Principal } from "../access/service";
 import { offerUndo } from "../undo/service";
 import { permissions } from "../access/policy";
 import { resolveScope, seasonOptions, teamOptions } from "../scope/service";
@@ -71,7 +71,7 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Scope) =
     if (a.kind !== "club") throw new AccessError("CLUB_ONLY");
     const user = await account(c, p);
     const mfa = mfaSatisfied(!!user.twoFactorEnabled);
-    const rights = permissions(a.role, a.grants);
+    const rights = await supportRights(c, a.id, permissions(a.role, a.grants));
     const staff = a.role === "club_president" || a.role === "coach" || rights.includes("people.read") || rights.includes("teams.manage");
     if (!staff) throw new AccessError("FORBIDDEN");
     if (!mfa) throw new AccessError("MFA_REQUIRED");

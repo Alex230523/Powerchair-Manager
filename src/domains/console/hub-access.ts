@@ -19,6 +19,7 @@ export const hubPages = [
   "contacts",
   "partners",
   "support",
+  "accounts",
   "billing",
   "supervision",
   "operators",
@@ -45,6 +46,7 @@ export const pageBounds: Record<HubPage, [AccessLevel, AccessLevel]> = {
   contacts: ["none", "write"],
   partners: ["none", "write"],
   support: ["none", "write"],
+  accounts: ["none", "write"],
   billing: ["none", "write"],
   supervision: ["none", "write"],
   operators: ["none", "read"],
@@ -72,6 +74,8 @@ export const defaultAccess: Record<LimitedRole, HubAccess> = {
     requests: "write",
     contacts: "write",
     support: "write",
+    // Hub, step 5: the support desk handles the accounts (reset link, lock, deactivation).
+    accounts: "write",
   }),
   finance: withBounds({
     ...all("read"),

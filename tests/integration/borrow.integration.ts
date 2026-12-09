@@ -52,13 +52,13 @@ afterAll(async () => {
 });
 
 it("opens the organisation as president for a while, tells the presidency, journals, and ends early", async () => {
-  await expect(consoleExecute(db, reader, { action: "borrow", organizationId: clubA, reason: "Question sur les cotisations", minutes: 30 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  await expect(consoleExecute(db, reader, { action: "borrow", organizationId: clubA, reason: "Question sur les cotisations", minutes: 30, write: false, writeReason: "" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   expect((await workspace(db, support)).contexts).toEqual([]);
-  const b = await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Question sur les cotisations", minutes: 30 });
+  const b = await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Question sur les cotisations", minutes: 30, write: false, writeReason: "" });
   expect(b).toMatchObject({ ok: true });
   const borrow = b as { id: string; mandateId: string; expiresAt: string };
   expect(new Date(borrow.expiresAt).getTime() - Date.now()).toBeGreaterThan(25 * 60000);
-  await expect(consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Encore une fois", minutes: 30 })).rejects.toMatchObject({ code: "BORROW_OPEN" });
+  await expect(consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Encore une fois", minutes: 30, write: false, writeReason: "" })).rejects.toMatchObject({ code: "BORROW_OPEN" });
   // The presidency got the notice (never the operator, even if they held a mandate); the club's journal says it.
   expect((await db.query("SELECT count(*)::int AS n FROM mail_job WHERE organization_id=$1 AND resource_id=$2", [clubA, `borrow:${borrow.id}`])).rows[0].n).toBe(1);
   expect((await db.query("SELECT action FROM audit_log WHERE organization_id=$1 ORDER BY created_at DESC LIMIT 1", [clubA])).rows[0].action).toBe("platform.borrow");
@@ -86,7 +86,7 @@ it("opens the organisation as president for a while, tells the presidency, journ
 });
 
 it("closes a borrow past its hour by the task", async () => {
-  const b = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérification d'un export", minutes: 5 })) as { id: string; mandateId: string };
+  const b = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérification d'un export", minutes: 5, write: false, writeReason: "" })) as { id: string; mandateId: string };
   await execute(db, support, { action: "context", mandateId: b.mandateId });
   expect(await borrowTick(db)).toBe(0);
   await db.query("UPDATE platform_borrow SET started_at=now()-interval '10 minutes',expires_at=now()-interval '1 minute' WHERE id=$1", [b.id]);

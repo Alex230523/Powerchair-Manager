@@ -226,7 +226,7 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
   ASSISTANT_BUSY: { fr: "L'assistant est saturé. Réessayez dans une minute.", nl: "De assistent is overbelast. Probeer over een minuut opnieuw.", en: "The assistant is busy. Try again in a minute." },
   ASSISTANT_PENDING: { fr: "Aucune action en attente ne correspond à cette décision.", nl: "Geen wachtende actie komt overeen met deze beslissing.", en: "No pending action matches this decision." },
   ASSISTANT_TURN: { fr: "Écrivez un message avant d'envoyer.", nl: "Schrijf een bericht voor u verzendt.", en: "Write a message before sending." },
-  BORROW_OPEN: { fr: "Vous avez déjà un accès de support ouvert sur cette organisation.", nl: "U hebt al een supporttoegang open op deze organisatie.", en: "You already have a support access open on this organisation." },
+  BORROW_OPEN: { fr: "Vous avez déjà un accès de support ouvert. Terminez-le avant d'en ouvrir un autre.", nl: "U hebt al een supporttoegang open. Beëindig ze voor u een andere opent.", en: "You already have a support access open. End it before opening another one." },
   ALREADY_SUSPENDED: { fr: "Cette organisation est déjà suspendue.", nl: "Deze organisatie is al geschorst.", en: "This organisation is already suspended." },
   NOT_SUSPENDED: { fr: "Cette organisation n'est pas suspendue.", nl: "Deze organisatie is niet geschorst.", en: "This organisation is not suspended." },
   SUBSCRIPTION_EXISTS: { fr: "Cette organisation a déjà un abonnement en cours : terminez-le d'abord.", nl: "Deze organisatie heeft al een lopend abonnement: beëindig het eerst.", en: "This organisation already has a running subscription: end it first." },
@@ -335,6 +335,51 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     fr: "Cette organisation a déjà un président. Le changement passe par sa propre succession.",
     nl: "Deze organisatie heeft al een voorzitter. De wissel verloopt via haar eigen opvolging.",
     en: englishErrors["PRESIDENT_IN_OFFICE"] ?? "Action unavailable.",
+  },
+  SECOND_FACTOR_RECENT: {
+    fr: "Votre dernier code date de plus de 15 minutes. Tapez un nouveau code pour ouvrir cet accès.",
+    nl: "Uw laatste code is ouder dan 15 minuten. Typ een nieuwe code om deze toegang te openen.",
+    en: englishErrors["SECOND_FACTOR_RECENT"] ?? "Action unavailable.",
+  },
+  WRITE_REASON_REQUIRED: {
+    fr: "Pour modifier, donnez une seconde raison (5 caractères au moins).",
+    nl: "Geef een tweede reden om te wijzigen (minstens 5 tekens).",
+    en: englishErrors["WRITE_REASON_REQUIRED"] ?? "Action unavailable.",
+  },
+  SUPPORT_READ_ONLY: {
+    fr: "Cet accès de support est en lecture seule. Terminez-le et rouvrez-le en cochant « Modifier » pour changer quelque chose.",
+    nl: "Deze supporttoegang is alleen-lezen. Beëindig ze en open ze opnieuw met « Wijzigen » aangevinkt.",
+    en: englishErrors["SUPPORT_READ_ONLY"] ?? "Action unavailable.",
+  },
+  ACCOUNT_OPERATOR: {
+    fr: "Le compte d'un gestionnaire de la plateforme se gère dans Gestionnaires, pas ici.",
+    nl: "Het account van een platformbeheerder wordt beheerd in Beheerders, niet hier.",
+    en: englishErrors["ACCOUNT_OPERATOR"] ?? "Action unavailable.",
+  },
+  ACCOUNT_SELF: {
+    fr: "Vous ne pouvez pas désactiver votre propre compte.",
+    nl: "U kunt uw eigen account niet deactiveren.",
+    en: englishErrors["ACCOUNT_SELF"] ?? "Action unavailable.",
+  },
+  ALREADY_INACTIVE: {
+    fr: "Ce compte est déjà désactivé.",
+    nl: "Dit account is al gedeactiveerd.",
+    en: englishErrors["ALREADY_INACTIVE"] ?? "Action unavailable.",
+  },
+  ALREADY_ACTIVE: {
+    fr: "Ce compte est déjà actif.",
+    nl: "Dit account is al actief.",
+    en: englishErrors["ALREADY_ACTIVE"] ?? "Action unavailable.",
+  },
+  NOT_LOCKED: {
+    fr: "Ce compte n'est pas bloqué.",
+    nl: "Dit account is niet geblokkeerd.",
+    en: englishErrors["NOT_LOCKED"] ?? "Action unavailable.",
+  },
+  ACCOUNT_INACTIVE: {
+    fr: "Ce compte est désactivé : réactivez-le d'abord.",
+    nl: "Dit account is gedeactiveerd: activeer het eerst opnieuw.",
+    en: englishErrors["ACCOUNT_INACTIVE"] ?? "Action unavailable.",
   },
   SECOND_FACTOR_SETUP: {
     fr: "Le hub demande d'abord votre double authentification. Ouvrez le hub pour la mettre en place.",

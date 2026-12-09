@@ -25,7 +25,8 @@ export type HubEntry =
   | "switches"
   | "operators"
   | "security"
-  | "assistant";
+  | "assistant"
+  | "search";
 
 export type HubItem = { id: HubEntry; href?: string };
 
@@ -38,6 +39,7 @@ export const entryPage: Partial<Record<HubEntry, HubPage>> = {
   contacts: "contacts",
   partners: "partners",
   tickets: "support",
+  accounts: "accounts",
   billing: "billing",
   health: "supervision",
   operators: "operators",
@@ -58,7 +60,7 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
       { id: "partners", href: "/console/partners" },
     ],
   },
-  { id: "support", items: [{ id: "tickets", href: "/console/support" }, { id: "accounts" }, { id: "privacy" }] },
+  { id: "support", items: [{ id: "tickets", href: "/console/support" }, { id: "accounts", href: "/console/accounts" }, { id: "privacy" }] },
   { id: "money", items: [{ id: "billing", href: "/console/billing" }] },
   { id: "communication", items: [{ id: "announcements" }, { id: "banner" }, { id: "releases" }] },
   {
@@ -71,6 +73,7 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
 export function hubEntryOf(path: string): HubEntry {
   const rest = path.replace(/^\/(fr|nl|en)/, "");
   if (rest === "/console/assistant") return "assistant";
+  if (rest === "/console/search") return "search";
   for (const g of hubGroups) for (const i of g.items) if (i.href && (rest === i.href || rest.startsWith(i.href + "/"))) return i.id;
   return "home";
 }

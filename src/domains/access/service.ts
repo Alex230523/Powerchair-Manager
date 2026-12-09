@@ -166,6 +166,24 @@ async function audit(
 export async function supportAccess(db: Db, mandateId: string) {
   return !!(await db.query("SELECT 1 FROM platform_borrow WHERE mandate_id=$1 AND ended_at IS NULL", [mandateId])).rowCount;
 }
+/**
+ * Hub, step 5 (09/12/2026): during a support access, health data and medical documents stay
+ * masked, even when the operator asked to write (docs/HUB-PLATEFORME.md §4, point 5). The
+ * screens that read the role's rights instead of the mandate's grants go through this.
+ */
+export const supportMasked = ["people.sensitive", "documents.sensitive"] as const;
+export async function supportRights<T extends string>(db: Db, mandateId: string, rights: T[]): Promise<T[]> {
+  if (!(await supportAccess(db, mandateId))) return rights;
+  return rights.filter((r) => !(supportMasked as readonly string[]).includes(r));
+}
+/** The support access the session is in, for the red banner of the application. */
+export async function supportBanner(db: Db, mandateId: string) {
+  return (
+    ((await db.query("SELECT b.id,b.expires_at,b.write,o.name AS organization FROM platform_borrow b JOIN organization o ON o.id=b.organization_id WHERE b.mandate_id=$1 AND b.ended_at IS NULL AND b.expires_at>now()", [mandateId])).rows[0] as
+      | { id: string; expires_at: Date; write: boolean; organization: string }
+      | undefined) ?? null
+  );
+}
 export async function refuseSupport(db: Db, mandateId: string) {
   if (await supportAccess(db, mandateId)) throw new AccessError("SUPPORT_LIMITED");
 }
@@ -210,6 +228,8 @@ async function readWorkspace(db: Db, p: Principal, brief = false) {
       is_default: boolean;
     }[];
     selected: typeof selected;
+    /** Hub, step 5: a support access of the platform, shown as a red banner that cannot be hidden. */
+    support: Awaited<ReturnType<typeof supportBanner>>;
     preferences: unknown;
     permissions: Permission[];
     members: unknown[];
@@ -240,8 +260,9 @@ async function readWorkspace(db: Db, p: Principal, brief = false) {
       )
     ).rows,
     selected,
+    support: selected ? await supportBanner(db, selected.id) : null,
     preferences: prefs.rows[0],
-    permissions: selected ? permissions(selected.role, selected.grants) : [],
+    permissions: selected ? await supportRights(db, selected.id, permissions(selected.role, selected.grants)) : [],
     members: [],
     invitations: [],
     audit: [],

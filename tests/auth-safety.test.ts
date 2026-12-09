@@ -76,7 +76,9 @@ describe("broken authentication", () => {
     expect(readFileSync("src/domains/mcp/service.ts", "utf8")).toMatch(/if \(k\.operator_revoked\) throw new McpAuthError\(401/);
     const console = readFileSync("src/domains/console/service.ts", "utf8");
     expect(console).toContain("UPDATE operator_api_key SET revoked_at=now() WHERE operator_id=$1 AND revoked_at IS NULL");
-    expect(console).toContain("UPDATE platform_borrow SET ended_at=now() WHERE operator_id=$1 AND ended_at IS NULL");
+    // Hub, step 5: the accesses close through the same path as « Terminer », the presidency told.
+    expect(console).toContain("await revokeBorrows(c, command.userId, o.userId)");
+    expect(readFileSync("src/domains/console/borrow.ts", "utf8")).toContain("FROM platform_borrow WHERE operator_id=$1 AND ended_at IS NULL FOR UPDATE");
     // 02/12/2026: a key of SYLAS goes with its operator, and is refused at the door once he is no operator.
     expect(console).toContain("UPDATE sylas_key SET revoked_at=now() WHERE operator_id=$1 AND revoked_at IS NULL");
     expect(readFileSync("src/domains/sylas/service.ts", "utf8")).toContain("if (!k || !k.active || !(k.role || envOperators().includes(k.email))) throw new SylasAuthError(401");
