@@ -180,6 +180,25 @@
   font-weight: 600;
 }
 
+/* Type scale (design overhaul, step 2 bis): the profile menu, tighter and on one line per setting. */
+/* The profile choice heads the menu, a little apart from the links. */
+.profile-menu-body > label:first-child {
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+/* A check in the menu sits on one line with its box, like everywhere else. */
+.profile-menu-body label.check {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+}
+.profile-menu-body select {
+  padding-right: 28px;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
 /* 06/12/2026, navigation step 2: the one folding block (Fold, fold.tsx). */
 .card.fold {
   padding: 0;
