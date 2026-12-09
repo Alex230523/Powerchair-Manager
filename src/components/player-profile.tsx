@@ -881,9 +881,9 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
                         ` · ${t.speed} ${Number(c.max_speed_kmh)} km/h`}
                       {c.others > 0 && ` · ${t.shared} ${c.others}`}
                     </span>
-                    {overMatchSpeed(c.max_speed_kmh) && (
+                    {overMatchSpeed(c.max_speed_kmh, view.matchSpeed.limit) && (
                       <Badge tone="warning">
-                        &gt; 10 km/h
+                        &gt; {view.matchSpeed.limit} km/h
                       </Badge>
                     )}
                     {/* 19: a breakdown reported from the player's sheet. */}

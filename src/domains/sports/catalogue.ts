@@ -27,6 +27,9 @@ export type Classification =
   /** Eligible or not, nothing more (para ice hockey). */
   | { family: "eligibility" };
 
+/** A court with a goal at each end (powerchair football, hockey). */
+export type Court = { length: number; width: number; goalWidth: number; goalAreaDepth: number; goalAreaWidth: number; centreRadius: number };
+
 export type Sport = {
   code: SportCode;
   name: Record<Locale, string>;
@@ -44,6 +47,12 @@ export type Sport = {
   liveEvents: readonly string[];
   /** Speed a chair must not exceed in play; null when the sport has none. */
   speedLimitKmh: number | null;
+  /**
+   * Step 5: the playing area drawn on the tactical board, in metres (exercise
+   * sheets, match tactics). Positions saved in a drawing are metres from the
+   * top left corner, so a sport keeps the drawings made on its own court.
+   */
+  court: Court;
   /** Offered when a club or federation is created (step 6 onwards). */
   openForSignup: boolean;
   /** Where its audit is written down. */
@@ -65,6 +74,9 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     shootout: true,
     liveEvents: ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout", "corner", "corner_against"],
     speedLimitKmh: 10,
+    // FIPFA laws as read for the tactical board (wave 4): basketball court
+    // 28 x 15 m, goal 6 m wide, goal area 5 m deep and 8 m wide.
+    court: { length: 28, width: 15, goalWidth: 6, goalAreaDepth: 5, goalAreaWidth: 8, centreRadius: 1.8 },
     openForSignup: true,
     audit: "docs/MULTI-SPORT.md",
   },
@@ -137,4 +149,30 @@ export function lineupCheck(code: string | null | undefined, classes: readonly (
     return { count, ok: limit === null || count <= limit };
   }
   return { count: 0, ok: true };
+}
+
+/**
+ * Step 5 (docs/MULTI-SPORT.md §6): what an exercise can be « suited to ».
+ * A sport with classes offers each class, plus « both » (every class); a
+ * sport with points or eligibility only offers « both », since a drill is
+ * not written for a number of points.
+ */
+export function exerciseSuitsOf(code: string | null | undefined): readonly string[] {
+  const c = sportOf(code).classification;
+  return c.family === "classes" ? [...c.values, "both"] : ["both"];
+}
+export function isExerciseSuitOf(code: string | null | undefined, value: unknown): value is string {
+  return typeof value === "string" && exerciseSuitsOf(code).includes(value);
+}
+/** « PF1 et PF2 » for the « both » option of a sport with classes; null when the screen's own word (« tous ») fits. */
+export function everyClassLabel(code: string | null | undefined, and: string): string | null {
+  const c = sportOf(code).classification;
+  if (c.family !== "classes" || c.values.length < 2) return null;
+  return `${c.values.slice(0, -1).join(", ")} ${and} ${c.values[c.values.length - 1]}`;
+}
+
+/** Step 5: the speed limit of the sport's laws and whose laws they are, for the chair screens; limit null when the sport has none. */
+export function matchSpeedOf(code: string | null | undefined): { limit: number | null; body: string } {
+  const sp = sportOf(code);
+  return { limit: sp.speedLimitKmh, body: sp.governingBody };
 }

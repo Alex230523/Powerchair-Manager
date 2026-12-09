@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { exercisesView, Exercise, Tag } from "@/domains/exercises/service";
-import { objectives, levels, suitedFor, genres } from "@/domains/exercises/schema";
+import { objectives, levels, genres } from "@/domains/exercises/schema";
+import { exerciseSuitsOf } from "@/domains/sports/catalogue";
 import { isBlank, type Drawing } from "@/domains/exercises/drawing";
 import { errors } from "./access-copy";
-import { exercisesCopy } from "./exercises-copy";
+import { exercisesCopy, suitLabel } from "./exercises-copy";
 import { Badge, Button, EmptyState, IconTile, PageHeader, Segmented, Tabs, Toolbar } from "./ui";
 import { Modal } from "./modal";
 import { TagChip, TagPicker } from "./tag-picker";
@@ -99,6 +100,7 @@ export function Exercises({ locale, genre }: { locale: Locale; genre?: string })
     [tab, setTab] = useState<"ours" | "federal">("ours"),
     [federation, setFederation] = useState(false),
     [editing, setEditing] = useState<Exercise | "new" | null>(null);
+  const suits = exerciseSuitsOf(view?.sport);
   const load = useCallback(
     () =>
       // 4: the federation has only the federal library here; asked first, so no refused request.
@@ -288,14 +290,22 @@ export function Exercises({ locale, genre }: { locale: Locale; genre?: string })
                 ))}
               </select>
             </label>
-            <label className="compact-field">
-              {t.suited}
-              <select value={filters.suited} onChange={(e) => set("suited", e.target.value)}>
-                <option value="">{t.all}</option>
-                <option value="PF1">PF1</option>
-                <option value="PF2">PF2</option>
-              </select>
-            </label>
+            {/* Multi-sport, step 5: one choice per class of the club's sport; no filter for a sport without classes. */}
+            {suits.length > 1 && (
+              <label className="compact-field">
+                {t.suited}
+                <select value={filters.suited} onChange={(e) => set("suited", e.target.value)}>
+                  <option value="">{t.all}</option>
+                  {suits
+                    .filter((o) => o !== "both")
+                    .map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
             <label className="compact-field">
               {t.duration}
               <select value={filters.duration} onChange={(e) => set("duration", e.target.value)}>
@@ -371,7 +381,7 @@ export function Exercises({ locale, genre }: { locale: Locale; genre?: string })
                         <Badge tone="info">{t.minutes(x.duration_minutes)}</Badge>
                         <Badge>{t.players(x.players_min, x.players_max)}</Badge>
                         <Badge tone="primary">{t.levels[x.level]}</Badge>
-                        <Badge>{t.suitedFor[x.suited]}</Badge>
+                        <Badge>{suitLabel(locale, x.suited, view.sport)}</Badge>
                         {!x.shared && <Badge tone="warning">{t.private}</Badge>}
                         {x.archived && <Badge>{t.archived}</Badge>}
                       </span>
@@ -416,7 +426,7 @@ export function Exercises({ locale, genre }: { locale: Locale; genre?: string })
           )}
         </div>
       )}
-      {editing && view && <ExerciseForm locale={locale} row={row} tags={view.tags} drawing={null} busy={busy} error={error} close={() => setEditing(null)} save={save} />}
+      {editing && view && <ExerciseForm locale={locale} sport={view.sport} row={row} tags={view.tags} drawing={null} busy={busy} error={error} close={() => setEditing(null)} save={save} />}
     </main>
   );
 }
@@ -443,8 +453,11 @@ export function ExerciseForm({
   close,
   save,
   federal = false,
+  sport,
 }: {
   locale: Locale;
+  /** The organization's sport: its classes are the « suited to » choices. */
+  sport: string;
   row: Exercise | null;
   tags: Tag[];
   drawing: Drawing | null;
@@ -527,9 +540,9 @@ export function ExerciseForm({
         <label>
           {t.suited}
           <select name="suited" defaultValue={row?.suited ?? "both"}>
-            {suitedFor.map((o) => (
+            {exerciseSuitsOf(sport).map((o) => (
               <option key={o} value={o}>
-                {t.suitedFor[o]}
+                {suitLabel(locale, o, sport)}
               </option>
             ))}
           </select>

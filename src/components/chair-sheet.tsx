@@ -147,7 +147,7 @@ export function ChairSheet({ locale, view, chair, busy, send, reload }: { locale
             )}
             <dt>{t.speed}</dt>
             <dd>
-              {chair.max_speed_kmh ? `${Number(chair.max_speed_kmh)} km/h` : "…"} {overMatchSpeed(chair.max_speed_kmh) && <Badge tone="warning">{t.overSpeed}</Badge>}
+              {chair.max_speed_kmh ? `${Number(chair.max_speed_kmh)} km/h` : "…"} {overMatchSpeed(chair.max_speed_kmh, view.matchSpeed.limit) && <Badge tone="warning">{t.overSpeed.replace("{limit}", String(view.matchSpeed.limit))}</Badge>}
             </dd>
             {chair.battery && (
               <>
@@ -529,10 +529,12 @@ export function ChairForm({ locale, view, chair, busy, send, onDone }: { locale:
         </label>
         <label htmlFor={id("speed")}>
           {t.speed}
-          <input id={id("speed")} name="speed" type="number" min="0" max="20" step="0.1" aria-describedby={id("speed-hint")} defaultValue={chair?.max_speed_kmh ?? ""} />
-          <span id={id("speed-hint")} className="field-help">
-            {t.speedHint}
-          </span>
+          <input id={id("speed")} name="speed" type="number" min="0" max="20" step="0.1" aria-describedby={view.matchSpeed.limit !== null ? id("speed-hint") : undefined} defaultValue={chair?.max_speed_kmh ?? ""} />
+          {view.matchSpeed.limit !== null && (
+            <span id={id("speed-hint")} className="field-help">
+              {t.speedHint.replace("{body}", view.matchSpeed.body).replace("{limit}", String(view.matchSpeed.limit))}
+            </span>
+          )}
         </label>
         <label htmlFor={id("battery")}>
           {t.battery}
