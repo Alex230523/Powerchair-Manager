@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { journeyView } from "@/domains/competitions/journey";
+import { scoreOf } from "@/domains/sports/catalogue";
 import { flushLive, pendingLive, queueLive } from "@/lib/offline-queue";
 import { journeyCopy, type JourneyCopy } from "./match-journey-copy";
 import { errors } from "./access-copy";
@@ -453,8 +454,8 @@ function DayStep({ ctx }: { ctx: Ctx }) {
   }, [post, reload, data, t.synced]);
   const events = [...data.live.filter((e) => !waiting.some((w) => w.client_id === e.client_id)), ...waiting];
   const live = events.filter((e) => !e.cancelled_at);
-  const ours = live.filter((e) => e.kind === "goal").length,
-    theirs = live.filter((e) => e.kind === "goal_against").length;
+  // Multi-sport, step 8c: the sport counts the score (a T-stick goal is two in hockey).
+  const { ours, theirs } = scoreOf(data.sport, live);
   async function record(kind: string, profileId: string | null) {
     const clientId = crypto.randomUUID();
     const body = { action: "live", id: data.match.id, clientId, kind, profileId, minute: minute === "" ? null : Number(minute) };

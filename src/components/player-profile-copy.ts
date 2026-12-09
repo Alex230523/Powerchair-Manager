@@ -75,6 +75,9 @@ type Copy = {
   registryLine: string;
   registryInternational: string;
   control: string;
+  /** Multi-sport, step 8c: the stick (hockey). */
+  stick: string;
+  sticks: Record<"" | "hand" | "t_stick", string>;
   controls: Record<string, string>;
   sportNotes: string;
   chairs: string;
@@ -193,6 +196,8 @@ export const playerProfileCopy: Record<Locale, Copy> = {
     registryLine: "{classification} par {federation}, le {day}",
     registryInternational: "reconnue de l'étranger",
     control: "Commande du fauteuil",
+    stick: "Crosse",
+    sticks: { "": "Non précisée", hand: "Crosse à main", t_stick: "Crosse en T" },
     controls: {
       "": "Non renseignée",
       right_hand: "Main droite",
@@ -319,6 +324,8 @@ export const playerProfileCopy: Record<Locale, Copy> = {
     registryLine: "{classification} door {federation}, op {day}",
     registryInternational: "erkend uit het buitenland",
     control: "Besturing van de rolstoel",
+    stick: "Stick",
+    sticks: { "": "Niet opgegeven", hand: "Handstick", t_stick: "T-stick" },
     controls: {
       "": "Niet ingevuld",
       right_hand: "Rechterhand",
@@ -446,6 +453,8 @@ export const playerProfileCopy: Record<Locale, Copy> = {
     registryLine: "{classification} by {federation}, on {day}",
     registryInternational: "recognised from abroad",
     control: "Chair control",
+    stick: "Stick",
+    sticks: { "": "Not given", hand: "Hand stick", t_stick: "T-stick" },
     controls: {
       "": "Not provided",
       right_hand: "Right hand",

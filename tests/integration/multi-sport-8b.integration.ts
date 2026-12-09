@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
 import { guideExecute, guideIndex } from "../../src/domains/guide/service";
+import { playerProfileExecute, playerProfileView } from "../../src/domains/player-profile/service";
 import { knowledgeView } from "../../src/domains/guide/knowledge";
 import {
   classificationTextsView,
@@ -155,4 +156,14 @@ it("decides points on a hockey classification day, and tells the badges the spor
   );
   const f = await classificationView(db, footballPresident);
   expect(f.decisions).toEqual(["PF1", "PF2", "review"]);
+});
+
+it("keeps a hockey player's stick (step 8c), and none in powerchair", async () => {
+  const person = (await db.query("INSERT INTO person DEFAULT VALUES RETURNING id")).rows[0].id;
+  const player = (await db.query("INSERT INTO club_person(organization_id,person_id,full_name,directory_roles) VALUES($1,$2,'Joueuse','{player}') RETURNING id", [hockeyClub, person])).rows[0].id as string;
+  await playerProfileExecute(db, clubPresident, { action: "sport", id: player, version: 0, classification: "2.5", classificationValidUntil: null, control: "chin", stick: "t_stick", sportNotes: "" }, hockeyClub);
+  const v = await playerProfileView(db, clubPresident, player);
+  expect(v.sport.stick).toBe("t_stick");
+  expect(v.sportRules).toMatchObject({ code: "powerchair_hockey", sticks: true });
+  await expect(playerProfileExecute(db, clubPresident, { action: "sport", id: player, version: 1, classification: "PF2", classificationValidUntil: null, control: "chin", stick: null, sportNotes: "" }, hockeyClub)).rejects.toMatchObject({ code: "INVALID_INPUT" });
 });

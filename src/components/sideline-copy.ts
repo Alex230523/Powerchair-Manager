@@ -43,6 +43,9 @@ const fr = {
   assister: "Passeur",
   noAssist: "Pas de passe",
   confirmGoal: "Enregistrer le but",
+  confirmGoalT: "But en T (2 points)",
+  plusTheirsT: "But en T pour {opponent} (2 points)",
+  green: "Carton vert",
   cancel: "Annuler",
   card: "Carton",
   yellow: "Carton jaune",
@@ -62,7 +65,7 @@ const fr = {
   minute: "{m} min",
   events: "Déroulé",
   noEvents: "Aucun fait de match.",
-  kinds: { goal: "But", goal_against: "But adverse", assist: "Passe décisive", yellow: "Carton jaune", red: "Carton rouge", sub_in: "Entre", sub_out: "Sort", timeout: "Temps mort", corner: "Corner", corner_against: "Corner adverse", presence: "Présence" } as Record<string, string>,
+  kinds: { goal: "But", goal_against: "But adverse", goal_t_stick: "But en T (2 points)", goal_against_t_stick: "But adverse en T (2 points)", green: "Carton vert", assist: "Passe décisive", yellow: "Carton jaune", red: "Carton rouge", sub_in: "Entre", sub_out: "Sort", timeout: "Temps mort", corner: "Corner", corner_against: "Corner adverse", presence: "Présence" } as Record<string, string>,
   // End
   summary: "Récapitulatif",
   score: "Score",
@@ -74,7 +77,7 @@ const fr = {
   photo: "Photo de la feuille de match",
   photoSaved: "Photo de la feuille enregistrée.",
   announce: "Proposer une annonce au club",
-  errors: { STALE_VERSION: "Le match a changé : rechargez l'écran.", NOT_IN_LINEUP: "Ce joueur n'est pas dans la composition.", GOALS_EXCEED_SCORE: "Plus de buteurs que de buts.", NOT_INVITED: "Ce joueur n'est pas invité au match." } as Record<string, string>,
+  errors: { STALE_VERSION: "Le match a changé : rechargez l'écran.", NOT_IN_LINEUP: "Ce joueur n'est pas dans la composition.", NOT_T_STICK: "Sa fiche ne dit pas qu'il joue avec une crosse en T.", GOALS_EXCEED_SCORE: "Plus de buteurs que de buts.", NOT_INVITED: "Ce joueur n'est pas invité au match." } as Record<string, string>,
 };
 type Copy = typeof fr;
 const nl: Copy = {
@@ -116,6 +119,9 @@ const nl: Copy = {
   assister: "Aangever",
   noAssist: "Geen assist",
   confirmGoal: "Het doelpunt opslaan",
+  confirmGoalT: "Doelpunt met T-stick (2 punten)",
+  plusTheirsT: "Doelpunt met T-stick voor {opponent} (2 punten)",
+  green: "Groene kaart",
   cancel: "Annuleren",
   card: "Kaart",
   yellow: "Gele kaart",
@@ -135,7 +141,7 @@ const nl: Copy = {
   minute: "{m} min",
   events: "Verloop",
   noEvents: "Nog geen wedstrijdfeit.",
-  kinds: { goal: "Doelpunt", goal_against: "Tegendoelpunt", assist: "Assist", yellow: "Gele kaart", red: "Rode kaart", sub_in: "Komt erin", sub_out: "Gaat eruit", timeout: "Time-out", corner: "Hoekschop", corner_against: "Hoekschop tegenstander", presence: "Aanwezigheid" },
+  kinds: { goal: "Doelpunt", goal_against: "Tegendoelpunt", goal_t_stick: "Doelpunt met T-stick (2 punten)", goal_against_t_stick: "Tegendoelpunt met T-stick (2 punten)", green: "Groene kaart", assist: "Assist", yellow: "Gele kaart", red: "Rode kaart", sub_in: "Komt erin", sub_out: "Gaat eruit", timeout: "Time-out", corner: "Hoekschop", corner_against: "Hoekschop tegenstander", presence: "Aanwezigheid" },
   summary: "Samenvatting",
   score: "Score",
   scorers: "Doelpuntenmakers: {names}",
@@ -146,7 +152,7 @@ const nl: Copy = {
   photo: "Foto van het wedstrijdblad",
   photoSaved: "Foto van het wedstrijdblad opgeslagen.",
   announce: "Een bericht aan de club voorstellen",
-  errors: { STALE_VERSION: "De wedstrijd is gewijzigd: laad het scherm opnieuw.", NOT_IN_LINEUP: "Deze speler staat niet in de opstelling.", GOALS_EXCEED_SCORE: "Meer doelpuntenmakers dan doelpunten.", NOT_INVITED: "Deze speler is niet uitgenodigd." },
+  errors: { STALE_VERSION: "De wedstrijd is gewijzigd: laad het scherm opnieuw.", NOT_IN_LINEUP: "Deze speler staat niet in de opstelling.", NOT_T_STICK: "Volgens zijn fiche speelt hij niet met een T-stick.", GOALS_EXCEED_SCORE: "Meer doelpuntenmakers dan doelpunten.", NOT_INVITED: "Deze speler is niet uitgenodigd." },
 };
 const en: Copy = {
   open: "Open by the pitch",
@@ -187,6 +193,9 @@ const en: Copy = {
   assister: "Assist",
   noAssist: "No assist",
   confirmGoal: "Save the goal",
+  confirmGoalT: "T-stick goal (2 points)",
+  plusTheirsT: "T-stick goal for {opponent} (2 points)",
+  green: "Green card",
   cancel: "Cancel",
   card: "Card",
   yellow: "Yellow card",
@@ -206,7 +215,7 @@ const en: Copy = {
   minute: "{m} min",
   events: "Timeline",
   noEvents: "No match event.",
-  kinds: { goal: "Goal", goal_against: "Goal against", assist: "Assist", yellow: "Yellow card", red: "Red card", sub_in: "On", sub_out: "Off", timeout: "Timeout", corner: "Corner", corner_against: "Corner against", presence: "Attendance" },
+  kinds: { goal: "Goal", goal_against: "Goal against", goal_t_stick: "T-stick goal (2 points)", goal_against_t_stick: "T-stick goal against (2 points)", green: "Green card", assist: "Assist", yellow: "Yellow card", red: "Red card", sub_in: "On", sub_out: "Off", timeout: "Timeout", corner: "Corner", corner_against: "Corner against", presence: "Attendance" },
   summary: "Summary",
   score: "Score",
   scorers: "Scorers: {names}",
@@ -217,7 +226,7 @@ const en: Copy = {
   photo: "Photo of the match sheet",
   photoSaved: "Photo of the match sheet saved.",
   announce: "Propose an announcement to the club",
-  errors: { STALE_VERSION: "The match changed: reload the screen.", NOT_IN_LINEUP: "This player is not in the line-up.", GOALS_EXCEED_SCORE: "More scorers than goals.", NOT_INVITED: "This player is not invited to the match." },
+  errors: { STALE_VERSION: "The match changed: reload the screen.", NOT_IN_LINEUP: "This player is not in the line-up.", NOT_T_STICK: "Their profile does not say they play with a T-stick.", GOALS_EXCEED_SCORE: "More scorers than goals.", NOT_INVITED: "This player is not invited to the match." },
 };
 export const sidelineCopy: Record<Locale, Copy> = { fr, nl, en };
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));

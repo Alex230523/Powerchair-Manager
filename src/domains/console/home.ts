@@ -219,6 +219,11 @@ export async function homeExtras(db: Pool, c: PoolClient, o: Operator) {
       snoozedUntil: string | null;
     }[],
     news: await news(c, o),
+    // « Visiter la démo » (09/12/2026): the organisations marked « démo », opened read only in one click.
+    demo: {
+      canVisit: may(o, "organizations", "write") && (o.role === "owner" || o.role === "support"),
+      organizations: (await c.query("SELECT id,name,kind FROM organization WHERE is_demo ORDER BY kind DESC,name LIMIT 6")).rows as { id: string; name: string; kind: "club" | "federation" }[],
+    },
   };
 }
 

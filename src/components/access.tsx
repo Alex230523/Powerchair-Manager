@@ -58,6 +58,8 @@ type State = {
   };
   permissions: Permission[];
   members: Member[];
+  /** Hub (step 1): the account is a manager of the platform. */
+  operator?: boolean;
   invitations: {
     id: string;
     email: string;
@@ -85,6 +87,8 @@ export function Access({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<"login" | "signup" | "forgot" | "reset">(
     "login",
   );
+  // Hub (09/12/2026): the login was opened from « Se connecter au hub » (?next=/fr/console).
+  const [toHub, setToHub] = useState(false);
   const [invitationToken, setInvitationToken] = useState(""),
     [invitationLink, setInvitationLink] = useState(""),
     [resetToken, setResetToken] = useState("");
@@ -125,6 +129,7 @@ export function Access({ locale }: { locale: Locale }) {
         if (!cancelled) setLoading(false);
       });
     Promise.resolve().then(() => {
+      setToHub(/^\/(fr|nl|en)\/console$/.test(new URLSearchParams(window.location.search).get("next") ?? ""));
       const token = new URLSearchParams(window.location.hash.slice(1)).get(
         "invitation",
       );
@@ -379,6 +384,7 @@ export function Access({ locale }: { locale: Locale }) {
                 </p>
               )}
               {mode === "signup" && <p className="muted">{t.invitedHint}</p>}
+              {toHub && mode === "login" && <p className="muted">{t.hubNext}</p>}
               <form onSubmit={(e) => submit(e, authenticate)}>
                 {mode === "signup" && (
                   <label>
@@ -430,11 +436,25 @@ export function Access({ locale }: { locale: Locale }) {
                   <Link href={`/${locale}/join`}>{t.noAccount}</Link>
                 </p>
               )}
+              {/* Hub (09/12/2026): the platform managers' door, the same form; once signed in, straight to the hub. */}
+              {!invitationToken && mode === "login" && !toHub && (
+                <p className="access-join">
+                  {/* A full load, not a client transition: the form starts clean, already knowing where it leads. */}
+                  <a href={`/${locale}/access?next=/${locale}/console`}>{t.hubEntry}</a>
+                </p>
+              )}
             </div>
           </section>
         )}
         {state && (
           <>
+            {state.operator && (
+              <p>
+                <Link className="button" href={`/${locale}/console`}>
+                  {t.hubOpen}
+                </Link>
+              </p>
+            )}
             <p>
               <Link className="button secondary" href={`/${locale}/settings/notifications`}>
                 {locale === "en"
