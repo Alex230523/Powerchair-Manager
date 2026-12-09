@@ -22,6 +22,7 @@ import { Icon, type IconName } from "./icons";
 import { shellCopy } from "./shell-copy";
 import { useScope } from "./use-scope";
 import { SetupCard } from "./setup-card";
+import { TrialCard } from "./trial-card";
 import { Badge, Button, Card, EmptyState, IconTile, KpiCard, PageHeader, Segmented } from "./ui";
 import { sharedFetch } from "@/lib/shared-fetch";
 type State =
@@ -267,6 +268,8 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       <WelcomeJourney locale={locale} />
       {/* 16: from 45 days before the end of the season, the yearly assistant. */}
       {data.context?.role === "club_president" && <SeasonPlanCard locale={locale} />}
+      {/* Aide intégrée, étape 4: the free trial of a club without a federation. */}
+      {data.context?.role === "club_president" && <TrialCard locale={locale} />}
       {data.start && !data.start.calendarSubscribed && <StartCard locale={locale} href={href("/calendar?subscribe=1")} />}
       {data.setup && organizationId && !setupClosed && (
         <SetupCard locale={locale} organizationId={organizationId} state={data.setup} where="home" changed={(next) => setSetupClosed(next.hidden)} />

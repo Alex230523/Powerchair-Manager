@@ -1,4 +1,5 @@
 "use client";
+import { ApplicationSteps } from "./application-steps";
 import { brusselsToday } from "./chair-sheet";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -1327,6 +1328,8 @@ export function Registrations({
         )}
         {application && (mode !== "public" || applicant) && (
           <Panel title={application.subject_name}>
+            {/* Aide intégrée, étape 4: « Ma demande », where the application stands. */}
+            {applicant && <ApplicationSteps locale={locale} status={application.status} />}
             <h3>{registrationExtras[locale].summary}</h3>
             <dl className="facts application-summary">
               <dt>{registrationExtras[locale].subject}</dt>

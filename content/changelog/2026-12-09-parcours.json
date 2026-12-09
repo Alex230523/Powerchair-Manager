@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/guide/help",
+  "image": null,
+  "fr": {
+    "title": "Chaque arrivée expliquée, pas à pas",
+    "text": "La page « Rejoindre la plateforme » montre le chemin de chaque profil. Une demande d'inscription dit où elle en est et ce qui vient ensuite. Cinq fiches nouvelles dans le mode d'emploi."
+  },
+  "nl": {
+    "title": "Elke aankomst stap voor stap uitgelegd",
+    "text": "De pagina « Lid worden van het platform » toont de weg van elk profiel. Een inschrijvingsaanvraag zegt hoe ver ze staat en wat er volgt. Vijf nieuwe fiches in de handleiding."
+  },
+  "en": {
+    "title": "Every arrival explained, step by step",
+    "text": "The « Join the platform » page shows the path of each profile. An application says where it stands and what comes next. Five new sheets in the how-to."
+  }
+}

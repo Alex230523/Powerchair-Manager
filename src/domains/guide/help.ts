@@ -87,6 +87,65 @@ export const helpSheets: HelpSheet[] = [
       { fr: "L'arbitre est prévenu et voit le match dans son espace.", nl: "De scheidsrechter wordt verwittigd en ziet de wedstrijd in zijn ruimte.", en: "The referee is told and sees the match in his space." },
     ],
   },
+  // Aide intégrée, étape 4 (09/12/2026): the journeys from A to Z, one sheet per profile that had none.
+  {
+    id: "invite-member",
+    roles: ["president", "coach"],
+    route: "/players",
+    title: { fr: "Inviter un joueur ou un parent", nl: "Een speler of ouder uitnodigen", en: "Invite a player or a parent" },
+    steps: [
+      { fr: "Ouvrez Joueurs et touchez « Ajouter un joueur » (ou importez une liste depuis « Plus d'actions »).", nl: "Open Spelers en tik op « Speler toevoegen » (of importeer een lijst via « Meer acties »).", en: "Open Players and tap « Add player » (or import a list from « More actions »)." },
+      { fr: "Cochez « Envoyer une invitation par email ». Pour un joueur mineur, indiquez le nom et l'email du parent.", nl: "Vink « Een uitnodiging per e-mail sturen » aan. Voor een minderjarige: naam en e-mail van de ouder.", en: "Tick « Send an invitation by email ». For a minor player, enter the parent's name and email." },
+      { fr: "La personne reçoit un lien valable 7 jours pour créer son compte, déjà relié à la fiche.", nl: "De persoon krijgt een link, 7 dagen geldig, om een account aan te maken dat al aan de fiche gekoppeld is.", en: "The person gets a link, valid for 7 days, to create their account, already linked to the file." },
+      { fr: "Lien expiré ? Dans la liste « Invitations » de la page des accès, touchez « Renvoyer l’invitation ».", nl: "Link verlopen? Tik in de lijst « Uitnodigingen » van de toegangspagina op « Uitnodiging opnieuw sturen ».", en: "Link expired? In the « Invitations » list of the access page, tap « Send the invitation again »." },
+    ],
+  },
+  {
+    id: "follow-application",
+    roles: ["player", "parent"],
+    route: "/registrations/mine",
+    title: { fr: "Suivre ma demande d'inscription", nl: "Mijn inschrijvingsaanvraag volgen", en: "Follow my application" },
+    steps: [
+      { fr: "Remplissez le formulaire reçu du club, puis touchez « Soumettre au club ».", nl: "Vul het formulier van de club in en tik op « Indienen bij de club ».", en: "Fill in the form the club sent you, then tap « Submit to club »." },
+      { fr: "« Mes candidatures » montre où en est votre demande, étape par étape.", nl: "« Mijn aanvragen » toont stap voor stap hoe ver uw aanvraag staat.", en: "« My applications » shows step by step where your application stands." },
+      { fr: "Si le club demande un complément, complétez la demande puis soumettez-la à nouveau.", nl: "Vraagt de club iets aan te vullen? Pas de aanvraag aan en stuur ze opnieuw.", en: "If the club asks for more, correct the application and send it again." },
+      { fr: "Acceptée : un email d'invitation vous permet d'ouvrir votre accès au club.", nl: "Aanvaard: met een uitnodigingsmail opent u uw toegang tot de club.", en: "Accepted: an invitation email lets you open your access to the club." },
+    ],
+  },
+  {
+    id: "several-children",
+    roles: ["parent"],
+    route: "/family",
+    title: { fr: "Gérer plusieurs enfants", nl: "Meerdere kinderen beheren", en: "Manage several children" },
+    steps: [
+      { fr: "Ouvrez Ma famille : chaque enfant relié par son club y apparaît, dans tous ses clubs.", nl: "Open Mijn gezin: elk kind dat de club aan u koppelde staat er, in al zijn clubs.", en: "Open My family: each child their club linked to you appears there, in all their clubs." },
+      { fr: "Choisissez un enfant dans « Afficher », ou « Tous » pour tout voir.", nl: "Kies een kind bij « Tonen », of « Allen » om alles te zien.", en: "Choose a child in « Show », or « All » to see everything." },
+      { fr: "Répondez pour chaque enfant ; un même lien d'agenda regroupe les activités de tous.", nl: "Antwoord voor elk kind; één agendalink bundelt de activiteiten van allemaal.", en: "Answer for each child; one calendar link gathers everyone's activities." },
+    ],
+  },
+  {
+    id: "decline-assignment",
+    roles: ["referee"],
+    route: "/referee",
+    title: { fr: "Refuser une désignation", nl: "Een aanduiding weigeren", en: "Decline an assignment" },
+    steps: [
+      { fr: "Dans « À accepter », touchez « Refuser » pour un match que vous ne pouvez pas arbitrer.", nl: "Tik bij « Te aanvaarden » op « Weigeren » voor een wedstrijd die u niet kunt fluiten.", en: "In « To accept », tap « Decline » for a match you cannot referee." },
+      { fr: "La fédération le voit tout de suite et désigne quelqu'un d'autre.", nl: "De federatie ziet het meteen en duidt iemand anders aan.", en: "The federation sees it at once and appoints someone else." },
+      { fr: "Pour éviter les refus, tenez « Mes disponibilités » à jour.", nl: "Houd « Mijn beschikbaarheden » bij om weigeringen te vermijden.", en: "To avoid declining, keep « My availability » up to date." },
+    ],
+  },
+  {
+    id: "open-club",
+    roles: ["president"],
+    route: "/join/club",
+    title: { fr: "Ouvrir mon club sans fédération", nl: "Mijn club openen zonder federatie", en: "Open my club without a federation" },
+    steps: [
+      { fr: "Remplissez « Demander l’ouverture de mon club » et confirmez votre adresse par le lien reçu (7 jours).", nl: "Vul « De opening van mijn club aanvragen » in en bevestig uw adres via de link (7 dagen).", en: "Fill in « Ask for my club to be opened » and confirm your address by the link you receive (7 days)." },
+      { fr: "L'équipe de la plateforme vérifie la demande et vous répond par email.", nl: "Het team van het platform controleert de aanvraag en antwoordt per e-mail.", en: "The platform's team checks the request and answers by email." },
+      { fr: "Acceptée : l'invitation ouvre votre compte de président. L'essai gratuit dure 30 jours.", nl: "Aanvaard: de uitnodiging opent uw voorzittersaccount. De gratis proef duurt 30 dagen.", en: "Accepted: the invitation opens your president account. The free trial lasts 30 days." },
+      { fr: "L'accueil rappelle la fin de l'essai ; ensuite, 99 € par an (Réglages › Abonnement à la plateforme).", nl: "De startpagina herinnert aan het einde van de proef; daarna 99 € per jaar (Instellingen › Abonnement op het platform).", en: "The home page recalls the end of the trial; then 99 € a year (Settings › Platform subscription)." },
+    ],
+  },
 ];
 
 /** The sheet of a page for a role (the « Aide » link), or none. */
