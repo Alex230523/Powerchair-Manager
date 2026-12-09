@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { SportsCatalogueCard } from "./sports";
 import type { consoleCountries } from "@/domains/console/service";
 import { formatCents } from "@/domains/dashboard/summary";
 import { Modal } from "../modal";
@@ -91,6 +92,8 @@ export function CountriesView({ locale, when }: { locale: Locale; when: (iso: st
           <p className="muted">{k.none}</p>
         )}
       </Card>
+      {/* Multi-sport, step 7: the sports, and the countries where each one opens. */}
+      <SportsCatalogueCard locale={locale} />
       {editing && (
         <Modal title={e ? k.edit : k.add} close={() => setEditing(null)}>
           <form

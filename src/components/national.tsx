@@ -7,6 +7,7 @@ import { classesOf } from "@/domains/sports/catalogue";
 import { errors } from "./access-copy";
 import { nationalCopy } from "./national-copy";
 import { Badge, Button, Card, EmptyState, PageHeader } from "./ui";
+import { Fold } from "./fold";
 import { useData } from "./use-api";
 
 type View = Awaited<ReturnType<typeof nationalView>>;
@@ -342,7 +343,8 @@ export function NationalTeams({ locale }: { locale: Locale }) {
       <p role="status">{!data && !error && !denied ? t.loading : message}</p>
       {data && (
         <>
-          <Card title={t.newTeam} labelledBy="national-new" headingId="national-new">
+          {/* Navigation, step 8: creating a team is folded once there is one; open while there is none. */}
+          <Fold title={t.newTeam} headingId="national-new" icon="plus" defaultOpen={!data.teams.length}>
             <form
               className="stack-form"
               onSubmit={(e) => {
@@ -380,7 +382,7 @@ export function NationalTeams({ locale }: { locale: Locale }) {
                 {t.save}
               </Button>
             </form>
-          </Card>
+          </Fold>
           {data.teams.length ? data.teams.map((team) => <TeamCard key={team.id} locale={locale} data={data} team={team} busy={busy} send={send} />) : <EmptyState icon="medal" title={t.title} />}
         </>
       )}

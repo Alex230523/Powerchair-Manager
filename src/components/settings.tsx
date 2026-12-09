@@ -436,8 +436,8 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
           {/* B7: the catalogue of automations (president and notifications.manage; the panel hides itself otherwise). */}
           {shown && category === "notifications" && ws?.selected?.kind === "club" && <Automations locale={locale} />}
           {shown && category === "organisation" && gov?.can.modules && <SetupSettings locale={locale} />}
-          {shown && category === "club" && <ClubIdentity locale={locale} only="identity" />}
-          {shown && category === "club" && <ClubSport locale={locale} />}
+          {shown && category === "club" && ws?.selected?.kind === "club" && <ClubIdentity locale={locale} only="identity" />}
+          {shown && category === "club" && ws?.selected?.kind === "club" && <ClubSport locale={locale} />}
           {shown && category === "organisation" && <ClubObligations locale={locale} />}
           {/* 21: « Sécurité et données »: the agreement, the export, the closure, retention, the requests. */}
           {shown && category === "journals" && ws?.selected?.kind === "club" && <ClubSecurity locale={locale} />}
@@ -447,7 +447,7 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
           {/* 9: the signatory and the signature of the mutual attestations (administrators only). */}
           {shown && category === "money" && gov && !gov.disabled.includes("dues") && <AttestationSignature locale={locale} />}
           {shown && category === "club" && <ClubAppearance locale={locale} />}
-          {shown && category === "club" && <HallOfFameSettings locale={locale} />}
+          {shown && category === "club" && ws?.selected?.kind === "club" && <HallOfFameSettings locale={locale} />}
           {shown && category === "organisation" && gov?.can.modules && <ModulesPanel locale={locale} gov={gov} busy={busy} post={post} />}
           {/* Wave 17 (G1): the president hands over the presidency (12: under Club). */}
           {shown && category === "organisation" && ws?.selected?.role === "club_president" && (

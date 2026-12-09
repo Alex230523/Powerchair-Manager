@@ -68,6 +68,8 @@ test("federation space: clubs and presidents, teams, referees", async ({ page })
     await db.query("INSERT INTO team(organization_id,season_id,name,category,level) VALUES($1,$2,'Lions U18','U18','Régional')", [club, season]);
     await page.goto("/fr/federation/teams");
     await expect(page.getByRole("row").filter({ hasText: "Lions U18" })).toContainText("Lions de Namur");
+    // Navigation, step 8: club, category and level sit behind « Filtrer ».
+    await page.locator("main").getByRole("button", { name: "Filtrer", exact: true }).click();
     await page.getByLabel("Catégorie").selectOption("U18");
     await expect(page.getByText("1 équipe", { exact: true })).toBeVisible();
     await axe(page, "teams");

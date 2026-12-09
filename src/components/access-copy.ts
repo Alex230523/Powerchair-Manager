@@ -151,6 +151,16 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Deze federatie organiseert een andere sport dan die van de club.",
     en: "This federation organises another sport than the club's.",
   },
+  SPORT_UNKNOWN: {
+    fr: "Ce sport n'est pas dans le catalogue.",
+    nl: "Deze sport staat niet in de catalogus.",
+    en: "This sport is not in the catalogue.",
+  },
+  SPORT_FROM_FEDERATION: {
+    fr: "Ce club joue le sport de sa fédération : changez le sport de la fédération.",
+    nl: "Deze club speelt de sport van zijn federatie: wijzig de sport van de federatie.",
+    en: "This club plays its federation's sport: change the federation's sport.",
+  },
   SPORT_NOT_OPEN: {
     fr: "Ce sport n'est pas encore ouvert dans ce pays.",
     nl: "Deze sport is nog niet open in dit land.",
@@ -441,6 +451,16 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     fr: "Le compte d'un gestionnaire de la plateforme se gère dans Gestionnaires, pas ici.",
     nl: "Het account van een platformbeheerder wordt beheerd in Beheerders, niet hier.",
     en: englishErrors["ACCOUNT_OPERATOR"] ?? "Action unavailable.",
+  },
+  TODO_ASSIGNEE: {
+    fr: "Cette personne n'est pas gestionnaire de la plateforme : choisissez quelqu'un dans la liste.",
+    nl: "Deze persoon is geen platformbeheerder: kies iemand uit de lijst.",
+    en: englishErrors["TODO_ASSIGNEE"] ?? "Action unavailable.",
+  },
+  SNOOZE_RANGE: {
+    fr: "Choisissez un jour entre demain et dans 90 jours.",
+    nl: "Kies een dag tussen morgen en binnen 90 dagen.",
+    en: englishErrors["SNOOZE_RANGE"] ?? "Action unavailable.",
   },
   ACCOUNT_SELF: {
     fr: "Vous ne pouvez pas désactiver votre propre compte.",

@@ -27,7 +27,9 @@ describe("settings categories", () => {
   it("keeps Money with the dues module off (13/11/2026), hides the club categories outside a club", () => {
     // 13/11/2026: « Finances » holds the tax approval too: it stays with the dues switched off (its dues panels hide themselves).
     expect(visibleCategories({ kind: "club", role: "club_president", permissions: all, disabled: ["dues"] })).toContain("money");
-    expect(visibleCategories({ kind: "federation", role: "federation_president", permissions: ["audit.read"] })).toEqual(["account", "notifications", "data", "members", "subscription", "journals"]);
+    // 09/12/2026 (design overhaul, step 3): the federation's presidency chooses its colour under « Identité et apparence ».
+    expect(visibleCategories({ kind: "federation", role: "federation_president", permissions: ["audit.read"] })).toEqual(["account", "notifications", "data", "club", "members", "subscription", "journals"]);
+    expect(visibleCategories({ kind: "federation", role: "federation_referee_manager", permissions: ["audit.read"] })).not.toContain("club");
     // 12/11/2026: the subscription for the presidency only.
     expect(visibleCategories({ kind: "club", role: "club_president", permissions: all })).toContain("subscription");
     expect(visibleCategories({ kind: "club", role: "coach", permissions: ["mandates.manage"] })).not.toContain("subscription");

@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import { labels, type Role } from "@/domains/access/policy";
 import { Button, Field, describedBy } from "./ui";
 import { welcomeCopy } from "./welcome-copy";
+import { classLabelOf } from "@/domains/sports/catalogue";
 import { HelpTip } from "./info-tip";
 import { roleTip } from "./help-tips-copy";
 import { errors } from "./access-copy";
@@ -22,6 +23,9 @@ type View =
       existing: "none" | "password" | "passwordless";
       prefill: { firstName: string; lastName: string; birthDate: string | null; phone: string };
       sport: boolean;
+      /** Step 8b: absent from an older answer, which then keeps PF1 and PF2. */
+      classes?: string[];
+      sportCode?: string;
     };
 
 type Draft = {
@@ -316,7 +320,7 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
             }}
           >
             {view.child && <p className="muted">{t.about(view.child)}</p>}
-            <Field id="welcome-classification" label={t.classification} help={t.classificationHelp}>
+            <Field id="welcome-classification" label={t.classification} help={t.classificationHelp} tip={<HelpTip id="classificationPending" locale={locale} />}>
               <select
                 id="welcome-classification"
                 value={draft.classification}
@@ -324,15 +328,17 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
                 aria-describedby={describedBy("welcome-classification", true)}
               >
                 <option value="">{t.unknown}</option>
-                {(["PF1", "PF2", "pending"] as const).map((c) => (
+                {[...(view.classes ?? ["PF1", "PF2"]), "pending"].map((c) => (
                   <option key={c} value={c}>
-                    {t.classes[c]}
+                    {(t.classes as Record<string, string>)[c] ?? classLabelOf(view.sportCode, c, locale)}
                   </option>
                 ))}
               </select>
             </Field>
             <fieldset className="welcome-choice">
-              <legend>{t.chair}</legend>
+              <legend>
+                {t.chair} <HelpTip id="clubChair" locale={locale} />
+              </legend>
               {(["own", "club", ""] as const).map((c) => (
                 <label key={c || "unknown"}>
                   <input type="radio" name="chair" value={c} checked={draft.chair === c} onChange={() => set("chair", c)} />
@@ -351,10 +357,13 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
               />
             </Field>
             {/* Wave 17 (J3): the player's or the parent's own choice, off by default. */}
-            <label className="check">
-              <input type="checkbox" checked={draft.transferVisible} onChange={(e) => set("transferVisible", e.target.checked)} aria-describedby="welcome-transfer-help" />
-              {t.transferVisible}
-            </label>
+            <span className="with-tip">
+              <label className="check">
+                <input type="checkbox" checked={draft.transferVisible} onChange={(e) => set("transferVisible", e.target.checked)} aria-describedby="welcome-transfer-help" />
+                {t.transferVisible}
+              </label>
+              <HelpTip id="transferMarket" locale={locale} />
+            </span>
             <p className="field-help" id="welcome-transfer-help">
               {t.transferHelp}
             </p>

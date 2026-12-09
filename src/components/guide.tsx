@@ -80,9 +80,12 @@ export function GuideIndex({ locale }: { locale: Locale }) {
             <Card title={t.write.title} labelledBy="guide-write" headingId="guide-write">
               <p className="muted">{t.write.toCheck}</p>
               <p className="actions">
-                <Button type="button" variant="secondary" onClick={() => void adopt()}>
-                  {t.write.adopt}
-                </Button>
+                {/* Step 8b: drafts are only proposed for a sport that has them (powerchair football today). */}
+                {data.proposed > 0 && (
+                  <Button type="button" variant="secondary" onClick={() => void adopt()}>
+                    {t.write.adopt}
+                  </Button>
+                )}
                 <Button type="button" variant="secondary" icon="plus" onClick={() => setCreating((v) => !v)} aria-expanded={creating}>
                   {t.write.newChapter}
                 </Button>

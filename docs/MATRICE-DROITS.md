@@ -45,12 +45,14 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/mcp-keys` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/sylas-keys` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/home` (+ écriture) | · | · | · | · | · | · | · | · | · | · |
 | `/api/console/alerts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/reports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/assistant` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/support` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/club-requests` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/contacts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/sports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/partners` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/accounts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/security` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
@@ -236,12 +238,14 @@ Notes :
 - `/api/console` : Console de l'exploitant de la plateforme (05/11/2026) : comptages et états, organisations, supervision, opérateurs ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/mcp-keys` : Clés MCP d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/sylas-keys` : Clés de SYLAS, le système personnel du propriétaire (02/12/2026) ; réservée aux propriétaires de la plateforme (platform_operator owner ou PFM_OPERATOR_EMAILS), jamais à un mandat de club
+- `/api/console/home` : Accueil du hub (étape 6) : confier ou reporter une ligne « À faire », seuils d'alerte (propriétaires) ; réservé aux gestionnaires
 - `/api/console/alerts` : Alerte quotidienne d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/reports` : Rapports mensuels de la console (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/assistant` : Assistant de la console (06/11/2026) : opérateurs seulement, écritures sur confirmation ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/support` : Support et demandes RGPD de la console (06/11/2026) : tickets, réponses types, rappels aux présidences ; opérateurs owner et support pour écrire ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/club-requests` : Demandes de club sans fédération (12/11/2026) : acceptées ou refusées à la main par les opérateurs owner et support, jamais par un mandat de club ou de fédération
 - `/api/console/contacts` : Carnet de contacts et prospects de la plateforme (hub, étape 3) : propre à la plateforme, jamais le carnet d'un club ; owner et support écrivent, finance et lecture seule lisent sans e-mail ni téléphone
+- `/api/console/sports` : Sports de la plateforme et sport d'une organisation (plusieurs handisports, étape 7) : lecture par la page Pays, changement par Organisations en écriture, avec raison
 - `/api/console/partners` : Partenaires et prestataires de la plateforme (hub, étape 3) : owner et finance écrivent, les autres opérateurs lisent
 - `/api/console/accounts` : Comptes (hub, étape 5) : recherche par adresse, état, lien de mot de passe, déblocage, désactivation ; jamais le mot de passe ni le compte d'un gestionnaire
 - `/api/console/security` : Porte du hub et droits et sécurité (hub, étape 4) : double authentification de l'opérateur avant toute page du hub, droits par page modifiés par les propriétaires seulement

@@ -557,6 +557,7 @@ const fr: Copy = {
   recentNone: "Aucune intervention pour l'instant.",
   actionKinds: {
     note: "Note interne",
+    "home.thresholds": "Seuils d'alerte de l'accueil modifiés",
     "operator.add": "Opérateur ajouté",
     "operator.revoke": "Opérateur retiré",
     suspend: "Suspension",
@@ -1050,6 +1051,7 @@ const nl: Copy = {
   recentNone: "Nog geen tussenkomst.",
   actionKinds: {
     note: "Interne nota",
+    "home.thresholds": "Alarmdrempels van de startpagina gewijzigd",
     "operator.add": "Beheerder toegevoegd",
     "operator.revoke": "Beheerder verwijderd",
     suspend: "Schorsing",
@@ -1543,6 +1545,7 @@ const en: Copy = {
   recentNone: "No intervention yet.",
   actionKinds: {
     note: "Internal note",
+    "home.thresholds": "Home page alert thresholds changed",
     "operator.add": "Operator added",
     "operator.revoke": "Operator revoked",
     suspend: "Suspension",

@@ -8,6 +8,7 @@ import { errors } from "./access-copy";
 import { sidelineCopy, fill } from "./sideline-copy";
 import { journeyCopy } from "./match-journey-copy";
 import { Tabs } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * 14: « Bord de terrain ». One column, big buttons, strong contrast, usable
@@ -217,7 +218,10 @@ function Lineup({ locale, data }: { locale: Locale; data: View }) {
   );
   return (
     <>
-      <h2>{t.starters}</h2>
+      <div className="with-tip">
+        <h2>{t.starters}</h2>
+        <HelpTip id="lineup" locale={locale} />
+      </div>
       {list(true)}
       <h2>{t.subs}</h2>
       {list(false)}
@@ -231,6 +235,8 @@ function Lineup({ locale, data }: { locale: Locale; data: View }) {
 }
 
 function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; events: LiveEvent[]; act: (label: string, body: Record<string, unknown>) => Promise<void> }) {
+  // An older answer without the list keeps the buttons, as before step 8.
+  const corners = !Array.isArray(data.liveKinds) || (data.liveKinds as string[]).includes("corner");
   const t = sidelineCopy[locale];
   const [form, setForm] = useState<"goal" | "card" | "sub" | null>(null);
   // The optional stopwatch: started at, what ran before a pause, and the last tick (set by the handlers and the interval, never while rendering).
@@ -367,13 +373,17 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
           <button type="button" className="button secondary sideline-big" onClick={() => void live(t.timeout, "timeout", null)}>
             {t.timeout}
           </button>
-          {/* 04/11/2026: corners, ours and theirs, as match facts. */}
-          <button type="button" className="button secondary sideline-big" onClick={() => void live(t.corner, "corner", null)}>
-            {t.corner}
-          </button>
-          <button type="button" className="button secondary sideline-big" onClick={() => void live(t.cornerAgainst, "corner_against", null)}>
-            {t.cornerAgainst}
-          </button>
+          {/* 04/11/2026: corners, ours and theirs, as match facts; step 8: only where the club's sport records them. */}
+          {corners && (
+            <>
+              <button type="button" className="button secondary sideline-big" onClick={() => void live(t.corner, "corner", null)}>
+                {t.corner}
+              </button>
+              <button type="button" className="button secondary sideline-big" onClick={() => void live(t.cornerAgainst, "corner_against", null)}>
+                {t.cornerAgainst}
+              </button>
+            </>
+          )}
         </div>
       )}
       <fieldset className="sideline-clock">

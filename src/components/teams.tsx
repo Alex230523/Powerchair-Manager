@@ -18,6 +18,7 @@ import { Badge, Card, EmptyState, PageHeader, Tabs } from "./ui";
 import { Modal } from "./modal";
 import { initials } from "./app-shell";
 import { cssVars } from "./css-vars";
+import { HelpTip } from "./info-tip";
 
 type View = Awaited<ReturnType<typeof teamsView>>;
 type Detail = Awaited<ReturnType<typeof teamDetail>>;
@@ -118,6 +119,7 @@ function TeamForm({
           {(teamsCopy[locale] as (typeof teamsCopy)["fr"]).places.capacity}
           <input name="capacity" type="number" min={1} max={100} inputMode="numeric" defaultValue={team?.capacity ?? ""} />
         </label>
+        <HelpTip id="teamPlaces" locale={locale} />
       </div>
       <p className="muted small">{t.color}</p>
       <ColorPicker name={t.color} value={team?.color ?? null} labels={t.colors} noColor={t.noColor} />

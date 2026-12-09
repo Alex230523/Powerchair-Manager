@@ -14,7 +14,7 @@
  */
 import type { Locale } from "@/lib/locale";
 
-export const sportCodes = ["powerchair_football"] as const;
+export const sportCodes = ["powerchair_football", "powerchair_hockey"] as const;
 export type SportCode = (typeof sportCodes)[number];
 /** Every organization that existed before the catalogue plays this sport. */
 export const DEFAULT_SPORT: SportCode = "powerchair_football";
@@ -89,6 +89,37 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     countries: null,
     doubtOptions: [],
     audit: "docs/MULTI-SPORT.md",
+  },
+  /*
+   * Step 8 (docs/sports/HOCKEY-FAUTEUIL-ELECTRIQUE.md, audit redone on
+   * 09/12/2026): IWAS values, which are also the Belgian Super League's
+   * (G-sport Vlaanderen rulebook of 15/09/2026). The lower divisions (three
+   * field players, two halves of ten minutes) are a competition's format,
+   * not the sport's. Closed to signup until its demo club and end-to-end
+   * tests exist (§7); the platform's team may already move a pilot club.
+   */
+  powerchair_hockey: {
+    code: "powerchair_hockey",
+    name: { fr: "Hockey en fauteuil électrique", nl: "Powerchair hockey", en: "Powerchair hockey" },
+    governingBody: "IWAS",
+    playersOnField: 5,
+    goalkeeper: true,
+    // IWAS refined classification (2018): 0.5 to 4.5 by half points, 12 on the field.
+    classification: { family: "points", min: 0.5, max: 4.5, step: 0.5, capOnField: 12 },
+    periods: 2,
+    periodMinutes: 20,
+    standings: { win: 3, draw: 1, loss: 0 },
+    shootout: true,
+    // No corner in hockey: the corner buttons stay an option (doubt rule).
+    liveEvents: ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout"],
+    speedLimitKmh: 15,
+    // IPCH game rules 2018: 26 x 16 m, goal 2.5 m wide, goal area a half
+    // circle of 1.75 m (drawn as its bounding box until the board draws arcs).
+    court: { length: 26, width: 16, goalWidth: 2.5, goalAreaDepth: 1.75, goalAreaWidth: 3.5, centreRadius: 0 },
+    openForSignup: false,
+    countries: null,
+    doubtOptions: ["corners"],
+    audit: "docs/sports/HOCKEY-FAUTEUIL-ELECTRIQUE.md",
   },
 };
 
@@ -197,8 +228,38 @@ export function openSportsFor(country?: string | null): SportCode[] {
 export function isOpenSport(value: unknown, country?: string | null): value is SportCode {
   return isSportCode(value) && openSportsFor(country).includes(value);
 }
+/** Live events kept only as an option of a sport that has no corner (doubt rule). */
+const optionEvents: Readonly<Record<string, readonly string[]>> = { corners: ["corner", "corner_against"] };
+/**
+ * Step 8: the live events a club records: its sport's, plus those of the
+ * options it switched on. Powerchair football has no option, so its list
+ * stays the catalogue's.
+ */
+export function liveEventsOf(code: string | null | undefined, options: readonly string[] = []): readonly string[] {
+  const extra = sportOptionsOf(code, options).flatMap((k) => optionEvents[k] ?? []);
+  const own = sportOf(code).liveEvents;
+  return extra.length ? [...own, ...extra.filter((k) => !own.includes(k))] : own;
+}
+
 /** Step 6: the options a club of the sport may switch on (the doubt rule); unknown keys are dropped. */
 export function sportOptionsOf(code: string | null | undefined, chosen: readonly string[]): string[] {
   const allowed = sportOf(code).doubtOptions;
   return [...new Set(chosen)].filter((k) => allowed.includes(k));
+}
+
+/**
+ * Step 8b: a class as people read it. Points take the language's decimal
+ * comma (« 2,5 » in French and Dutch); a class keeps its name (« PF2 »).
+ * The stored value never changes (« 2.5 »).
+ */
+export function classLabelOf(code: string | null | undefined, value: string, locale: Locale): string {
+  if (sportOf(code).classification.family !== "points" || !isClassOf(code, value)) return value;
+  return locale === "en" ? value : value.replace(".", ",");
+}
+/** Step 8b: the range and cap of a points sport, for the texts that explain a class; null for the others. */
+export function pointsRangeOf(code: string | null | undefined, locale: Locale): { min: string; max: string; cap: string } | null {
+  const c = sportOf(code).classification;
+  if (c.family !== "points") return null;
+  const f = (n: number) => (locale === "en" ? String(n) : String(n).replace(".", ","));
+  return { min: f(c.min), max: f(c.max), cap: f(c.capOnField) };
 }

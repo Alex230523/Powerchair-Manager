@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { ClassificationDays } from "./classification-days";
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
@@ -8,6 +7,7 @@ import { refereesCopy, weekendDays } from "./referees-copy";
 import { errors } from "./access-copy";
 import { useData } from "./use-api";
 import { PageHeader, Card } from "./ui";
+import { bricksCopy } from "./bricks-copy";
 import { RefereeRoster } from "./federation-referees";
 import { FederationRefereeing, RefereeDesk } from "./refereeing";
 
@@ -61,16 +61,14 @@ export function RefereeSpace({ locale }: { locale: Locale }) {
       <PageHeader
         title={t.refereeTitle}
         subtitle={t.refereeIntro}
-        actions={
-          <>
-            <Link className="button secondary" href={`/${locale}/guide/game`}>
-              {t.guideGame}
-            </Link>
-            <Link className="button secondary" href={`/${locale}/guide/chair`}>
-              {t.guideChair}
-            </Link>
-          </>
-        }
+        // Navigation, step 8: the two guides are pages to read, so they sit in « Plus d'actions ».
+        more={{
+          label: bricksCopy[locale].more,
+          items: [
+            { label: t.guideGame, icon: "help", href: `/${locale}/guide/game` },
+            { label: t.guideChair, icon: "help", href: `/${locale}/guide/chair` },
+          ],
+        }}
       />
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}

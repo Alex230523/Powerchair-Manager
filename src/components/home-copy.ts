@@ -46,6 +46,9 @@ type HomeCopy = {
   weekError: string;
   allFigures: string;
   fewerFigures: string;
+  /** Navigation, step 7: « {n} » is the number of to-dos folded. */
+  moreTodos: string;
+  fewerTodos: string;
   financeTitle: string;
   treasury: string;
   income: string;
@@ -124,6 +127,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     weekError: "La semaine n'a pas pu être chargée.",
     allFigures: "Tous les chiffres",
     fewerFigures: "Moins de chiffres",
+    moreTodos: "Voir les {n} autres",
+    fewerTodos: "Voir moins",
     financeTitle: "Situation financière",
     treasury: "Trésorerie",
     income: "Recettes de la saison",
@@ -318,6 +323,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     weekError: "De week kon niet geladen worden.",
     allFigures: "Alle cijfers",
     fewerFigures: "Minder cijfers",
+    moreTodos: "De {n} andere bekijken",
+    fewerTodos: "Minder bekijken",
     financeTitle: "Financiële toestand",
     treasury: "Kas",
     income: "Inkomsten van het seizoen",
@@ -512,6 +519,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     weekError: "The week could not be loaded.",
     allFigures: "All figures",
     fewerFigures: "Fewer figures",
+    moreTodos: "See the {n} others",
+    fewerTodos: "See fewer",
     financeTitle: "Financial situation",
     treasury: "Treasury",
     income: "Season income",

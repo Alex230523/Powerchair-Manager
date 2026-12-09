@@ -4,7 +4,9 @@ import type { Locale } from "@/lib/locale";
 import type { federationTeamsView } from "@/domains/federation/clubs";
 import { errors } from "./access-copy";
 import { federationCopy } from "./federation-copy";
-import { Button, EmptyState, PageHeader, Toolbar } from "./ui";
+import { EmptyState, PageHeader } from "./ui";
+import { Filters } from "./filters";
+import { bricksCopy } from "./bricks-copy";
 import { downloadCsv } from "./data-grid";
 import { classificationCopy } from "./classification-copy";
 import { ClassificationBadge } from "./classification-badge";
@@ -46,23 +48,21 @@ export function FederationTeams({ locale }: { locale: Locale }) {
   const head = [t.club, t.team, t.category, t.level, t.players, t.licensed, t.coaches];
   return (
     <main id="main" className="access federation-teams">
-      <PageHeader title={t.title} subtitle={view ? t.intro(view.season) : undefined} />
+      {/* Navigation, step 8: the export sits in « Plus d'actions »; club, category and level behind « Filtrer ». */}
+      <PageHeader
+        title={t.title}
+        subtitle={view ? t.intro(view.season) : undefined}
+        more={{
+          label: bricksCopy[locale].more,
+          items: [{ label: t.export, icon: "download", hidden: !view?.teams.length, run: () => view && downloadCsv(`equipes-${view.season}`, head, shown.map((x) => [x.club, x.name, x.category, x.level, x.players, x.licensed, x.coaches])) }],
+        }}
+      />
       {error && <p role="alert">{error}</p>}
       {!view && !error && <p role="status">{t.loading}</p>}
       {view &&
         (view.teams.length ? (
           <>
-            <Toolbar
-              label={t.title}
-              actions={
-                <Button
-                  variant="secondary"
-                  onClick={() => downloadCsv(`equipes-${view.season}`, head, shown.map((x) => [x.club, x.name, x.category, x.level, x.players, x.licensed, x.coaches]))}
-                >
-                  {t.export}
-                </Button>
-              }
-            >
+            <Filters locale={locale} active={(club ? 1 : 0) + (category ? 1 : 0) + (level ? 1 : 0)} onClear={() => (setClub(""), setCategory(""), setLevel(""))}>
               <label className="compact-field">
                 {k.club}
                 <select value={club} onChange={(e) => setClub(e.target.value)}>
@@ -92,7 +92,7 @@ export function FederationTeams({ locale }: { locale: Locale }) {
                   ))}
                 </select>
               </label>
-            </Toolbar>
+            </Filters>
             <p role="status" className="muted">
               {t.count(shown.length)}
             </p>

@@ -14098,3 +14098,22 @@ main :is(.toolbar-filters, .directory-filters) label:not(.check) {
     display: none;
   }
 }
+
+/* 06/12/2026: a « (i) » beside a title, a label or a check (HelpTip). It sits outside the
+   heading or the label: a heading keeps its own name, and a button may not sit in a label. */
+.with-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.with-tip > :is(h1, h2, h3, legend) {
+  margin-block: 0;
+}
+.with-tip > .check {
+  margin: 0;
+}
+.form-pair > .info-tip {
+  align-self: end;
+  margin-block-end: var(--space-2);
+}

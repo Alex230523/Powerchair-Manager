@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["president", "coach"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "L'accueil dit d'abord quoi faire",
+    "text": "En haut de l'accueil, il ne reste que « Créer » ; les statistiques et les réglages du club sont dans « Plus d'actions ». « À faire » montre d'abord les quatre choses les plus urgentes, les autres sont à un clic. L'assistant de fin de saison vient après."
+  },
+  "nl": {
+    "title": "De startpagina zegt eerst wat te doen",
+    "text": "Bovenaan de startpagina blijft alleen « Aanmaken »; statistieken en clubinstellingen staan onder « Meer acties ». « Te doen » toont eerst de vier dringendste zaken, de rest is één klik verder. De assistent voor het seizoenseinde komt daarna."
+  },
+  "en": {
+    "title": "The home says what to do first",
+    "text": "At the top of the home, only « Create » remains; statistics and the club's settings are in « More actions ». « To do » shows the four most urgent things first, the others one click away. The end-of-season assistant comes after."
+  }
+}

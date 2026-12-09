@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/calendar",
+  "image": null,
+  "fr": {
+    "title": "Une courte visite sur chaque page importante",
+    "text": "La première fois que vous ouvrez le calendrier, les présences, les cotisations ou une autre page importante, une visite de deux ou trois étapes vous la présente. Le panneau, en haut, la remontre quand vous voulez."
+  },
+  "nl": {
+    "title": "Een korte rondleiding op elke belangrijke pagina",
+    "text": "De eerste keer dat u de kalender, de aanwezigheden, het lidgeld of een andere belangrijke pagina opent, stelt een rondleiding van twee of drie stappen ze voor. De wegwijzer bovenaan toont ze opnieuw wanneer u wilt."
+  },
+  "en": {
+    "title": "A short tour on each important page",
+    "text": "The first time you open the calendar, attendance, fees or another important page, a tour of two or three steps presents it. The signpost at the top shows it again whenever you like."
+  }
+}

@@ -2,7 +2,7 @@
 
 Référence légale, plan et décisions : [docs/finances/CONFORMITE-ASBL.md](../finances/CONFORMITE-ASBL.md). Ticket de suivi : #181.
 
-Migration `0164_volunteer_regime.sql` (ajouts seulement) : table `volunteer_regime` (régime d'une personne pour une année civile, forfait ou frais réels, plafond sportif) ; `expense_claim.kind` (`actual`, `flat`, `mileage`), `days`, `km`, `vehicle`, `rate` (le tarif appliqué, gardé avec la note), contrainte `expense_claim_kind_fields`. Le numéro 0163 est laissé à la PR de la couleur du club.
+Migration `0165_volunteer_regime.sql` (ajouts seulement) : table `volunteer_regime` (régime d'une personne pour une année civile, forfait ou frais réels, plafond sportif) ; `expense_claim.kind` (`actual`, `flat`, `mileage`), `days`, `km`, `vehicle`, `rate` (le tarif appliqué, gardé avec la note), contrainte `expense_claim_kind_fields`. Renumérotée 0165 : 0163 et 0164 sont pris dans main (couleur du club, accueil du hub).
 
 ## Ce qui change
 
