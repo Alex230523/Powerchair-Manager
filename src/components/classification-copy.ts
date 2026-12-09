@@ -3,6 +3,10 @@ type Copy = {
   classes: Record<"PF1" | "PF2" | "pending" | "not_classified", string>;
   title: string;
   intro: Record<"federation" | "classifier" | "club" | "none", string>;
+  /** Step 8b: the decision of a points sport, in the federation's intro (« {classes} »). */
+  pointsDecision: string;
+  /** Step 8b: the tip of a class in points. */
+  pointsTip: string;
   loading: string;
   none: string;
   newDay: string;
@@ -74,8 +78,10 @@ export const classificationCopy: Record<"fr" | "nl" | "en", Copy> = {
   fr: {
     classes: { PF1: "PF1", PF2: "PF2", pending: "En attente", not_classified: "Non définie" },
     title: "Journées de classification",
+    pointsDecision: "les points",
+    pointsTip: "{value} points de classification, sur une échelle de {min} à {max}. Au plus {cap} points ensemble sur le terrain.",
     intro: {
-      federation: "Créez une journée, invitez les clubs, puis pointez les présents et décidez PF1, PF2 ou À revoir. Rien ne change pour les joueurs avant la publication.",
+      federation: "Créez une journée, invitez les clubs, puis pointez les présents et décidez {classes} ou À revoir. Rien ne change pour les joueurs avant la publication.",
       classifier: "Les journées où vous êtes classificateur : pointez les présents et décidez. La fédération publie les résultats.",
       club: "Les journées organisées par votre fédération : inscrivez vos joueurs avant la date limite. Les résultats apparaissent une fois publiés.",
       none: "Votre club n'est rattaché à aucune fédération.",
@@ -154,9 +160,11 @@ export const classificationCopy: Record<"fr" | "nl" | "en", Copy> = {
   },
   nl: {
     classes: { PF1: "PF1", PF2: "PF2", pending: "In afwachting", not_classified: "Niet bepaald" },
+    pointsDecision: "de punten",
+    pointsTip: "{value} classificatiepunten, op een schaal van {min} tot {max}. Samen hoogstens {cap} punten op het veld.",
     title: "Classificatiedagen",
     intro: {
-      federation: "Maak een dag aan, nodig de clubs uit, registreer daarna de aanwezigen en beslis PF1, PF2 of Te herzien. Voor de spelers verandert niets vóór de publicatie.",
+      federation: "Maak een dag aan, nodig de clubs uit, registreer daarna de aanwezigen en beslis {classes} of Te herzien. Voor de spelers verandert niets vóór de publicatie.",
       classifier: "De dagen waarop u classificeerder bent: registreer de aanwezigen en beslis. De federatie publiceert de resultaten.",
       club: "De dagen van uw federatie: schrijf uw spelers in vóór de uiterste datum. De resultaten verschijnen na publicatie.",
       none: "Uw club is bij geen enkele federatie aangesloten.",
@@ -235,9 +243,11 @@ export const classificationCopy: Record<"fr" | "nl" | "en", Copy> = {
   },
   en: {
     classes: { PF1: "PF1", PF2: "PF2", pending: "Pending", not_classified: "Not defined" },
+    pointsDecision: "the points",
+    pointsTip: "{value} classification points, on a scale from {min} to {max}. At most {cap} points together on the field.",
     title: "Classification days",
     intro: {
-      federation: "Create a day, invite the clubs, then mark who came and decide PF1, PF2 or To review. Nothing changes for the players before publication.",
+      federation: "Create a day, invite the clubs, then mark who came and decide {classes} or To review. Nothing changes for the players before publication.",
       classifier: "The days where you are a classifier: mark who came and decide. The federation publishes the results.",
       club: "The days organised by your federation: register your players before the deadline. Results appear once published.",
       none: "Your club is not affiliated to a federation.",

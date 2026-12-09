@@ -23,6 +23,7 @@ import { shellCopy } from "./shell-copy";
 import { useScope } from "./use-scope";
 import { SetupCard } from "./setup-card";
 import { TrialCard } from "./trial-card";
+import { bricksCopy } from "./bricks-copy";
 import { Badge, Button, Card, EmptyState, IconTile, KpiCard, PageHeader, Segmented } from "./ui";
 import { sharedFetch } from "@/lib/shared-fetch";
 type State =
@@ -223,39 +224,35 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
         eyebrow={data.context ? `${data.context.organization} · ${labels[data.context.role as Role]?.[locale] ?? data.context.role}` : undefined}
         title={`${t.greeting} ${first}`}
         subtitle={`${todayLabel}${data.season ? ` · ${t.season} ${data.season.name}` : ""}`}
+        // Navigation, step 7: one main button (« Créer »); statistics and the club's settings sit in « Plus d'actions ».
+        more={
+          data.context
+            ? {
+                label: bricksCopy[locale].more,
+                items: [
+                  { label: s.statistics, icon: "chart", href: href("/statistics"), hidden: data.context.statistics === false },
+                  { label: t.clubSettings, icon: "settings", href: href("/settings"), hidden: data.context.role !== "club_president" },
+                ],
+              }
+            : undefined
+        }
         actions={
-          data.context && (
-            <>
-              {data.context.statistics !== false && (
-                <Link className="button secondary" href={href("/statistics")}>
-                  <Icon name="chart" />
-                  {s.statistics}
-                </Link>
-              )}
-              {/* 12: the president's shortcut to the club's settings (former « Gestion du club »). */}
-              {data.context.role === "club_president" && (
-                <Link className="button secondary" href={href("/settings")}>
-                  <Icon name="settings" />
-                  {t.clubSettings}
-                </Link>
-              )}
-              {createItems.length > 0 && (
-                <div className="create-menu">
-                  <Button icon="plus" aria-haspopup="menu" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
-                    {t.create}
-                  </Button>
-                  {creating && (
-                    <div className="create-menu-body" role="menu" aria-label={t.create}>
-                      {createItems.map((item) => (
-                        <Link key={item.href} role="menuitem" href={item.href} onClick={() => setCreating(false)}>
-                          <Icon name={item.icon} size={16} /> {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+          data.context &&
+          createItems.length > 0 && (
+            <div className="create-menu">
+              <Button icon="plus" aria-haspopup="menu" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
+                {t.create}
+              </Button>
+              {creating && (
+                <div className="create-menu-body" role="menu" aria-label={t.create}>
+                  {createItems.map((item) => (
+                    <Link key={item.href} role="menuitem" href={item.href} onClick={() => setCreating(false)}>
+                      <Icon name={item.icon} size={16} /> {item.label}
+                    </Link>
+                  ))}
                 </div>
               )}
-            </>
+            </div>
           )
         }
       />
@@ -266,11 +263,6 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       )}
       {/* Parcours d'accueil: the newcomer's card until his journey ends. */}
       <WelcomeJourney locale={locale} />
-      {/* 16: from 45 days before the end of the season, the yearly assistant. */}
-      {data.context?.role === "club_president" && <SeasonPlanCard locale={locale} />}
-      {/* Aide intégrée, étape 4: the free trial of a club without a federation. */}
-      {data.context?.role === "club_president" && <TrialCard locale={locale} />}
-      {data.start && !data.start.calendarSubscribed && <StartCard locale={locale} href={href("/calendar?subscribe=1")} />}
       {data.setup && organizationId && !setupClosed && (
         <SetupCard locale={locale} organizationId={organizationId} state={data.setup} where="home" changed={(next) => setSetupClosed(next.hidden)} />
       )}
@@ -309,6 +301,12 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       {/* 20: the newest delivery for this role, once. */}
       <NewsPopup locale={locale} />
       {data.focus && <HomeFocus locale={locale} focus={data.focus} organizationId={organizationId} href={href} reload={() => window.dispatchEvent(new Event("pfm-workspace"))} />}
+      {/* Navigation, step 7: what to do now first (above), then the season's assistant and the calendar link. */}
+      {/* 16: from 45 days before the end of the season, the yearly assistant. */}
+      {data.context?.role === "club_president" && <SeasonPlanCard locale={locale} />}
+      {/* Aide intégrée, étape 4: the free trial of a club without a federation. */}
+      {data.context?.role === "club_president" && <TrialCard locale={locale} />}
+      {data.start && !data.start.calendarSubscribed && <StartCard locale={locale} href={href("/calendar?subscribe=1")} />}
       {data.context && (
         <div className="dash-grid dash-section">
           <Card
@@ -578,6 +576,9 @@ function Board({ locale, board, href }: { locale: Locale; board: NonNullable<Das
   const rank = (sq: Sq) => (sq.tone === "danger" ? 0 : sq.tone === "warning" ? 1 : 2);
   const open = [...board.squares, ...board.also].filter((sq) => sq.count > 0 || empty(sq)).sort((x, y) => rank(x) - rank(y) || y.count - x.count);
   const done = board.squares.filter((sq) => sq.count === 0 && !empty(sq));
+  // Navigation, step 7: three or four gestures first, the most urgent ones; the rest one click away.
+  const [all, setAll] = useState(false);
+  const shown = all ? open : open.slice(0, 4);
   const detail = (sq: Sq) => {
     if (empty(sq)) return b.statusEmpty;
     if (sq.key === "clubStatus" && sq.status) {
@@ -591,7 +592,7 @@ function Board({ locale, board, href }: { locale: Locale; board: NonNullable<Das
     <>
       {open.length ? (
         <ul className="todo-lines">
-          {open.map((sq) => {
+          {shown.map((sq) => {
             const c = copyOf(sq.key);
             const icon: IconName = sq.key in boardIcons ? boardIcons[sq.key as keyof typeof boardIcons] : todoIcons[sq.key as keyof typeof todoIcons];
             const count = sq.key === "clubStatus" && sq.status && sq.status.total > 0 ? b.statusProgress(sq.status.done, sq.status.total) : empty(sq) ? "" : String(sq.count);
@@ -613,6 +614,13 @@ function Board({ locale, board, href }: { locale: Locale; board: NonNullable<Das
           })}
         </ul>
       ) : null}
+      {open.length > 4 && (
+        <p className="card-link-row">
+          <button type="button" className="text-button" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+            {all ? t.fewerTodos : t.moreTodos.replace("{n}", String(open.length - 4))}
+          </button>
+        </p>
+      )}
       {done.length > 0 && (
         <p className="board-also todo-done">
           <Icon name="check" size={16} /> {b.upToDate} : {done.map((sq) => copyOf(sq.key).title).join(", ")}

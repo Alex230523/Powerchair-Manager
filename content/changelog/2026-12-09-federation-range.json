@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["federation"],
+  "link": "/federation/teams",
+  "image": null,
+  "fr": {
+    "title": "Fédération et arbitres : écrans mieux rangés",
+    "text": "Dans les équipes de la fédération, l'export est dans « Plus d'actions » et le club, la catégorie et le niveau derrière « Filtrer ». La création d'une équipe nationale se replie dès qu'il en existe une. Dans l'espace de l'arbitre, les deux guides sont dans « Plus d'actions »."
+  },
+  "nl": {
+    "title": "Federatie en scheidsrechters: schermen beter geordend",
+    "text": "Bij de ploegen van de federatie staat de export onder « Meer acties » en club, categorie en niveau achter « Filteren ». Een nationale ploeg aanmaken klapt in zodra er een bestaat. In de ruimte van de scheidsrechter staan de twee gidsen onder « Meer acties »."
+  },
+  "en": {
+    "title": "Federation and referees: tidier screens",
+    "text": "In the federation's teams, export is in « More actions » and club, category and level behind « Filter ». Creating a national team folds away once one exists. In the referee's space, the two guides are in « More actions »."
+  }
+}

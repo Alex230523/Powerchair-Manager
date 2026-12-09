@@ -60,7 +60,8 @@ describe("club palettes", () => {
   });
   it("is set on <html> by the server before the first paint", () => {
     const layout = readFileSync("src/app/[locale]/layout.tsx", "utf8");
-    expect(layout).toContain("data-palette=");
+    expect(layout).toContain("data-club=");
+    expect(layout).toContain("<style nonce={nonce}>{clubCss}</style>");
     expect(layout).toContain("generateViewport");
     for (const page of ["src/app/[locale]/inscription/[id]/page.tsx", "src/app/[locale]/cagnotte/[token]/page.tsx"]) expect(readFileSync(page, "utf8")).toContain("<ClubPalette");
   });

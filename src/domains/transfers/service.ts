@@ -133,6 +133,8 @@ async function market(s: Ctx) {
   const policy = await policyFor(s.c, s.fed);
   if (!s.fed) return [];
   const season = seasonOf(s.today).from;
+  // Multi-sport, step 8b: a market is one federation, so one sport.
+  const sport = await organizationSport(s.c, s.fed);
   return ((await s.c.query(marketSql, [s.fed])).rows as MarketRow[]).map(
     (r): Listed => ({
       key: r.key,
@@ -143,7 +145,7 @@ async function market(s: Ctx) {
       team: r.team,
       // The age category only, never the birth date.
       age: ageBand(r.birth_date, season),
-      classification: shownClass(r.classification),
+      classification: shownClass(r.classification, sport),
       seasons: r.seasons,
       own: r.club_id === s.org,
       // Point 6: the BPCF training compensation the current club may ask (seasons played times its format's rate).

@@ -261,7 +261,7 @@ export function LexiconPage({ locale }: { locale: Locale }) {
       {failed && <p role="alert">{failed}</p>}
       {data?.can.manage && (
         <p className="actions">
-          {!data.terms.length && (
+          {!data.terms.length && data.proposedTerms > 0 && (
             <Button type="button" variant="secondary" onClick={() => void act({ action: "adoptTerms" }, t.saved)}>
               {t.adopt}
             </Button>

@@ -55,7 +55,7 @@ type Copy = {
 const fr: Copy = {
   search: { label: "Rechercher dans le guide", placeholder: "Un mot, une règle…", go: "Rechercher", chapters: "Chapitres", terms: "Lexique", none: "Aucun résultat." },
   sections: {
-    lexicon: { title: "Lexique", intro: "Les mots du powerchair football, en une phrase chacun." },
+    lexicon: { title: "Lexique", intro: "Les mots de votre sport, en une phrase chacun." },
     chairs: { title: "Catalogue des fauteuils", intro: "Une fiche par modèle validé : photos, fabricant, fournisseurs, prix indicatif, points forts et limites." },
     gallery: { title: "Galerie terrain et équipement", intro: "Photos et schémas annotés : terrain, buts, ballon, protections conformes ou non, contrôle de vitesse." },
     help: { title: "Mode d'emploi", intro: "Une fiche courte par action, avec une capture de l'écran." },
@@ -150,7 +150,7 @@ const fr: Copy = {
 const nl: Copy = {
   search: { label: "Zoeken in de gids", placeholder: "Een woord, een regel…", go: "Zoeken", chapters: "Hoofdstukken", terms: "Woordenlijst", none: "Geen resultaat." },
   sections: {
-    lexicon: { title: "Woordenlijst", intro: "De woorden van powerchair football, elk in één zin." },
+    lexicon: { title: "Woordenlijst", intro: "De woorden van uw sport, elk in één zin." },
     chairs: { title: "Catalogus van de rolstoelen", intro: "Eén fiche per goedgekeurd model: foto's, fabrikant, leveranciers, richtprijs, sterke punten en beperkingen." },
     gallery: { title: "Galerij veld en uitrusting", intro: "Foto's en geannoteerde schema's: veld, doelen, bal, conforme of niet-conforme beschermingen, snelheidscontrole." },
     help: { title: "Handleiding", intro: "Een korte fiche per handeling, met een schermafbeelding." },
@@ -245,7 +245,7 @@ const nl: Copy = {
 const en: Copy = {
   search: { label: "Search the guide", placeholder: "A word, a rule…", go: "Search", chapters: "Chapters", terms: "Lexicon", none: "No result." },
   sections: {
-    lexicon: { title: "Lexicon", intro: "The words of powerchair football, one sentence each." },
+    lexicon: { title: "Lexicon", intro: "The words of your sport, one sentence each." },
     chairs: { title: "Chair catalogue", intro: "One sheet per validated model: photos, maker, suppliers, indicative price, strengths and limits." },
     gallery: { title: "Court and equipment gallery", intro: "Photos and annotated diagrams: court, goals, ball, guards fit or not, speed check." },
     help: { title: "How-to", intro: "One short sheet per action, with a capture of the screen." },

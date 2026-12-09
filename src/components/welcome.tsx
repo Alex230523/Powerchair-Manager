@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import { labels, type Role } from "@/domains/access/policy";
 import { Button, Field, describedBy } from "./ui";
 import { welcomeCopy } from "./welcome-copy";
+import { classLabelOf } from "@/domains/sports/catalogue";
 import { HelpTip } from "./info-tip";
 import { roleTip } from "./help-tips-copy";
 import { errors } from "./access-copy";
@@ -22,6 +23,9 @@ type View =
       existing: "none" | "password" | "passwordless";
       prefill: { firstName: string; lastName: string; birthDate: string | null; phone: string };
       sport: boolean;
+      /** Step 8b: absent from an older answer, which then keeps PF1 and PF2. */
+      classes?: string[];
+      sportCode?: string;
     };
 
 type Draft = {
@@ -324,9 +328,9 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
                 aria-describedby={describedBy("welcome-classification", true)}
               >
                 <option value="">{t.unknown}</option>
-                {(["PF1", "PF2", "pending"] as const).map((c) => (
+                {[...(view.classes ?? ["PF1", "PF2"]), "pending"].map((c) => (
                   <option key={c} value={c}>
-                    {t.classes[c]}
+                    {(t.classes as Record<string, string>)[c] ?? classLabelOf(view.sportCode, c, locale)}
                   </option>
                 ))}
               </select>
