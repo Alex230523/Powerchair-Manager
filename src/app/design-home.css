@@ -1,0 +1,138 @@
+/* Its own file so that rules added at the end of pages.css by other work never collide with it. */
+/* Design overhaul, step 4 (docs/DESIGN.md): the home. The next match in the
+   club's colour beside « À faire », the key figures in one row, then the
+   agenda with the team's form. The colour carries text only in --on-club. */
+.dash-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--card-gap);
+  align-items: stretch;
+}
+.dash-lead > .dash-todo {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .dash-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.match-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, var(--club), var(--club-deep));
+  color: var(--on-club);
+  box-shadow: var(--shadow-card);
+}
+.match-hero p {
+  margin: 0;
+}
+.match-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.match-hero-chip {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  padding: 2px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+}
+.match-hero-teams {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.match-hero-teams a {
+  color: inherit;
+  text-decoration: none;
+}
+.match-hero-teams a:hover {
+  text-decoration: underline;
+}
+.match-hero-teams a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.match-hero-vs {
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+.match-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.match-hero-squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.match-hero-squares > span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+.match-hero-squares > span[data-answered] {
+  background: currentColor;
+}
+.dash-figures-card .stat-row-grid {
+  margin-bottom: 0;
+}
+.form-squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.form-squares > li {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+.form-squares > li[data-outcome="win"] {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+.form-squares > li[data-outcome="loss"] {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+.form-legend {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.form-last {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
