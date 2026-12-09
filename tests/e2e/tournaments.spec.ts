@@ -106,9 +106,11 @@ test("tournaments: create, plan, report, validate, standings, calendar, gallery"
 
     // 5. Close: the podium joins the gallery.
     await page.goto(`/fr/tournaments/${tournament}`);
+    // Navigation, step 5: « Clôturer » sits in « Plus d'actions »; the notice asks again.
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Clôturer le tournoi" }).click();
     await expect(page.getByText("Clôturer ? Le podium devient définitif")).toBeVisible();
-    await page.getByRole("button", { name: "Clôturer le tournoi" }).click();
+    await page.getByRole("alert").getByRole("button", { name: "Clôturer le tournoi" }).click();
     await expect(page.locator(".tournament-badges").first()).toContainText("Terminé");
     await page.goto("/fr/tournaments/trophies");
     await expect(page.locator(".trophy-card")).toHaveCount(2);

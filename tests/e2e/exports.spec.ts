@@ -57,6 +57,8 @@ test("Excel exports on every list", async ({ page }) => {
         expect((await download).suggestedFilename(), path).toMatch(new RegExp(`^g2-club-${stamp}-statistiques.*\\.xlsx$`));
         continue;
       }
+      // Navigation, step 5: on the matches, the export sits in « Plus d'actions ».
+      if (path === "/fr/matches") await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
       await page.getByRole("button", { name: "Exporter en Excel" }).first().click();
       const dialog = page.getByRole("dialog", { name: "Exporter en Excel" });
       await expect(dialog.getByRole("radio", { name: "Fichier Excel" })).toBeChecked();

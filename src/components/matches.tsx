@@ -17,6 +17,9 @@ import { FriendlyDialog, Invitations, MatchLine, ScoreToConfirm, TournamentMatch
 import { errors } from "./access-copy";
 import { Modal } from "./modal";
 import { EmptyState, ExportButton, PageHeader } from "./ui";
+import { Filters } from "./filters";
+import { bricksCopy } from "./bricks-copy";
+import { exportCopy } from "./export-copy";
 import { MatchRow } from "./match-row";
 import { TeamCard, rowOf } from "./match-cards";
 
@@ -30,6 +33,7 @@ export function Matches({ locale }: { locale: Locale }) {
   const lc = matchLineCopy[locale];
   const { team, setTeam } = useScopedTeam();
   const [competition, setCompetition] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [view, setView] = useState<View | null>(null),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
@@ -151,7 +155,8 @@ export function Matches({ locale }: { locale: Locale }) {
 
   return (
     <main id="main" className="access matches">
-      <PageHeader title={t.title} subtitle={t.intro} actions={manageable.length > 0 && (
+      {/* Navigation, step 5: one main button; the export sits in « Plus d'actions ». */}
+      <PageHeader title={t.title} subtitle={t.intro} more={{ label: bricksCopy[locale].more, items: [{ label: exportCopy[locale].openExcel, icon: "download", run: () => setExporting(true) }] }} actions={manageable.length > 0 && (
           <div className="directory-actions">
             {/* 1: one « Nouveau match »; the window asks friendly or competition first. */}
             <button type="button" className="button" onClick={() => (view.can.friendly ? setChoosing(true) : setEditing("new"))}>
@@ -174,18 +179,8 @@ export function Matches({ locale }: { locale: Locale }) {
         </ul>
       )}
 
+      {/* Navigation, step 5: « Afficher » stays in sight; team and kind sit behind « Filtrer ». */}
       <form className="directory-filters" onSubmit={(e) => e.preventDefault()}>
-        <label>
-          {t.team}
-          <select value={team} onChange={(e) => setTeam(e.target.value)}>
-            <option value="">{t.allTeams}</option>
-            {view.teams.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           {t.show}
           <select
@@ -197,41 +192,58 @@ export function Matches({ locale }: { locale: Locale }) {
             <option value="all">{t.all}</option>
           </select>
         </label>
-        <label>
-          {t.kind}
-          <select value={competition} onChange={(e) => setCompetition(e.target.value)}>
-            <option value="">{t.allKinds}</option>
-            {matchKinds.map((k) => (
-              <option key={k} value={k}>
-                {t.kinds[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        {/* Wave 17 (G2): the matches shown, with the filters chosen. */}
-        <ExportButton
-          locale={locale}
-          organizationId={view.organization_id}
-          dataset="matches"
-          subject={t.title}
-          period={show === "all" ? "" : show === "played" ? t.played : t.upcoming}
-          rows={list}
-          columns={[
-            { id: "date", label: t.date2, type: "date", value: (m) => m.local_start.slice(0, 10) },
-            { id: "time", label: t.date.split(" ").pop() ?? "", value: (m) => m.local_start.slice(11, 16) },
-            { id: "team", label: t.team, value: (m) => m.team },
-            { id: "opponent", label: t.opponent, value: (m) => m.opponent },
-            { id: "where", label: t.where, value: (m) => (m.home ? t.home : t.away) },
-            { id: "kind", label: t.kind, value: (m) => t.kinds[m.kind] },
-            { id: "competition", label: t.competition.split(" (")[0], value: (m) => m.competition },
-            { id: "venue", label: t.venue, value: (m) => m.venue },
-            { id: "status", label: t.status, value: (m) => t.statuses[m.status] },
-            { id: "ours", label: t.ourScore, type: "number", value: (m) => m.our_score },
-            { id: "theirs", label: t.theirScore, type: "number", value: (m) => m.their_score },
-            { id: "referees", label: t.referees, value: (m) => (m.referees as { name: string }[]).map((r) => r.name).join(", ") },
-          ]}
-        />
       </form>
+      <Filters locale={locale} active={(team ? 1 : 0) + (competition ? 1 : 0)} onClear={() => (setTeam(""), setCompetition(""))}>
+        <form className="directory-filters" onSubmit={(e) => e.preventDefault()}>
+          <label>
+            {t.team}
+            <select value={team} onChange={(e) => setTeam(e.target.value)}>
+              <option value="">{t.allTeams}</option>
+              {view.teams.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t.kind}
+            <select value={competition} onChange={(e) => setCompetition(e.target.value)}>
+              <option value="">{t.allKinds}</option>
+              {matchKinds.map((k) => (
+                <option key={k} value={k}>
+                  {t.kinds[k]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </form>
+      </Filters>
+      {/* Wave 17 (G2): the matches shown, with the filters chosen. */}
+      <ExportButton
+        open={exporting}
+        onClose={() => setExporting(false)}
+        locale={locale}
+        organizationId={view.organization_id}
+        dataset="matches"
+        subject={t.title}
+        period={show === "all" ? "" : show === "played" ? t.played : t.upcoming}
+        rows={list}
+        columns={[
+          { id: "date", label: t.date2, type: "date", value: (m) => m.local_start.slice(0, 10) },
+          { id: "time", label: t.date.split(" ").pop() ?? "", value: (m) => m.local_start.slice(11, 16) },
+          { id: "team", label: t.team, value: (m) => m.team },
+          { id: "opponent", label: t.opponent, value: (m) => m.opponent },
+          { id: "where", label: t.where, value: (m) => (m.home ? t.home : t.away) },
+          { id: "kind", label: t.kind, value: (m) => t.kinds[m.kind] },
+          { id: "competition", label: t.competition.split(" (")[0], value: (m) => m.competition },
+          { id: "venue", label: t.venue, value: (m) => m.venue },
+          { id: "status", label: t.status, value: (m) => t.statuses[m.status] },
+          { id: "ours", label: t.ourScore, type: "number", value: (m) => m.our_score },
+          { id: "theirs", label: t.theirScore, type: "number", value: (m) => m.their_score },
+          { id: "referees", label: t.referees, value: (m) => (m.referees as { name: string }[]).map((r) => r.name).join(", ") },
+        ]}
+      />
 
       {list.length ? (
         <ul className="match-list" aria-label={t.title}>

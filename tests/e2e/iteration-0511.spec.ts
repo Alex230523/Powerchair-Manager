@@ -36,6 +36,8 @@ test("a match followed live without an account, by the link the club shares", as
     await db.query("INSERT INTO match_live_event(organization_id,match_id,client_id,kind,created_by,minute) VALUES($1,$2,gen_random_uuid(),'goal_against',$3,12)", [club, match, user]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/fr/matches/${match}`);
+    // Navigation, step 5: the public page is folded until its link exists.
+    await page.getByRole("button", { name: "Page publique du match" }).click();
     await page.getByRole("button", { name: "Créer le lien" }).click();
     await expect(page.getByText("Lien actif : partagez-le.").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Retirer le lien" })).toBeVisible();
