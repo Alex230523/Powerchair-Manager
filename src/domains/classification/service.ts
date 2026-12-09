@@ -1,6 +1,9 @@
 import type { Pool, PoolClient } from "pg";
 import { classesOf, isClassOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
+import { randomUUID } from "node:crypto";
+import { openText, sealText } from "../notifications/crypto";
+import { healthTextAad } from "../notifications/health-text";
 import { fedCan } from "../access/policy";
 import { account, active, audit, AccessError, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
@@ -192,6 +195,8 @@ const lineSql = `SELECT l.id,l.session_id,l.organization_id AS club_id,o.name AS
        COALESCE(sp.classification,'not_classified') AS classification,l.present,l.decision,l.status,l.comment
   FROM classification_session_player l JOIN club_person cp ON cp.id=l.profile_id AND cp.organization_id=l.organization_id
   JOIN organization o ON o.id=l.organization_id LEFT JOIN player_sport_profile sp ON sp.profile_id=l.profile_id`;
+/** Le commentaire du classificateur est chiffré (étape 3 du chiffrement) : en clair à la lecture. */
+const openLine = <T extends { id: string; comment: string }>(l: T): T => ({ ...l, comment: openText(l.comment, healthTextAad.sessionComment(l.id)) });
 
 async function details(c: PoolClient, sessions: Session[], lines: Line[], today: string, sport: string) {
   const ids = sessions.map((s) => s.id);
@@ -239,7 +244,7 @@ export async function classificationView(db: Pool, p: Principal) {
           [s.fed, s.manage ? null : s.userId],
         )
       ).rows as Session[];
-      const lines = (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) ORDER BY lower(o.name),lower(cp.full_name)`, [sessions.map((x) => x.id)])).rows as Line[];
+      const lines = (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) ORDER BY lower(o.name),lower(cp.full_name)`, [sessions.map((x) => x.id)])).rows.map((l) => openLine(l as Line));
       const out = { ...empty, mode: s.manage ? ("federation" as const) : ("classifier" as const), sessions: await details(s.c, sessions, lines, today, s.sport) };
       if (!s.manage) return out;
       const clubs = (await s.c.query("SELECT id,name FROM organization WHERE federation_id=$1 AND kind='club' ORDER BY lower(name)", [s.fed])).rows;
@@ -271,7 +276,7 @@ export async function classificationView(db: Pool, p: Principal) {
       )
     ).rows as Session[];
     const lines = (
-      (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) AND l.organization_id=$2 ORDER BY lower(cp.full_name)`, [sessions.map((x) => x.id), s.org])).rows as Line[]
+      (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) AND l.organization_id=$2 ORDER BY lower(cp.full_name)`, [sessions.map((x) => x.id), s.org])).rows.map((l) => openLine(l as Line))
     ).map((l) => (l.status === "published" ? l : { ...l, present: null, decision: null, comment: "" }));
     const eligible = s.club
       ? (
@@ -436,7 +441,7 @@ export async function classificationExecute(db: Pool, p: Principal, command: Cla
         const decision = command.present ? command.decision : null;
         await s.c.query(
           "UPDATE classification_session_player SET present=$2,decision=$3,comment=$4,status=$5,decided_by=$6,decided_at=CASE WHEN $3::text IS NULL THEN NULL ELSE now() END WHERE id=$1",
-          [line.id, command.present, decision, command.comment, decision ? "decided" : "registered", decision ? s.userId : null],
+          [line.id, command.present, decision, sealText(command.comment, healthTextAad.sessionComment(line.id)), decision ? "decided" : "registered", decision ? s.userId : null],
         );
         return { ok: true as const };
       }
@@ -452,7 +457,7 @@ export async function classificationExecute(db: Pool, p: Principal, command: Cla
              LEFT JOIN player_sport_profile sp ON sp.profile_id=l.profile_id WHERE l.session_id=$1 FOR UPDATE OF l`,
           [session.id],
         )
-      ).rows as { id: string; organization_id: string; profile_id: string; present: boolean | null; decision: Decision | null; comment: string; full_name: string; classification: string }[];
+      ).rows.map((l) => openLine(l as { id: string; organization_id: string; profile_id: string; present: boolean | null; decision: Decision | null; comment: string; full_name: string; classification: string }));
       const check = publishable(lines);
       if (!check.ok) throw Object.assign(new AccessError("CLASSIFICATION_INCOMPLETE", 409), { details: check });
       for (const l of lines) {
@@ -463,16 +468,18 @@ export async function classificationExecute(db: Pool, p: Principal, command: Cla
            VALUES($1,$2,$3,$4,$5,$6,now(),$6)
            ON CONFLICT (profile_id) DO UPDATE SET classification=EXCLUDED.classification,classification_status=EXCLUDED.classification_status,classification_note=EXCLUDED.classification_note,
              classification_checked_by=EXCLUDED.classification_checked_by,classification_checked_at=now(),updated_by=EXCLUDED.updated_by,updated_at=now(),version=player_sport_profile.version+1`,
-          [l.profile_id, l.organization_id, result.classification, result.status, result.note, s.userId],
+          [l.profile_id, l.organization_id, result.classification, result.status, sealText(result.note, healthTextAad.classificationNote(l.profile_id)), s.userId],
         );
         // International, step 3: a decided class goes to the person's registry, with this federation as classifier and its sport.
         if (result.status === "validated" && isClassOf(s.sport, result.classification)) {
           const personId = (await s.c.query("SELECT person_id FROM club_person WHERE id=$1", [l.profile_id])).rows[0]?.person_id as string | undefined;
-          if (personId)
+          if (personId) {
+            const recordId = randomUUID();
             await s.c.query(
-              "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($1,$2,$3,NULL,$4,'',false,'session',$5,$6,$7,$8)",
-              [personId, result.classification, session.day, s.fed, session.id, l.comment ?? "", s.userId, s.sport],
+              "INSERT INTO classification_record(id,person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($9,$1,$2,$3,NULL,$4,'',false,'session',$5,$6,$7,$8)",
+              [personId, result.classification, session.day, s.fed, session.id, sealText(l.comment ?? "", healthTextAad.classificationRecord(recordId)), s.userId, s.sport, recordId],
             );
+          }
         }
         await audit(s.c, l.organization_id, s.userId, "classification.session.decision", l.profile_id, { session: session.id, decision: l.decision, federation: s.fed });
         await tell(s.c, l.organization_id, [...(await presidents(s.c, l.organization_id)), ...(await aroundPlayer(s.c, l.organization_id, l.profile_id))], {

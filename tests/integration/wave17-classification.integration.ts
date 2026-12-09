@@ -6,6 +6,8 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import { classificationExecute, classificationTextsView, classificationView } from "../../src/domains/classification/service";
 import { federationTeamsView } from "../../src/domains/federation/clubs";
 import { defaultTexts } from "../../src/domains/classification/schema";
+import { openText } from "../../src/domains/notifications/crypto";
+import { healthTextAad } from "../../src/domains/notifications/health-text";
 
 /**
  * Wave 17 (J4): a classification day between two clubs of a federation. The
@@ -161,7 +163,10 @@ it("publishes: profiles, history, audit, and the people around each player told"
     (await db.query("SELECT profile_id,classification,classification_status,classification_note FROM player_sport_profile WHERE profile_id=ANY($1::uuid[])", [[a1, a2, b1]])).rows.map((r) => [r.profile_id, r]),
   );
   expect(sport[a1]).toMatchObject({ classification: "PF2", classification_status: "validated" });
-  expect(sport[a2]).toMatchObject({ classification: "PF1", classification_status: "refused", classification_note: "À revoir" });
+  expect(sport[a2]).toMatchObject({ classification: "PF1", classification_status: "refused" });
+  // Chiffrement, étape 3 : la note est chiffrée en base, liée au profil.
+  expect(sport[a2].classification_note.startsWith("pfm2.")).toBe(true);
+  expect(openText(sport[a2].classification_note, healthTextAad.classificationNote(a2))).toBe("À revoir");
   expect(sport[b1]).toBeUndefined();
   expect((await db.query("SELECT classification,status FROM classification_history WHERE profile_id=$1 AND valid_to IS NULL", [a1])).rows).toEqual([{ classification: "PF2", status: "validated" }]);
   // International, step 3: the PF2 decision is in the person's registry, by this federation, from this day; the review (refused) is not.

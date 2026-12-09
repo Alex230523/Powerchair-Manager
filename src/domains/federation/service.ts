@@ -19,6 +19,8 @@ import {
 } from "../people/service";
 import { publish } from "../notifications/queue";
 import { seasonOf } from "../finance/schema";
+import { openText, sealText } from "../notifications/crypto";
+import { healthTextAad } from "../notifications/health-text";
 import {
   clubCommand,
   federationCommand,
@@ -140,7 +142,9 @@ export async function clubLicensesView(db: Pool, p: Principal, raw: { season?: s
           ORDER BY cp.full_name`,
         [org, season],
       )
-    ).rows.filter((r) => !members || members.has(r.id));
+    )
+      .rows.filter((r) => !members || members.has(r.id))
+      .map((r) => ({ ...r, classification_note: openText(r.classification_note, healthTextAad.classificationNote(r.id)) }));
     const manage =
       mfaSatisfied(!!s.user.twoFactorEnabled) &&
       (s.rights.includes("people.manage") || s.rights.includes("teams.manage"));
@@ -315,7 +319,7 @@ export async function federationLicensesView(db: Pool, p: Principal) {
           ORDER BY (sp.classification_status='requested') DESC,o.name,cp.full_name LIMIT 1000`,
         [fed],
       )
-    ).rows;
+    ).rows.map((r) => ({ ...r, note: openText(r.note, healthTextAad.classificationNote(r.profile_id)) }));
     const transfers = (
       await c.query(
         `SELECT t.id,cp.full_name,src.name AS from_club,dst.name AS to_club,(t.expires_at-interval '7 days') AS created_at,t.accepted_at,t.revoked_at,t.expires_at,
@@ -463,7 +467,7 @@ export async function federationLicensesExecute(
             command.decision,
             command.decision === "validated" ? command.classification : null,
             command.validUntil,
-            command.note,
+            sealText(command.note, healthTextAad.classificationNote(command.profileId)),
             p.userId,
             fed,
           ],

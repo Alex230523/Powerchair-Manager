@@ -247,7 +247,16 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
 3. **Chiffrer ce qui reste en clair** (§ 3.2) : besoins d'accompagnement, sécurité,
    notes de soins en déplacement, notes de classification, noms de
    fichiers des documents sensibles. Nouvelles colonnes, recopie, puis suppression des
-   colonnes en clair dans une migration suivante.
+   colonnes en clair dans une migration suivante. _Ajusté à la réalisation (09/12/2026)_ :
+   découpée en **3a** (les textes) et **3b** (les noms de fichiers médicaux). Pas de
+   nouvelle colonne : le texte chiffré prend la place du texte en clair dans la même
+   colonne (`sealText` / `openText`, `src/domains/notifications/health-text.ts`). Le vide
+   reste vide, pour que « y a-t-il une note ? » se lise sans déchiffrer. Un texte d'avant
+   reste lisible jusqu'au passage de `npm run key:rekey`, qui le chiffre, et
+   `key:check` le compte comme `clear`. La migration 0176 élargit seulement la borne de
+   longueur en base : la limite de saisie reste la même dans l'application. Comme la
+   production n'était pas en service, aucune donnée réelle n'avait à attendre une double
+   écriture.
 4. **Journal et accès** : nouveaux champs au journal, « qui a consulté mon dossier » pour
    le joueur et sa famille, ligne d'export, refus de déchiffrer pendant un accès de
    support (aligné sur l'étape 4 du hub).

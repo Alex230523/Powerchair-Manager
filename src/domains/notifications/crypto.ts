@@ -165,3 +165,21 @@ export function keyedHash(
     .update("pfm-hash-v1:" + label + ":" + input)
     .digest("hex");
 }
+
+/**
+ * Étape 3 : un texte libre de santé chiffré dans sa propre colonne. Le vide
+ * reste vide (un écran teste encore « y a-t-il une note ? » sans déchiffrer),
+ * et tout le reste s'écrit au format `pfm2`, jamais à l'ancien : c'est ce qui
+ * permet à `openText` de reconnaître une valeur chiffrée d'un texte d'avant.
+ */
+export function sealText(value: string, aad: string, key: DataKey = requireDataKey()) {
+  if (!value) return "";
+  return close(key, Buffer.from(JSON.stringify(value), "utf8"), aad);
+}
+
+/** Lit un texte écrit par `sealText`, ou un texte resté en clair d'avant l'étape 3 (que `key:rekey` chiffrera). */
+export function openText(value: string | null | undefined, aad: string) {
+  if (!value) return "";
+  if (!value.startsWith(FORMAT + ".")) return value;
+  return unseal<string>(value, aad);
+}
