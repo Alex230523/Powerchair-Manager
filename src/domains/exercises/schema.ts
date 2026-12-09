@@ -5,7 +5,13 @@ import { drawing } from "./drawing";
 /** 4: the fixed list is now shown as the « Type »; the column keeps its name. */
 export const objectives = ["technique", "tactics", "driving", "warmup", "game", "other"] as const;
 export const levels = ["beginner", "intermediate", "advanced"] as const;
+/**
+ * The « suited to » of powerchair football. Multi-sport, step 5: the choices
+ * now come from the club's sport (exerciseSuitsOf in the catalogue); the
+ * schema checks the shape, the service checks the value against the sport.
+ */
 export const suitedFor = ["PF1", "PF2", "both"] as const;
+export const suitedValue = z.string().regex(/^[A-Za-z0-9._]{1,20}$/);
 /** 4: an exercise or a tactic, same form, same editor. */
 export const genres = ["exercise", "tactic"] as const;
 /** 4: a tag's colour is one of the chart variables. */
@@ -23,7 +29,7 @@ export const sheetFields = {
   playersMin: z.number().int().min(1).max(40),
   playersMax: z.number().int().min(1).max(40),
   level: z.enum(levels),
-  suited: z.enum(suitedFor),
+  suited: suitedValue,
   equipment: text(1000),
   variants: text(3000),
   videoUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]),

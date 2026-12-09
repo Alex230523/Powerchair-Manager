@@ -16,7 +16,7 @@ const copy = {
   fr: {
     title: "Annuaire des salles",
     intro:
-      "Les salles où l'on joue au powerchair football, partagées entre tous les clubs : accès de plain-pied, toilettes adaptées, vestiaires, recharge des fauteuils. Avant un déplacement, on sait à quoi s'attendre.",
+      "Les salles de sport adaptées, partagées entre tous les clubs : accès de plain-pied, toilettes adaptées, vestiaires, recharge des fauteuils. Avant un déplacement, on sait à quoi s'attendre.",
     loading: "Chargement…",
     unavailable: "Annuaire indisponible pour le moment.",
     search: "Rechercher (nom, ville)",
@@ -61,7 +61,7 @@ const copy = {
   nl: {
     title: "Zalengids",
     intro:
-      "De zalen waar powerchair football gespeeld wordt, gedeeld tussen alle clubs: drempelvrije toegang, aangepaste toiletten, kleedkamers, laden van de rolstoelen. Voor een verplaatsing weet u wat u kunt verwachten.",
+      "De aangepaste sportzalen, gedeeld tussen alle clubs: drempelvrije toegang, aangepaste toiletten, kleedkamers, laden van de rolstoelen. Voor een verplaatsing weet u wat u kunt verwachten.",
     loading: "Laden…",
     unavailable: "Gids momenteel niet beschikbaar.",
     search: "Zoeken (naam, stad)",
@@ -106,7 +106,7 @@ const copy = {
   en: {
     title: "Hall directory",
     intro:
-      "Halls where powerchair football is played, shared by every club: step-free access, adapted toilets, changing rooms, chair charging. Before a trip, you know what to expect.",
+      "Adapted sports halls, shared by every club: step-free access, adapted toilets, changing rooms, chair charging. Before a trip, you know what to expect.",
     loading: "Loading…",
     unavailable: "Directory unavailable right now.",
     search: "Search (name, city)",
