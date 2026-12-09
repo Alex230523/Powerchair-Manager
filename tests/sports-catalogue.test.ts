@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sportsCopy } from "../src/components/console/sports-copy";
-import { classesOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
 import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
@@ -134,5 +134,38 @@ describe("sports dans le hub", () => {
     expect(keys(sportsCopy.nl)).toEqual(keys(sportsCopy.fr));
     expect(keys(sportsCopy.en)).toEqual(keys(sportsCopy.fr));
     expect(JSON.stringify(sportsCopy)).not.toMatch(/[—–]/);
+  });
+});
+
+describe("hockey en fauteuil électrique (étape 8)", () => {
+  it("suit l'audit refait le 09/12/2026, fermé à l'inscription", () => {
+    const h = sportOf("powerchair_hockey");
+    expect(h.code).toBe("powerchair_hockey");
+    expect(h.governingBody).toBe("IWAS");
+    expect(h.playersOnField).toBe(5);
+    expect(h.classification).toEqual({ family: "points", min: 0.5, max: 4.5, step: 0.5, capOnField: 12 });
+    expect([h.periods, h.periodMinutes]).toEqual([2, 20]);
+    expect(h.speedLimitKmh).toBe(15);
+    expect(h.court.length).toBe(26);
+    expect(h.liveEvents).not.toContain("corner");
+    expect(h.openForSignup).toBe(false);
+    expect(openSportsFor("BE")).toEqual(["powerchair_football"]);
+    expect(isOpenSport("powerchair_hockey", "BE")).toBe(false);
+    expect(sportName("powerchair_hockey", "fr")).toBe("Hockey en fauteuil électrique");
+  });
+  it("compte des points avec un plafond de 12", () => {
+    expect(classesOf("powerchair_hockey")).toEqual(["0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5"]);
+    expect(isClassOf("powerchair_hockey", "PF2")).toBe(false);
+    expect(lineupCheck("powerchair_hockey", ["4.5", "4", "3", "0.5"], sportOf("powerchair_hockey").classification.family === "points" ? 12 : null)).toEqual({ count: 12, ok: true });
+    expect(exerciseSuitsOf("powerchair_hockey")).toEqual(["both"]);
+    expect(everyClassLabel("powerchair_hockey", "et")).toBeNull();
+    expect(matchSpeedOf("powerchair_hockey")).toEqual({ limit: 15, body: "IWAS" });
+  });
+  it("garde les corners en option seulement", () => {
+    expect(liveEventsOf("powerchair_hockey")).not.toContain("corner");
+    expect(liveEventsOf("powerchair_hockey", ["corners"])).toEqual(expect.arrayContaining(["corner", "corner_against", "goal"]));
+    expect(sportOptionsOf("powerchair_hockey", ["corners", "speed_check"])).toEqual(["corners"]);
+    // Powerchair football: its own list, options ignored.
+    expect(liveEventsOf("powerchair_football", ["corners"])).toEqual(sports.powerchair_football.liveEvents);
   });
 });

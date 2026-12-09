@@ -1,5 +1,5 @@
-import { sportOf, sports } from "../sports/catalogue";
-import { organizationSport } from "../sports/service";
+import { sports } from "../sports/catalogue";
+import { organizationLiveEvents } from "../sports/service";
 import { suspensionsFor } from "../discipline/service";
 import { emitWebhook } from "../integrations/webhooks";
 import type { Pool, PoolClient } from "pg";
@@ -284,6 +284,8 @@ export async function journeyView(db: Pool, p: Principal, matchId: string) {
       lineup,
       live,
       liveScore: { ours: t.ours, theirs: t.theirs },
+      // Multi-sport, step 8: the buttons the sideline shows (no corner in hockey, unless the club keeps the option).
+      liveKinds: await organizationLiveEvents(c, org),
       trip,
       tasks,
       ...officials,
@@ -385,8 +387,8 @@ export async function journeyExecute(db: Pool, p: Principal, cmd: JourneyCommand
       }
       case "live": {
         if (m.status === "played" && m.validated_at) throw new AccessError("INVALID_TRANSITION", 409);
-        // Multi-sport, step 3: only an event the club's sport records.
-        if (!sportOf(await organizationSport(c, org)).liveEvents.includes(cmd.kind)) throw new AccessError("INVALID_INPUT", 400);
+        // Multi-sport, steps 3 and 8: only an event the club's sport (or one of its options) records.
+        if (!(await organizationLiveEvents(c, org)).includes(cmd.kind)) throw new AccessError("INVALID_INPUT", 400);
         if (!(teamKinds as readonly string[]).includes(cmd.kind)) {
           if (!cmd.profileId) throw new AccessError("INVALID_INPUT", 400);
           if (!(await c.query("SELECT 1 FROM match_player WHERE match_id=$1 AND organization_id=$2 AND profile_id=$3", [m.id, org, cmd.profileId])).rowCount) throw new AccessError("NOT_IN_LINEUP", 400);

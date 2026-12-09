@@ -168,8 +168,23 @@ it("14: marks presences from the pitch side, takes an assist and a timeout, file
   await run(coach, { action: "live", clientId: randomUUID(), kind: "corner", profileId: null, minute: 7 });
   await run(coach, { action: "live", clientId: randomUUID(), kind: "corner_against", profileId: null, minute: 8 });
   expect((await db.query("SELECT kind FROM match_live_event WHERE match_id=$1 AND kind LIKE 'corner%' ORDER BY minute", [match])).rows.map((r) => r.kind)).toEqual(["corner", "corner_against"]);
+  // Multi-sport, step 8: a hockey club has no corner, unless it keeps the option (doubt rule).
+  await db.query("UPDATE organization SET sport='powerchair_hockey' WHERE id=$1", [clubA]);
+  try {
+    await expect(run(coach, { action: "live", clientId: randomUUID(), kind: "corner", profileId: null, minute: 9 })).rejects.toMatchObject({ code: "INVALID_INPUT" });
+    const h = await journeyView(db, coach, match);
+    if (!h.manage) throw new Error("manage");
+    expect(h.liveKinds).not.toContain("corner");
+    await db.query("UPDATE organization SET sport_options='{corners}' WHERE id=$1", [clubA]);
+    const kept = randomUUID();
+    await run(coach, { action: "live", clientId: kept, kind: "corner", profileId: null, minute: 9 });
+    await db.query("DELETE FROM match_live_event WHERE client_id=$1", [kept]);
+  } finally {
+    await db.query("UPDATE organization SET sport='powerchair_football',sport_options='{}' WHERE id=$1", [clubA]);
+  }
   const v = await journeyView(db, coach, match);
   if (!v.manage) throw new Error("manage");
+  expect(v.liveKinds).toContain("corner");
   expect(v.liveScore).toEqual({ ours: 0, theirs: 0 });
   expect(v.players.find((p) => p.profile_id === ana)!.actual).toBe("present");
   await run(coach, { action: "sheetPhoto", type: "image/png", base64: Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString("base64") });
