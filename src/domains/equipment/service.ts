@@ -1,4 +1,6 @@
 import type { Pool, PoolClient } from "pg";
+import { organizationSport } from "../sports/service";
+import { matchSpeedOf } from "../sports/catalogue";
 import { fedCan } from "../access/policy";
 import { resolveScope, teamMembers } from "../scope/service";
 import { mfaSatisfied } from "../../lib/security-policy";
@@ -218,6 +220,8 @@ export async function equipmentView(db: Pool, p: Principal, raw: { season?: stri
     return {
       context: { organization_id: org, role: s.a.role },
       manage: s.manage,
+      // Multi-sport, step 5: the match speed of the club's sport, for the hints and badges.
+      matchSpeed: matchSpeedOf(await organizationSport(s.c, org)),
       chairs,
       players: s.manage
         ? (

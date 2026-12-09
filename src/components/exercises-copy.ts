@@ -1,3 +1,6 @@
+import type { Locale } from "@/lib/locale";
+import { everyClassLabel } from "@/domains/sports/catalogue";
+
 /** Wave 16 (E2): the exercise sheets. */
 const fr = {
   title: "Fiches exercices",
@@ -13,7 +16,9 @@ const fr = {
   level: "Niveau",
   levels: { beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Confirmé" },
   suited: "Adapté à",
-  suitedFor: { PF1: "PF1", PF2: "PF2", both: "PF1 et PF2" },
+  /** Multi-sport, step 5: « both » reads « PF1 et PF2 » in a sport with classes, « Tous les joueurs » otherwise. */
+  suitedAnd: "et",
+  suitedEveryone: "Tous les joueurs",
   duration: "Durée",
   durations: { short: "15 min ou moins", medium: "16 à 30 min", long: "Plus de 30 min" },
   tag: "Étiquette",
@@ -191,7 +196,8 @@ const nl: Copy = {
   level: "Niveau",
   levels: { beginner: "Beginner", intermediate: "Gemiddeld", advanced: "Gevorderd" },
   suited: "Geschikt voor",
-  suitedFor: { PF1: "PF1", PF2: "PF2", both: "PF1 en PF2" },
+  suitedAnd: "en",
+  suitedEveryone: "Alle spelers",
   duration: "Duur",
   durations: { short: "15 min of minder", medium: "16 tot 30 min", long: "Meer dan 30 min" },
   tag: "Label",
@@ -368,7 +374,8 @@ const en: Copy = {
   level: "Level",
   levels: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
   suited: "Suited to",
-  suitedFor: { PF1: "PF1", PF2: "PF2", both: "PF1 and PF2" },
+  suitedAnd: "and",
+  suitedEveryone: "All players",
   duration: "Duration",
   durations: { short: "15 min or less", medium: "16 to 30 min", long: "Over 30 min" },
   tag: "Tag",
@@ -530,3 +537,9 @@ const en: Copy = {
   },
 };
 export const exercisesCopy = { fr, nl, en };
+
+/** The label of an exercise's « suited to »: a class as it is written, « both » as every class of the sport. */
+export function suitLabel(locale: Locale, value: string, sport: string | null | undefined): string {
+  const t = exercisesCopy[locale];
+  return value === "both" ? (everyClassLabel(sport, t.suitedAnd) ?? t.suitedEveryone) : value;
+}

@@ -114,6 +114,14 @@ it("lets the president and calendar coaches write, other coaches read, never ano
   await expect(exerciseExecute(db, presidentB, { action: "archive", id: shared, archived: true }, clubB)).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
+it("offers the classes of the club's sport as « suited to » (multi-sport, step 5)", async () => {
+  const pf2 = await sheet(presidentA, clubA, { title: "Pour les PF2", suited: "PF2" });
+  expect((await exerciseDetail(db, presidentA, pf2.id)).exercise.suited).toBe("PF2");
+  expect((await exercisesView(db, presidentA)).sport).toBe("powerchair_football");
+  // A class of another sport, or points, are not classes of powerchair football.
+  await expect(sheet(presidentA, clubA, { suited: "PF3" })).rejects.toMatchObject({ code: "INVALID_INPUT" });
+  await expect(sheet(presidentA, clubA, { suited: "2.5" })).rejects.toMatchObject({ code: "INVALID_INPUT" });
+});
 it("keeps a diagram only when the file is what it says", async () => {
   const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex").toString("base64");
   await expect(exerciseExecute(db, presidentA, { action: "diagram", id: shared, mediaType: "image/png", data: Buffer.from("<svg/>").toString("base64") }, clubA)).rejects.toMatchObject({ code: "INVALID_FILE" });

@@ -4,7 +4,9 @@ import { account, active, audit, AccessError, type Principal } from "../access/s
 import { fedCan } from "../access/policy";
 import { ensureStorage } from "../storage/service";
 import { exerciseRights, setDrawing, setTags } from "./service";
-import { libraryCommand, type LibraryCommand, type genres, type objectives, type levels, type suitedFor } from "./schema";
+import { organizationSport } from "../sports/service";
+import { isExerciseSuitOf } from "../sports/catalogue";
+import { libraryCommand, type LibraryCommand, type genres, type objectives, type levels } from "./schema";
 import type { Drawing } from "./drawing";
 export { libraryCommand };
 
@@ -57,7 +59,7 @@ export type FederalSheet = {
   players_min: number;
   players_max: number;
   level: (typeof levels)[number];
-  suited: (typeof suitedFor)[number];
+  suited: string;
   equipment: string;
   variants: string;
   video_url: string;
@@ -93,7 +95,7 @@ export async function libraryView(db: Pool, p: Principal) {
             )
           ).rows as (Omit<FederalSheet, "origin_author" | "origin_club" | "published_at" | "copies" | "copied" | "diagram_type"> & { author: string; club: string; federal_requested_at: string })[])
         : [];
-    return { organization_id: s.org, kind: s.kind, federation: s.federation, can: { copy: s.kind === "club" && s.write && !!s.federation, decide: s.decide }, sheets, pending };
+    return { organization_id: s.org, sport: await organizationSport(s.c, s.org), kind: s.kind, federation: s.federation, can: { copy: s.kind === "club" && s.write && !!s.federation, decide: s.decide }, sheets, pending };
   });
 }
 /** The image or PDF of a published sheet, for its federation's members. */
@@ -215,7 +217,8 @@ export async function libraryExecute(db: Pool, p: Principal, command: LibraryCom
         return { ok: true as const, id };
       }
       if (command.action === "publish") {
-        if (command.playersMin > command.playersMax) throw new AccessError("INVALID_INPUT", 400);
+        // Multi-sport, step 5: the federation writes for its own sport's classes.
+        if (command.playersMin > command.playersMax || !isExerciseSuitOf(await organizationSport(s.c, s.org), command.suited)) throw new AccessError("INVALID_INPUT", 400);
         const who = (await s.c.query('SELECT u.name,o.name AS federation FROM "user" u, organization o WHERE u.id=$1 AND o.id=$2', [s.userId, s.org])).rows[0];
         const id = (
           await s.c.query(

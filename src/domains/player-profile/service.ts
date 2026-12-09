@@ -20,7 +20,7 @@ import { playerMatchStats } from "../competitions/service";
 import { seal, unseal } from "../notifications/crypto";
 import { currentRecord } from "../classification/registry";
 import { organizationSport } from "../sports/service";
-import { profileClassificationsOf } from "../sports/catalogue";
+import { matchSpeedOf, profileClassificationsOf } from "../sports/catalogue";
 import { logSensitiveAccess } from "../club/governance";
 import { careFor, saveCare } from "../trips/service";
 import {
@@ -347,6 +347,7 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
       care,
       confidential,
       chairs: await chairsFor(c, org, [id]),
+      matchSpeed: matchSpeedOf(await organizationSport(c, org)),
       documents,
       dues,
     };

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { exerciseDetail, programPrint, Exercise } from "@/domains/exercises/service";
 import { errors } from "./access-copy";
-import { exercisesCopy } from "./exercises-copy";
+import { exercisesCopy, suitLabel } from "./exercises-copy";
 import { Badge, Button, PageHeader } from "./ui";
 import { ExerciseForm, failure, saveExtras, sheetFields } from "./exercises";
 import { FieldView } from "./field-editor";
@@ -19,7 +19,7 @@ type Program = Awaited<ReturnType<typeof programPrint>>;
 const tag = (l: Locale) => (l === "en" ? "en-GB" : `${l}-BE`);
 
 /** The content of a sheet, on screen and on paper (A4, for the side of the pitch). */
-function SheetBody({ locale, x, planned, notes, drawing, exports = false }: { locale: Locale; x: Exercise; planned?: number; notes?: string; drawing: Drawing | null; exports?: boolean }) {
+function SheetBody({ locale, sport, x, planned, notes, drawing, exports = false }: { locale: Locale; sport: string; x: Exercise; planned?: number; notes?: string; drawing: Drawing | null; exports?: boolean }) {
   const t = exercisesCopy[locale];
   return (
     <>
@@ -28,7 +28,7 @@ function SheetBody({ locale, x, planned, notes, drawing, exports = false }: { lo
         <Badge tone="info">{t.minutes(planned ?? x.duration_minutes)}</Badge>
         <Badge>{t.players(x.players_min, x.players_max)}</Badge>
         <Badge tone="primary">{t.levels[x.level]}</Badge>
-        <Badge>{t.suitedFor[x.suited]}</Badge>
+        <Badge>{suitLabel(locale, x.suited, sport)}</Badge>
         <Badge>{t.objectives[x.objective]}</Badge>
       </p>
       {x.goal && (
@@ -300,7 +300,7 @@ export function ExerciseSheet({ locale, id }: { locale: Locale; id: string }) {
           {x.federal_status === "published" && <p className="muted no-print">{t.x4.federal.published}</p>}
           {x.federal_status === "refused" && <p className="no-print">{t.x4.federal.refused(x.federal_reason)}</p>}
           <article className="exercise-print">
-            <SheetBody locale={locale} x={x} drawing={data.drawing} exports />
+            <SheetBody locale={locale} sport={data.sport} x={x} drawing={data.drawing} exports />
           </article>
           {data.used.length > 0 && (
             <section className="no-print" aria-labelledby="exercise-used">
@@ -333,7 +333,7 @@ export function ExerciseSheet({ locale, id }: { locale: Locale; id: string }) {
           )}
         </>
       )}
-      {editing && x && data && <ExerciseForm locale={locale} row={x} tags={data.tags} drawing={data.drawing} busy={busy} error={error} close={() => setEditing(false)} save={save} />}
+      {editing && x && data && <ExerciseForm locale={locale} sport={data.sport} row={x} tags={data.tags} drawing={data.drawing} busy={busy} error={error} close={() => setEditing(false)} save={save} />}
     </main>
   );
 }
@@ -375,7 +375,7 @@ export function ProgramPrint({ locale, eventId }: { locale: Locale; eventId: str
               {data.items.map((x) => (
                 <li key={x.id} className="exercise-print">
                   <h2>{x.title}</h2>
-                  <SheetBody locale={locale} x={x} planned={x.planned_minutes} notes={x.notes} drawing={data.drawings[x.id] ?? null} />
+                  <SheetBody locale={locale} sport={data.sport} x={x} planned={x.planned_minutes} notes={x.notes} drawing={data.drawings[x.id] ?? null} />
                 </li>
               ))}
             </ol>
