@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/locale";
 import type { libraryView, FederalSheet } from "@/domains/exercises/library";
 import type { Tag } from "@/domains/exercises/service";
 import { genres, objectives } from "@/domains/exercises/schema";
-import { exercisesCopy } from "./exercises-copy";
+import { exercisesCopy, suitLabel } from "./exercises-copy";
 import { Badge, Button, EmptyState, PageHeader, Segmented, Toolbar } from "./ui";
 import { Modal } from "./modal";
 import { TagChip } from "./tag-picker";
@@ -20,7 +20,7 @@ const fold = (s: string) =>
     .replace(/[̀-ͯ]/g, "");
 
 /** The content of a federal sheet or of a proposal, read only. */
-function Preview({ locale, x, image }: { locale: Locale; x: FederalSheet | Pending; image: string | null }) {
+function Preview({ locale, sport, x, image }: { locale: Locale; sport: string; x: FederalSheet | Pending; image: string | null }) {
   const t = exercisesCopy[locale];
   return (
     <div className="exercise-print">
@@ -30,7 +30,7 @@ function Preview({ locale, x, image }: { locale: Locale; x: FederalSheet | Pendi
         <Badge tone="info">{t.minutes(x.duration_minutes)}</Badge>
         <Badge>{t.players(x.players_min, x.players_max)}</Badge>
         <Badge tone="primary">{t.levels[x.level]}</Badge>
-        <Badge>{t.suitedFor[x.suited]}</Badge>
+        <Badge>{suitLabel(locale, x.suited, sport)}</Badge>
       </p>
       {x.goal && (
         <p>
@@ -79,7 +79,7 @@ function Preview({ locale, x, image }: { locale: Locale; x: FederalSheet | Pendi
 }
 
 /** One proposal, with « Valider et publier » and « Refuser » (a reason is required). */
-function Proposal({ locale, x, busy, decide }: { locale: Locale; x: Pending; busy: boolean; decide: (approve: boolean, reason: string) => void }) {
+function Proposal({ locale, sport, x, busy, decide }: { locale: Locale; sport: string; x: Pending; busy: boolean; decide: (approve: boolean, reason: string) => void }) {
   const t = exercisesCopy[locale].x4.federal;
   const [reason, setReason] = useState(""),
     [refusing, setRefusing] = useState(false),
@@ -90,7 +90,7 @@ function Proposal({ locale, x, busy, decide }: { locale: Locale; x: Pending; bus
       <p className="muted small">{t.proposedBy(x.author, x.club)}</p>
       <details>
         <summary>{t.preview(x.title)}</summary>
-        <Preview locale={locale} x={x} image={null} />
+        <Preview locale={locale} sport={sport} x={x} image={null} />
       </details>
       <div className="exercise-actions">
         <Button disabled={busy} onClick={() => decide(true, "")}>
@@ -214,6 +214,7 @@ export function FederalLibrary({ locale, federation, onCopied }: { locale: Local
                 <Proposal
                   key={x.id}
                   locale={locale}
+                  sport={view.sport}
                   x={x}
                   busy={busy}
                   decide={(approve, reason) =>
@@ -331,12 +332,13 @@ export function FederalLibrary({ locale, federation, onCopied }: { locale: Local
       )}
       {preview && (
         <Modal title={preview.title} close={() => setPreview(null)}>
-          <Preview locale={locale} x={preview} image={preview.diagram_type && preview.diagram_type !== "application/pdf" ? `/api/exercises/library/${preview.id}/diagram` : null} />
+          <Preview locale={locale} sport={view?.sport ?? ""} x={preview} image={preview.diagram_type && preview.diagram_type !== "application/pdf" ? `/api/exercises/library/${preview.id}/diagram` : null} />
         </Modal>
       )}
       {publishing && (
         <ExerciseForm
           locale={locale}
+          sport={view?.sport ?? ""}
           row={null}
           federal
           tags={tags.map((name): Tag => ({ id: name, name, color: "c8" }))}

@@ -236,7 +236,14 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    aperçus s'arrête). Sans `PFM_DATA_KEY`, l'écriture garde l'ancien format, pour ne pas
    casser les aperçus ; le **refus de démarrer sans clé passe à l'étape 2**.
 2. **Rechiffrer l'existant** avec la nouvelle clé, puis refuser de démarrer sans elle : tâche par lots, compteur dans la
-   console, reprise après arrêt, tests d'intégration sur deux clubs.
+   console, reprise après arrêt, tests d'intégration sur deux clubs. _Ajusté à la
+   réalisation (06/12/2026)_ : `npm run key:rekey` rechiffre par lots de 200, une
+   transaction par lot, et peut être relancé sans risque (une valeur déjà à jour n'est pas
+   touchée). Le build des aperçus le lance après `key:check`. Le compteur reste celui de
+   `key:check` ; la page de la console passe à l'étape 5. L'empreinte du registre
+   national des donateurs suit maintenant la clé des données et non plus
+   `BETTER_AUTH_SECRET`, et `key:rekey` la recalcule. Sans `PFM_DATA_KEY`, le serveur
+   refuse de démarrer (`src/instrumentation.ts`) et le build des aperçus s'arrête.
 3. **Chiffrer ce qui reste en clair** (§ 3.2) : besoins d'accompagnement, sécurité,
    notes de soins en déplacement, notes de classification, noms de
    fichiers des documents sensibles. Nouvelles colonnes, recopie, puis suppression des

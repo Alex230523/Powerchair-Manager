@@ -12,10 +12,12 @@ Node 22 et npm. Depuis ce dossier :
 npm ci
 cp .env.example .env.local
 node --input-type=module -e "import fs from 'node:fs';import {randomBytes} from 'node:crypto';fs.appendFileSync('.env.local','\nBETTER_AUTH_SECRET='+randomBytes(48).toString('hex')+'\n');"
+# Clé des données sensibles (santé, documents) : sans elle, le serveur refuse de démarrer.
+node --input-type=module -e "import fs from 'node:fs';import {randomBytes} from 'node:crypto';fs.appendFileSync('.env.local','PFM_DATA_KEY='+randomBytes(32).toString('base64')+'\n');"
 ```
 
 Conserver .env.local hors Git. Si le fichier existe déjà, ne pas l’écraser et
-ne pas régénérer son secret : il sert aussi au chiffrement des secrets MFA et des emails en attente.
+ne pas régénérer `PFM_DATA_KEY` : elle chiffre la santé, les documents et les emails en attente ; la perdre, c'est perdre ces données. `npm run key:check` dit si la clé lit la base.
 
 Démarrer PostgreSQL dans un premier terminal (données persistantes dans .local/) :
 
@@ -77,8 +79,9 @@ npm run docs:worker
 npm run docs:worker -- --once
 ```
 
-Garder aussi le worker email en mode local. Ne pas régénérer BETTER_AUTH_SECRET :
-il protège désormais aussi les fichiers chiffrés.
+Garder aussi le worker email en mode local. Ne pas régénérer `PFM_DATA_KEY` :
+elle protège les fichiers chiffrés. Une base locale d'avant le 06/12/2026 se met à
+jour avec `npm run key:rekey` (avec l'ancien `BETTER_AUTH_SECRET` encore posé).
 
 ## Calendrier
 

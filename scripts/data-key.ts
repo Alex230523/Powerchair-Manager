@@ -3,6 +3,7 @@
  *
  *   npm run key:new     affiche une nouvelle clé et son empreinte (rien n'est écrit)
  *   npm run key:check   vérifie que la clé posée lit cette base, et compte les valeurs par clé
+ *   npm run key:rekey   rechiffre avec PFM_DATA_KEY ce qui ne l'est pas encore (reprenable)
  *
  * La clé ne s'écrit jamais dans un fichier suivi par Git ni dans un journal :
  * `key:new` l'affiche une fois, à recopier dans `.env.local` ou chez l'hébergeur.
@@ -10,7 +11,29 @@
 import { randomBytes } from "node:crypto";
 import { Client } from "pg";
 import { dataKeyFingerprint } from "../src/domains/notifications/crypto";
-import { checkDataKeys } from "../src/domains/notifications/data-key-check";
+import {
+  checkDataKeys,
+  rekey,
+} from "../src/domains/notifications/data-key-check";
+
+const counts = (c: Record<string, number>) =>
+  Object.entries(c)
+    .map(([k, n]) => `${k} : ${n}`)
+    .join(", ") || "aucune";
+
+async function withDatabase(run: (client: Client) => Promise<void>) {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 10000,
+  });
+  await client.connect();
+  try {
+    await run(client);
+  } finally {
+    await client.end();
+  }
+}
 
 const command = process.argv[2];
 if (command === "new") {
@@ -22,25 +45,17 @@ if (command === "new") {
       " (à noter avec la copie de secours ; elle ne révèle rien de la clé)",
   );
 } else if (command === "check") {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
-  const client = new Client({
-    connectionString: process.env.DATABASE_URL,
-    connectionTimeoutMillis: 10000,
-  });
-  await client.connect();
-  try {
+  await withDatabase(async (client) => {
     const report = await checkDataKeys((sql) => client.query(sql));
-    const counts =
-      Object.entries(report.counts)
-        .map(([k, n]) => `${k} : ${n}`)
-        .join(", ") || "aucune valeur chiffrée";
     console.log(
-      `Clé des données : ${report.current ?? "non posée (ancien format)"}${report.previous ? `, ancienne ${report.previous}` : ""}. Valeurs par clé : ${counts}.`,
+      `Clé des données : ${report.current ?? "non posée"}${report.previous ? `, ancienne ${report.previous}` : ""}. Valeurs par clé : ${counts(report.counts)}.`,
     );
-    if (!report.current)
-      console.warn(
-        "PFM_DATA_KEY n'est pas posée : les nouvelles valeurs restent chiffrées avec la clé dérivée de BETTER_AUTH_SECRET.",
+    if (!report.current) {
+      console.error(
+        "PFM_DATA_KEY n'est pas posée : rien de sensible ne peut s'écrire. Créez-la avec npm run key:new.",
       );
+      process.exitCode = 1;
+    }
     if (report.unknown.length) {
       console.error(
         `Cette base contient des valeurs chiffrées avec une clé absente (${report.unknown.join(", ")}). ` +
@@ -48,10 +63,23 @@ if (command === "new") {
       );
       process.exitCode = 1;
     }
-  } finally {
-    await client.end();
-  }
+  });
+} else if (command === "rekey") {
+  await withDatabase(async (client) => {
+    const report = await rekey(client);
+    console.log(
+      `Rechiffré : ${counts(report.resealed)}. Empreintes de numéros nationaux recalculées : ${report.rehashed}.`,
+    );
+    if (report.failed.length) {
+      console.error(
+        `Illisibles avec les clés posées, laissés tels quels : ${report.failed.slice(0, 20).join(", ")}${report.failed.length > 20 ? "…" : ""}`,
+      );
+      process.exitCode = 1;
+    }
+  });
 } else {
-  console.error("Usage : npm run key:new | npm run key:check");
+  console.error(
+    "Usage : npm run key:new | npm run key:check | npm run key:rekey",
+  );
   process.exitCode = 1;
 }

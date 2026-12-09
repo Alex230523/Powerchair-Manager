@@ -23,7 +23,7 @@ if (env !== "preview") {
   console.error(`vercel-build: environment "${env ?? "none"}" is not set up, only previews are.`);
   process.exit(1);
 }
-for (const name of ["DATABASE_URL", "BETTER_AUTH_SECRET", "PFM_DEMO_PASSWORD"])
+for (const name of ["DATABASE_URL", "BETTER_AUTH_SECRET", "PFM_DATA_KEY", "PFM_DEMO_PASSWORD"])
   if (!process.env[name]) {
     console.error(`vercel-build: ${name} is missing in the Preview variables of the Vercel project.`);
     process.exit(1);
@@ -59,6 +59,9 @@ run("node", ["scripts/migrate.mjs"]);
 // chiffrées avec une clé absente (sauvegarde restaurée, variable effacée)
 // s'arrête ici, avant qu'une écriture ne mélange deux clés.
 run("npx", ["tsx", "scripts/data-key.ts", "check"]);
+// Étape 2 : ce qui était encore chiffré avec l'ancienne clé (ou la clé
+// précédente, pendant une rotation) passe à PFM_DATA_KEY. Reprenable.
+run("npx", ["tsx", "scripts/data-key.ts", "rekey"]);
 
 const lock = new pg.Client({ connectionString: childEnv.DATABASE_URL, connectionTimeoutMillis: 10000 });
 await lock.connect();

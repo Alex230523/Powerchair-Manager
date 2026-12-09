@@ -40,7 +40,8 @@
     "postinstall": "node scripts/changelog-index.mjs",
     "docs:list": "node scripts/docs-list.mjs",
     "key:new": "tsx scripts/data-key.ts new",
-    "key:check": "tsx --env-file=.env.local scripts/data-key.ts check"
+    "key:check": "tsx --env-file=.env.local scripts/data-key.ts check",
+    "key:rekey": "tsx --env-file=.env.local scripts/data-key.ts rekey"
   },
   "dependencies": {
     "better-auth": "1.7.10",

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   dataKeyFingerprint,
+  keyedHash,
   parseDataKey,
+  reseal,
   seal,
   sealedFingerprint,
   unseal,
@@ -11,7 +13,7 @@ import { checkDataKeys } from "../src/domains/notifications/data-key-check";
 // Clés de test seulement : elles ne protègent rien.
 const KEY_A = Buffer.alloc(32, 1).toString("base64");
 const KEY_B = Buffer.alloc(32, 2).toString("base64");
-const saved = { ...process.env };
+const saved: Record<string, string | undefined> = { ...process.env, NODE_ENV: process.env.NODE_ENV ?? "test" };
 function env(values: Record<string, string | undefined>) {
   for (const [k, v] of Object.entries(values)) {
     if (v === undefined) delete process.env[k];
@@ -97,5 +99,35 @@ describe("clé des données sensibles (docs/CHIFFREMENT-SANTE.md, étape 1)", ()
     const report = await checkDataKeys(query, { current: a, previous: null });
     expect(report.unknown).toEqual(["ffffffffffff"]);
     expect(report.current).toBe(a.fingerprint);
+  });
+
+  it("hors des tests unitaires, refuse d'écrire sans clé (étape 2)", () => {
+    env({
+      PFM_DATA_KEY: undefined,
+      BETTER_AUTH_SECRET: "a".repeat(40),
+      NODE_ENV: "production",
+    });
+    expect(() => seal("v", "x")).toThrow("DATA_KEY_MISSING");
+  });
+
+  it("rechiffre octet pour octet avec la clé d'écriture, et laisse ce qui l'est déjà", () => {
+    env({ PFM_DATA_KEY: undefined, BETTER_AUTH_SECRET: "a".repeat(40), NODE_ENV: "test" });
+    const legacy = seal({ a: "é", b: [1, 2] }, "x");
+    env({ PFM_DATA_KEY: KEY_A });
+    const next = reseal(legacy, "x")!;
+    expect(sealedFingerprint(next)).toBe(parseDataKey(KEY_A).fingerprint);
+    expect(unseal(next, "x")).toEqual({ a: "é", b: [1, 2] });
+    expect(reseal(next, "x")).toBeNull();
+    expect(() => reseal(legacy, "y")).toThrow();
+  });
+
+  it("l'empreinte d'une valeur suit la clé des données, pas le secret des sessions", () => {
+    const a = parseDataKey(KEY_A),
+      b = parseDataKey(KEY_B);
+    env({ BETTER_AUTH_SECRET: "a".repeat(40) });
+    const h = keyedHash("tax-national", "org:85073003328", a);
+    env({ BETTER_AUTH_SECRET: "b".repeat(40) });
+    expect(keyedHash("tax-national", "org:85073003328", a)).toBe(h);
+    expect(keyedHash("tax-national", "org:85073003328", b)).not.toBe(h);
   });
 });

@@ -22,6 +22,7 @@ export const equipmentCopy: Record<
     serial: string;
     ownership: string;
     speed: string;
+    /** Multi-sport, step 5: {body} and {limit} come from the club's sport (FIPFA, 10 for powerchair). */
     speedHint: string;
     overSpeed: string;
     battery: string;
@@ -82,8 +83,8 @@ export const equipmentCopy: Record<
     serial: "Numéro de série",
     ownership: "Propriété",
     speed: "Vitesse maximale (km/h)",
-    speedHint: "Limite en match (règles FIPFA) : 10 km/h.",
-    overSpeed: "Au-dessus de 10 km/h",
+    speedHint: "Limite en match (règles {body}) : {limit} km/h.",
+    overSpeed: "Au-dessus de {limit} km/h",
     battery: "Batteries",
     storage: "Lieu de rangement",
     acquired: "Date d’acquisition",
@@ -157,8 +158,8 @@ export const equipmentCopy: Record<
     serial: "Serienummer",
     ownership: "Eigendom",
     speed: "Maximale snelheid (km/u)",
-    speedHint: "Limiet in wedstrijden (FIPFA-regels): 10 km/u.",
-    overSpeed: "Boven 10 km/u",
+    speedHint: "Limiet in wedstrijden ({body}-regels): {limit} km/u.",
+    overSpeed: "Boven {limit} km/u",
     battery: "Batterijen",
     storage: "Opbergplaats",
     acquired: "Aankoopdatum",
@@ -233,8 +234,8 @@ export const equipmentCopy: Record<
     serial: "Serial number",
     ownership: "Ownership",
     speed: "Maximum speed (km/h)",
-    speedHint: "Match limit (FIPFA laws): 10 km/h.",
-    overSpeed: "Above 10 km/h",
+    speedHint: "Match limit ({body} laws): {limit} km/h.",
+    overSpeed: "Above {limit} km/h",
     battery: "Batteries",
     storage: "Storage place",
     acquired: "Acquired on",
