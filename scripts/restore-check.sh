@@ -3,7 +3,15 @@
 #   BACKUP_PASSPHRASE=... RESTORE_URL=postgresql://.../pfm_restore [SOURCE_URL=...] scripts/restore-check.sh <file>
 # With SOURCE_URL, the row counts of the main tables must match the source.
 # Never point RESTORE_URL at the production database: the restore runs with --clean.
+# Hub, step 7: with RECORD_URL (the application's database), the result is written
+# to backup_run and shown in Hub › Santé.
 set -euo pipefail
+record() {
+  if [ -n "${RECORD_URL:-}" ]; then
+    psql "$RECORD_URL" -qc "INSERT INTO backup_run(kind,ok) VALUES('restore_check',$1)" >/dev/null || echo "backup_run not written" >&2
+  fi
+}
+trap 'record false' ERR
 file="${1:?usage: restore-check.sh <file.dump.enc>}"
 : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required}"
 : "${RESTORE_URL:?RESTORE_URL (a throwaway database) is required}"
@@ -21,4 +29,6 @@ for t in $tables; do
     echo "$t $restored"
   fi
 done
+trap - ERR
+if [ "$status" -eq 0 ]; then record true; else record false; fi
 exit $status

@@ -21,6 +21,7 @@ import { createOptions, hubOrganizationExecute, presidencyInvitations } from "./
 import { bookTodos, clientFollowUp } from "./contacts";
 import { endBorrow, expireBorrows, openBorrow, revokeBorrows } from "./borrow";
 import { homeExtras } from "./home";
+import { backupState } from "./technical";
 import { accessOf, atLeast, type AccessLevel, type AccessOverride, type HubAccess, type HubPage } from "./hub-access";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
@@ -467,7 +468,9 @@ export async function consoleSupervision(db: Pool, p: Principal) {
     ).rows as { id: string; kind: string; status: string; due_on: string; created_at: string; organization: string }[];
     // Security (07/11/2026): the security journal and the alerts sent.
     const security = await securityJournal(c);
-    return { jobs, mails, storage, migrations: applied, feedback, dataRequests, security };
+    // Hub, step 7: the last backup and the last restore check (scripts/backup.sh, restore-check.sh).
+    const backups = await backupState(c);
+    return { jobs, mails, storage, migrations: applied, feedback, dataRequests, security, backups };
   });
 }
 

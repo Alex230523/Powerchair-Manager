@@ -458,7 +458,7 @@ const fr: Copy = {
   hub: {
     nav: "Menu du hub",
     soon: "bientôt",
-    groups: { organizations: "Organisations", support: "Support", money: "Argent", communication: "Communication", technical: "Technique et sécurité" },
+    groups: { organizations: "Organisations", support: "Support", money: "Argent", communication: "Communication", technical: "Technique", team: "Gestionnaires et sécurité" },
     entries: {
       home: "Accueil",
       organizations: "Clubs et fédérations",
@@ -473,7 +473,8 @@ const fr: Copy = {
       announcements: "Annonces",
       banner: "Bandeau",
       releases: "Nouveautés",
-      health: "Santé et journal",
+      health: "Santé",
+      journal: "Journal",
       errors: "Erreurs et mails",
       switches: "Interrupteurs",
       operators: "Gestionnaires",
@@ -952,7 +953,7 @@ const nl: Copy = {
   hub: {
     nav: "Menu van de hub",
     soon: "binnenkort",
-    groups: { organizations: "Organisaties", support: "Ondersteuning", money: "Geld", communication: "Communicatie", technical: "Techniek en veiligheid" },
+    groups: { organizations: "Organisaties", support: "Ondersteuning", money: "Geld", communication: "Communicatie", technical: "Techniek", team: "Beheerders en veiligheid" },
     entries: {
       home: "Startpagina",
       organizations: "Clubs en federaties",
@@ -967,7 +968,8 @@ const nl: Copy = {
       announcements: "Aankondigingen",
       banner: "Banner",
       releases: "Nieuwigheden",
-      health: "Gezondheid en logboek",
+      health: "Gezondheid",
+      journal: "Logboek",
       errors: "Fouten en mails",
       switches: "Schakelaars",
       operators: "Beheerders",
@@ -1446,7 +1448,7 @@ const en: Copy = {
   hub: {
     nav: "Hub menu",
     soon: "soon",
-    groups: { organizations: "Organisations", support: "Support", money: "Money", communication: "Communication", technical: "Technical and security" },
+    groups: { organizations: "Organisations", support: "Support", money: "Money", communication: "Communication", technical: "Technical", team: "Managers and security" },
     entries: {
       home: "Home",
       organizations: "Clubs and federations",
@@ -1461,7 +1463,8 @@ const en: Copy = {
       announcements: "Announcements",
       banner: "Banner",
       releases: "What's new",
-      health: "Health and journal",
+      health: "Health",
+      journal: "Journal",
       errors: "Errors and mails",
       switches: "Switches",
       operators: "Managers",

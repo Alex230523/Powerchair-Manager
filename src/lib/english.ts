@@ -4,6 +4,7 @@ export const englishErrors: Record<string, string> = {
   SUPPORT_READ_ONLY: "This support access is read only. End it and open it again with « Change » ticked to change something.",
   ACCOUNT_OPERATOR: "A platform manager's account is managed in Managers, not here.",
   ACCOUNT_SELF: "You cannot deactivate your own account.",
+  MAIL_NOT_FAILED: "This mail did not certainly fail: it may have arrived already. It is not sent again.",
   TODO_ASSIGNEE: "This person is not a platform manager: choose someone from the list.",
   SNOOZE_RANGE: "Choose a day between tomorrow and 90 days from now.",
   ALREADY_INACTIVE: "This account is already deactivated.",
