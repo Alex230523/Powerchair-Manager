@@ -135,6 +135,51 @@
   color: var(--muted);
 }
 
+/* ---------- Notes de frais (finances ASBL, étape 2) ---------- */
+.expense-form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.expense-form label,
+.expense-decision label,
+.expense-pay label,
+.expense-paid label {
+  display: grid;
+  gap: 4px;
+}
+.expense-form .wide {
+  grid-column: 1 / -1;
+}
+.expense-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.expense-item:last-child {
+  border-bottom: 0;
+}
+.expense-decision,
+.expense-pay,
+.expense-paid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.expense-pay {
+  margin-top: 16px;
+}
+.expense-history > summary,
+.expense-threshold > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* Type scale (design overhaul, step 2 bis): the profile menu, tighter and on one line per setting. */
 /* The profile choice heads the menu, a little apart from the links. */
 .profile-menu-body > label:first-child {
@@ -153,6 +198,7 @@
   text-overflow: ellipsis;
   font-weight: 500;
 }
+
 /* 06/12/2026, navigation step 2: the one folding block (Fold, fold.tsx). */
 .card.fold {
   padding: 0;

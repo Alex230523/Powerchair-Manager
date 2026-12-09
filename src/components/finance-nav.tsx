@@ -14,6 +14,7 @@ export { financeSections, type FinanceSection };
 const href: Record<FinanceSection, string> = {
   overview: "/funding",
   operations: "/funding/operations",
+  expenses: "/funding/expenses",
   budget: "/funding/budget",
   forecast: "/funding/forecast",
   reserved: "/funding/reserved",

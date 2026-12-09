@@ -10,8 +10,12 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
  * refused.
  */
 const formerChecksums = {
-  "0086_trip_transport.sql": ["613f61ec06afbb28a74b16a1336722e1c07af44ff769e1d113021af34f95ee99"],
-  "0087_venue_bookings.sql": ["cf65904f2937e232d075bcd09ef9adfbd835c2b15ef9fbdef24cd18a8ae25a99"],
+  "0086_trip_transport.sql": [
+    "613f61ec06afbb28a74b16a1336722e1c07af44ff769e1d113021af34f95ee99",
+  ],
+  "0087_venue_bookings.sql": [
+    "cf65904f2937e232d075bcd09ef9adfbd835c2b15ef9fbdef24cd18a8ae25a99",
+  ],
 };
 const client = new Client({
   connectionString: process.env.DATABASE_URL,
@@ -49,6 +53,19 @@ try {
         );
         console.log("Checksum brought up to date", name);
       }
+      continue;
+    }
+    // A migration renumbered after a collision between branches (0159 → 0162)
+    // keeps its text: a preview database that applied it under its former
+    // number has its row renamed instead of running it a second time. Same
+    // text and same name after the number, nothing else; a real database
+    // never applied the former number and is not concerned.
+    const renamed = await client.query(
+      "UPDATE schema_migrations SET name=$1 WHERE checksum=$2 AND name <> $1 AND substring(name from '^[0-9]+_(.*)$') = substring($1 from '^[0-9]+_(.*)$') RETURNING name",
+      [name, hash],
+    );
+    if (renamed.rowCount) {
+      console.log("Renumbered", name);
       continue;
     }
     await client.query(sql);

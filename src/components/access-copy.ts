@@ -171,6 +171,62 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Dit boekjaar is goedgekeurd door de algemene vergadering: heropen eerst de jaarrekening (nieuwe versie) voor u de periode heropent.",
     en: "This financial year is approved by the general assembly: reopen its accounts first (new version) before reopening the period.",
   },
+  // Finances ASBL, étape 2 : les notes de frais.
+  OWN_CLAIM: {
+    fr: "C'est votre propre note de frais : une autre personne doit la valider.",
+    nl: "Dit is uw eigen onkostennota: iemand anders moet ze goedkeuren.",
+    en: "This is your own expense claim: someone else must approve it.",
+  },
+  CLAIM_THRESHOLD: {
+    fr: "Ce montant dépasse le seuil du club : seule la présidence peut valider cette note.",
+    nl: "Dit bedrag ligt boven de drempel van de club: alleen het voorzitterschap kan deze nota goedkeuren.",
+    en: "This amount is above the club's threshold: only the presidency can approve this claim.",
+  },
+  CLAIM_STATE: {
+    fr: "Cette note a déjà changé d'état. La page est à jour, réessayez si besoin.",
+    nl: "Deze nota is al van status veranderd. De pagina is bijgewerkt, probeer opnieuw indien nodig.",
+    en: "This claim has already changed. The page is up to date, try again if needed.",
+  },
+  BATCH_STATE: {
+    fr: "Ce virement groupé est déjà payé ou annulé.",
+    nl: "Deze groepsoverschrijving is al betaald of geannuleerd.",
+    en: "This grouped transfer is already paid or cancelled.",
+  },
+  RECEIPT_REQUIRED: {
+    fr: "Joignez le ticket ou la facture (photo ou PDF, 5 Mo au plus).",
+    nl: "Voeg het bonnetje of de factuur toe (foto of pdf, maximaal 5 MB).",
+    en: "Attach the receipt or invoice (photo or PDF, 5 MB at most).",
+  },
+  IBAN_INVALID: {
+    fr: "Ce numéro de compte n'est pas valable : vérifiez l'IBAN (il commence par BE pour un compte belge).",
+    nl: "Dit rekeningnummer is niet geldig: controleer de IBAN (die begint met BE voor een Belgische rekening).",
+    en: "This account number is not valid: check the IBAN (it starts with BE for a Belgian account).",
+  },
+  CLAIM_IN_FUTURE: {
+    fr: "La date ne peut pas être dans le futur.",
+    nl: "De datum kan niet in de toekomst liggen.",
+    en: "The date cannot be in the future.",
+  },
+  CLAIM_TOO_OLD: {
+    fr: "Cette dépense date de plus d'un an : parlez-en directement au trésorier.",
+    nl: "Deze uitgave is meer dan een jaar oud: bespreek het rechtstreeks met de penningmeester.",
+    en: "This expense is more than a year old: talk to the treasurer directly.",
+  },
+  CLAIMS_PENDING_LIMIT: {
+    fr: "Vous avez déjà 30 notes en attente : attendez la réponse du trésorier.",
+    nl: "U hebt al 30 nota's in afwachting: wacht op het antwoord van de penningmeester.",
+    en: "You already have 30 claims waiting: wait for the treasurer's answer.",
+  },
+  NO_BANK_ACCOUNT: {
+    fr: "Choisissez un compte bancaire du club (Finances › Relevés de compte).",
+    nl: "Kies een bankrekening van de club (Financiën › Rekeningafschriften).",
+    en: "Choose one of the club's bank accounts (Finances › Bank statements).",
+  },
+  EXECUTION_IN_PAST: {
+    fr: "La date du virement ne peut pas être passée.",
+    nl: "De datum van de overschrijving kan niet in het verleden liggen.",
+    en: "The transfer date cannot be in the past.",
+  },
   LOCK_IN_FUTURE: {
     fr: "On ne clôture qu'une période terminée : choisissez une date passée.",
     nl: "Alleen een voorbije periode kan afgesloten worden: kies een datum in het verleden.",
