@@ -175,6 +175,19 @@ it("14: marks presences from the pitch side, takes an assist and a timeout, file
     const h = await journeyView(db, coach, match);
     if (!h.manage) throw new Error("manage");
     expect(h.liveKinds).not.toContain("corner");
+    // Step 8c: a T-stick goal counts two, only for a player whose profile says T-stick; the green card exists.
+    await expect(run(coach, { action: "live", clientId: randomUUID(), kind: "goal_t_stick", profileId: ana, minute: 9 })).rejects.toMatchObject({ code: "NOT_T_STICK" });
+    await db.query("UPDATE player_sport_profile SET stick='t_stick' WHERE profile_id=$1", [ana]);
+    if (!(await db.query("SELECT 1 FROM player_sport_profile WHERE profile_id=$1", [ana])).rowCount)
+      await db.query("INSERT INTO player_sport_profile(profile_id,organization_id,classification,stick) VALUES($1,$2,'2.5','t_stick')", [ana, clubA]);
+    const tGoal = randomUUID(),
+      greenCard = randomUUID();
+    const scored = await run(coach, { action: "live", clientId: tGoal, kind: "goal_t_stick", profileId: ana, minute: 9 });
+    await run(coach, { action: "live", clientId: greenCard, kind: "green", profileId: ana, minute: 9 });
+    expect(scored).toMatchObject({ ours: 2, theirs: 0 });
+    expect((h.sport as string) ?? "").toBe("powerchair_hockey");
+    await db.query("DELETE FROM match_live_event WHERE client_id=ANY($1::uuid[])", [[tGoal, greenCard]]);
+    await db.query("UPDATE player_sport_profile SET stick=NULL WHERE profile_id=$1", [ana]);
     await db.query("UPDATE organization SET sport_options='{corners}' WHERE id=$1", [clubA]);
     const kept = randomUUID();
     await run(coach, { action: "live", clientId: kept, kind: "corner", profileId: null, minute: 9 });

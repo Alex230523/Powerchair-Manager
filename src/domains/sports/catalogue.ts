@@ -45,6 +45,16 @@ export type Sport = {
   shootout: boolean;
   /** Live match events (match_live_event.kind) the sport records. */
   liveEvents: readonly string[];
+  /**
+   * Step 8c: what each scoring event is worth, and for whom. Powerchair: a
+   * goal is one point. Hockey: a goal by a T-stick player is two (G-sport
+   * Vlaanderen rulebook, IWAS).
+   */
+  goalPoints: Readonly<Record<string, { side: "ours" | "theirs"; points: number }>>;
+  /** Step 8c: the cards a referee shows, mildest first. */
+  cards: readonly string[];
+  /** Step 8c: players hold a stick, hand or T (hockey); the profile records which. */
+  sticks: boolean;
   /** Speed a chair must not exceed in play; null when the sport has none. */
   speedLimitKmh: number | null;
   /**
@@ -81,6 +91,9 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     standings: { win: 3, draw: 1, loss: 0 },
     shootout: true,
     liveEvents: ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout", "corner", "corner_against"],
+    goalPoints: { goal: { side: "ours", points: 1 }, goal_against: { side: "theirs", points: 1 } },
+    cards: ["yellow", "red"],
+    sticks: false,
     speedLimitKmh: 10,
     // FIPFA laws as read for the tactical board (wave 4): basketball court
     // 28 x 15 m, goal 6 m wide, goal area 5 m deep and 8 m wide.
@@ -111,7 +124,16 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     standings: { win: 3, draw: 1, loss: 0 },
     shootout: true,
     // No corner in hockey: the corner buttons stay an option (doubt rule).
-    liveEvents: ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout"],
+    // Step 8c: a T-stick goal counts two, and the green card warns.
+    liveEvents: ["goal", "goal_t_stick", "goal_against", "goal_against_t_stick", "assist", "green", "yellow", "red", "sub_in", "sub_out", "timeout"],
+    goalPoints: {
+      goal: { side: "ours", points: 1 },
+      goal_t_stick: { side: "ours", points: 2 },
+      goal_against: { side: "theirs", points: 1 },
+      goal_against_t_stick: { side: "theirs", points: 2 },
+    },
+    cards: ["green", "yellow", "red"],
+    sticks: true,
     speedLimitKmh: 15,
     // IPCH game rules 2018: 26 x 16 m, goal 2.5 m wide, goal area a half
     // circle of 1.75 m (drawn as its bounding box until the board draws arcs).
@@ -262,4 +284,23 @@ export function pointsRangeOf(code: string | null | undefined, locale: Locale): 
   if (c.family !== "points") return null;
   const f = (n: number) => (locale === "en" ? String(n) : String(n).replace(".", ","));
   return { min: f(c.min), max: f(c.max), cap: f(c.capOnField) };
+}
+
+/** Step 8c: the kinds that score for us, as the player who scored is counted (a T-stick goal is one goal for the player). */
+export function scoringKindsOf(code: string | null | undefined, side: "ours" | "theirs"): string[] {
+  return Object.entries(sportOf(code).goalPoints)
+    .filter(([, v]) => v.side === side)
+    .map(([k]) => k);
+}
+/** Step 8c: the score of the live events of a match, as the sport counts it (cancelled events left out by the caller). Pure. */
+export function scoreOf(code: string | null | undefined, events: readonly { kind: string }[]): { ours: number; theirs: number } {
+  const points = sportOf(code).goalPoints;
+  let ours = 0,
+    theirs = 0;
+  for (const e of events) {
+    const v = points[e.kind];
+    if (v?.side === "ours") ours += v.points;
+    else if (v?.side === "theirs") theirs += v.points;
+  }
+  return { ours, theirs };
 }
