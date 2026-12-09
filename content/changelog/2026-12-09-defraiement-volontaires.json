@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/expenses",
+  "image": null,
+  "fr": {
+    "title": "Forfait de volontaire et kilomètres",
+    "text": "Dans « Mes notes de frais », déclarez aussi vos kilomètres (voiture ou vélo) ou vos jours au forfait si le club vous y a passé : PCM calcule le montant au tarif légal, sans ticket. Vous voyez où vous en êtes de vos plafonds de l'année."
+  },
+  "nl": {
+    "title": "Vrijwilligersforfait en kilometers",
+    "text": "In « Mijn onkostennota's » geeft u nu ook uw kilometers (auto of fiets) aan, of uw dagen met het forfait als de club u daarop heeft gezet: PCM berekent het bedrag aan het wettelijke tarief, zonder bonnetje. U ziet waar u staat met uw jaarplafonds."
+  },
+  "en": {
+    "title": "Volunteer flat allowance and kilometres",
+    "text": "In « My expense claims », you can now also declare your kilometres (car or bike), or your days on the flat allowance if the club has put you on it: PCM computes the amount at the legal rate, without a receipt. You see where you stand with your yearly caps."
+  }
+}

@@ -227,6 +227,36 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "U hebt al 30 nota's in afwachting: wacht op het antwoord van de penningmeester.",
     en: "You already have 30 claims waiting: wait for the treasurer's answer.",
   },
+  VOLUNTEER_FLAT_REGIME: {
+    fr: "Cette année, vous êtes défrayé au forfait : des frais réels ne peuvent pas s'y ajouter, seulement des kilomètres. Parlez-en au trésorier.",
+    nl: "Dit jaar krijgt u een forfaitaire vergoeding: werkelijke kosten kunnen er niet bij, alleen kilometers. Bespreek het met de penningmeester.",
+    en: "This year you receive the flat allowance: actual costs cannot be added, only kilometres. Talk to the treasurer.",
+  },
+  VOLUNTEER_ACTUAL_REGIME: {
+    fr: "Cette année, vous êtes remboursé sur frais réels : le forfait n'est possible que si le trésorier vous y passe.",
+    nl: "Dit jaar worden uw werkelijke kosten terugbetaald: het forfait kan alleen als de penningmeester u daarop overschakelt.",
+    en: "This year your actual costs are reimbursed: the flat allowance is only possible if the treasurer switches you to it.",
+  },
+  LEGAL_VALUE_MISSING: {
+    fr: "Le montant légal de cette date n'est pas encore connu de PCM : déposez la note plus tard ou en frais réels.",
+    nl: "Het wettelijke bedrag voor deze datum is nog niet gekend in PCM: dien de nota later in of als werkelijke kosten.",
+    en: "PCM does not know the legal amount for this date yet: submit the claim later or as actual costs.",
+  },
+  VOLUNTEER_CAP: {
+    fr: "Cette note dépasserait le plafond annuel du forfait : au-delà, toute la somme deviendrait une rémunération imposable.",
+    nl: "Deze nota zou het jaarplafond van het forfait overschrijden: daarboven wordt het hele bedrag een belastbaar loon.",
+    en: "This claim would exceed the yearly flat allowance cap: above it, the whole sum would become taxable pay.",
+  },
+  VOLUNTEER_KM_CAP: {
+    fr: "Au forfait, 2 000 km en voiture par an au plus peuvent s'ajouter : cette note les dépasserait.",
+    nl: "Bij het forfait kunnen er maximaal 2.000 km per jaar met de auto bij: deze nota zou dat overschrijden.",
+    en: "With the flat allowance, at most 2,000 km by car a year can be added: this claim would exceed it.",
+  },
+  REGIME_LOCKED: {
+    fr: "Ce volontaire a déjà des notes de l'autre régime cette année : jamais forfait et frais réels la même année.",
+    nl: "Deze vrijwilliger heeft dit jaar al nota's van het andere stelsel: nooit forfait en werkelijke kosten in hetzelfde jaar.",
+    en: "This volunteer already has claims under the other scheme this year: never flat allowance and actual costs in the same year.",
+  },
   NO_BANK_ACCOUNT: {
     fr: "Choisissez un compte bancaire du club (Finances › Relevés de compte).",
     nl: "Kies een bankrekening van de club (Financiën › Rekeningafschriften).",

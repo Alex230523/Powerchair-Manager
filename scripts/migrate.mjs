@@ -59,13 +59,25 @@ try {
     // keeps its text: a preview database that applied it under its former
     // number has its row renamed instead of running it a second time. Same
     // text and same name after the number, nothing else; a real database
-    // never applied the former number and is not concerned.
-    const renamed = await client.query(
-      "UPDATE schema_migrations SET name=$1 WHERE checksum=$2 AND name <> $1 AND substring(name from '^[0-9]+_(.*)$') = substring($1 from '^[0-9]+_(.*)$') RETURNING name",
-      [name, hash],
-    );
-    if (renamed.rowCount) {
-      console.log("Renumbered", name);
+    // never applied the former number and is not concerned. A preview
+    // database shared by several branches can hold it under more than one
+    // former number (0154, 0155, 0159): one row is renamed, the others go.
+    const former = (
+      await client.query(
+        "SELECT name FROM schema_migrations WHERE checksum=$2 AND name <> $1 AND substring(name from '^[0-9]+_(.*)$') = substring($1 from '^[0-9]+_(.*)$') ORDER BY name",
+        [name, hash],
+      )
+    ).rows.map((r) => r.name);
+    if (former.length) {
+      await client.query(
+        "DELETE FROM schema_migrations WHERE name = ANY($1::text[])",
+        [former.slice(1)],
+      );
+      await client.query("UPDATE schema_migrations SET name=$1 WHERE name=$2", [
+        name,
+        former[0],
+      ]);
+      console.log("Renumbered", name, "from", former.join(", "));
       continue;
     }
     await client.query(sql);
