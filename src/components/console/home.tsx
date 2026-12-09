@@ -14,6 +14,7 @@ import { fill, Tile } from "./shared";
 import { homeCopy } from "./home-copy";
 import { HomeTile, NewsFold, ThresholdsFold } from "./home-parts";
 import { TodoCard } from "./home-todo";
+import { DemoVisitCard } from "./demo-visit";
 
 type Home = Awaited<ReturnType<typeof consoleHome>>;
 
@@ -164,6 +165,7 @@ export function HomeView({
         day={day}
         plan={(body, done) => void post({ action: "todo", ...body }, done)}
       />
+      {data.demo.canVisit && <DemoVisitCard locale={locale} organizations={data.demo.organizations} />}
       <NewsFold locale={locale} items={data.news} when={when} />
       <Fold title={homeCopy[locale].figures}>
         <ul className="console-tiles">
