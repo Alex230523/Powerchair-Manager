@@ -299,11 +299,12 @@ export function Tasks({
       {!embedded && (
         <Filters
           locale={locale}
-          active={(category !== "all" ? 1 : 0) + (who ? 1 : 0) + (showDone ? 1 : 0)}
+          // Done tasks show by default: hiding them is what narrows the list.
+          active={(category !== "all" ? 1 : 0) + (who ? 1 : 0) + (showDone ? 0 : 1)}
           onClear={() => {
             setCategory("all");
             setWho("");
-            setShowDone(false);
+            setShowDone(true);
           }}
         >
             <label className="toolbar-field">
