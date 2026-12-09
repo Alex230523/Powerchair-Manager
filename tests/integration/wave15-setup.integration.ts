@@ -44,22 +44,22 @@ afterAll(async () => {
   await root.end();
 });
 
-it("starts at 0 of 9 and moves with the real data, one step at a time", async () => {
+it("starts at 1 of 10 (the sport, chosen at creation) and moves with the real data, one step at a time", async () => {
   const first = (await dashboardView(db, president)).setup!;
-  expect(first.steps).toHaveLength(9);
-  expect(first.steps.filter((s) => s.done)).toEqual([]);
+  expect(first.steps).toHaveLength(10);
+  expect(first.steps.filter((s) => s.done).map((s) => s.id)).toEqual(["sport"]);
   const season = (await db.query("INSERT INTO season(organization_id,name,starts_on,ends_on) VALUES($1,'2026-27',CURRENT_DATE-10,CURRENT_DATE+300) RETURNING id", [club])).rows[0].id;
-  expect(await done(president)).toEqual(["season"]);
+  expect(await done(president)).toEqual(["sport", "season"]);
   await db.query("INSERT INTO team(organization_id,season_id,name) VALUES($1,$2,'Lions')", [club, season]);
   coach = await actor(club, "coach");
   await db.query("WITH p AS (INSERT INTO person DEFAULT VALUES RETURNING id) INSERT INTO club_person(organization_id,person_id,full_name,birth_date,directory_roles) SELECT $1,p.id,'Zoé','2010-01-01','{player}' FROM p", [club]);
-  expect(await done(president)).toEqual(["season", "team", "coach", "players"]);
+  expect(await done(president)).toEqual(["sport", "season", "team", "coach", "players"]);
   await db.query("INSERT INTO organization_logo(organization_id,media_type,content,updated_by) VALUES($1,'image/png',$2,$3)", [club, Buffer.from([137, 80, 78, 71]), president.userId]);
   await db.query("UPDATE organization SET presence_rules='{\"training\":{\"players\":{\"ok\":4,\"warn\":3},\"coaches\":{\"ok\":1,\"warn\":1}}}' WHERE id=$1", [club]);
   await db.query("INSERT INTO audit_log(organization_id,actor_id,action,target_id) VALUES($1,$2,'modules.changed',$3)", [club, president.userId, club]);
-  expect(await done(president)).toEqual(["identity", "season", "team", "coach", "players", "modules", "presence"]);
+  expect(await done(president)).toEqual(["sport", "identity", "season", "team", "coach", "players", "modules", "presence"]);
   // The other club still starts from nothing.
-  expect((await dashboardView(db, presidentB)).setup!.steps.filter((s) => s.done)).toEqual([]);
+  expect((await dashboardView(db, presidentB)).setup!.steps.filter((s) => s.done).map((s) => s.id)).toEqual(["sport"]);
 });
 
 it("is for the president only, and can be hidden, then shown again from Settings", async () => {

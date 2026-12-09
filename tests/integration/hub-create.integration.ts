@@ -344,3 +344,15 @@ it("refuses a federation for a federation, and an unknown federation", async () 
     ),
   ).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
+
+it("gives the new organisation its sport: open in its country, the federation's for a club in one (multi-sport, step 6)", async () => {
+  const fed = (await consoleExecute(db, owner, create("federation", "Fédé Sport", "fed-sport@example.test"))) as { id: string };
+  expect((await db.query("SELECT sport FROM organization WHERE id=$1", [fed.id])).rows[0].sport).toBe("powerchair_football");
+  // A sport the catalogue does not open is refused.
+  await expect(consoleExecute(db, owner, consoleCommand.parse({ ...create("club", "Club Basket", "basket@example.test"), sport: "wheelchair_basketball" }))).rejects.toMatchObject({ code: "SPORT_NOT_OPEN" });
+  // A federation of another sport (written by hand here): its club takes its sport, another one is refused.
+  const other = (await db.query("INSERT INTO organization(name,kind,sport) VALUES('Fédé Hockey','federation','powerchair_hockey') RETURNING id")).rows[0].id as string;
+  await expect(consoleExecute(db, owner, consoleCommand.parse({ ...create("club", "Club Mêlé", "mix@example.test", other), sport: "powerchair_football" }))).rejects.toMatchObject({ code: "SPORT_MISMATCH" });
+  const club = (await consoleExecute(db, owner, create("club", "Club Hockey", "hockey@example.test", other))) as { id: string };
+  expect((await db.query("SELECT sport FROM organization WHERE id=$1", [club.id])).rows[0].sport).toBe("powerchair_hockey");
+});

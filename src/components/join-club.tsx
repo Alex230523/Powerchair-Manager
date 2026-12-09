@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { Button, Card, Field, PageHeader } from "./ui";
 import { joinClubCopy } from "./join-copy";
+import { openSportsFor, sportName } from "@/domains/sports/catalogue";
 
 const countries = ["BE", "NL", "FR", "GB", "US"] as const;
 
@@ -17,6 +18,9 @@ export function JoinClub({ locale, confirm }: { locale: Locale; confirm: string 
   const [state, setState] = useState<"form" | "sent" | "confirming" | "confirmed" | "expired">(confirm ? "confirming" : "form");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Multi-sport, step 6: the sports open in the chosen country; no question while there is only one.
+  const [country, setCountry] = useState<string>(locale === "nl" ? "NL" : locale === "en" ? "GB" : "BE");
+  const sports = openSportsFor(country);
   const done = useRef(false);
   useEffect(() => {
     if (!confirm || done.current) return;
@@ -63,6 +67,7 @@ export function JoinClub({ locale, confirm }: { locale: Locale; confirm: string 
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                  sport: sports.length > 1 ? v("club-sport") : sports[0],
                   clubName: v("club-name"),
                   countryCode: v("club-country"),
                   city: v("club-city"),
@@ -86,12 +91,23 @@ export function JoinClub({ locale, confirm }: { locale: Locale; confirm: string 
           >
             <fieldset className="stack-form">
               <legend>{t.clubSection}</legend>
+              {sports.length > 1 && (
+                <Field id="club-sport" label={t.sport} help={t.sportHelp} required>
+                  <select id="club-sport" name="club-sport" required aria-describedby="club-sport-help">
+                    {sports.map((code) => (
+                      <option key={code} value={code}>
+                        {sportName(code, locale)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <Field id="club-name" label={t.clubName} required>
                 <input id="club-name" name="club-name" required minLength={2} maxLength={120} autoComplete="organization" />
               </Field>
               <div className="form-grid">
                 <Field id="club-country" label={t.country} required>
-                  <select id="club-country" name="club-country" required defaultValue={locale === "nl" ? "NL" : locale === "en" ? "GB" : "BE"}>
+                  <select id="club-country" name="club-country" required value={country} onChange={(e) => setCountry(e.target.value)}>
                     {countries.map((c) => (
                       <option key={c} value={c}>
                         {t.countries[c]}

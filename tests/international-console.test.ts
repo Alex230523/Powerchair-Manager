@@ -196,7 +196,7 @@ describe("the platform's electronic invoices and the Mollie webhook (series B)",
 describe("the support desk and the GDPR requests followed (series C)", () => {
   it("accepts the commands it knows, numbers the certificates, picks the template in the person's language", async () => {
     const { supportCommand, supportOperatorCommand, certificateNumber, templateText, hoursBetween, ticketCategories } = await import("../src/domains/support/schema");
-    expect(ticketCategories).toEqual(["question", "billing", "bug", "data", "other"]);
+    expect(ticketCategories).toEqual(["question", "billing", "bug", "data", "other", "sport"]);
     expect(supportCommand.safeParse({ action: "open", category: "billing", subject: "Facture", text: "Où ?" }).success).toBe(true);
     expect(supportCommand.safeParse({ action: "open", category: "spam", subject: "Facture", text: "Où ?" }).success).toBe(false);
     expect(supportCommand.safeParse({ action: "open", category: "billing", subject: "Fa", text: "Où ?" }).success).toBe(false);

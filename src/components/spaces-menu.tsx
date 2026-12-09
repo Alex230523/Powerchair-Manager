@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { labels } from "@/domains/access/policy";
+import { sportName } from "@/domains/sports/catalogue";
 import type { Locale } from "@/lib/locale";
 import { Icon } from "./icons";
 import type { Workspace } from "./menu";
@@ -18,7 +19,10 @@ export function SpacesMenu({ locale, state, inHub, busy, onChange }: { locale: L
   const t = shellCopy[locale];
   if (!state) return null;
   const selected = state.contexts.find((c) => c.id === state.selected?.id);
-  const name = (c: Workspace["contexts"][number]) => state.profiles?.find((p) => p.mandate_id === c.id)?.name ?? `${c.name} · ${labels[c.role][locale]}`;
+  // Multi-sport, step 6: the sport is named only when the spaces are of several sports.
+  const severalSports = new Set(state.contexts.map((c) => c.sport ?? "")).size > 1;
+  const sportOfSpace = (c: Workspace["contexts"][number]) => (severalSports && c.sport ? ` · ${sportName(c.sport, locale)}` : "");
+  const name = (c: Workspace["contexts"][number]) => (state.profiles?.find((p) => p.mandate_id === c.id)?.name ?? `${c.name} · ${labels[c.role][locale]}`) + sportOfSpace(c);
   const currentName = inHub ? t.spacesHub : selected ? name(selected) : t.spaces;
   const count = state.contexts.length + (state.operator ? 1 : 0);
   const icon = (kind: "hub" | "club" | "federation") => <Icon name={kind === "hub" ? "shield" : kind === "federation" ? "landmark" : "club"} size={16} />;

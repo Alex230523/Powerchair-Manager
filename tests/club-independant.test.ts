@@ -22,6 +22,9 @@ describe("club without a federation", () => {
     expect([...openCountries]).toEqual(["BE", "NL", "FR", "GB", "US"]);
     expect(clubRequestSchema.safeParse(form).success).toBe(true);
     expect(clubRequestSchema.safeParse({ ...form, countryCode: "DE" }).success).toBe(false);
+    // Multi-sport, step 6: powerchair by default; a sport that is not open is refused.
+    expect(clubRequestSchema.parse(form).sport).toBe("powerchair_football");
+    expect(clubRequestSchema.safeParse({ ...form, sport: "wheelchair_basketball" }).success).toBe(false);
     expect(clubRequestSchema.safeParse({ ...form, acceptTerms: false }).success).toBe(false);
     expect(clubRequestSchema.safeParse({ ...form, presidentEmail: "pas-une-adresse" }).success).toBe(false);
     expect(clubRequestSchema.safeParse({ ...form, website: "http://spam" }).success).toBe(false);

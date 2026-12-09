@@ -145,6 +145,17 @@ export const accessCopy = {
   en: english.accessCopy,
 };
 export const errors: Record<string, { fr: string; nl: string; en: string }> = {
+  // Multi-sport, step 6: one sport per club, among those open in its country.
+  SPORT_MISMATCH: {
+    fr: "Cette fédération organise un autre sport que celui du club.",
+    nl: "Deze federatie organiseert een andere sport dan die van de club.",
+    en: "This federation organises another sport than the club's.",
+  },
+  SPORT_NOT_OPEN: {
+    fr: "Ce sport n'est pas encore ouvert dans ce pays.",
+    nl: "Deze sport is nog niet open in dit land.",
+    en: "This sport is not open in this country yet.",
+  },
   PERIOD_CLOSED: {
     fr: "Cette date est dans une période clôturée : rien ne s'y ajoute ni ne s'y modifie. Enregistrez la correction à une date ouverte, ou demandez la réouverture dans Comptes annuels.",
     nl: "Deze datum valt in een afgesloten periode: er kan niets aan toegevoegd of gewijzigd worden. Boek de correctie op een open datum, of vraag de heropening aan in Jaarrekening.",

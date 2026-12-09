@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/locale";
 import type { clubRequestsView } from "@/domains/independent/service";
 import type { Discount } from "@/domains/billing/service";
 import { formatCents } from "@/domains/dashboard/summary";
+import { sportName } from "@/domains/sports/catalogue";
 import { Modal } from "./modal";
 import { errors } from "./access-copy";
 import { independentCopy } from "./independent-copy";
@@ -38,7 +39,7 @@ export function ClubRequestsCard({ locale, day, open }: { locale: Locale; day: (
             <li key={r.id} className="club-request">
               <p>
                 <strong>{r.club_name}</strong> · {t.countries[r.country_code as keyof typeof t.countries] ?? r.country_code}
-                {r.city ? ` · ${r.city}` : ""} <Badge tone={r.state === "pending" ? "warning" : r.state === "approved" ? "success" : "neutral"}>{label[r.state]}</Badge>
+                {r.city ? ` · ${r.city}` : ""} · {sportName(r.sport, locale)} <Badge tone={r.state === "pending" ? "warning" : r.state === "approved" ? "success" : "neutral"}>{label[r.state]}</Badge>
               </p>
               <p className="muted small">
                 {fill(t.from, { name: r.president_name, email: r.president_email })} · {fill(t.sentOn, { day: day(r.confirmed_at) })}

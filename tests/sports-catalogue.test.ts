@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classesOf, DEFAULT_SPORT, everyClassLabel, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
 import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
@@ -113,5 +113,16 @@ describe("mots selon le sport", () => {
   it("dessine le terrain du powerchair et lit la vitesse de ses règles", () => {
     expect(pitch).toEqual({ length: 28, width: 15, goalWidth: 6, goalAreaDepth: 5, goalAreaWidth: 8, centreRadius: 1.8 });
     expect(matchSpeedOf("powerchair_football")).toEqual({ limit: MAX_MATCH_SPEED_KMH, body: "FIPFA" });
+  });
+});
+
+describe("parcours selon le sport", () => {
+  it("ouvre le powerchair partout, sans option du doute", () => {
+    expect(openSportsFor()).toEqual(["powerchair_football"]);
+    expect(openSportsFor("BE")).toEqual(["powerchair_football"]);
+    expect(isOpenSport("powerchair_football", "US")).toBe(true);
+    expect(isOpenSport("wheelchair_basketball", "BE")).toBe(false);
+    expect(sportOf("powerchair_football").doubtOptions).toEqual([]);
+    expect(sportOptionsOf("powerchair_football", ["speed_check"])).toEqual([]);
   });
 });

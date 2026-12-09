@@ -15,6 +15,7 @@ export const setupCopy = {
     allDone: "Tout est prêt : la carte ne s’affiche plus sur l’accueil.",
     settingsIntro: "Les premières étapes de la configuration du club, calculées à partir de vos données.",
     steps: {
+      sport: { title: "Votre sport", text: "Il règle la classification, les règles de match et le matériel. Choisi à la création du club." },
       identity: { title: "Ajouter le logo et l’identité du club", text: "Le logo, le nom et le contact apparaissent sur les inscriptions, les emails et les rapports." },
       season: { title: "Créer la saison en cours", text: "Les équipes, les cotisations et les statistiques s’y rattachent." },
       team: { title: "Créer au moins une équipe", text: "Pour inviter aux séances et suivre les présences." },
@@ -44,6 +45,7 @@ export const setupCopy = {
     allDone: "Alles is klaar: de kaart verschijnt niet meer op de startpagina.",
     settingsIntro: "De eerste stappen om de club in te stellen, berekend uit uw gegevens.",
     steps: {
+      sport: { title: "Uw sport", text: "Hij bepaalt de classificatie, de wedstrijdregels en het materiaal. Gekozen bij het aanmaken van de club." },
       identity: { title: "Het logo en de identiteit van de club toevoegen", text: "Logo, naam en contact verschijnen op inschrijvingen, e-mails en verslagen." },
       season: { title: "Het huidige seizoen aanmaken", text: "Ploegen, lidgelden en statistieken hangen eraan vast." },
       team: { title: "Minstens één ploeg aanmaken", text: "Om uit te nodigen voor sessies en aanwezigheden te volgen." },
@@ -73,6 +75,7 @@ export const setupCopy = {
     allDone: "All set: the card no longer shows on the home page.",
     settingsIntro: "The first steps to set up the club, computed from your data.",
     steps: {
+      sport: { title: "Your sport", text: "It sets the classification, the match rules and the equipment. Chosen when the club is created." },
       identity: { title: "Add the club's logo and identity", text: "Logo, name and contact show on registrations, emails and reports." },
       season: { title: "Create the current season", text: "Teams, membership fees and statistics belong to it." },
       team: { title: "Create at least one team", text: "To invite to sessions and follow attendance." },
