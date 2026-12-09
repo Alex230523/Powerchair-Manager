@@ -91,6 +91,22 @@ L'écran Présences montre toutes les séances de la saison (ou de la période c
 
 Registres, invitations et journaux (100 dernières lignes par séance, comme avant) se lisent en trois requêtes pour toute la période ; les candidats des séances que la personne gère en une (`audiences`, `src/domains/calendar/access.ts`) ; les contrôles de droits répétés passent par `sameReadsOnce`. L'écart grandit avec le nombre de séances.
 
+### Étape 5 : les index
+
+Sept index sur des colonnes que l'accueil, la cloche, Présences et le menu lisent à chaque demande, et qu'aucun index existant ne couvrait par leur début (migration `0174_navigation_indexes.sql`) :
+
+| Index | Lu par |
+| --- | --- |
+| `organization_membership(user_id)` | l'espace de travail et le choix du profil, à chaque écran |
+| `club_person(person_id)` | les profils de la personne (`ownProfiles`) |
+| `team_membership(profile_id)` | les équipes d'un joueur (droits du calendrier et des présences) |
+| `guardian_relationship(organization_id, subject_profile_id)` | les responsables d'un enfant (droits, invitations) |
+| `attendance_invitation(organization_id, profile_id)` | les invitations d'une personne |
+| `attendance_history(register_id, created_at DESC)` | le journal d'une séance (100 dernières lignes) |
+| `task(event_id)` | les tâches d'un événement |
+
+Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en entier aussi vite : aucun écart mesurable. L'effet apparaît avec la taille d'un vrai club après quelques saisons (historique des présences, invitations), où chacune de ces lectures parcourait toute la table. Aucune donnée ne change ; un index s'ajoute sans bloquer les écritures plus que le temps de sa construction, très court à cette taille.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -109,9 +125,9 @@ Registres, invitations et journaux (100 dernières lignes par séance, comme ava
 | 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | fusionnée (#231) |
 | 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | fusionnée (#236) |
 | 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | fusionnée (#240) |
-| 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | PR ouverte |
+| 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | fusionnée (#242) |
 | 4 bis | Autres écrans en cascade : Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
-| 5 | Index sur les colonnes lues à chaque demande (migration au prochain numéro libre) | à faire |
+| 5 | Index sur les colonnes lues à chaque demande (migration 0174) | PR ouverte |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
