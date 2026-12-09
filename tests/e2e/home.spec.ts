@@ -85,7 +85,10 @@ test("president's home: header, Créer, to-dos, list and week, figures and money
     await page.goto("/fr");
     await expect(page.getByRole("heading", { name: "Bonjour Alexandre", exact: true })).toBeVisible();
     await expect(page.locator(".page-subtitle")).toContainText("Saison 2026-27");
-    await expect(page.getByRole("link", { name: "Statistiques", exact: true })).toBeVisible();
+    // Navigation, step 7: one main button (« Créer »); Statistiques sits in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
+    await expect(page.locator("main").getByRole("link", { name: "Statistiques", exact: true })).toBeVisible();
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     const create = page.getByRole("button", { name: "Créer", exact: true });
     await create.click();
     const menu = page.getByRole("menu", { name: "Créer" });
