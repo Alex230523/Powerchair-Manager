@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FirstSteps, PageTourButton } from "./first-steps";
 import { DemoSwitch } from "./demo-switch";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { dropShared, installChangeSignal, sharedFetch } from "@/lib/shared-fetch";
+import { dropShared, installChangeSignal, peekShared, sharedFetch } from "@/lib/shared-fetch";
 import { labels } from "@/domains/access/policy";
 import type { Locale } from "@/lib/locale";
 import { authClient } from "@/lib/auth-client";
@@ -336,7 +336,8 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
     let cancelled = false;
     const load = () => {
       if (club && !member)
-        sharedFetch("/api/dashboard", shellAge, true)
+        // Performance, step 2: the menu's own light read (?only=todos), or the home's full read when it is fresh.
+        (peekShared("/api/dashboard", 5000) ?? sharedFetch("/api/dashboard?only=todos", shellAge, true))
           .then(async (r) => (r.ok ? ((await r.json()) as { todos?: Todo[] }) : null))
           .then((d) => {
             if (!cancelled) setTodos(d?.todos ?? []);

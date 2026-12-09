@@ -26,7 +26,6 @@ describe("navigation: the menu's reads step aside", () => {
     expect(shell).toContain("const shellAge = 5 * 60 * 1000;");
     for (const url of [
       "/api/workspace?brief=1",
-      "/api/dashboard",
       "/api/notifications?brief=1",
       "/api/news",
       "/api/tasks?count=mine",

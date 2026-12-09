@@ -195,3 +195,12 @@ it("rejects an expired session", async () => {
     dashboardView(db, { userId: playerA.userId, sessionId: randomUUID() }),
   ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
 });
+it("gives the menu the same to-dos with its light read (performance, step 2)", async () => {
+  for (const p of [presidentA, playerA, presidentB]) {
+    const full = await dashboardView(db, p),
+      light = await dashboardView(db, p, {}, true);
+    expect(light.todos).toEqual(full.todos);
+    expect(light.agenda).toEqual([]);
+    expect(light.metrics).toEqual([]);
+  }
+});
