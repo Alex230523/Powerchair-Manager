@@ -11,6 +11,7 @@ import {
 } from "../access/service";
 import { permissions } from "../access/policy";
 import { allowed } from "./eligibility";
+import { sameReadsOnce } from "../../lib/sql";
 import { publish, templateFor } from "./queue";
 import { editableKinds, validateTemplate, renderTemplate } from "./templates";
 import { digestCommand } from "../digest/schema";
@@ -99,8 +100,13 @@ async function visible(scope: Scope) {
       [scope.context.organization_id, scope.p.userId],
     )
   ).rows;
+  // Performance, step 3 (09/12/2026, docs/PERFORMANCE.md): every row is checked
+  // for the same person, so the checks repeat the same reads (the account, the
+  // mandates, the same document or event). Inside this read-only pass they are
+  // read once.
+  const reads = sameReadsOnce(scope.c);
   const result = [];
-  for (const row of rows) if (await allowed(scope.c, row)) result.push(row);
+  for (const row of rows) if (await allowed(reads, row)) result.push(row);
   return result;
 }
 /** The bell of the top bar (wave 14): unread count and the 8 latest notifications the person may see. */
