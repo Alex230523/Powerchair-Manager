@@ -56,6 +56,39 @@ Les autres lignes du §5 sont des **règles du hockey** encore incertaines, pas
 des fonctions du powerchair : elles deviendront des réglages de la compétition
 (éteints par défaut) quand les règles de match du hockey seront construites.
 
+## 0 bis. Audit refait avant l'ouverture (09/12/2026, après l'étape 8d)
+
+Relu le 09/12/2026 au soir, après la fusion de la PR #243 :
+
+- **Règlement de G-sport Vlaanderen** : toujours le seul en ligne, celui du
+  **15/09/2026**. La page du sport ne publie aucune autre version, et sa
+  dernière nouvelle date du 19/05/2026. Les seuls autres documents sont la
+  feuille de match des arbitres (01/09/2022) et le déroulé d'une journée de
+  compétition (16/09/2025).
+- **Page « How to play » de l'IWAS** : toujours modifiée le 11/08/2026. Elle
+  confirme 5 joueurs dont un gardien, au plus 3 crosses à main, 2 × 20 min,
+  un temps mort d'une minute par équipe et par mi-temps, un plafond de
+  12 points, 15 km/h, et le but en or seulement pour les matchs à élimination.
+- **Conclusion : rien à changer** dans les §3.1 à §3.6 ni dans le catalogue.
+
+**Ce qui est construit depuis l'audit du 06/12** (verdicts du §4 mis à jour) :
+classification en points (étapes 2 et 8b), type de crosse (8c), but en T à
+2 points et carton vert (8c), formats Super League et divisions avec contrôle
+de la composition (8c bis), points de pénalité, chronos des pénalités et
+avertissement « un club par saison » (8c ter), vitesse lue du sport (étape 4),
+terrain IPCH au tableau tactique (étape 5), club de démonstration
+`hockey@demo.pfm`, test de bout en bout et chiffres par sport au hub (8d).
+
+**Garde-fous du §7 de `MULTI-SPORT.md`** : club de démonstration, tests de bout
+en bout et relecture du règlement en vigueur sont tous trois remplis.
+
+**Ce qui reste sans réponse** (questions du §6, jamais posées) : plafond de
+points en division, âges et affiliation, H-hockey, amendes, version française.
+Le hockey reste aussi incomplet sur le départage des classements, la feuille de
+match élargie, l'inventaire des crosses et le prêt interne entre équipes (§4).
+Ce sont des réglages de compétition ou de matériel ; aucun n'empêche un club de
+s'inscrire, de gérer ses membres et de jouer ses matchs.
+
 ## 1. Les sources
 
 | Source                                                                                                                                                                      | Ce qu'elle fixe                                                                     | Lue le     |
@@ -186,18 +219,18 @@ feuille de match, juste après le match.
 | Sujet                                                                                        | Existant                                                 | Hockey                                                                                  | Verdict                                                                                                                             |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Membres, familles, cotisations, finances, communication, calendrier, présences, déplacements | commun                                                   | —                                                                                       | **repris tel quel**                                                                                                                 |
-| Classification                                                                               | classes PF1/PF2                                          | points 0,5 à 4,5, plafond 12, provisoire 4/1, non éligible 4,5                          | **à construire** (famille « points avec plafond », étape 2)                                                                         |
-| Type de crosse du joueur                                                                     | `control` (main droite, menton…)                         | crosse à main ou en T, en plus                                                          | **à ajouter** au profil sportif                                                                                                     |
+| Classification                                                                               | classes PF1/PF2                                          | points 0,5 à 4,5, plafond 12, provisoire 4/1, non éligible 4,5                          | **fait** (étapes 2 et 8b)                                                                                                           |
+| Type de crosse du joueur                                                                     | `control` (main droite, menton…)                         | crosse à main ou en T, en plus                                                          | **fait** (8c) : `player_sport_profile.stick`                                                                                        |
 | Composition                                                                                  | « au plus 2 PF2 »                                        | plafond de 12 + au plus 3 (ou 2) crosses à main                                         | **fait** (8c bis) : avertissement à la composition, deux règles qui s'additionnent                                                                                   |
 | Formats                                                                                      | un seul par sport                                        | Super League et divisions n'ont ni la même durée ni le même effectif                    | **fait** (8c bis) : `team.competition_format`                                                                                                |
-| Événements de match                                                                          | but, passe, corner, jaune, rouge, temps mort             | but à 1 ou 2 points, verte, jaune 2 min, rouge (pénalité 1 ou 2 + 5 min), temps mort    | **à construire** ; « corner » retiré                                                                                                |
+| Événements de match                                                                          | but, passe, corner, jaune, rouge, temps mort             | but à 1 ou 2 points, verte, jaune 2 min, rouge (pénalité 1 ou 2 + 5 min), temps mort    | **fait** (8c) ; « corner » retiré (option de doute)                                                                                 |
 | Chronomètre du suivi en direct                                                               | minute du but                                            | temps des pénalités (2 et 5 min) en plus                                                | **fait** (8c ter) : compte à rebours au bord du terrain |
 | Classement                                                                                   | 3/1/0 ; différence, confrontations, buts marqués         | 3/1/0 ; forfait 0-10 ; ordre de départage plus long                                     | **à étendre** : ajouter « différence des confrontations directes » et « tirs au but »                                               |
 | Discipline                                                                                   | une suspension toutes les N jaunes (`discipline_rule`)   | points de pénalité, suspension aux totaux impairs à partir de 3                         | **fait** (8c ter) : second mode, lu dans le catalogue                                                                                          |
 | Transferts                                                                                   | périodes, montants, plafonds, validation                 | pas de période ; un club par saison ; ajout jusqu'à l'avant-dernière journée            | **réglage de la fédération** ; « un club par saison » **fait** (8c ter, avertissement) ; date limite d'ajout à vérifier |
 | Prêt interne entre équipes du club                                                           | non prévu                                                | deux meilleurs vers le haut seulement                                                   | **doute** → option (§5)                                                                                                             |
 | Feuille de match                                                                             | noms, numéros, classe                                    | + points de classe, type de crosse, signatures des 2 arbitres, assistants et capitaines | **à étendre**                                                                                                                       |
-| Fauteuils et atelier                                                                         | vitesse max 10 km/h codée en dur (`MAX_MATCH_SPEED_KMH`) | 15 km/h                                                                                 | **à rendre réglable** par sport, puis par fédération                                                                                |
+| Fauteuils et atelier                                                                         | vitesse max 10 km/h codée en dur (`MAX_MATCH_SPEED_KMH`) | 15 km/h                                                                                 | **fait** (étape 4) : vitesse lue du sport                                                                                           |
 | Crosses                                                                                      | —                                                        | inventaire, dimensions                                                                  | **à ajouter** au matériel (catégorie « crosses »)                                                                                   |
 | Plaque A3 dans le dos                                                                        | —                                                        | numéro et nom                                                                           | **à ajouter** à la liste de contrôle du matériel                                                                                    |
 | Tableau tactique                                                                             | fauteuil, ballon, but                                    | + crosse à main, crosse en T, bandes                                                    | **à ajouter**                                                                                                                       |
