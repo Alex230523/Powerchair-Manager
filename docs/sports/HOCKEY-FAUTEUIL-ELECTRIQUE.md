@@ -9,6 +9,53 @@ réglages du hockey, et reste proposé en option, « repris du powerchair ».
 en vigueur à cette date, et faire relire ce document par G-sport Vlaanderen ou
 par un club de hockey belge.
 
+## 0. Audit refait le 09/12/2026 (étape 8a)
+
+Relu : le règlement de G-sport Vlaanderen (toujours celui du **15/09/2026**,
+« goedgekeurd op de raad van bestuur », 47 pages, aucune version plus récente
+sur [la page du sport](https://www.gsportvlaanderen.be/sporten/powerchair-hockey-en-h-hockey)),
+la page « How to play » de l'IWAS (modifiée le 11/08/2026) et les
+[règles de jeu IPCH 2018](https://parasport.dk/media/2391/game_rules2018.pdf).
+
+- **Rien ne change** dans les §3.1 à §3.6 : effectifs, plafond de 12 points en
+  Super League, au plus 2 crosses à main en 1re et 2e division (c'est leur seule
+  règle de composition : aucun plafond de points), durées, but en T à 2 points,
+  cartes et points de pénalité (qui **s'effacent à la fin de la saison**),
+  15 km/h, un club par saison, classement et départage.
+- **Précisé** : le championnat flamand n'a ni prolongation ni but en or ;
+  une égalité au classement final se tranche par une séance de tirs au but
+  (5 tireurs, puis un par un). Le but en or de 10 min reste une règle IWAS des
+  matchs à élimination.
+- **Précisé** : le terrain IPCH, 26 × 16 m (24 × 14 au moins), but de 2,50 m
+  de large et 20 cm de haut, zone de but en demi-cercle de 1,75 m de rayon.
+  Aucun rond central n'est décrit, seulement un point central.
+- **Nouveau** : la page de la saison 2026-2027 annonce l'inscription des
+  équipes du 1er août au 1er octobre (le règlement dit « avant le 15 août »
+  pour les formulaires, « avant le 1er octobre » pour la liste des équipes) ;
+  une feuille de match pour les arbitres existe en tableur (01/09/2022).
+- **Vérifié dans la plateforme** (les deux « à vérifier » du §4) :
+  - le module Transferts n'a **pas** de règle « un club par saison pour un
+    joueur » (il a un plafond par club et par paire de clubs) : à construire
+    avec les règles de match du hockey ;
+  - les compétitions n'ont **ni montée ni descente** : rien à reprendre, la
+    fédération les décide hors de la plateforme pour l'instant.
+
+**Ce que l'étape 8a met dans le catalogue** (`powerchair_hockey`,
+`src/domains/sports/catalogue.ts`) : IWAS, 5 joueurs dont un gardien, points de
+0,5 à 4,5 par demi-point avec un plafond de 12, 2 × 20 min, 3/1/0, tirs au but,
+15 km/h, terrain IPCH, événements du direct sans corner. Le sport reste
+**fermé à l'inscription** (§7 de `MULTI-SPORT.md` : pas sans club de
+démonstration ni tests de bout en bout) ; l'équipe de la plateforme peut déjà y
+passer un club pilote depuis le hub.
+
+**Relecture de la règle du doute (§5 ci-dessous).** Une option « reprise du
+powerchair » est une fonction **du powerchair** dont aucun règlement du hockey
+ne confirme qu'elle s'applique. Une seule est dans ce cas aujourd'hui : les
+boutons « Corner » du suivi en direct (option `corners`, éteinte par défaut).
+Les autres lignes du §5 sont des **règles du hockey** encore incertaines, pas
+des fonctions du powerchair : elles deviendront des réglages de la compétition
+(éteints par défaut) quand les règles de match du hockey seront construites.
+
 ## 1. Les sources
 
 | Source                                                                                                                                                                      | Ce qu'elle fixe                                                                     | Lue le     |
