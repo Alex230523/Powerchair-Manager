@@ -5,7 +5,7 @@ import { AccessError, account, active, audit, type Principal } from "../access/s
 import { pdfDocument, type PdfLine } from "../../lib/pdf";
 import { publish } from "../notifications/queue";
 import { notice, type NoticeText } from "../notifications/notice";
-import { canWrite, operatorScope, presidencyOf } from "../console/service";
+import { may, operatorScope, presidencyOf, requireAccess } from "../console/service";
 import { firstReplyMedianHours } from "./stats";
 import { certificateNumber, type SupportCommand, type SupportOperatorCommand, type TicketCategory, type TicketPriority, type TicketState } from "./schema";
 
@@ -128,6 +128,7 @@ const consoleTicketSql = `SELECT t.id,t.organization_id,o.name AS organization,t
 export type Template = { id: string; name: string; text_fr: string; text_nl: string; text_en: string; created_at: string };
 export async function consoleSupport(db: Pool, p: Principal, raw: { state?: string; q?: string } = {}) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "support");
     const state = (["open", "answered", "closed"] as string[]).includes(raw.state ?? "") ? raw.state : "";
     const q = (raw.q ?? "").trim().slice(0, 80);
     const where = "($1='' AND t.state<>'closed' OR t.state=$1) AND ($2='' OR t.subject ILIKE '%'||$2||'%' OR u.name ILIKE '%'||$2||'%' OR o.name ILIKE '%'||$2||'%')";
@@ -142,15 +143,16 @@ export async function consoleSupport(db: Pool, p: Principal, raw: { state?: stri
       )
     ).rows as { id: string; kind: string; status: string; due_on: string; created_at: string; days_left: number; organization_id: string; organization: string; notices: number; last_notice: string | null }[];
     const certificates = (await c.query("SELECT count(*)::int AS n FROM data_request WHERE certificate_number IS NOT NULL AND handled_at>now()-interval '30 days'")).rows[0].n as number;
-    return { tickets, counts: { open: counts.open ?? 0, answered: counts.answered ?? 0, closed: counts.closed ?? 0 }, firstReplyHours: await firstReplyMedianHours(c), templates, privacy, certificates, canWrite: canWrite(o), me: o.userId };
+    return { tickets, counts: { open: counts.open ?? 0, answered: counts.answered ?? 0, closed: counts.closed ?? 0 }, firstReplyHours: await firstReplyMedianHours(c), templates, privacy, certificates, canWrite: may(o, "support", "write"), me: o.userId };
   });
 }
 export async function consoleTicket(db: Pool, p: Principal, id: string) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "support");
     const t = (await c.query(`${consoleTicketSql} WHERE t.id=$1`, [id])).rows[0] as ConsoleTicket | undefined;
     if (!t) throw new AccessError("NOT_FOUND", 404);
     const log = (await c.query('SELECT a.kind,a.created_at,u.name AS operator FROM platform_action a JOIN "user" u ON u.id=a.operator_id WHERE a.payload->>\'ticketId\'=$1 ORDER BY a.created_at DESC LIMIT 30', [id])).rows as { kind: string; created_at: string; operator: string }[];
-    return { ticket: t, messages: await messagesOf(c, id), log, canWrite: canWrite(o), me: o.userId };
+    return { ticket: t, messages: await messagesOf(c, id), log, canWrite: may(o, "support", "write"), me: o.userId };
   });
 }
 async function tellRequester(c: PoolClient, ticket: { id: string; organization_id: string | null; subject: string; user_id: string }, key: "answered" | "closed", messageId: string) {
@@ -174,7 +176,8 @@ async function tellRequester(c: PoolClient, ticket: { id: string; organization_i
 }
 export async function supportOperatorExecute(db: Pool, p: Principal, command: SupportOperatorCommand) {
   return operatorScope(db, p, async (c, o) => {
-    if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+    requireAccess(o, "support");
+    if (!may(o, "support", "write")) throw new AccessError("FORBIDDEN");
     const journal = (kind: string, organization: string | null, payload: Record<string, unknown>, reason = "") =>
       c.query("INSERT INTO platform_action(operator_id,organization_id,kind,reason,payload) VALUES($1,$2,$3,$4,$5)", [o.userId, organization, kind, reason, JSON.stringify(payload)]);
     if (command.action === "template") {

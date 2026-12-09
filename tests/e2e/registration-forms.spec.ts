@@ -69,6 +69,11 @@ test("forms list, templates, sharing, question cards and one-click decisions wit
 
     // 1. The list: name, year, season, applications, state, icon actions; one main button.
     await page.goto("/fr/registrations");
+    // Navigation, step 3: the forms fold under the applications; one click opens them.
+    const fold = page.locator(".reg-forms-fold .fold-toggle");
+    await expect(fold).toHaveAccessibleName(/^Formulaires/);
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    await fold.click();
     const forms = page.locator("#reg-forms");
     const first = forms.getByRole("row").filter({ hasText: "Inscriptions 2026-27" });
     await expect(first).toContainText("Ouvert au public");
@@ -189,6 +194,7 @@ test("forms list, templates, sharing, question cards and one-click decisions wit
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/fr/registrations");
+      await page.locator(".reg-forms-fold .fold-toggle").click();
       await expect(forms.getByRole("row").filter({ hasText: "Inscriptions 2026-27" })).toBeVisible();
       await fits(page, `390 ${scheme}`);
       await axe(page, `390 ${scheme}`);

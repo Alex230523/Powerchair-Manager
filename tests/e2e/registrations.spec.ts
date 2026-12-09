@@ -375,6 +375,8 @@ test("real registration builder, family application, attachment, complement, adm
       )
     ).rows[0].id;
     await page.reload();
+    // Navigation, step 3: the forms fold under the applications once one exists.
+    await page.locator(".reg-forms-fold .fold-toggle").click();
     await page
       .getByRole("button", {
         name: "Réutiliser Admission pilote pour une nouvelle saison",

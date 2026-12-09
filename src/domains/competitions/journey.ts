@@ -1,3 +1,5 @@
+import { sportOf, sports } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import { suspensionsFor } from "../discipline/service";
 import { emitWebhook } from "../integrations/webhooks";
 import type { Pool, PoolClient } from "pg";
@@ -10,7 +12,7 @@ import { brusselsToday } from "../people/service";
 import { seasonOf } from "../finance/schema";
 import { manageable } from "./service";
 import { matchEvent, proposeScore } from "./friendly";
-import { speedState } from "../equipment/workshop";
+import { speedRulesOf, speedState } from "../equipment/workshop";
 import { exerciseRights, tacticOptions, tacticsOf } from "../exercises/service";
 
 /**
@@ -25,7 +27,8 @@ import { exerciseRights, tacticOptions, tacticsOf } from "../exercises/service";
  */
 const id = z.uuid();
 export const checklistKeys = ["chairs", "batteries", "balls", "shirts", "firstAid", "transport"] as const;
-export const liveKinds = ["goal", "goal_against", "assist", "yellow", "red", "sub_in", "sub_out", "timeout", "corner", "corner_against"] as const;
+/** Powerchair's live events; since multi-sport step 3 the service checks the match's sport in the catalogue. */
+export const liveKinds = sports.powerchair_football.liveEvents;
 /** 14: the events that name nobody. */
 export const teamKinds = ["goal_against", "timeout", "corner", "corner_against"] as const;
 export const journeyCommand = z.discriminatedUnion("action", [
@@ -44,7 +47,7 @@ export const journeyCommand = z.discriminatedUnion("action", [
   /** Lot 3 (05/11/2026): the public page of the match, by a link the club shares (and revokes). */
   z.object({ action: z.literal("livePublic"), id, enabled: z.boolean() }),
   z.object({ action: z.literal("checklist"), id, items: z.array(z.object({ key: z.enum(checklistKeys), responsibleId: id.nullable() })).min(1).max(checklistKeys.length) }),
-  z.object({ action: z.literal("live"), id, clientId: id, kind: z.enum(liveKinds), profileId: id.nullable(), minute: z.number().int().min(0).max(200).nullable() }),
+  z.object({ action: z.literal("live"), id, clientId: id, kind: z.string().regex(/^[a-z][a-z_]{1,29}$/), profileId: id.nullable(), minute: z.number().int().min(0).max(200).nullable() }),
   z.object({ action: z.literal("undoLive"), id, eventId: id }),
   /** 14: a presence marked from the side of the pitch (a tap: present; otherwise absent or excused). */
   z.object({ action: z.literal("presence"), id, profileId: id, actual: z.enum(["present", "absent", "excused", "unchecked"]) }),
@@ -134,8 +137,7 @@ async function matchOf(c: PoolClient, org: string, matchId: string, lock = false
 }
 /** Current players of the team, each with the facts the line-up checks. */
 async function squad(c: PoolClient, org: string, m: Row) {
-  const r = (await c.query("SELECT chair_speed_limit_kmh::float AS limit,speed_check_days AS days FROM organization WHERE id=$1", [org])).rows[0];
-  const rules = { limit: Number(r.limit), days: Number(r.days) };
+  const rules = await speedRulesOf(c, org);
   const rows = (
     await c.query(
       `SELECT DISTINCT ON (cp.id) cp.id AS profile_id,cp.full_name,cp.jersey_number,COALESCE(NULLIF(tm.position,''),cp.playing_position) AS position,COALESCE(sp.classification,'not_classified') AS classification,
@@ -383,6 +385,8 @@ export async function journeyExecute(db: Pool, p: Principal, cmd: JourneyCommand
       }
       case "live": {
         if (m.status === "played" && m.validated_at) throw new AccessError("INVALID_TRANSITION", 409);
+        // Multi-sport, step 3: only an event the club's sport records.
+        if (!sportOf(await organizationSport(c, org)).liveEvents.includes(cmd.kind)) throw new AccessError("INVALID_INPUT", 400);
         if (!(teamKinds as readonly string[]).includes(cmd.kind)) {
           if (!cmd.profileId) throw new AccessError("INVALID_INPUT", 400);
           if (!(await c.query("SELECT 1 FROM match_player WHERE match_id=$1 AND organization_id=$2 AND profile_id=$3", [m.id, org, cmd.profileId])).rowCount) throw new AccessError("NOT_IN_LINEUP", 400);

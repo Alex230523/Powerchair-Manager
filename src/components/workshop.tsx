@@ -114,7 +114,8 @@ export function WorkshopOverview({ locale }: { locale: Locale }) {
           )}
         </Panel>
       )}
-      {view && view.can.manage && <SpeedRules key={`${view.rules.limit}-${view.rules.days}`} locale={locale} rules={view.rules} busy={busy} send={send} />}
+      {/* Multi-sport, step 4: no speed rules for a sport without a speed limit. */}
+      {view && view.can.manage && view.rules.limit !== null && <SpeedRules key={`${view.rules.limit}-${view.rules.days}`} locale={locale} rules={{ limit: view.rules.limit, days: view.rules.days }} busy={busy} send={send} />}
     </div>
   );
 }
@@ -201,7 +202,7 @@ function BookForm({ locale, eventId, profileId, name, free, busy, send }: { loca
   );
 }
 
-function SpeedRules({ locale, rules, busy, send }: { locale: Locale; rules: WView["rules"]; busy: boolean; send: Send }) {
+function SpeedRules({ locale, rules, busy, send }: { locale: Locale; rules: { limit: number; days: number }; busy: boolean; send: Send }) {
   const t = workshopCopy[locale];
   return (
     <Panel title={t.rules} id="workshop-rules">
@@ -245,13 +246,15 @@ export function ChairWorkshop({ locale, chairId }: { locale: Locale; chairId: st
       {!view && !error && <p role="status">{t.loading}</p>}
       {view && chair && (
         <>
-          <section aria-labelledby={`ws-speed-${chair.id}`}>
-            <h3 id={`ws-speed-${chair.id}`}>{t.speed}</h3>
-            <p>
-              {chair.speed.kmh !== null ? fill(t.lastSpeed, { kmh: chair.speed.kmh, date: day(locale, chair.speed.on) }) : t.never} <Badge tone={speedTones[chair.speed.state]}>{t.speedStates[chair.speed.state]}</Badge>
-            </p>
-            <p className="muted small">{fill(t.clubLimit, { limit: view.rules.limit, days: view.rules.days })}</p>
-          </section>
+          {view.rules.limit !== null && (
+            <section aria-labelledby={`ws-speed-${chair.id}`}>
+              <h3 id={`ws-speed-${chair.id}`}>{t.speed}</h3>
+              <p>
+                {chair.speed.kmh !== null ? fill(t.lastSpeed, { kmh: chair.speed.kmh, date: day(locale, chair.speed.on) }) : t.never} <Badge tone={speedTones[chair.speed.state]}>{t.speedStates[chair.speed.state]}</Badge>
+              </p>
+              <p className="muted small">{fill(t.clubLimit, { limit: view.rules.limit, days: view.rules.days })}</p>
+            </section>
+          )}
           <Interventions locale={locale} view={view} chair={chair} busy={busy} send={send} />
           <Components locale={locale} chair={chair} today={view.today} busy={busy} send={send} />
           <Funding key={chair.id + (chair.warranty_until ?? "") + (chair.purchase_value_cents ?? "") + (chair.grant_id ?? "") + (chair.partner_id ?? "") + (chair.pot_id ?? "")} locale={locale} view={view} chair={chair} busy={busy} send={send} />

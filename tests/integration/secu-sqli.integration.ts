@@ -8,6 +8,7 @@ import { consoleOrganizations } from "../../src/domains/console/service";
 import { consoleSupport, supportExecute, supportView } from "../../src/domains/support/service";
 import { registryView } from "../../src/domains/classification/registry";
 import { financeOperations } from "../../src/domains/finance/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (06/11/2026), SQL injection: the classic payloads, typed where a
@@ -58,6 +59,7 @@ beforeAll(async () => {
   fedPresident = await actor(fed, "federation_president", "Présidente");
   owner = await user("Alex");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [owner.userId]);
+  await unlockHub(db);
   for (const [org, name] of [
     [club, "Dan Leroy"],
     [other, "Eva_Martin"],

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { nationalView, playerNational } from "@/domains/national/service";
 import { ageCategory, gatheringKinds, pf2Allowed, selectionStatuses, staffRoles, teamCategories } from "@/domains/national/schema";
+import { classesOf } from "@/domains/sports/catalogue";
 import { errors } from "./access-copy";
 import { nationalCopy } from "./national-copy";
 import { Badge, Button, Card, EmptyState, PageHeader } from "./ui";
@@ -38,7 +39,7 @@ function TeamCard({ locale, data, team, busy, send }: { locale: Locale; data: Vi
       (!licensed || x.licensed),
   );
   const selected = team.players.filter((x: { status: string }) => x.status === "selected");
-  const pf2 = pf2Allowed(selected, team.max_pf2);
+  const pf2 = pf2Allowed(selected, team.max_pf2, data.sport);
   const clubs = [...new Map(data.candidates.map((x) => [x.club_id, x.club])).entries()];
   const day = (d: string) => new Intl.DateTimeFormat(tag(locale), { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Brussels" }).format(new Date(d));
   return (
@@ -153,8 +154,11 @@ function TeamCard({ locale, data, team, busy, send }: { locale: Locale; data: Vi
             {t.classification}
             <select value={cls} onChange={(e) => setCls(e.target.value)}>
               <option value="">{t.all}</option>
-              <option value="PF1">PF1</option>
-              <option value="PF2">PF2</option>
+              {classesOf(data.sport).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
           </label>
           <label className="compact-field">

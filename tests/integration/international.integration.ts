@@ -132,6 +132,8 @@ it("keeps the person's identity and classification across clubs and countries: r
   // Dan already left for Rotterdam (dossier accepted above): no longer an active player of a Belgian club, but his person is known.
   expect((await registryView(db, be)).players.map((x) => x.full_name)).not.toContain("Dan Leroy");
   await expect(registryExecute(db, be, { action: "record", identityCode: "PFM-0000000000", classification: "PF2", decidedOn: "2025-03-01", validUntil: null, classifier: "", international: false, note: "" }, bpcf)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  // Multi-sport, step 2: only a class of the federation's sport enters its registry.
+  await expect(registryExecute(db, be, { action: "record", identityCode: code.toLowerCase(), classification: "BC3", decidedOn: "2025-03-01", validUntil: null, classifier: "", international: false, note: "" }, bpcf)).rejects.toMatchObject({ code: "INVALID_INPUT" });
   await registryExecute(db, be, { action: "record", identityCode: code.toLowerCase(), classification: "PF2", decidedOn: "2025-03-01", validUntil: "2027-03-01", classifier: "Dr Peeters", international: false, note: "Avant la plateforme" }, bpcf);
   const after = await registryView(db, be);
   expect(after.records.map((r) => [r.identity_code, r.full_name, r.classification, r.source, r.valid_until])).toEqual([[code, "Dan Leroy", "PF2", "manual", "2027-03-01"]]);
@@ -141,6 +143,10 @@ it("keeps the person's identity and classification across clubs and countries: r
   expect(sheet.identity_code).toBe(code);
   // The latest record wins: the one the Dutch federation wrote from the dossier (PF1, recognised from abroad), newer than the 2025 one.
   expect(sheet.registry).toMatchObject({ classification: "PF1", federation: "KNVB Powerchair", international: true });
+  // Multi-sport, step 2: a newer decision in another sport (the same person playing boccia) is not his powerchair class.
+  const boccia = (await db.query("INSERT INTO classification_record(person_id,classification,decided_on,federation_id,source,note,created_by,sport) VALUES($1,'BC3',CURRENT_DATE,$2,'manual','',$3,'boccia') RETURNING id", [danPerson, bpcf, be.userId])).rows[0].id;
+  expect((await playerProfileView(db, presidentA, danProfile)).registry).toMatchObject({ classification: "PF1", federation: "KNVB Powerchair" });
+  await db.query("DELETE FROM classification_record WHERE id=$1", [boccia]);
   // The Dutch federation sees nothing of Dan in its registry (not its club), and cannot remove the Belgian record.
   expect((await registryView(db, nl)).players.map((x) => x.full_name)).not.toContain("Dan Leroy");
   await expect(registryExecute(db, nl, { action: "remove", id: after.records[0].id }, knvb)).rejects.toMatchObject({ code: "NOT_FOUND" });

@@ -6,6 +6,7 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import { supportExecute } from "../../src/domains/support/service";
 import { assistantTurn } from "../../src/domains/assistant/service";
 import { clientKey, limit, RateLimited, throttle } from "../../src/lib/rate-limit";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (07/11/2026), missing rate limiting, on the real database. Club A
@@ -49,6 +50,7 @@ beforeAll(async () => {
   presidentB = await president(clubB, "Président B");
   operator = await user("Alex");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [operator.userId]);
+  await unlockHub(db);
 });
 afterAll(async () => {
   await db.end();

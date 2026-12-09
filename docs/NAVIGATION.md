@@ -50,8 +50,23 @@ Règles de ces onglets :
 
 Ajouter un écran : choisir son groupe dans le tableau ci-dessus ; si le groupe a déjà cinq entrées, en faire l'onglet d'une entrée voisine plutôt qu'une sixième entrée. `tests/navigation-menu.test.ts` vérifie les limites et l'absence de doublon pour chaque profil.
 
+## Les briques pour ranger un écran
+
+Trois composants partagés appliquent les règles 5 à 8. Un écran qu'on range les utilise plutôt que d'écrire son propre geste. On les voit tous, en clair et en sombre, dans la galerie `/fr/design` (développement seulement).
+
+| Brique | Fichier | Règle | Comment l'utiliser |
+| --- | --- | --- | --- |
+| « Plus d'actions » | `PageHeader({ more })` dans `ui.tsx`, `MoreMenu` dans `more-menu.tsx` | 5 et 8 | Le bouton principal reste dans `actions` ; les autres gestes (exporter, imprimer, importer, archiver…) vont dans `more`, sous forme d'action (`run`) ou de page (`href`). Le bouton montre une icône **et** le mot « Plus d'actions », juste avant le bouton principal. |
+| Bloc dépliable | `Fold` dans `fold.tsx` | 6 | `title`, `icon`, `badge` (compteur ou montant lisible replié). `defaultOpen` pour un bloc qui signale un manque ou un retard (il s'ouvre aussi quand l'alerte arrive avec les données). `sensitive` pour la santé : replié, le contenu n'est pas dans la page, et son bouton « Modifier » n'apparaît qu'une fois le bloc ouvert ; `tone="confidential"` garde le cadre en pointillés. `actions` dans l'en-tête, hors du bouton qui replie. |
+| « Filtrer » | `Filters` dans `filters.tsx` | 7 | `active` = nombre de filtres choisis, affiché sur le bouton et lu par le lecteur d'écran ; `onClear` ajoute « Effacer les filtres ». Les champs restent montés quand le panneau est fermé : un choix n'est jamais perdu. La recherche libre reste visible au-dessus de la liste. |
+
+Les mots viennent de `bricks-copy.ts` (fr, nl, en). Les styles sont dans `src/app/pages.css`. Écrans déjà rangés : « Absences annoncées » (Présences, étape 2) ; Joueurs, Coachs, fiche joueur et Inscriptions (étape 3) ; Calendrier, Tâches et fiche d'un déplacement (étape 4). Les autres suivent, écran par écran, aux étapes 5 à 8. Une fenêtre ouverte depuis « Plus d'actions » (export, import) reçoit `open` et `onClose` de la page et n'affiche plus son propre bouton.
+
 ## Historique
 
 | Date | Étape | Ce qui a changé |
 | --- | --- | --- |
 | 05/12/2026 | 1. Le menu | Groupes revus pour les cinq profils, doublons retirés (Tournois, Documents, Transferts), onglets de section, « Cotisations » en tête du groupe Argent, « Règlement et pays » dans Administration |
+| 06/12/2026 | 2. Les briques | « Plus d'actions » dans l'en-tête des pages (icône et mot), bloc dépliable unique `Fold`, bouton « Filtrer » avec le nombre de filtres actifs ; « Absences annoncées » passe au nouveau bloc |
+| 06/12/2026 | 3. Membres | Joueurs et Coachs : « Ajouter » seul en haut, Exporter, Importer, Inscriptions, Cotisations, Anciens coachs et Créer un rôle dans « Plus d'actions » ; équipe et poste derrière « Filtrer », la recherche reste visible. Fiche joueur : « Handicap et santé » replié (`sensitive`). Inscriptions : les demandes d'abord, les formulaires et leur éditeur repliés dessous, ouverts s'il n'y en a aucun ou pendant une modification |
+| 07/12/2026 | 4. Agenda | Calendrier : « Nouvel événement » seul ; Planifier la saison, Ajouter un lieu, Gérer les lieux, Déplacements, Tournois et Documents dans « Plus d'actions » ; type, équipe et lieu derrière « Filtrer », la date reste visible. Tâches : « Nouvelle tâche » seule ; Depuis un modèle, Année et Année administrative dans « Plus d'actions » ; catégorie, responsable et tâches faites derrière « Filtrer », les vues restent visibles. Fiche d'un déplacement : Documents (ouvert s'il en manque), Soins (`sensitive`, ouvert les jours du déplacement) et Budget (total lisible replié) passent au bloc dépliable |

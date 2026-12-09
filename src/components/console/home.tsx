@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import type { consoleHome } from "@/domains/console/service";
 import { formatCents } from "@/domains/dashboard/summary";
@@ -105,11 +106,17 @@ export function HomeView({ locale, data, open, when }: { locale: Locale; data: H
                     <Badge tone="warning">{x.count}</Badge> {t.todoKeys[x.key as keyof typeof t.todoKeys] ?? x.key}
                   </p>
                   <p className="console-orgs">
-                    {x.organizations.map((org) => (
-                      <button key={org.id} type="button" className="text-button name-link" onClick={() => open(org.id)}>
-                        {org.name}
-                      </button>
-                    ))}
+                    {x.organizations.map((org) =>
+                      org.href ? (
+                        <Link key={org.id} href={`/${locale}${org.href}`} className="name-link">
+                          {org.name}
+                        </Link>
+                      ) : (
+                        <button key={org.id} type="button" className="text-button name-link" onClick={() => open(org.id)}>
+                          {org.name}
+                        </button>
+                      ),
+                    )}
                     {x.count > x.organizations.length && <span className="muted small">{fill(t.more, { n: x.count - x.organizations.length })}</span>}
                   </p>
                 </li>

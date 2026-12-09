@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Icon, type IconName } from "./icons";
+import { MoreMenu, type MoreItem } from "./more-menu";
 
 /*
  * Shared components of the "minimalisme chaleureux" design (wave 13): every
@@ -67,12 +68,15 @@ export function PageHeader({
   eyebrow,
   crumbs,
   crumbsLabel,
+  more,
   children,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   /** Page actions, the primary button last. */
   actions?: ReactNode;
+  /** Navigation, step 2: the other actions, in « Plus d'actions » before the primary button (rule 5). */
+  more?: { label: string; items: MoreItem[] };
   eyebrow?: ReactNode;
   /** Optional breadcrumb above the title. */
   crumbs?: Crumb[];
@@ -99,8 +103,9 @@ export function PageHeader({
           <h1>{title}</h1>
           {subtitle && <p className="page-subtitle">{subtitle}</p>}
         </div>
-        {actions && (
+        {(actions || more) && (
           <div className="page-actions" data-tour="page-actions">
+            {more && <MoreMenu showLabel className="page-more" label={more.label} items={more.items} />}
             {actions}
           </div>
         )}

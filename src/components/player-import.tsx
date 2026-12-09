@@ -151,6 +151,9 @@ const fill = (s: string, v: Record<string, number>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
 
 /** Spreadsheet import of players with a preview before anything is saved. */
+/** The button's word, for « Plus d'actions » (navigation, step 3). */
+export const importCopy: Record<Locale, string> = { fr: copy.fr.open, nl: copy.nl.open, en: copy.en.open };
+
 export function PlayerImport({
   locale,
   organizationId,
@@ -159,7 +162,12 @@ export function PlayerImport({
   role = "player",
   initiallyOpen = false,
   canInvite = false,
+  open: shown,
+  onClose,
 }: {
+  /** Navigation, step 3: opened from « Plus d'actions »; no button of its own. */
+  open?: boolean;
+  onClose?: () => void;
   locale: Locale;
   /** Wave 16 (I2): this profile may send invitations with the import. */
   canInvite?: boolean;
@@ -170,7 +178,7 @@ export function PlayerImport({
   done: (message: string) => void;
 }) {
   const t = copy[locale];
-  const [open, setOpen] = useState(initiallyOpen),
+  const [own, setOwn] = useState(initiallyOpen),
     [rows, setRows] = useState<ImportRow[]>([]),
     [issues, setIssues] = useState<ImportIssue[]>([]),
     [recognised, setRecognised] = useState<string[]>([]),
@@ -179,6 +187,11 @@ export function PlayerImport({
     [busy, setBusy] = useState(false),
     [invite, setInvite] = useState(true);
   const i = inviteCopy[locale];
+  const open = onClose ? !!shown : own;
+  const setOpen = (v: boolean) => {
+    if (!onClose) setOwn(v);
+    else if (!v) onClose();
+  };
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Brussels",
     year: "numeric",
@@ -273,13 +286,11 @@ export function PlayerImport({
 
   return (
     <>
-      <button
-        type="button"
-        className="button secondary"
-        onClick={() => setOpen(true)}
-      >
-        {t.open}
-      </button>
+      {!onClose && (
+        <button type="button" className="button secondary" onClick={() => setOpen(true)}>
+          {t.open}
+        </button>
+      )}
       {open && (
         <Modal
           title={role === "coach" ? t.coachTitle : t.title}

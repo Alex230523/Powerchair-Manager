@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
 import { billingExecute } from "../../src/domains/billing/service";
 import { assistantTurn, assistantView, type CallModel, type ModelReply } from "../../src/domains/assistant/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, step 7 (06/11/2026): the assistant with a scripted model. Read
@@ -29,6 +30,7 @@ async function user(name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 /** A model that follows a script of replies and records what it was given. */

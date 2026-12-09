@@ -2,7 +2,7 @@
 
 Référence légale, plan et décisions : [docs/finances/CONFORMITE-ASBL.md](../finances/CONFORMITE-ASBL.md). Ticket de suivi : #181.
 
-Migration `0155_expense_claims.sql` (ajouts seulement) : `organization.expense_threshold_cents` (200 € par défaut), tables `expense_claim`, `expense_claim_file`, `expense_batch`, contrainte `expense_claim_four_eyes`, source automatique `expenseClaim` au livre, vue `storage_file` reprise avec les pièces des notes.
+Migration `0159_expense_claims.sql` (ajouts seulement) : `organization.expense_threshold_cents` (200 € par défaut), tables `expense_claim`, `expense_claim_file`, `expense_batch`, contrainte `expense_claim_four_eyes`, source automatique `expenseClaim` au livre, vue `storage_file` reprise avec les pièces des notes.
 
 ## Ce qui change
 

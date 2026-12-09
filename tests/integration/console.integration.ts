@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
 import { consoleExecute, consoleHome, consoleOperators, consoleOrganization, consoleOrganizations, consoleSupervision, envOperators, isOperator } from "../../src/domains/console/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, step 1 (05/11/2026): only an operator enters; the console reads
@@ -47,6 +48,7 @@ beforeAll(async () => {
   process.env.PFM_OPERATOR_EMAILS = ` ${ownerEmail.toUpperCase()} , `;
   support = await user("Sam Support");
   reader = await user("Rita Lecture");
+  await unlockHub(db);
 });
 afterAll(async () => {
   delete process.env.PFM_OPERATOR_EMAILS;

@@ -24,7 +24,8 @@ export const commandSchema = z.discriminatedUnion("action", [
     action: z.literal("sport"),
     id,
     version,
-    classification: z.enum(classifications),
+    // Multi-sport, step 2: a class of the club's sport or a state, checked by the service.
+    classification: z.string().regex(/^[A-Za-z0-9._]{1,20}$/),
     classificationValidUntil: z.iso.date().nullable(),
     control: z.enum(controls),
     sportNotes: text(2000),
