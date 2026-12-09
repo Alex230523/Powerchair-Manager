@@ -1,0 +1,89 @@
+# Vitesse de navigation entre les écrans
+
+Alex trouve le passage d'un écran à l'autre trop lent (09/12/2026). Ce document dit où part le temps, ce qui a été décidé et dans quel ordre on l'améliore. Une étape = une pull request ; le suivi est dans le ticket #230 « Accélérer la navigation entre les écrans ».
+
+## 1. Comment un écran s'ouvre aujourd'hui
+
+Un clic dans le menu enchaîne, l'un après l'autre :
+
+1. **Une demande au serveur pour la page** (charge utile RSC). Toutes les pages sont dynamiques : la mise en page lit la session et le nonce de sécurité (`src/proxy.ts`). Next ne les précharge donc pas ; l'ancien écran reste affiché tant que cette réponse n'est pas revenue.
+2. **Le code de l'écran** (fichiers JavaScript), s'il n'est pas déjà dans le navigateur.
+3. **Les données de l'écran** : la page est un composant client qui appelle une ou plusieurs routes `/api/…` une fois affiché. Chaque appel vérifie la session puis enchaîne ses requêtes SQL **l'une après l'autre**, dans une transaction.
+4. En plus, à chaque écran, **le menu relisait ses propres données** dès qu'elles avaient plus de 30 s (espace de travail) ou 1 min (compteurs) : `/api/workspace`, `/api/dashboard`, `/api/notifications`, `/api/news`, `/api/tasks`.
+
+En production, chaque requête SQL est un aller-retour entre Vercel (Francfort) et Neon (Francfort), et chaque appel peut tomber sur une fonction froide qui doit d'abord ouvrir sa connexion chiffrée à la base. Neon, en offre gratuite, se met en veille après 5 minutes sans activité : la première demande qui suit attend son réveil.
+
+## 2. Mesures (09/12/2026)
+
+L'aperçu Vercel n'est pas joignable depuis l'environnement de travail de Claude. Les mesures sont donc faites sur un build de production local, avec des latences réalistes ajoutées : **1,5 ms dans chaque sens vers la base** (un proxy TCP, soit ~3 ms par requête SQL) et **40 ms de réseau côté navigateur**. Données de démo (`npm run demo:seed`), compte président. Les durées absolues sont donc plus basses qu'en ligne ; ce qui compte, c'est le nombre d'allers-retours et leur enchaînement, qui sont les mêmes.
+
+### Requêtes SQL par appel (président, démo)
+
+| Appel | Requêtes SQL | Qui l'appelle |
+| --- | ---: | --- |
+| `/api/dashboard` | **79** | l'accueil, et le menu pour ses compteurs |
+| `/api/notifications?brief=1` | **67** | la cloche |
+| `/api/documents` | 45 | Documents |
+| `/api/equipment` | 42 | Matériel |
+| `/api/communication` | 31 | Communication |
+| `/api/dues` | 28 | Cotisations |
+| `/api/matches` | 26 | Matchs |
+| `/api/people` | 23 | Joueurs, Coachs, Réglages |
+| `/api/trips` | 23 | Déplacements |
+| `/api/workspace?brief=1` | 21 | le menu |
+| `/api/news` | 6 | le menu (badges « Nouveau ») |
+
+Une route simple coûte déjà ~6 requêtes (session, contexte, transaction). Avec les données de démo, l'accueil de 79 requêtes prend ~280 ms à lui seul ; avec un vrai club (plus d'événements, d'équipes, de joueurs), il grandit, car une partie se répète **par événement** (voir étape 2).
+
+### Ce qui coûte, par ordre d'importance
+
+1. **Le menu relit ~170 requêtes en même temps que l'écran.** Toutes les minutes de navigation, l'écran ouvert partageait le serveur et ses 5 connexions à la base avec l'accueil complet et la cloche, lus pour trois compteurs. Exemple mesuré : Contacts, 124 ms seul, 385 ms avec les lectures du menu.
+2. **L'accueil (`/api/dashboard`) et la cloche (`/api/notifications`) sont lourds** : requêtes en série, dont une partie répétée par événement de l'agenda (présents, registre ouvert).
+3. **Des écrans s'ouvrent en cascade** : un premier appel, puis d'autres qui attendent sa réponse. Présences : 3 appels `/api/attendance` jusqu'à ~900 ms ; Statistiques : 5 appels `/api/statistics/club` qui démarrent après ~430 ms ; Réglages : `people` et `governance` après `workspace` ; Collectes : `contacts` après `fundraising`.
+4. **Deux allers-retours au minimum par écran** (la page, puis ses données), parce que les données sont lues par le navigateur après l'affichage.
+5. **Index** : 40 clés étrangères utilisées dans des recherches n'ont pas d'index en premier rang. La plupart sont des colonnes d'auteur (`created_by`) sans importance ; quelques-unes servent à chaque demande (`organization_membership(user_id)`, `active_context(user_id)`, `club_person(person_id)`, `task(responsible_user_id)`, `task(event_id)`). Invisible sur la démo, sensible quand les tables grossissent.
+6. **Hébergement** (réglages d'Alex, hors code) : veille de Neon, adresse de connexion « pooled », Fluid Compute de Vercel. Voir §5.
+
+### Temps d'ouverture des écrans du menu (président, 28 écrans)
+
+Du clic à la dernière donnée reçue, latences ajoutées comme ci-dessus.
+
+| Version | Médiane | Moyenne | Pire écran |
+| --- | ---: | ---: | ---: |
+| Avant (main, 09/12) | 359 ms | 376 ms | 1 068 ms (Présences) |
+| Essai refusé : `loading.tsx` | 451 ms | 474 ms | 1 105 ms |
+| Étape 1 | **248 ms** | **297 ms** | 919 ms (Présences) |
+
+## 3. Décisions
+
+- **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
+- **Le menu garde ses données 5 minutes** entre deux écrans (au lieu de 30 s et 1 min). Elles sont relues de toute façon après chaque modification faite dans l'application, après un changement de profil et au retour sur l'onglet. Conséquence acceptée : une notification envoyée par quelqu'un d'autre peut mettre jusqu'à 5 minutes à apparaître dans la cloche si l'on ne fait rien.
+- **Les lectures du menu passent après celles de l'écran** (`priority: "low"`, `sharedFetch(url, maxAge, true)`).
+- **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
+
+## 4. Étapes
+
+| Étape | Contenu | État |
+| --- | --- | --- |
+| 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | PR ouverte |
+| 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement, requêtes indépendantes regroupées | à faire |
+| 3 | Cloche (`/api/notifications?brief=1`) : 67 requêtes ramenées à quelques-unes | à faire |
+| 4 | Écrans en cascade : Présences, Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
+| 5 | Index sur les colonnes lues à chaque demande (migration au prochain numéro libre) | à faire |
+| 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |
+
+Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
+
+## 5. Côté hébergement (réglages d'Alex, pas de code)
+
+À vérifier dans les tableaux de bord, car Claude n'y a pas accès :
+
+- **Neon** : l'adresse `DATABASE_URL` des aperçus et de la production doit être l'adresse **pooled** (le nom d'hôte contient `-pooler`), qui garde les connexions ouvertes entre deux fonctions. La mise en veille après 5 minutes est imposée par l'offre gratuite : la première page après une pause attend le réveil de la base (une demi-seconde à une seconde).
+- **Vercel** : *Fluid Compute* activé (réglage par défaut des nouveaux projets) : une même fonction sert plusieurs demandes et garde sa connexion à la base, ce qui évite la plupart des démarrages à froid. Les fonctions restent à Francfort (`vercel.json`), à côté de la base.
+
+## 6. Refaire la mesure
+
+1. `npm run db:local` ou PostgreSQL local, `npm run db:migrate`, `npm run demo:seed`, `npm run build`.
+2. Ajouter la latence vers la base : un petit proxy TCP qui retarde chaque paquet de 1,5 ms dans chaque sens (port 5433 vers 5432), et lancer `next start` avec `DATABASE_URL` sur le port 5433.
+3. Compter les requêtes SQL d'un appel : `log_min_duration_statement = 0` dans PostgreSQL, puis compter les lignes `execute` et `statement:` du journal pendant un `curl` avec le cookie de session.
+4. Temps d'ouverture : script Playwright qui se connecte, applique 40 ms de latence réseau (`Network.emulateNetworkConditions`), clique chaque entrée du menu et note la fin de la dernière requête lancée par l'écran.

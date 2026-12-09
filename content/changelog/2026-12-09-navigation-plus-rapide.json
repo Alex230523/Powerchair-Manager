@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Passer d'un écran à l'autre va plus vite",
+    "text": "Le menu ne relit plus toutes ses informations à chaque écran, et l'entrée sur laquelle vous cliquez montre tout de suite que l'écran arrive."
+  },
+  "nl": {
+    "title": "Sneller van scherm naar scherm",
+    "text": "Het menu leest niet meer al zijn gegevens opnieuw bij elk scherm, en het item waarop u klikt toont meteen dat het scherm eraan komt."
+  },
+  "en": {
+    "title": "Moving between screens is faster",
+    "text": "The menu no longer reads all its information again on every screen, and the entry you click shows at once that the screen is coming."
+  }
+}
