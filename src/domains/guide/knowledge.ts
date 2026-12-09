@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import type { Locale } from "../../lib/locale";
 import { AccessError, audit, type Principal } from "../access/service";
 import { validDiagram } from "../exercises/service";
-import { draftTerms } from "./drafts-more";
+import { proposedFor } from "./by-sport";
 import { guideScope, terms } from "./service";
 import { knowledgeCommand, quizPassed, quizSchema, t3, type KnowledgeCommand, type Quiz, type Text3 } from "./schema";
 import type { z } from "zod";
@@ -31,7 +31,7 @@ const visibleModels = "m.status='validated' AND (m.federation_id IS NULL OR m.fe
 
 export async function knowledgeView(db: Pool, p: Principal, part: "lexicon" | "gallery" | "chairs" | "chair", locale: Locale, id?: string) {
   return guideScope(db, p, false, async (x) => {
-    const base = { organization_id: x.org, can: { manage: x.manage }, federation: !!x.fed };
+    const base = { organization_id: x.org, can: { manage: x.manage }, federation: !!x.fed, proposedTerms: proposedFor(x.sport).terms.length };
     if (!x.fed) return { ...base, terms: [], images: [], models: [], model: null };
     if (part === "lexicon") return { ...base, terms: await terms(x.c, x.fed), images: [], models: [], model: null };
     if (part === "gallery") {
@@ -117,7 +117,7 @@ export async function knowledgeExecute(db: Pool, p: Principal, raw: z.input<type
         case "adoptTerms": {
           need();
           let added = 0;
-          for (const [i, t] of draftTerms.entries())
+          for (const [i, t] of proposedFor(x.sport).terms.entries())
             added += (
               await x.c.query("INSERT INTO guide_term(federation_id,term,definition,position,updated_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", [x.org, JSON.stringify(t.term), JSON.stringify(t.definition), i, x.userId])
             ).rowCount ?? 0;

@@ -200,9 +200,9 @@ export function ClubLicenses({ locale }: { locale: Locale }) {
                           )}
                           {data.can.manage &&
                             data.federation &&
-                            ["PF1", "PF2", "pending"].includes(
-                              x.classification,
-                            ) &&
+                            // Step 8b: any class of the sport, or pending.
+                            !!x.classification &&
+                            x.classification !== "not_classified" &&
                             ["unverified", "refused"].includes(
                               x.classification_status,
                             ) && (
@@ -357,9 +357,9 @@ export function ClubClassification({ locale }: { locale: Locale }) {
                           )}
                           {data.can.manage &&
                             data.federation &&
-                            ["PF1", "PF2", "pending"].includes(
-                              x.classification,
-                            ) &&
+                            // Step 8b: any class of the sport, or pending.
+                            !!x.classification &&
+                            x.classification !== "not_classified" &&
                             ["unverified", "refused"].includes(
                               x.classification_status,
                             ) && (

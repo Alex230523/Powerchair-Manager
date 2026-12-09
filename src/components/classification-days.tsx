@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { classificationView } from "@/domains/classification/service";
 import { textClasses, languages, type Decision } from "@/domains/classification/schema";
+import { classLabelOf, pointsRangeOf } from "@/domains/sports/catalogue";
 import { classificationCopy } from "./classification-copy";
 import { ClassificationBadge, refreshClassificationTexts } from "./classification-badge";
 import { errors } from "./access-copy";
@@ -32,8 +33,13 @@ export function ClassificationDays({ locale }: { locale: Locale }) {
   const send: Send = (body, done) => post({ ...body, organizationId: data?.organization_id }, done);
   if (!data) return error ? <p role="alert">{error}</p> : <p role="status">{t.loading}</p>;
   if (data.mode === "none") return null;
+  // Step 8b: the decisions of the sport (« PF1, PF2 » for powerchair, « les points » for hockey).
+  const classes = data.decisions.filter((d) => d !== "review");
+  const named = pointsRangeOf(data.sport, locale) ? t.pointsDecision : classes.join(", ");
+  // The PF1 and PF2 texts only exist for the classes of powerchair football.
+  const withTexts = textClasses.every((c) => classes.includes(c));
   return (
-    <Card title={t.title} subtitle={t.intro[data.mode]} labelledBy="classification-days" headingId="classification-days" className="classification-days">
+    <Card title={t.title} subtitle={t.intro[data.mode].replace("{classes}", named)} labelledBy="classification-days" headingId="classification-days" className="classification-days">
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {data.can.manage && data.options && <NewDay locale={locale} options={data.options} today={data.today} busy={busy} send={send} />}
@@ -42,7 +48,7 @@ export function ClassificationDays({ locale }: { locale: Locale }) {
       ) : (
         <EmptyState title={t.none} />
       )}
-      {data.can.manage && <Texts locale={locale} texts={data.texts} busy={busy} send={send} />}
+      {data.can.manage && withTexts && <Texts locale={locale} texts={data.texts} busy={busy} send={send} />}
     </Card>
   );
 }
@@ -193,7 +199,7 @@ function Day({ locale, view, s, busy, send }: { locale: Locale; view: View; s: S
               </tr>
             </thead>
             <tbody>
-              {s.players.map((l) => (marking ? <MarkRow key={l.id} locale={locale} l={l} busy={busy} send={send} /> : <ResultRow key={l.id} locale={locale} l={l} club />))}
+              {s.players.map((l) => (marking ? <MarkRow key={l.id} locale={locale} view={view} l={l} busy={busy} send={send} /> : <ResultRow key={l.id} locale={locale} view={view} l={l} club />))}
             </tbody>
           </table>
         </div>
@@ -235,7 +241,7 @@ function Day({ locale, view, s, busy, send }: { locale: Locale; view: View; s: S
   );
 }
 
-function ResultRow({ locale, l, club }: { locale: Locale; l: Line; club?: boolean }) {
+function ResultRow({ locale, view, l, club }: { locale: Locale; view: View; l: Line; club?: boolean }) {
   const t = classificationCopy[locale];
   return (
     <tr>
@@ -251,7 +257,7 @@ function ResultRow({ locale, l, club }: { locale: Locale; l: Line; club?: boolea
         ) : l.present === false ? (
           t.absent
         ) : l.decision ? (
-          <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? l.decision}</Badge>
+          <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? classLabelOf(view.sport, l.decision, locale)}</Badge>
         ) : (
           ""
         )}
@@ -261,7 +267,7 @@ function ResultRow({ locale, l, club }: { locale: Locale; l: Line; club?: boolea
   );
 }
 
-function MarkRow({ locale, l, busy, send }: { locale: Locale; l: Line; busy: boolean; send: Send }) {
+function MarkRow({ locale, view, l, busy, send }: { locale: Locale; view: View; l: Line; busy: boolean; send: Send }) {
   const t = classificationCopy[locale];
   const [present, setPresent] = useState(l.present === null ? "" : l.present ? "yes" : "no"),
     [decision, setDecision] = useState<Decision | "">(l.decision ?? ""),
@@ -291,9 +297,9 @@ function MarkRow({ locale, l, busy, send }: { locale: Locale; l: Line; busy: boo
         </label>
         <select id={`${id}-decision`} value={present === "yes" ? decision : ""} disabled={present !== "yes"} onChange={(e) => setDecision(e.target.value as Decision | "")}>
           <option value="">{t.noDecision}</option>
-          {(["PF1", "PF2", "review"] as const).map((d) => (
+          {view.decisions.map((d) => (
             <option key={d} value={d}>
-              {t.decisions[d]}
+              {(t.decisions as Record<string, string>)[d] ?? classLabelOf(view.sport, d, locale)}
             </option>
           ))}
         </select>
@@ -362,7 +368,7 @@ function ClubLines({ locale, view, s, busy, send }: { locale: Locale; view: View
                     ) : l.present === false ? (
                       t.absent
                     ) : l.decision ? (
-                      <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? l.decision}</Badge>
+                      <Badge tone={l.decision === "review" ? "warning" : "success"}>{(t.decisions as Record<string, string>)[l.decision] ?? classLabelOf(view.sport, l.decision, locale)}</Badge>
                     ) : null}
                     {l.status === "published" && l.comment && <span className="muted"> · {l.comment}</span>}
                   </td>
