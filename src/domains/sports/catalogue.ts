@@ -325,6 +325,11 @@ export function classLabelOf(code: string | null | undefined, value: string, loc
   if (sportOf(code).classification.family !== "points" || !isClassOf(code, value)) return value;
   return locale === "en" ? value : value.replace(".", ",");
 }
+/** Step 8d: a total of points (« 5,5 » in French and Dutch), which is no class, so classLabelOf keeps it as it is. */
+export function pointsLabel(value: number, locale: Locale): string {
+  const v = String(Math.round(value * 10) / 10);
+  return locale === "en" ? v : v.replace(".", ",");
+}
 /** Step 8b: the range and cap of a points sport, for the texts that explain a class; null for the others. */
 export function pointsRangeOf(code: string | null | undefined, locale: Locale): { min: string; max: string; cap: string } | null {
   const c = sportOf(code).classification;

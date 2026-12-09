@@ -19,7 +19,7 @@ describe("demo profile switch", () => {
     expect(demoSwitchEnabled({ NODE_ENV: "development", PFM_DEMO_PASSWORD: pw })).toBe(false);
   });
   it("leads only to the six demo accounts, from a demo account, counted and journaled by the session", () => {
-    expect(demoAccounts.map((a) => a.email)).toEqual(["president@demo.pfm", "coach@demo.pfm", "joueur@demo.pfm", "parent@demo.pfm", "federation@demo.pfm", "arbitre@demo.pfm"]);
+    expect(demoAccounts.map((a) => a.email)).toEqual(["president@demo.pfm", "coach@demo.pfm", "joueur@demo.pfm", "parent@demo.pfm", "federation@demo.pfm", "arbitre@demo.pfm", "hockey@demo.pfm"]);
     const route = readFileSync("src/app/api/demo/switch/route.ts", "utf8");
     // Refused before anything else when off; then the account must be a demo one, counted.
     expect(route.indexOf("if (!demoSwitchEnabled()) throw")).toBeLessThan(route.indexOf("await principal(request)", route.indexOf("export async function POST")));

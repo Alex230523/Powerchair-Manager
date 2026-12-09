@@ -145,3 +145,31 @@ export async function moveSport(c: PoolClient, operatorId: string, org: { id: st
   }
   return ids;
 }
+
+export type SportFigures = { code: string; known: boolean; clubs: number; federations: number; players: number; matches30: number; requestsOpen: number };
+/**
+ * Multi-sport, step 8d (§5.3, « indicateurs de l'accueil par sport »): the
+ * hub's home figures per sport. Organisations, active players, matches
+ * played in the last 30 days and open « Demander une adaptation » requests
+ * (support category « sport »). Counts only; a sport no club plays yet is
+ * shown with zeros, a code the catalogue no longer knows is listed after.
+ */
+export async function sportFigures(c: PoolClient): Promise<SportFigures[]> {
+  const rows = (
+    await c.query(
+      `SELECT o.sport AS code,
+              count(*) FILTER (WHERE o.kind='club')::int AS clubs,
+              count(*) FILTER (WHERE o.kind='federation')::int AS federations,
+              COALESCE(sum((SELECT count(*) FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'player'=ANY(cp.directory_roles))),0)::int AS players,
+              COALESCE(sum((SELECT count(*) FROM match m WHERE m.organization_id=o.id AND m.status='played' AND m.starts_at>now()-interval '30 days')),0)::int AS matches30,
+              COALESCE(sum((SELECT count(*) FROM support_ticket t WHERE t.organization_id=o.id AND t.category='sport' AND t.state='open')),0)::int AS "requestsOpen"
+         FROM organization o GROUP BY o.sport`,
+    )
+  ).rows as Omit<SportFigures, "known">[];
+  const by = new Map(rows.map((r) => [r.code, r]));
+  const zero = { clubs: 0, federations: 0, players: 0, matches30: 0, requestsOpen: 0 };
+  return [
+    ...sportCodes.map((code) => ({ ...zero, ...by.get(code), code, known: true })),
+    ...rows.filter((r) => !isSportCode(r.code)).map((r) => ({ ...r, known: false })),
+  ];
+}

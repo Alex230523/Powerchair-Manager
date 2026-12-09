@@ -7,7 +7,7 @@ import { AccessError } from "../access/service";
  * without signing out and in again. Never in production: the switch needs a
  * Vercel preview (or a local run that asks for it) and the project's own demo
  * password, it starts only from a demo account and leads only to one of the
- * six demo accounts, whose clubs and federation are marked « démo ». To be
+ * demo accounts, whose clubs and federation are marked « démo ». To be
  * removed before the real launch (docs/PRODUCTION.md).
  */
 export const demoAccounts = [
@@ -17,6 +17,8 @@ export const demoAccounts = [
   { key: "parent", email: "parent@demo.pfm", label: { fr: "Parent", nl: "Ouder", en: "Parent" } },
   { key: "federation", email: "federation@demo.pfm", label: { fr: "Fédération", nl: "Federatie", en: "Federation" } },
   { key: "referee", email: "arbitre@demo.pfm", label: { fr: "Arbitre", nl: "Scheidsrechter", en: "Referee" } },
+  // Multi-sport, step 8d: the hockey club's presidency (scripts/demo-hockey.ts).
+  { key: "hockey", email: "hockey@demo.pfm", label: { fr: "Club de hockey", nl: "Hockeyclub", en: "Hockey club" } },
 ] as const;
 export type DemoKey = (typeof demoAccounts)[number]["key"];
 type Env = Record<string, string | undefined>;
