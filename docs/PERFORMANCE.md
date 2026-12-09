@@ -54,19 +54,37 @@ Du clic à la dernière donnée reçue, latences ajoutées comme ci-dessus.
 | Essai refusé : `loading.tsx` | 451 ms | 474 ms | 1 105 ms |
 | Étape 1 | **248 ms** | **297 ms** | 919 ms (Présences) |
 
+### Étape 2 : l'accueil et les compteurs du menu
+
+Requêtes SQL par appel (démo, après lecture de l'espace de travail) et chargement complet de l'accueil (médiane de 5, latences ajoutées) :
+
+| | Président | Coach | Parent |
+| --- | ---: | ---: | ---: |
+| `/api/dashboard` avant | 79 | 44 | 68 |
+| `/api/dashboard` après | 71 | 36 | 46 |
+| Compteurs du menu avant (accueil complet) | 79 | 44 | 68 |
+| Compteurs du menu après (`?only=todos`) | **26** | **20** | **24** |
+| Accueil complet avant | 627 ms | 579 ms | 590 ms |
+| Accueil complet après | 594 ms | 535 ms | 546 ms |
+
+La démo n'a que 5 événements dans les 14 jours : sur un vrai club, l'écart grandit avec le nombre d'événements (avant, 2 requêtes par événement de l'agenda, plus 3 par événement pour un joueur ou un parent, chacune relisant tout l'annuaire du club). Lecture du menu avec 3 ms par requête : 276 ms → 89 ms.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
 - **Le menu garde ses données 5 minutes** entre deux écrans (au lieu de 30 s et 1 min). Elles sont relues de toute façon après chaque modification faite dans l'application, après un changement de profil et au retour sur l'onglet. Conséquence acceptée : une notification envoyée par quelqu'un d'autre peut mettre jusqu'à 5 minutes à apparaître dans la cloche si l'on ne fait rien.
 - **Les lectures du menu passent après celles de l'écran** (`priority: "low"`, `sharedFetch(url, maxAge, true)`).
+- **Les compteurs du menu ont leur lecture légère** (étape 2) : `/api/dashboard?only=todos` calcule exactement les mêmes compteurs que l'accueil (même fonction `computeFor`, mode `light`), sans chiffres, agenda, échéances ni cartes. Un test d'intégration vérifie que les deux donnent les mêmes à-faire. Sur l'accueil, le menu reprend la lecture complète que la page vient de faire (`peekShared`) au lieu d'en envoyer une seconde.
+- **Les profils d'une personne se lisent directement** (`ownProfiles`, étape 2) : ses propres fiches et les enfants qu'elle représente, au lieu de tout l'annuaire du club filtré ensuite. Même résultat, et `canRead` accepte cet ensemble déjà lu quand il parcourt plusieurs événements.
+- **Le jour d'un événement pour compter les coachs présents** se lit à l'heure de Bruxelles dans la base (`starts_at::date`), comme le reste du calendrier ; avant, il dépendait du fuseau du serveur.
 - **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
 
 ## 4. Étapes
 
 | Étape | Contenu | État |
 | --- | --- | --- |
-| 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | PR ouverte |
-| 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement, requêtes indépendantes regroupées | à faire |
+| 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | fusionnée (#231) |
+| 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | PR ouverte |
 | 3 | Cloche (`/api/notifications?brief=1`) : 67 requêtes ramenées à quelques-unes | à faire |
 | 4 | Écrans en cascade : Présences, Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
 | 5 | Index sur les colonnes lues à chaque demande (migration au prochain numéro libre) | à faire |

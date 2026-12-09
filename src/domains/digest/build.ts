@@ -80,8 +80,8 @@ const mail = {
   primary: "#16181b",
   onPrimary: "#ffffff",
 };
-const serif = "'Source Serif 4',Georgia,'Times New Roman',serif";
-const sans = "'DM Sans',Arial,Helvetica,sans-serif";
+// Lexend, the app's font (design overhaul); mail clients without it fall back to Arial.
+const font = "'Lexend',Arial,Helvetica,sans-serif";
 
 export type DigestLinks = { dashboard: string; settings: string; stop: string; logo: string | null };
 
@@ -145,24 +145,24 @@ export function renderDigest(d: DigestData, sections: readonly DigestSection[], 
   const href = (u: string) => e(u);
   const block = (b: { section: DigestSection; lines: string[] }) =>
     `<tr><td style="padding:0 0 16px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${mail.surface};border:1px solid ${mail.border};border-radius:12px"><tr><td style="padding:16px 20px">` +
-    `<h2 style="margin:0 0 8px 0;font-family:${sans};font-size:16px;line-height:1.4;color:${mail.heading}">${e(m.headings[b.section])}</h2>` +
-    `<ul style="margin:0;padding:0 0 0 18px;font-family:${sans};font-size:15px;line-height:1.6;color:${mail.text}">${b.lines.map((l) => `<li>${e(l)}</li>`).join("")}</ul>` +
+    `<h2 style="margin:0 0 8px 0;font-family:${font};font-size:16px;line-height:1.4;color:${mail.heading}">${e(m.headings[b.section])}</h2>` +
+    `<ul style="margin:0;padding:0 0 0 18px;font-family:${font};font-size:15px;line-height:1.6;color:${mail.text}">${b.lines.map((l) => `<li>${e(l)}</li>`).join("")}</ul>` +
     `</td></tr></table></td></tr>`;
   const html =
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(subject)}</title></head>` +
     `<body style="margin:0;padding:0;background:${mail.background}">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${mail.background}"><tr><td align="center" style="padding:24px 12px">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">` +
-    `<tr><td style="padding:0 0 16px 0;font-family:${sans};font-size:14px;color:${mail.muted}">` +
+    `<tr><td style="padding:0 0 16px 0;font-family:${font};font-size:14px;color:${mail.muted}">` +
     (links.logo ? `<img src="${href(links.logo)}" alt="${e(d.club)}" height="48" style="display:block;height:48px;width:auto;margin:0 0 8px 0">` : `<strong style="color:${mail.heading}">${e(d.club)}</strong>`) +
     `</td></tr>` +
-    `<tr><td style="padding:0 0 8px 0"><h1 style="margin:0;font-family:${serif};font-size:30px;line-height:1.2;color:${mail.heading}">${e(m.heading)}</h1></td></tr>` +
-    `<tr><td style="padding:0 0 20px 0;font-family:${sans};font-size:15px;line-height:1.6;color:${mail.text}">${e(fill(m.hello, { name: d.name }))}<br>${e(fill(m.lead, { club: d.club }))}` +
+    `<tr><td style="padding:0 0 8px 0"><h1 style="margin:0;font-family:${font};font-size:30px;line-height:1.2;color:${mail.heading}">${e(m.heading)}</h1></td></tr>` +
+    `<tr><td style="padding:0 0 20px 0;font-family:${font};font-size:15px;line-height:1.6;color:${mail.text}">${e(fill(m.hello, { name: d.name }))}<br>${e(fill(m.lead, { club: d.club }))}` +
     (preview ? `<br><span style="color:${mail.muted}">${e(m.preview)}</span>` : "") +
     `</td></tr>` +
     blocks.map(block).join("") +
-    `<tr><td style="padding:8px 0 24px 0"><a href="${href(links.dashboard)}" style="display:inline-block;background:${mail.primary};color:${mail.onPrimary};font-family:${sans};font-size:16px;font-weight:600;text-decoration:none;padding:12px 22px;border-radius:10px">${e(m.button)}</a></td></tr>` +
-    `<tr><td style="font-family:${sans};font-size:13px;line-height:1.6;color:${mail.muted}">${e(footer)}<br>` +
+    `<tr><td style="padding:8px 0 24px 0"><a href="${href(links.dashboard)}" style="display:inline-block;background:${mail.primary};color:${mail.onPrimary};font-family:${font};font-size:16px;font-weight:600;text-decoration:none;padding:12px 22px;border-radius:10px">${e(m.button)}</a></td></tr>` +
+    `<tr><td style="font-family:${font};font-size:13px;line-height:1.6;color:${mail.muted}">${e(footer)}<br>` +
     `<a href="${href(links.settings)}" style="color:${mail.primary}">${e(m.settings)}</a> · <a href="${href(links.stop)}" style="color:${mail.primary}">${e(m.stop)}</a></td></tr>` +
     `</table></td></tr></table></body></html>`;
   return { subject, text, html, items };
