@@ -34,3 +34,23 @@ Ce document dit **comment l'application explique elle-même son fonctionnement**
 
 1. Ajouter le texte dans `help-tips-copy.ts`, dans les trois langues.
 2. Poser `<HelpTip id="…" locale={locale} />` juste après le mot à expliquer.
+3. Si le mot est un titre, un libellé de champ ou une case, ne mettez pas le bouton **dedans** : un titre garderait le texte du bouton dans son nom, et un bouton n'a pas sa place dans un `<label>`. Utilisez `PageHeader tip={…}`, `Field tip={…}`, ou une enveloppe `<span className="with-tip">` / `<div className="with-tip">` autour du titre ou de la case. Dans un `<legend>` ou une cellule d'en-tête, le bouton peut aller dedans.
+4. `tests/aide-visites.test.ts` refuse une infobulle écrite mais posée nulle part.
+
+## Où sont les infobulles (étape 2, 09/12/2026)
+
+| Endroit | Infobulles |
+| --- | --- |
+| Paiement par virement (QR) | communication structurée |
+| Cotisations, réglages des cotisations | attestation pour la mutuelle, rappels automatiques |
+| Finances | fonds affectés, prévision, rapprochement bancaire, comptes annuels, attestation fiscale 281.71 |
+| Inviter quelqu'un, rôles | les droits, les droits sensibles (santé, documents), l'export du répertoire, la portée d'un rôle |
+| Documents | document sensible, date d'expiration |
+| Licences du club | états d'une licence, classification |
+| Présences | statuts de l'appel (coach), pourquoi répondre (joueur) |
+| Bord de terrain, arbitrage | composition, désignation d'un arbitre |
+| Inscriptions | ce que fait chaque décision |
+| Équipes | places par équipe |
+| Création du compte (invitation) | classification « En attente », fauteuil du club, bourse aux transferts |
+
+Les boutons à icône seule ont tous un nom : `tests/icon-buttons.test.ts` lit chaque composant et refuse un `<button>` dont le seul contenu est une icône sans `aria-label`. Les « Modules » et la « Saison » des réglages, et la feuille de match, attendent la fin des PR ouvertes sur ces écrans (navigation, sport, design) pour ne pas les mettre en conflit.

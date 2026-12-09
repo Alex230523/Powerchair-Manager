@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import type { Locale } from "@/lib/locale";
 import { Panel, Button, PageHeader, Card, Badge, Toolbar, type Tone, EmptyState, ExportButton } from "./ui";
 import { Fold } from "./fold";
+import { HelpTip } from "./info-tip";
 import { exportCopy } from "./export-copy";
 import {
   fieldVisible,
@@ -1056,6 +1057,7 @@ export function Registrations({
           <PageHeader
             title={t.title}
             subtitle={data.context.organization_name}
+            tip={<HelpTip id="registrationDecisions" locale={locale} />}
             actions={
               <Button icon="plus" onClick={() => setCreating(true)}>
                 {fc.newForm}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/dues",
+  "image": null,
+  "fr": {
+    "title": "Des « (i) » pour comprendre les mots difficiles",
+    "text": "Un petit « (i) » explique maintenant les mots importants : communication structurée, documents sensibles, droits, licences, présences, fonds affectés et bien d'autres. Touchez-le ou passez la souris dessus."
+  },
+  "nl": {
+    "title": "« (i) » om moeilijke woorden te begrijpen",
+    "text": "Een kleine « (i) » legt nu de belangrijke woorden uit: gestructureerde mededeling, gevoelige documenten, rechten, licenties, aanwezigheden, bestemde fondsen en nog veel meer. Tik erop of ga erover met de muis."
+  },
+  "en": {
+    "title": "« (i) » to understand the hard words",
+    "text": "A small « (i) » now explains the important words: structured reference, sensitive documents, rights, licences, attendance, earmarked funds and more. Tap it or hover over it."
+  }
+}

@@ -69,7 +69,7 @@ test("guided account creation from an invitation, and « Ce n'est pas mon rôle 
 
     // 3. Information for the club.
     await expect(page.getByRole("heading", { level: 1, name: "Informations pour le club" })).toBeVisible();
-    await page.getByLabel("Classification").selectOption("PF1");
+    await page.getByLabel("Classification", { exact: true }).selectOption("PF1");
     await page.getByLabel("J'ai mon propre fauteuil de sport").check();
     await axe(page, "club information");
     await page.getByRole("button", { name: "Continuer" }).click();

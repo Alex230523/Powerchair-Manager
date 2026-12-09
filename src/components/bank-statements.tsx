@@ -10,6 +10,7 @@ import { Modal } from "./modal";
 import { FinanceNav } from "./finance-nav";
 import { useData } from "./use-api";
 import { BankReconcile } from "./bank-reconcile";
+import { HelpTip } from "./info-tip";
 
 /**
  * Wave 17 (N1): Finances > Relevés de compte. The bank's statement of each
@@ -76,6 +77,7 @@ export function BankStatements({ locale }: { locale: Locale }) {
       <PageHeader
         title={t.statementsTitle}
         subtitle={t.statementsIntro}
+        tip={<HelpTip id="bankReconciliation" locale={locale} />}
         actions={
           data?.can_edit && (
             <Button icon="plus" onClick={() => setAdding(true)}>

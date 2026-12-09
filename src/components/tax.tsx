@@ -7,6 +7,7 @@ import { fill } from "./fleet-copy";
 import { Badge, Button, Card, EmptyState, PageHeader } from "./ui";
 import { Modal } from "./modal";
 import { FinanceNav } from "./finance-nav";
+import { HelpTip } from "./info-tip";
 
 /**
  * B8: Finances › Attestations fiscales, for an approved club only. The
@@ -137,7 +138,7 @@ export function TaxReceipts({ locale }: { locale: Locale }) {
   const withGifts = data.donors.filter((d) => d.total_cents > 0);
   return (
     <main id="main" className="access finance tax">
-      <PageHeader title={t.title} subtitle={t.intro} />
+      <PageHeader title={t.title} subtitle={t.intro} tip={<HelpTip id="taxReceipt" locale={locale} />} />
       <FinanceNav locale={locale} current="tax" />
       {error && !dialog && <p role="alert">{error}</p>}
       <p role="status" className="sr-only">

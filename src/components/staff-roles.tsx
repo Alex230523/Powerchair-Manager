@@ -9,6 +9,8 @@ import { settingsCopy } from "./settings-copy";
 import { ModuleRights } from "./governance";
 import { errors } from "./access-copy";
 import { Badge, Button, Card, EmptyState, Field } from "./ui";
+import { HelpTip } from "./info-tip";
+import type { HelpTipId } from "./help-tips-copy";
 
 /**
  * 7: Réglages › Membres et droits › Rôles. The roles (models of rights)
@@ -234,7 +236,9 @@ function RoleEditor({ locale, kind, role, own, save, close }: { locale: Locale; 
       ) : (
         <>
       <fieldset>
-        <legend>{t.scope}</legend>
+        <legend>
+          {t.scope} <HelpTip id="roleScope" locale={locale} />
+        </legend>
         {(["all", "own_teams"] as const).map((s) => (
           <label className="check" key={s}>
             <input type="radio" name={`${base}-scope`} checked={scope === s} onChange={() => setScope(s)} /> {t.scopes[s]}
@@ -257,6 +261,8 @@ function RoleEditor({ locale, kind, role, own, save, close }: { locale: Locale; 
 }
 
 /** 4: in the invitation form, a staff role chosen first prefills the rights (still adjustable). */
+const grantTips: Record<string, HelpTipId> = { "people.sensitive": "rightSensitive", "documents.sensitive": "rightSensitive", "people.export": "rightExport" };
+
 export function InviteRoleRights({ locale, labels, allowed, club, legend }: { locale: Locale; labels: [string, string][]; allowed: (g: string) => boolean; club: boolean; legend: string }) {
   const t = staffRolesCopy[locale];
   const [roles, setRoles] = useState<Role[]>([]),
@@ -293,15 +299,29 @@ export function InviteRoleRights({ locale, labels, allowed, club, legend }: { lo
       )}
       {chosen && <p className="small muted">{canText(locale, chosen.grants)}</p>}
       <fieldset key={roleId}>
-        <legend>{legend}</legend>
+        <legend>
+          {legend} <HelpTip id="rightsLegend" locale={locale} />
+        </legend>
         {labels
           .filter(([value]) => allowed(value))
-          .map(([value, label]) => (
-            <label className="check" key={value}>
-              <input type="checkbox" name="grants" value={value} defaultChecked={preset.includes(value)} />
-              {label}
-            </label>
-          ))}
+          .map(([value, label]) => {
+            const check = (
+              <label className="check" key={value}>
+                <input type="checkbox" name="grants" value={value} defaultChecked={preset.includes(value)} />
+                {label}
+              </label>
+            );
+            // 06/12/2026: the rights that open health data or let the list leave the app say why they matter.
+            const tip = grantTips[value];
+            return tip ? (
+              <span className="with-tip" key={value}>
+                {check}
+                <HelpTip id={tip} locale={locale} />
+              </span>
+            ) : (
+              check
+            );
+          })}
       </fieldset>
     </>
   );
