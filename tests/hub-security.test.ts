@@ -4,6 +4,7 @@ import { base32Decode, base32Encode, newBackupCode, normalizeBackupCode, totpCod
 import { accessOf, allowedLevels, defaultAccess, editable, hubPages, ownerAccess } from "../src/domains/console/hub-access";
 import { entryPage, hubGroups } from "../src/components/console/hub-nav";
 import { securityCopy } from "../src/components/console/security-copy";
+import { SEALED_COLUMNS } from "../src/domains/notifications/data-key-check";
 
 /** Hub, step 4 (07/12/2026): the codes of double authentication and the rights page by page, without a base. */
 describe("double authentication of the hub", () => {
@@ -43,7 +44,7 @@ describe("double authentication of the hub", () => {
     expect(service).toMatch(/if \(!keySession\(p\) && !\(await c\.query\("SELECT 1 FROM operator_hub_unlock WHERE session_id=\$1 AND user_id=\$2"/);
     expect(service).toContain('throw new AccessError(enrolled ? "SECOND_FACTOR_REQUIRED" : "SECOND_FACTOR_SETUP")');
     // The secret is sealed with the data key, and the key check walks its column.
-    expect(readFileSync("src/domains/notifications/data-key-check.ts", "utf8")).toContain('["operator_second_factor", "secret_sealed"]');
+    expect(SEALED_COLUMNS).toContainEqual(expect.objectContaining({ table: "operator_second_factor", column: "secret_sealed", aad: ["operator_second_factor:", "user_id"] }));
     // The frame mounts no page before the door is open.
     expect(readFileSync("src/components/console/frame.tsx", "utf8")).toContain('if (gate.state !== "open")');
   });
