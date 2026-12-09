@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "president"
+  ],
+  "link": "/funding/annual-accounts",
+  "image": null,
+  "fr": {
+    "title": "Export pour le comptable",
+    "text": "Dans les comptes annuels, téléchargez les écritures de l'exercice en partie double sur le plan comptable des associations (CSV ou Excel). Les comptes proposés par catégorie se changent avec votre comptable."
+  },
+  "nl": {
+    "title": "Export voor de boekhouder",
+    "text": "In de jaarrekening downloadt u de boekingen van het boekjaar in dubbele boekhouding volgens het rekeningenstelsel voor verenigingen (CSV of Excel). De voorgestelde rekeningen per categorie wijzigt u samen met uw boekhouder."
+  },
+  "en": {
+    "title": "Export for the accountant",
+    "text": "In the annual accounts, download the year's entries in double entry on the chart of accounts for associations (CSV or Excel). The accounts proposed per category can be changed with your accountant."
+  }
+}

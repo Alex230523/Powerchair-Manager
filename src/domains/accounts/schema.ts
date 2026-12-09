@@ -108,6 +108,8 @@ export const accountsCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("file"), yearStart: z.iso.date(), on: z.iso.date() }),
   /** Back to a draft after verification, or a new version of approved accounts. */
   z.object({ action: z.literal("reopen"), yearStart: z.iso.date() }),
+  /** Étape 4 des finances ASBL : le compte du PCMN d'une catégorie ou d'une trésorerie ; null revient à la proposition de PCM. */
+  z.object({ action: z.literal("pcmn"), key: z.string().max(40), account: z.string().regex(/^[0-9]{3,10}$/).nullable() }),
   /** Closes the book up to a day (included): nothing dated then changes any more. */
   z.object({ action: z.literal("closePeriod"), until: z.iso.date() }),
   /** Moves the closing back (or removes it), with the reason kept in the history. */
