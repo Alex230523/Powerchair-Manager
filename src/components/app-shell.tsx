@@ -23,6 +23,7 @@ import { bottomNav, menuGroups, menuPages, settingsItem, tabsFor, type NavItem, 
 export { menuGroups, type Workspace };
 import { Badge } from "./ui";
 import { SpacesMenu } from "./spaces-menu";
+import { LinkPending } from "./link-pending";
 import { settingsEntries, visibleCategories } from "./settings-nav";
 import { settingsHubCopy } from "./settings-hub-copy";
 
@@ -257,6 +258,11 @@ function GuestShell({ locale, children }: { locale: Locale; children: ReactNode 
   );
 }
 
+// Performance, step 1 (09/12/2026, docs/PERFORMANCE.md): the menu and its counters are kept five minutes between
+// screens (30 s and 1 min before): every change made here, a profile switch and the return to the tab read them
+// again anyway. Before, a screen opened after a minute also re-read about 170 queries for the menu, in the queue of its own.
+const shellAge = 5 * 60 * 1000;
+
 export function AppShell({ locale, signedIn = true, children }: { locale: Locale; signedIn?: boolean; children: ReactNode }) {
   const path = usePathname(),
     t = shellCopy[locale];
@@ -294,7 +300,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
     let cancelled = false;
     const load = (fresh = false) => {
       if (fresh) dropShared();
-      sharedFetch("/api/workspace?brief=1", 30000)
+      sharedFetch("/api/workspace?brief=1", shellAge, true)
         .then(async (r) => {
           // The session ended (or the sign-in did not hold): the visitor's bar, without the menu.
           if (!cancelled) setSignedOut(r.status === 401);
@@ -330,7 +336,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
     let cancelled = false;
     const load = () => {
       if (club && !member)
-        sharedFetch("/api/dashboard", 60000)
+        sharedFetch("/api/dashboard", shellAge, true)
           .then(async (r) => (r.ok ? ((await r.json()) as { todos?: Todo[] }) : null))
           .then((d) => {
             if (!cancelled) setTodos(d?.todos ?? []);
@@ -338,7 +344,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           .catch(() => {
             if (!cancelled) setTodos([]);
           });
-      sharedFetch("/api/notifications?brief=1", 60000)
+      sharedFetch("/api/notifications?brief=1", shellAge, true)
         .then(async (r) => (r.ok ? ((await r.json()) as Brief) : null))
         .then((b) => {
           if (!cancelled) setBrief(b);
@@ -347,7 +353,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           if (!cancelled) setBrief(null);
         });
       // 20: « Nouveautés » for this profile's role.
-      sharedFetch("/api/news", 60000)
+      sharedFetch("/api/news", shellAge, true)
         .then(async (r) => (r.ok ? ((await r.json()) as { badges: string[] }) : null))
         .then((n) => {
           if (cancelled || !n) return setNews(null);
@@ -363,7 +369,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           if (!cancelled) setNews(null);
         });
       // 22: the tasks given to me, for the menu's counter and the phone's shortcut.
-      sharedFetch("/api/tasks?count=mine", 60000)
+      sharedFetch("/api/tasks?count=mine", shellAge, true)
         .then(async (r) => (r.ok ? ((await r.json()) as { open: number; late: number }) : { open: 0, late: 0 }))
         .then((c) => {
           if (!cancelled) setMyTasks(c);
@@ -372,7 +378,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           if (!cancelled) setMyTasks({ open: 0, late: 0 });
         });
     };
-    // Counters: kept a minute between pages, read again after a change or back on the tab.
+    // Counters: kept five minutes between pages (shellAge), read again after a change or back on the tab.
     load();
     let seen = Date.now();
     const back = () => {
@@ -478,6 +484,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
           <Icon name={icon} />
         </span>
         <span className="nav-label">{t[label]}</span>
+        <LinkPending />
         {fresh && (
           <span className="nav-new" aria-hidden="true">
             <Badge tone="info">{t.newBadge}</Badge>
@@ -857,6 +864,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
                   <li key={tab.route}>
                     <Link href={`/${locale}${tab.route}`} aria-current={path === `/${locale}${tab.route}` ? "page" : undefined} data-tour={`tab-${tourName(tab.route)}`}>
                       <Icon name={tab.icon} size={16} /> {t[tab.label]}
+                      <LinkPending />
                     </Link>
                   </li>
                 ))}
@@ -884,6 +892,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
                     )}
                   </span>
                   <span className="bottom-label">{t[i.label]}</span>
+                  <LinkPending />
                   {todo && todo.count > 0 && <span className="sr-only"> · {t.pendingCount.replace("{n}", String(todo.count))}</span>}
                 </Link>
               );

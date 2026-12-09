@@ -20,7 +20,7 @@ import { playerMatchStats } from "../competitions/service";
 import { seal, unseal } from "../notifications/crypto";
 import { currentRecord } from "../classification/registry";
 import { organizationSport } from "../sports/service";
-import { matchSpeedOf, profileClassificationsOf } from "../sports/catalogue";
+import { matchSpeedOf, profileClassificationsOf, sportOf } from "../sports/catalogue";
 import { logSensitiveAccess } from "../club/governance";
 import { careFor, saveCare } from "../trips/service";
 import {
@@ -183,13 +183,14 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
 
     const sport = (
       await c.query(
-        "SELECT classification,classification_valid_until::text,control,sport_notes,version,classification_status,classification_note FROM player_sport_profile WHERE profile_id=$1 AND organization_id=$2",
+        "SELECT classification,classification_valid_until::text,control,stick,sport_notes,version,classification_status,classification_note FROM player_sport_profile WHERE profile_id=$1 AND organization_id=$2",
         [id, org],
       )
     ).rows[0] ?? {
       classification: "not_classified",
       classification_valid_until: null,
       control: "",
+      stick: null,
       sport_notes: "",
       version: 0,
       classification_status: "unverified",
@@ -197,7 +198,8 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
     };
     // International, step 3 (06/11/2026): the person's identity code and the registry record that applies.
     const identity = (await c.query("SELECT pe.identity_code,pe.id AS person_id FROM club_person cp JOIN person pe ON pe.id=cp.person_id WHERE cp.id=$1 AND cp.organization_id=$2", [id, org])).rows[0] as { identity_code: string; person_id: string } | undefined;
-    const registry = identity ? await currentRecord(c, identity.person_id, day, await organizationSport(c, org)) : null;
+    const clubSport = await organizationSport(c, org);
+    const registry = identity ? await currentRecord(c, identity.person_id, day, clubSport) : null;
     const supportRow = (
       await c.query(
         "SELECT support_needs,safety_notes,emergency_contact,confidential_ciphertext,version FROM player_support_profile WHERE profile_id=$1 AND organization_id=$2",
@@ -334,6 +336,8 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
         })),
       },
       sport,
+      // Multi-sport, steps 8b and 8c: the classes of the club's sport, and whether it is played with a stick.
+      sportRules: { code: clubSport, classes: [...profileClassificationsOf(clubSport)], sticks: sportOf(clubSport).sticks },
       identity_code: identity?.identity_code ?? "",
       registry: registry ? { classification: registry.classification, federation: registry.federation, decided_on: registry.decided_on, valid_until: registry.valid_until, international: registry.international } : null,
       support: can.viewSupport
@@ -387,7 +391,10 @@ export async function playerProfileExecute(
     let saved;
     if (input.action === "sport") {
       if (!can.editSport) throw forbidden();
-      if (!profileClassificationsOf(await organizationSport(c, org)).includes(input.classification)) throw new AccessError("INVALID_INPUT", 400);
+      const clubSport = await organizationSport(c, org);
+      if (!profileClassificationsOf(clubSport).includes(input.classification)) throw new AccessError("INVALID_INPUT", 400);
+      // Step 8c: a stick only in a sport played with one.
+      const stick = sportOf(clubSport).sticks ? (input.stick ?? null) : null;
       const values = [
         input.id,
         org,
@@ -396,15 +403,16 @@ export async function playerProfileExecute(
         input.control,
         input.sportNotes,
         p.userId,
+        stick,
       ];
       saved =
         input.version === 0
           ? await c.query(
-              "INSERT INTO player_sport_profile(profile_id,organization_id,classification,classification_valid_until,control,sport_notes,updated_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(profile_id) DO NOTHING RETURNING version",
+              "INSERT INTO player_sport_profile(profile_id,organization_id,classification,classification_valid_until,control,sport_notes,updated_by,stick) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(profile_id) DO NOTHING RETURNING version",
               values,
             )
           : await c.query(
-              "UPDATE player_sport_profile SET classification_status=CASE WHEN classification IS DISTINCT FROM $3 OR classification_valid_until IS DISTINCT FROM $4::date THEN 'unverified' ELSE classification_status END,classification=$3,classification_valid_until=$4,control=$5,sport_notes=$6,updated_by=$7,version=version+1,updated_at=now() WHERE profile_id=$1 AND organization_id=$2 AND version=$8 RETURNING version",
+              "UPDATE player_sport_profile SET classification_status=CASE WHEN classification IS DISTINCT FROM $3 OR classification_valid_until IS DISTINCT FROM $4::date THEN 'unverified' ELSE classification_status END,classification=$3,classification_valid_until=$4,control=$5,sport_notes=$6,updated_by=$7,stick=$8,version=version+1,updated_at=now() WHERE profile_id=$1 AND organization_id=$2 AND version=$9 RETURNING version",
               [...values, input.version],
             );
     } else if (input.action === "support") {

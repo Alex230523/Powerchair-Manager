@@ -1,5 +1,5 @@
-import { sports } from "../sports/catalogue";
-import { organizationLiveEvents } from "../sports/service";
+import { DEFAULT_SPORT, scoreOf, scoringKindsOf, sports } from "../sports/catalogue";
+import { organizationLiveEvents, organizationSport } from "../sports/service";
 import { suspensionsFor } from "../discipline/service";
 import { emitWebhook } from "../integrations/webhooks";
 import type { Pool, PoolClient } from "pg";
@@ -30,7 +30,7 @@ export const checklistKeys = ["chairs", "batteries", "balls", "shirts", "firstAi
 /** Powerchair's live events; since multi-sport step 3 the service checks the match's sport in the catalogue. */
 export const liveKinds = sports.powerchair_football.liveEvents;
 /** 14: the events that name nobody. */
-export const teamKinds = ["goal_against", "timeout", "corner", "corner_against"] as const;
+export const teamKinds = ["goal_against", "goal_against_t_stick", "timeout", "corner", "corner_against"] as const;
 export const journeyCommand = z.discriminatedUnion("action", [
   /** A match created before A5, or whose event was removed: the call-up now. */
   z.object({ action: z.literal("convene"), id }),
@@ -80,19 +80,22 @@ export function eligibility(p: { licence: string | null; documentsDue: number; c
   return { blocking, warnings };
 }
 /** The live score and each player's goals and cards, from the day's events (cancelled ones left out). Pure. */
-export function tally(events: { kind: string; profile_id: string | null; cancelled_at: unknown }[]) {
+export function tally(events: { kind: string; profile_id: string | null; cancelled_at: unknown }[], sport: string | null = DEFAULT_SPORT) {
   const live = events.filter((e) => !e.cancelled_at);
-  const per = new Map<string, { goals: number; yellow: number; red: boolean; assists: number }>();
+  // Multi-sport, step 8c: what a goal is worth comes from the sport (a T-stick goal counts two in hockey).
+  const scoring = scoringKindsOf(sport, "ours");
+  const per = new Map<string, { goals: number; yellow: number; red: boolean; assists: number; green: number }>();
   for (const e of live) {
     if (!e.profile_id) continue;
-    const v = per.get(e.profile_id) ?? { goals: 0, yellow: 0, red: false, assists: 0 };
-    if (e.kind === "goal") v.goals++;
+    const v = per.get(e.profile_id) ?? { goals: 0, yellow: 0, red: false, assists: 0, green: 0 };
+    if (scoring.includes(e.kind)) v.goals++;
+    if (e.kind === "green") v.green++;
     if (e.kind === "assist") v.assists++;
     if (e.kind === "yellow") v.yellow = Math.min(2, v.yellow + 1);
     if (e.kind === "red") v.red = true;
     per.set(e.profile_id, v);
   }
-  return { ours: live.filter((e) => e.kind === "goal").length, theirs: live.filter((e) => e.kind === "goal_against").length, per };
+  return { ...scoreOf(sport, live), per };
 }
 
 type Row = {
@@ -185,12 +188,12 @@ async function squad(c: PoolClient, org: string, m: Row) {
 async function lineupOf(c: PoolClient, org: string, matchId: string) {
   return (
     await c.query(
-      `SELECT mp.profile_id,cp.full_name,mp.starter,mp.position,mp.jersey_number,mp.goals,mp.yellow_cards,mp.red_card,COALESCE(sp.classification,'not_classified') AS classification
+      `SELECT mp.profile_id,cp.full_name,mp.starter,mp.position,mp.jersey_number,mp.goals,mp.yellow_cards,mp.red_card,COALESCE(sp.classification,'not_classified') AS classification,sp.stick
          FROM match_player mp JOIN club_person cp ON cp.id=mp.profile_id LEFT JOIN player_sport_profile sp ON sp.profile_id=cp.id
         WHERE mp.match_id=$1 AND mp.organization_id=$2 ORDER BY mp.starter DESC,mp.jersey_number NULLS LAST,cp.full_name`,
       [matchId, org],
     )
-  ).rows as { profile_id: string; full_name: string; starter: boolean; position: string; jersey_number: number | null; goals: number; yellow_cards: number; red_card: boolean; classification: string }[];
+  ).rows as { profile_id: string; full_name: string; starter: boolean; position: string; jersey_number: number | null; goals: number; yellow_cards: number; red_card: boolean; classification: string; stick: string | null }[];
 }
 async function liveOf(c: PoolClient, org: string, matchId: string) {
   return (
@@ -255,7 +258,7 @@ export async function journeyView(db: Pool, p: Principal, matchId: string) {
     const players = await squad(c, org, m);
     const lineup = await lineupOf(c, org, matchId);
     const live = await liveOf(c, org, matchId);
-    const t = tally(live);
+    const t = tally(live, await organizationSport(c, org));
     // 3: the trip serving the match directly, or its event.
     const trip = ((
       await c.query("SELECT id,title FROM trip WHERE organization_id=$1 AND (match_id=$2 OR ($3::uuid IS NOT NULL AND calendar_event_id=$3)) ORDER BY match_id IS NULL,created_at LIMIT 1", [
@@ -286,6 +289,8 @@ export async function journeyView(db: Pool, p: Principal, matchId: string) {
       liveScore: { ours: t.ours, theirs: t.theirs },
       // Multi-sport, step 8: the buttons the sideline shows (no corner in hockey, unless the club keeps the option).
       liveKinds: await organizationLiveEvents(c, org),
+      // Step 8c: the sport counts the score (a T-stick goal is two in hockey).
+      sport: await organizationSport(c, org),
       trip,
       tasks,
       ...officials,
@@ -392,13 +397,16 @@ export async function journeyExecute(db: Pool, p: Principal, cmd: JourneyCommand
         if (!(teamKinds as readonly string[]).includes(cmd.kind)) {
           if (!cmd.profileId) throw new AccessError("INVALID_INPUT", 400);
           if (!(await c.query("SELECT 1 FROM match_player WHERE match_id=$1 AND organization_id=$2 AND profile_id=$3", [m.id, org, cmd.profileId])).rowCount) throw new AccessError("NOT_IN_LINEUP", 400);
+          // Step 8c: two points only for a player whose profile says T-stick (hockey).
+          if (cmd.kind === "goal_t_stick" && (await c.query("SELECT stick FROM player_sport_profile WHERE profile_id=$1", [cmd.profileId])).rows[0]?.stick !== "t_stick")
+            throw new AccessError("NOT_T_STICK", 400);
         }
         // The same event sent twice (from the offline queue) is written once.
         await c.query(
           "INSERT INTO match_live_event(organization_id,match_id,client_id,kind,profile_id,minute,created_by) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (client_id) DO NOTHING",
           [org, m.id, cmd.clientId, cmd.kind, (teamKinds as readonly string[]).includes(cmd.kind) ? null : cmd.profileId, cmd.minute, p.userId],
         );
-        const t = tally(await liveOf(c, org, m.id));
+        const t = tally(await liveOf(c, org, m.id), await organizationSport(c, org));
         out = { id: m.id, ours: t.ours, theirs: t.theirs };
         break;
       }
@@ -440,12 +448,12 @@ export async function journeyExecute(db: Pool, p: Principal, cmd: JourneyCommand
         if (m.tournament_match_id) throw new AccessError("TOURNAMENT_MATCH", 409);
         if (m.version !== cmd.version) throw new AccessError("STALE_VERSION", 409);
         const live = await liveOf(c, org, m.id);
-        const t = tally(live);
+        const t = tally(live, await organizationSport(c, org));
         if (t.ours > cmd.ourScore) throw new AccessError("GOALS_EXCEED_SCORE", 400);
         // The statistics follow the day's events; without any, the line-up keeps what was typed.
         if (live.some((e) => !e.cancelled_at))
           for (const row of await lineupOf(c, org, m.id)) {
-            const x = t.per.get(row.profile_id) ?? { goals: 0, yellow: 0, red: false, assists: 0 };
+            const x = t.per.get(row.profile_id) ?? { goals: 0, yellow: 0, red: false, assists: 0, green: 0 };
             await c.query("UPDATE match_player SET goals=$3,yellow_cards=$4,red_card=$5,assists=$6 WHERE match_id=$1 AND profile_id=$2", [m.id, row.profile_id, x.goals, x.yellow, x.red, x.assists]);
           }
         await c.query("UPDATE match SET status='played',our_score=$3,their_score=$4,validated_at=now(),validated_by=$5,version=version+1 WHERE id=$1 AND organization_id=$2", [

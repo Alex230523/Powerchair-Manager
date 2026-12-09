@@ -1,3 +1,4 @@
+import { organizationSport } from "../sports/service";
 import type { Pool } from "pg";
 import { publicName } from "../integrations/public";
 import { brusselsToday } from "../people/service";
@@ -41,7 +42,7 @@ export async function publicLive(db: Pool, token: string): Promise<PublicLive | 
     )
   ).rows as { kind: string; minute: number | null; profile_id: string | null; cancelled_at: string | null; full_name: string | null; birth_date: string | null; public_name_consent: boolean; number: number | null }[];
   const live = rows.filter((e) => !e.cancelled_at);
-  const t = tally(live);
+  const t = tally(live, await organizationSport(db, m.organization_id));
   const played = m.status === "played" && m.our_score !== null && m.their_score !== null;
   const status = m.status === "scheduled" ? (m.started || live.length ? "live" : "scheduled") : (m.status as PublicLive["status"]);
   return {
@@ -53,7 +54,7 @@ export async function publicLive(db: Pool, token: string): Promise<PublicLive | 
     status,
     score: played ? { ours: m.our_score!, theirs: m.their_score! } : status === "live" ? { ours: t.ours, theirs: t.theirs } : null,
     events: live
-      .filter((e) => ["goal", "goal_against", "yellow", "red", "corner", "corner_against", "timeout"].includes(e.kind))
+      .filter((e) => ["goal", "goal_t_stick", "goal_against", "goal_against_t_stick", "green", "yellow", "red", "corner", "corner_against", "timeout"].includes(e.kind))
       .map((e) => ({ minute: e.minute, kind: e.kind, who: e.full_name ? publicName(e.full_name, e.birth_date, e.public_name_consent, today) : null, number: e.number })),
     updated_at: new Date().toISOString(),
   };

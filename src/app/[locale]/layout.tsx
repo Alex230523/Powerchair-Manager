@@ -7,6 +7,7 @@ import { fontClass } from "../fonts";
 import "../globals.css";
 // 13/11/2026: the styles added since globals.css reached its budget of 300 kB (same tokens, loaded after it).
 import "../pages.css";
+import "../design-home.css";
 import { sessionAppearance, sessionShell, themeColor } from "@/lib/appearance";
 import { accentCss } from "@/lib/accent";
 import { scriptNonce } from "@/lib/nonce";

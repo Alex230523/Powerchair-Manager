@@ -1,3 +1,4 @@
+import { legalSignals } from "../legal-values/values";
 import type { Pool, PoolClient } from "pg";
 import { reservedAt } from "../finance/allocations";
 import { mfaSatisfied } from "../../lib/security-policy";
@@ -211,6 +212,20 @@ export async function accountsView(db: Pool, p: Principal, yearStart?: string) {
         categories.map((category) => ({ direction, category, rubric: mapping.get(`${direction}:${category}`) ?? defaultRubric(direction, category as Category), custom: mapping.has(`${direction}:${category}`) })),
       ),
       suggestions: { loans, partners },
+      /** Étape 3 des finances ASBL : seuils de la comptabilité simplifiée et TVA sur le sponsoring. */
+      signals: legalSignals({
+        receiptsCents: figures.statement.totalIn,
+        sponsorCents: Number(
+          (
+            await s.c.query("SELECT COALESCE(sum(amount_cents),0)::bigint AS n FROM finance_transaction WHERE organization_id=$1 AND cancelled_at IS NULL AND direction='in' AND category='sponsor' AND occurred_on BETWEEN $2 AND $3", [
+              s.org,
+              year.from,
+              year.to,
+            ])
+          ).rows[0].n,
+        ),
+        day: year.to,
+      }),
       /** 9: the reserved funds still left at the closing. */
       reserved: await reservedAt(s.c, s.org, year.to),
       deadlines: { assembly: assemblyDeadline(year.to), filing: record?.approved_on ? filingDeadline(record.approved_on) : null },

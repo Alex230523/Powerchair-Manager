@@ -14,6 +14,8 @@ import { Badge, Button, Card, DataTable, EmptyState, PageHeader } from "./ui";
 import { FinanceNav } from "./finance-nav";
 import { Icon } from "./icons";
 import { claimTone } from "./my-expenses";
+import { ClaimDetail, VolunteerRegimes } from "./volunteer-allowance";
+import { volunteerCopy } from "./volunteer-copy";
 
 type View = Awaited<ReturnType<typeof claimsView>>;
 type Claim = View["claims"][number];
@@ -95,6 +97,7 @@ export function FinanceExpenses({ locale }: { locale: Locale }) {
               <li key={k.id} className="expense-item">
                 <div>
                   <strong>{k.label}</strong> · {money(k.amount_cents)}
+                  <ClaimDetail claim={k} locale={locale} />
                   <div className="muted small">
                     {day(k.spent_on)} · {who(k)}
                   </div>
@@ -176,6 +179,7 @@ export function FinanceExpenses({ locale }: { locale: Locale }) {
                     <td>{day(k.spent_on)}</td>
                     <td>
                       {k.label}
+                      <ClaimDetail claim={k} locale={locale} />
                       <div className="muted small">{f.categories[k.category] ?? k.category}</div>
                     </td>
                     <td>{who(k)}</td>
@@ -284,6 +288,7 @@ export function FinanceExpenses({ locale }: { locale: Locale }) {
                   <td>{day(k.spent_on)}</td>
                   <td>
                     {k.label}
+                    <ClaimDetail claim={k} locale={locale} />
                     {k.decision_note && <div className="muted small">« {k.decision_note} »</div>}
                   </td>
                   <td>{k.claimant}</td>
@@ -301,6 +306,16 @@ export function FinanceExpenses({ locale }: { locale: Locale }) {
           </DataTable>
         </details>
       )}
+
+      <VolunteerRegimes
+        year={data.year}
+        volunteers={data.volunteers}
+        members={data.members}
+        manage={data.manage}
+        busy={busy}
+        locale={locale}
+        onSave={(body) => void send(body, volunteerCopy[locale].saved)}
+      />
 
       {data.president && (
         <details className="card expense-threshold">

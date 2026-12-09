@@ -15,6 +15,7 @@ import { financeSectionsCopy } from "./finance-sections-copy";
 import { Icon } from "./icons";
 import { BookClosing } from "./book-closing";
 import { bookCopy } from "./book-copy";
+import { LegalSignals } from "./volunteer-allowance";
 import { HelpTip } from "./info-tip";
 
 type View = Awaited<ReturnType<typeof accountsView>>;
@@ -251,6 +252,8 @@ export function AnnualAccounts({ locale, year: initialYear }: { locale: Locale; 
           ))}
         </ul>
       </Card>
+
+      <LegalSignals signals={data.signals} locale={locale} />
 
       <BookClosing locale={locale} data={data} busy={busy} send={send} day={day} />
 

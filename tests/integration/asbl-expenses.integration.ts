@@ -15,7 +15,7 @@ const schema = "asblexp_" + randomUUID().replaceAll("-", ""),
 let clubA: string, clubB: string, president: Principal, treasurer: Principal, coach: Principal, parent: Principal, presidentB: Principal, account: string;
 const pdf = { name: "ticket.pdf", bytes: new TextEncoder().encode("%PDF-1.4 ticket") };
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
-const claim = (over: Partial<ClaimInput> = {}): ClaimInput => ({ spentOn: today, label: "Carburant tournoi", category: "travel", amountCents: 4250, payeeName: "Zoé Lefèvre", payeeIban: "BE71096123456769", ...over });
+const claim = (over: Partial<ClaimInput> = {}): ClaimInput => ({ kind: "actual", spentOn: today, label: "Carburant tournoi", category: "travel", amountCents: 4250, payeeName: "Zoé Lefèvre", payeeIban: "BE71096123456769", ...over });
 
 async function actor(org: string, role: string, grants: string[] = []) {
   const userId = randomUUID(),

@@ -23,6 +23,7 @@ import { Icon, type IconName } from "./icons";
 import { shellCopy } from "./shell-copy";
 import { useScope } from "./use-scope";
 import { SetupCard } from "./setup-card";
+import { TrialCard } from "./trial-card";
 import { bricksCopy } from "./bricks-copy";
 import { Badge, Button, Card, EmptyState, IconTile, KpiCard, PageHeader, Segmented } from "./ui";
 import { sharedFetch } from "@/lib/shared-fetch";
@@ -308,6 +309,8 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       {/* Navigation, step 7: what to do now first (above), then the season's assistant and the calendar link. */}
       {/* 16: from 45 days before the end of the season, the yearly assistant. */}
       {data.context?.role === "club_president" && <SeasonPlanCard locale={locale} />}
+      {/* Aide intégrée, étape 4: the free trial of a club without a federation. */}
+      {data.context?.role === "club_president" && <TrialCard locale={locale} />}
       {data.start && !data.start.calendarSubscribed && <StartCard locale={locale} href={href("/calendar?subscribe=1")} />}
       {data.context && data.metrics.length > 0 && (
         <Card className="dash-section dash-figures-card" title={t.figures} labelledBy="dash-figures" headingId="dash-figures">

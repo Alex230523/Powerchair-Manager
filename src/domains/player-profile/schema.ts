@@ -28,6 +28,8 @@ export const commandSchema = z.discriminatedUnion("action", [
     classification: z.string().regex(/^[A-Za-z0-9._]{1,20}$/),
     classificationValidUntil: z.iso.date().nullable(),
     control: z.enum(controls),
+    /** Multi-sport, step 8c: the stick, for a sport played with one (hockey); null otherwise. */
+    stick: z.enum(["hand", "t_stick"]).nullable().optional(),
     sportNotes: text(2000),
   }),
   z.object({

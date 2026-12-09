@@ -17,7 +17,7 @@ describe("home: next match and form", () => {
       expect(new Set(Object.values(matchCopy[l].letters)).size).toBe(3);
   });
   it("puts the match in the club's colour, its text in the ink computed for it", () => {
-    const css = readFileSync("src/app/pages.css", "utf8");
+    const css = readFileSync("src/app/design-home.css", "utf8");
     const hero = css.slice(
       css.indexOf(".match-hero {"),
       css.indexOf("}", css.indexOf(".match-hero {")),

@@ -60,3 +60,15 @@ Les boutons à icône seule ont tous un nom : `tests/icon-buttons.test.ts` lit c
 16 pages ont leur visite, chacune pour les rôles qui l'utilisent : Documents (tous), Calendrier (tous), Présences, Matchs, Joueurs, Communication et Matériel (président, coach), Cotisations (président, joueur, parent), Finances, Inscriptions (président), Réglages (président, fédération), Ma famille (parent), Mon espace arbitre (arbitre), Clubs de la fédération, Licences et Arbitres de la fédération (fédération). La liste fait foi dans `src/components/page-tours.ts`.
 
 Les étapes visent les repères posés partout (`page-header`, `page-tabs`, `page-actions`, `help`) : aucun attribut ajouté dans les écrans, pour ne pas toucher aux pages que d'autres chantiers modifient. Une visite plus fine (un bouton précis) ajoutera son `data-tour` quand l'écran sera stable.
+
+## Les parcours de A à Z (étape 4, 09/12/2026)
+
+Chaque profil a son chemin d'arrivée écrit dans `docs/PARCOURS.md`, et l'application le dit aux personnes à trois endroits :
+
+- **« Rejoindre la plateforme »** (`/join`) : sous chaque carte, le chemin en deux ou trois étapes numérotées, un lien vers « Mes candidatures » et un lien vers le mode d'emploi.
+- **« Où en est ma demande ? »**, en tête d'une demande d'inscription dans « Mes candidatures » : quatre étapes (remplir, envoyée, lue par le club, réponse) et une phrase sur la suite, selon le statut. Le demandeur seul la voit. L'étape en cours porte `aria-current="step"`.
+- **« Votre essai »**, sur l'accueil du président d'un club sans fédération tant que l'essai gratuit court : jours restants, date de fin, prix ensuite. Mêmes chiffres que Réglages › Abonnement à la plateforme, lus par la même route (`/api/club/billing`).
+
+Cinq fiches d'aide nouvelles : « Inviter un joueur ou un parent », « Suivre ma demande d'inscription », « Gérer plusieurs enfants », « Refuser une désignation », « Ouvrir mon club sans fédération ». Leur capture d'écran se prend avec `npm run audit:help`.
+
+La carte « Bien démarrer » disait déjà pourquoi chaque étape compte : rien n'y a changé.
