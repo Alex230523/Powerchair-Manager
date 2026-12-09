@@ -62,12 +62,12 @@ import { clubStatus } from "../club/obligations";
  * module mutations, so it never blocks or delays them.
  */
 export type DashboardQuery = { season?: string; team?: string; week?: string };
-export async function dashboardView(db: Pool, p: Principal, raw: DashboardQuery = {}) {
+export async function dashboardView(db: Pool, p: Principal, raw: DashboardQuery = {}, light = false) {
   const c = await db.connect();
   try {
     await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     await c.query("SET LOCAL TIME ZONE 'Europe/Brussels'");
-    const result = await compute(c, p, raw);
+    const result = await compute(c, p, raw, light);
     await c.query("COMMIT");
     return result;
   } catch (e) {
@@ -78,7 +78,7 @@ export async function dashboardView(db: Pool, p: Principal, raw: DashboardQuery 
   }
 }
 
-async function compute(c: PoolClient, p: Principal, raw: DashboardQuery): Promise<Dashboard> {
+async function compute(c: PoolClient, p: Principal, raw: DashboardQuery, light: boolean): Promise<Dashboard> {
   const user = (await account(c, p)) as DashboardUser;
   let context: DashboardContext | null = null;
   try {
@@ -86,7 +86,7 @@ async function compute(c: PoolClient, p: Principal, raw: DashboardQuery): Promis
   } catch (e) {
     if (!(e instanceof AccessError && e.code === "CONTEXT_REQUIRED")) throw e;
   }
-  return computeFor(c, user, context, raw);
+  return computeFor(c, user, context, raw, undefined, light);
 }
 
 export type DashboardUser = { id: string; name: string; twoFactorEnabled: boolean | null };
@@ -103,6 +103,12 @@ export async function computeFor(
   context: DashboardContext | null,
   raw: DashboardQuery,
   limits: { agenda: number; deadlines: number } = { agenda: 8, deadlines: 8 },
+  /**
+   * Performance, step 2 (09/12/2026, docs/PERFORMANCE.md): the menu needs the
+   * to-dos only. `light` computes exactly the same counts and skips the figures,
+   * the agenda, the dates and the cards of the home.
+   */
+  light = false,
 ): Promise<Dashboard> {
   const counts: Partial<Record<TodoKey, number>> = {};
   const metrics: Metric[] = [];
@@ -132,7 +138,8 @@ export async function computeFor(
   const club = context.kind === "club";
   // Modules the club switched off add nothing to the dashboard.
   const on = (m: string) => !club || !context.disabled_modules?.includes(m);
-  const own = [...(await ownProfiles(c, a))];
+  const ownSet = await ownProfiles(c, a),
+    own = [...ownSet];
   // A1: one's own open tasks due within 14 days, the late ones included.
   if (mfa) counts.myTasks = await myTasksCount(c, org, user.id, own);
   // The team chosen in the top bar (wave 12): validated here, never trusted from the URL.
@@ -219,7 +226,7 @@ export async function computeFor(
           row.profile_id,
           await mayRespond(c, a, row.profile_id, true),
         );
-      if (allowed.get(row.profile_id) && (await canRead(c, a, row))) {
+      if (allowed.get(row.profile_id) && (await canRead(c, a, row, ownSet))) {
         pending++;
         pendingEvents.add(row.id);
       }
@@ -294,7 +301,7 @@ export async function computeFor(
   }
 
   // People: only with the directory rights used by peopleView.
-  if (club && (has("people.read") || has("people.manage"))) {
+  if (!light && club && (has("people.read") || has("people.manage"))) {
     scopes.push("people");
     const m = (
       await c.query(
@@ -315,27 +322,29 @@ export async function computeFor(
   // reconciled from the bank, B1, show on the dues page and in the reminders).
   if (club && on("dues") && has("dues.manage")) {
     scopes.push("dues");
-    const next = await count(
-      c,
-      "SELECT COALESCE(sum(i.amount_cents),0) AS count FROM dues_installment i JOIN dues_receivable d ON d.id=i.receivable_id WHERE d.organization_id=$1 AND d.status='open' AND i.due_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND ($2::uuid[] IS NULL OR d.profile_id=ANY($2::uuid[]))",
-      [org, members],
-    );
-    // Treasury: balance of the club ledger (cancelled entries never count).
-    const treasury = await count(
-      c,
-      "SELECT COALESCE(sum(CASE WHEN direction='in' THEN amount_cents ELSE -amount_cents END),0) AS count FROM finance_transaction WHERE organization_id=$1 AND cancelled_at IS NULL",
-      [org],
-    );
-    metrics.push(
-      ...(on("finance")
-        ? [metric("treasury", treasury, { format: "cents", href: "/funding" }), metric("available", treasury - (await reservedTotal(c, org)), { format: "cents", href: "/funding/reserved" }), ...(await forecastAlertOf(c, org).then((a) => (a ? [metric("forecastLow", a.balance, { format: "cents", href: "/funding/forecast" })] : [])))]
-        : []),
-      metric("duesNext30", next, { format: "cents", href: "/dues" }),
-    );
+    if (!light) {
+      const next = await count(
+        c,
+        "SELECT COALESCE(sum(i.amount_cents),0) AS count FROM dues_installment i JOIN dues_receivable d ON d.id=i.receivable_id WHERE d.organization_id=$1 AND d.status='open' AND i.due_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND ($2::uuid[] IS NULL OR d.profile_id=ANY($2::uuid[]))",
+        [org, members],
+      );
+      // Treasury: balance of the club ledger (cancelled entries never count).
+      const treasury = await count(
+        c,
+        "SELECT COALESCE(sum(CASE WHEN direction='in' THEN amount_cents ELSE -amount_cents END),0) AS count FROM finance_transaction WHERE organization_id=$1 AND cancelled_at IS NULL",
+        [org],
+      );
+      metrics.push(
+        ...(on("finance")
+          ? [metric("treasury", treasury, { format: "cents", href: "/funding" }), metric("available", treasury - (await reservedTotal(c, org)), { format: "cents", href: "/funding/reserved" }), ...(await forecastAlertOf(c, org).then((a) => (a ? [metric("forecastLow", a.balance, { format: "cents", href: "/funding/forecast" })] : [])))]
+          : []),
+        metric("duesNext30", next, { format: "cents", href: "/dues" }),
+      );
+    }
     // Players late with their dues (wave 14): the same totals as the dues page, for the season in view.
     const totals = duesTotals(await duesSeasonRows(c, org, scope.seasonId), today(), teamId);
     counts.duesLate = totals.playersLate;
-  } else if (club && on("dues") && own.length) {
+  } else if (!light && club && on("dues") && own.length) {
     const next = (
       await c.query(
         "SELECT i.due_on::text AS due_on,i.amount_cents FROM dues_installment i JOIN dues_receivable d ON d.id=i.receivable_id WHERE d.organization_id=$1 AND d.status='open' AND d.profile_id=ANY($2::uuid[]) AND i.due_on>=CURRENT_DATE ORDER BY i.due_on,i.ordinal LIMIT 1",
@@ -352,38 +361,48 @@ export async function computeFor(
       );
   }
 
-  // Agenda: the next fortnight, filtered exactly like the calendar.
-  const events = (
-    await c.query(
-      "SELECT e.*,t.name AS team_name,t.color AS team_color,COALESCE(pl.name,sv.name,NULLIF(e.free_location,'')) AS place_name FROM calendar_event e LEFT JOIN team t ON t.id=e.team_id LEFT JOIN calendar_place pl ON pl.id=e.place_id LEFT JOIN shared_venue sv ON sv.id=e.shared_venue_id WHERE e.organization_id=$1 AND e.ends_at>now() AND e.starts_at<now()+interval '14 days' AND ($2::uuid IS NULL OR e.team_id=$2 OR e.team_id IS NULL) ORDER BY e.starts_at,e.id LIMIT 60",
-      [org, teamId],
-    )
-  ).rows as (Event & { team_name: string | null; team_color: string | null; place_name: string | null })[];
   const agenda: AgendaItem[] = [];
-  let upcoming = 0;
-  const rules = presenceRules(
-    (await c.query("SELECT presence_rules FROM organization WHERE id=$1", [org]))
-      .rows[0]?.presence_rules,
-  );
-  for (const e of events) {
-    if (!(await canRead(c, a, e))) continue;
-    if (e.status === "scheduled") upcoming++;
-    if (agenda.length < limits.agenda) {
-      // Who answered "present": coaches are the team's coaches (or listed as
-      // coach in the directory), everyone else counts as a player.
-      const present = (
+  if (!light) {
+    // Agenda: the next fortnight, filtered exactly like the calendar.
+    const events = (
+      await c.query(
+        "SELECT e.*,t.name AS team_name,t.color AS team_color,COALESCE(pl.name,sv.name,NULLIF(e.free_location,'')) AS place_name FROM calendar_event e LEFT JOIN team t ON t.id=e.team_id LEFT JOIN calendar_place pl ON pl.id=e.place_id LEFT JOIN shared_venue sv ON sv.id=e.shared_venue_id WHERE e.organization_id=$1 AND e.ends_at>now() AND e.starts_at<now()+interval '14 days' AND ($2::uuid IS NULL OR e.team_id=$2 OR e.team_id IS NULL) ORDER BY e.starts_at,e.id LIMIT 60",
+        [org, teamId],
+      )
+    ).rows as (Event & { team_name: string | null; team_color: string | null; place_name: string | null })[];
+    let upcoming = 0;
+    const rules = presenceRules(
+      (await c.query("SELECT presence_rules FROM organization WHERE id=$1", [org]))
+        .rows[0]?.presence_rules,
+    );
+    // Performance, step 2 (09/12/2026, docs/PERFORMANCE.md): the agenda's events are
+    // chosen first, then their answers and registers are read in two queries, no
+    // longer two per event.
+    const shown: typeof events = [];
+    for (const e of events) {
+      if (!(await canRead(c, a, e, ownSet))) continue;
+      if (e.status === "scheduled") upcoming++;
+      if (shown.length < limits.agenda) shown.push(e);
+    }
+    const ids = shown.map((e) => e.id);
+    // Who answered "present": coaches are the team's coaches (or listed as coach in
+    // the directory) on the day of the event, everyone else counts as a player.
+    const present = new Map(
+      (
         await c.query(
-          `SELECT count(*) FILTER (WHERE is_coach)::int AS coaches,count(*) FILTER (WHERE NOT is_coach)::int AS players FROM (
-             SELECT (EXISTS(SELECT 1 FROM team_membership m WHERE m.profile_id=cp.id AND m.team_id=$2 AND m.role IN ('coach','assistant') AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=$3::date AND (m.ends_on IS NULL OR m.ends_on>=$3::date))
+          `SELECT x.event_id,count(*) FILTER (WHERE x.is_coach)::int AS coaches,count(*) FILTER (WHERE NOT x.is_coach)::int AS players FROM (
+             SELECT r.event_id,(EXISTS(SELECT 1 FROM team_membership m WHERE m.profile_id=cp.id AND m.team_id=e.team_id AND m.role IN ('coach','assistant') AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=e.starts_at::date AND (m.ends_on IS NULL OR m.ends_on>=e.starts_at::date))
                      OR ('coach'=ANY(cp.directory_roles) AND NOT 'coach'=ANY(cp.former_roles))) AS is_coach
-               FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN club_person cp ON cp.id=i.profile_id
-              WHERE r.event_id=$1 AND i.withdrawn_at IS NULL AND i.response='present') x`,
-          [e.id, e.team_id, e.starts_at],
+               FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN calendar_event e ON e.id=r.event_id JOIN club_person cp ON cp.id=i.profile_id
+              WHERE r.event_id=ANY($1::uuid[]) AND i.withdrawn_at IS NULL AND i.response='present') x GROUP BY x.event_id`,
+          [ids],
         )
-      ).rows[0] as { coaches: number; players: number } | undefined;
-      const hasRegister = !!(
-        await c.query("SELECT 1 FROM attendance_register WHERE event_id=$1", [e.id])
-      ).rowCount;
+      ).rows.map((r) => [r.event_id as string, { coaches: r.coaches as number, players: r.players as number }]),
+    );
+    const registers = new Set(
+      (await c.query("SELECT event_id FROM attendance_register WHERE event_id=ANY($1::uuid[])", [ids])).rows.map((r) => r.event_id as string),
+    );
+    for (const e of shown)
       agenda.push({
         id: e.id,
         title: e.title,
@@ -395,84 +414,97 @@ export async function computeFor(
         teamColor: e.team_color ?? null,
         place: e.place_name,
         responseNeeded: pendingEvents.has(e.id),
-        ...(hasRegister && e.status === "scheduled"
-          ? { readiness: readiness(e.kind, present ?? { players: 0, coaches: 0 }, rules) }
+        ...(registers.has(e.id) && e.status === "scheduled"
+          ? { readiness: readiness(e.kind, present.get(e.id) ?? { players: 0, coaches: 0 }, rules) }
           : {}),
       });
-    }
+    scopes.push("calendar");
+    metrics.unshift(metric("upcomingEvents", upcoming, { href: "/calendar" }));
   }
-  scopes.push("calendar");
-  metrics.unshift(metric("upcomingEvents", upcoming, { href: "/calendar" }));
-  const { nextMatch, form } = club ? await matchBlock(c, org, agenda, teamId) : { nextMatch: null, form: null };
+  const { nextMatch, form } = club && !light ? await matchBlock(c, org, agenda, teamId) : { nextMatch: null, form: null };
 
   // Administrative dates of the next 30 days, next to the events.
   const deadlines: Deadline[] = [];
   const push = (d: Omit<Deadline, "id">) =>
     deadlines.push({ id: `${d.kind}:${d.date}:${d.href}:${d.title}`, ...d });
-  if (managesDocuments(a)) {
-    for (const r of (
-      await c.query(
-        "SELECT expires_on::text AS day,count(*)::int AS n FROM club_document WHERE organization_id=$1 AND status='valid' AND expires_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND (NOT sensitive OR $2) GROUP BY expires_on ORDER BY expires_on",
-        [org, a.grants.includes("documents.sensitive")],
-      )
-    ).rows)
-      push({ kind: "documents", date: r.day, title: "", count: r.n, href: "/documents" });
-  } else if (own.length) {
-    for (const r of (
-      await c.query(
-        "SELECT expires_on::text AS day,count(*)::int AS n FROM club_document WHERE organization_id=$1 AND profile_id=ANY($2::uuid[]) AND status='valid' AND expires_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 GROUP BY expires_on ORDER BY expires_on",
-        [org, own],
-      )
-    ).rows)
-      push({ kind: "documents", date: r.day, title: "", count: r.n, href: "/documents" });
-  }
-  if (club && on("dues") && (has("dues.manage") || has("dues.read") || own.length)) {
-    const mine = !(has("dues.manage") || has("dues.read"));
-    for (const r of (
-      await c.query(
-        "SELECT i.due_on::text AS day,count(DISTINCT d.profile_id)::int AS n,sum(i.amount_cents)::int AS cents FROM dues_installment i JOIN dues_receivable d ON d.id=i.receivable_id WHERE d.organization_id=$1 AND d.status='open' AND i.due_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND ($2 OR d.profile_id=ANY($3::uuid[])) GROUP BY i.due_on ORDER BY i.due_on",
-        [org, !mine, own],
-      )
-    ).rows)
-      push({ kind: "dues", date: r.day, title: "", count: r.n, cents: r.cents, href: "/dues" });
-  }
-  if (club && on("fundraising")) {
-    const staff = has("dues.manage") || has("dues.read");
-    for (const r of (
-      await c.query(
-        "SELECT p.id,p.name,p.deadline::text AS day FROM fundraising_pot p WHERE p.organization_id=$1 AND p.status='open' AND p.deadline BETWEEN CURRENT_DATE AND CURRENT_DATE+60 AND ($2 OR p.players_join) ORDER BY p.deadline",
-        [org, staff],
-      )
-    ).rows)
-      push({ kind: "fundraising", date: r.day, title: r.name, count: 1, href: "/fundraising" });
-  }
-  if (club && on("trips")) {
-    for (const r of (
-      await c.query(
-        `SELECT t.id,t.title,t.starts_on::text AS day FROM trip t WHERE t.organization_id=$1 AND t.status IN ('planned','confirmed') AND t.starts_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30
-           AND ($2 OR EXISTS(SELECT 1 FROM trip_participant tp WHERE tp.trip_id=t.id AND tp.profile_id=ANY($3::uuid[]))) ORDER BY t.starts_on`,
-        [org, has("calendar.manage") || has("teams.manage") || a.role === "coach", own],
-      )
-    ).rows)
-      push({ kind: "trip", date: r.day, title: r.title, count: 1, href: `/trips/${r.id}` });
+  if (!light) {
+    if (managesDocuments(a)) {
+      for (const r of (
+        await c.query(
+          "SELECT expires_on::text AS day,count(*)::int AS n FROM club_document WHERE organization_id=$1 AND status='valid' AND expires_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND (NOT sensitive OR $2) GROUP BY expires_on ORDER BY expires_on",
+          [org, a.grants.includes("documents.sensitive")],
+        )
+      ).rows)
+        push({ kind: "documents", date: r.day, title: "", count: r.n, href: "/documents" });
+    } else if (own.length) {
+      for (const r of (
+        await c.query(
+          "SELECT expires_on::text AS day,count(*)::int AS n FROM club_document WHERE organization_id=$1 AND profile_id=ANY($2::uuid[]) AND status='valid' AND expires_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 GROUP BY expires_on ORDER BY expires_on",
+          [org, own],
+        )
+      ).rows)
+        push({ kind: "documents", date: r.day, title: "", count: r.n, href: "/documents" });
+    }
+    if (club && on("dues") && (has("dues.manage") || has("dues.read") || own.length)) {
+      const mine = !(has("dues.manage") || has("dues.read"));
+      for (const r of (
+        await c.query(
+          "SELECT i.due_on::text AS day,count(DISTINCT d.profile_id)::int AS n,sum(i.amount_cents)::int AS cents FROM dues_installment i JOIN dues_receivable d ON d.id=i.receivable_id WHERE d.organization_id=$1 AND d.status='open' AND i.due_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30 AND ($2 OR d.profile_id=ANY($3::uuid[])) GROUP BY i.due_on ORDER BY i.due_on",
+          [org, !mine, own],
+        )
+      ).rows)
+        push({ kind: "dues", date: r.day, title: "", count: r.n, cents: r.cents, href: "/dues" });
+    }
+    if (club && on("fundraising")) {
+      const staff = has("dues.manage") || has("dues.read");
+      for (const r of (
+        await c.query(
+          "SELECT p.id,p.name,p.deadline::text AS day FROM fundraising_pot p WHERE p.organization_id=$1 AND p.status='open' AND p.deadline BETWEEN CURRENT_DATE AND CURRENT_DATE+60 AND ($2 OR p.players_join) ORDER BY p.deadline",
+          [org, staff],
+        )
+      ).rows)
+        push({ kind: "fundraising", date: r.day, title: r.name, count: 1, href: "/fundraising" });
+    }
+    if (club && on("trips")) {
+      for (const r of (
+        await c.query(
+          `SELECT t.id,t.title,t.starts_on::text AS day FROM trip t WHERE t.organization_id=$1 AND t.status IN ('planned','confirmed') AND t.starts_on BETWEEN CURRENT_DATE AND CURRENT_DATE+30
+             AND ($2 OR EXISTS(SELECT 1 FROM trip_participant tp WHERE tp.trip_id=t.id AND tp.profile_id=ANY($3::uuid[]))) ORDER BY t.starts_on`,
+          [org, has("calendar.manage") || has("teams.manage") || a.role === "coach", own],
+        )
+      ).rows)
+        push({ kind: "trip", date: r.day, title: r.title, count: 1, href: `/trips/${r.id}` });
+    }
   }
   // Grants to file or report on, partners to renew or call back (wave 11): money people only.
   const moneyPeople = has("dues.manage") || has("dues.read");
-  if (club && on("finance") && moneyPeople)
+  if (!light && club && on("finance") && moneyPeople)
     for (const d of await fundingDeadlines(c, org, 30))
       push({ kind: d.kind, date: d.date, title: d.title, count: 1, href: d.href });
   // Sponsor conditions, partner payments and renewals (wave 15): every one for money people, one's own tasks otherwise.
   if (club && on("finance")) {
     const until = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-    for (const d of await moneyDeadlinesIn(c, org, today(), until, moneyPeople, own))
-      if (d.kind !== "grant" && d.kind !== "grantReport" && d.source !== "tournament")
-        push({ kind: d.source, date: d.date, title: d.title, count: 1, href: d.href, ...(d.kind === "condition" || d.kind === "task" ? { task: true } : {}) });
+    if (!light)
+      for (const d of await moneyDeadlinesIn(c, org, today(), until, moneyPeople, own))
+        if (d.kind !== "grant" && d.kind !== "grantReport" && d.source !== "tournament")
+          push({ kind: d.source, date: d.date, title: d.title, count: 1, href: d.href, ...(d.kind === "condition" || d.kind === "task" ? { task: true } : {}) });
     // Conditions to deliver within 14 days (late ones too): all for the president, one's own otherwise.
     counts.sponsorTasks = await openTasksCount(c, org, "partner", 14, a.role === "club_president" && moneyPeople, own);
     // Grant check-lists (wave 15, C2): same rule, the person in charge sees their own steps.
     counts.grantTasks = await openTasksCount(c, org, "grant", 14, a.role === "club_president" && moneyPeople, own);
   }
   deadlines.sort((x, y) => x.date.localeCompare(y.date));
+  if (light)
+    return {
+      generatedAt: new Date().toISOString(),
+      user: { name: user.name },
+      context: { organization: context.organization_name, kind: context.kind, role: a.role, statistics: on("statistics") },
+      todos: buildTodos(counts),
+      metrics: [],
+      agenda: [],
+      deadlines: [],
+      scopes: [],
+    };
 
   // The season in view, for the subtitle and the money card.
   const seasonRow = club && scope.seasonId ? (await seasonOptions(c, org)).find((s) => s.id === scope.seasonId) ?? null : null;
@@ -648,8 +680,9 @@ async function weekFor(c: PoolClient, a: Actor, org: string, from: string, teamI
     )
   ).rows as (Event & { team_name: string | null; team_color: string | null; place_name: string | null })[];
   const events: WeekEvent[] = [];
+  const own = await ownProfiles(c, a);
   for (const e of rows)
-    if (await canRead(c, a, e))
+    if (await canRead(c, a, e, own))
       events.push({
         id: e.id,
         title: e.title,

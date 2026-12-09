@@ -53,30 +53,30 @@ export async function coachTeam(db: Db, a: Actor, teamId: string | null) {
   ).rowCount;
 }
 export async function ownProfiles(db: Db, a: Actor) {
-  const profiles = (
-    await db.query(
-      "SELECT c.id,p.user_id,c.birth_date::text AS birth_date FROM club_person c JOIN person p ON p.id=c.person_id WHERE c.organization_id=$1 AND c.status='active'",
-      [a.organization_id],
-    )
-  ).rows;
+  // Performance, step 2 (09/12/2026, docs/PERFORMANCE.md): only the person's own
+  // profiles and the children they represent, no longer the whole roster of the
+  // club on every call (once per event of a player's or parent's agenda).
   const own = new Set(
-    profiles.filter((p) => p.user_id === a.user_id).map((p) => p.id as string),
+    (
+      await db.query(
+        "SELECT c.id FROM club_person c JOIN person p ON p.id=c.person_id WHERE c.organization_id=$1 AND c.status='active' AND p.user_id=$2",
+        [a.organization_id, a.user_id],
+      )
+    ).rows.map((p) => p.id as string),
   );
   if (a.role === "guardian") {
     const links = (
       await db.query(
-        "SELECT r.* FROM guardian_relationship r JOIN club_person g ON g.id=r.guardian_profile_id AND g.organization_id=r.organization_id JOIN person p ON p.id=g.person_id WHERE r.organization_id=$1 AND p.user_id=$2 AND g.status='active' AND r.can_view AND r.kind<>'declared' AND r.revoked_at IS NULL AND r.starts_on<=CURRENT_DATE AND (r.ends_on IS NULL OR r.ends_on>=CURRENT_DATE)",
+        "SELECT r.kind,s.id AS subject_id,s.birth_date::text AS birth_date FROM guardian_relationship r JOIN club_person g ON g.id=r.guardian_profile_id AND g.organization_id=r.organization_id JOIN person p ON p.id=g.person_id JOIN club_person s ON s.id=r.subject_profile_id AND s.organization_id=r.organization_id AND s.status='active' WHERE r.organization_id=$1 AND p.user_id=$2 AND g.status='active' AND r.can_view AND r.kind<>'declared' AND r.revoked_at IS NULL AND r.starts_on<=CURRENT_DATE AND (r.ends_on IS NULL OR r.ends_on>=CURRENT_DATE)",
         [a.organization_id, a.user_id],
       )
-    ).rows;
-    for (const r of links) {
-      const subject = profiles.find((p) => p.id === r.subject_profile_id);
+    ).rows as { kind: string; subject_id: string; birth_date: string | null }[];
+    for (const r of links)
       if (
-        subject?.birth_date &&
-        (r.kind !== "legal_verified" || ageOn(subject.birth_date, today()) < 18)
+        r.birth_date &&
+        (r.kind !== "legal_verified" || ageOn(r.birth_date, today()) < 18)
       )
-        own.add(subject.id);
-    }
+        own.add(r.subject_id);
   }
   return own;
 }
@@ -88,7 +88,8 @@ export async function audience(db: Db, e: Event) {
     )
   ).rows as { id: string; full_name: string; user_id: string | null }[];
 }
-export async function canRead(db: Db, a: Actor, e: Event) {
+/** `own`: the caller's ownProfiles(), when it reads many events in a row (performance, step 2). */
+export async function canRead(db: Db, a: Actor, e: Event, own?: Set<string>) {
   if (e.organization_id !== a.organization_id) return false;
   if (
     manager(a) ||
@@ -100,8 +101,8 @@ export async function canRead(db: Db, a: Actor, e: Event) {
   if (e.visibility === "staff") return false;
   if (e.visibility === "organization") return true;
   if (await coachTeam(db, a, e.team_id)) return true;
-  const own = await ownProfiles(db, a);
-  return (await audience(db, e)).some((p) => own.has(p.id));
+  const mine = own ?? (await ownProfiles(db, a));
+  return (await audience(db, e)).some((p) => mine.has(p.id));
 }
 export async function canWrite(
   db: Db,

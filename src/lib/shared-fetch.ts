@@ -33,6 +33,16 @@ export function sharedFetch(url: string, maxAge = 5000, background = false): Pro
   return response.then((r) => r.clone());
 }
 
+/**
+ * Performance, step 2 (09/12/2026): a read already under way or fresh, without
+ * sending one. The menu takes its to-dos from the home's full read when the home
+ * has just asked for it, instead of a second request.
+ */
+export function peekShared(url: string, maxAge: number): Promise<Response> | null {
+  const hit = cache.get(url);
+  return hit && Date.now() - hit.at < maxAge ? hit.response.then((r) => r.clone()) : null;
+}
+
 /** Forgets one read, or all of them. */
 export function dropShared(url?: string) {
   if (url) cache.delete(url);
