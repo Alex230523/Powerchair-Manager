@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import { AccessError, active, type Principal } from "../access/service";
-import { operatorScope } from "../console/service";
+import { operatorScope, requireAccess } from "../console/service";
 
 /**
  * Console, series B (06/11/2026): an invoice of the platform as a UBL 2.1
@@ -64,7 +64,8 @@ type Row = UblInvoice & { id: string; state: string; organization_id: string; na
 const shape = (r: Row): UblInvoice => ({ ...r, customer: { name: r.name, company_number: r.company_number, address: r.address, country: r.country } });
 /** For the console: any invoice but a draft. */
 export async function ublForOperator(db: Pool, p: Principal, id: string) {
-  return operatorScope(db, p, async (c) => {
+  return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "billing");
     const r = (await c.query(`${sql} WHERE i.id=$1 AND i.state<>'draft'`, [id])).rows[0] as Row | undefined;
     if (!r) throw new AccessError("NOT_FOUND", 404);
     return { number: r.number, xml: ublXml(shape(r)) };

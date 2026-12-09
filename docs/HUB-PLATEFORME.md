@@ -404,6 +404,12 @@ plateforme**. La décision devient :
 - toujours facultative (donc absente) pour les comptes des clubs et des fédérations,
   sauf nouvelle décision.
 
+Mise en œuvre à l'étape 4 (07/12/2026) : le code est demandé une fois par session de
+l'application ; un propriétaire retire la double authentification d'un autre
+gestionnaire qui a perdu son téléphone, jamais la sienne ; le dernier propriétaire passe
+par `npm run hub:reset-factor` sur le serveur. Les droits par défaut reprennent
+exactement ceux d'avant ; un propriétaire les change rôle par rôle et page par page.
+
 ## 6. Les étapes
 
 Dix étapes après la proposition. Une PR par étape, vers `main`, la suivante après fusion de la précédente. Chaque
@@ -416,7 +422,7 @@ une entrée dans `docs/evolutions/`.
 | 1  | Coquille du hub                          | Menu latéral à six groupes, une adresse par page, `console.tsx` découpé en un fichier par page, redirection des anciennes adresses, assistant en panneau, bouton « Mes espaces » pour passer du hub à son club ou à sa fédération. Aucune fonction ajoutée ni retirée. **Livrée le 06/12/2026** (`docs/evolutions/2026-12-06-hub-etape-1-coquille.md`) ; l'assistant est une page ouverte depuis le bandeau en attendant le panneau. |
 | 2  | Créer une fédération ou un club          | Formulaire (type, nom, pays, fédération de rattachement, président par e-mail) ; invitation du président, relance, annulation ; remplace `admin:bootstrap` pour l'usage courant (le script reste pour le tout premier compte). **Livrée le 06/12/2026** (`docs/evolutions/2026-12-06-hub-etape-2-creer.md`). |
 | 3  | Carnet de contacts, prospects et partenaires | Tables propres à la plateforme (jamais celles des clubs), trois onglets, échanges, prochaine action, « Devenu client », partenaires et préavis, préremplissage décrit ci-dessus. **Livrée le 06/12/2026** (`docs/evolutions/2026-12-06-hub-etape-3-carnet.md`). |
-| 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle.                   |
+| 4  | Sécurité des gestionnaires               | Double authentification obligatoire, codes de secours ; droits page par page selon le rôle. **Livrée le 07/12/2026** (`docs/evolutions/2026-12-07-hub-etape-4-securite.md`) : code une fois par session, 8 codes de secours, verrou après 5 erreurs, retrait par un propriétaire ; page « Droits et sécurité ». |
 | 5  | Support et comptes                       | Écran Comptes (lien de mot de passe, déblocage, désactivation) ; accès de support durci (§4) ; recherche globale. |
 | 6  | Accueil                                  | Les six tuiles, « À faire » assignable et reportable, fil d'actualités, seuils d'alerte.                       |
 | 7  | Technique                                | Journal filtrable et exportable, erreurs récentes, contrôle des mails, état des sauvegardes, interrupteurs de fonction. |

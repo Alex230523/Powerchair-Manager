@@ -1,5 +1,12 @@
 export const englishErrors: Record<string, string> = {
   NAME_TAKEN: "An organisation of this kind already has this name in this country. Open its page rather than creating a second one.",
+  SECOND_FACTOR_SETUP: "The hub first asks for your two-step verification. Open the hub to set it up.",
+  SECOND_FACTOR_REQUIRED: "Open the hub and type your six-digit code.",
+  FACTOR_LOCKED: "Too many wrong codes. Try again in 15 minutes.",
+  FACTOR_ALREADY_SET: "Your two-step verification is already set up.",
+  FACTOR_NOT_SET: "Set up your two-step verification first.",
+  FACTOR_RESET_SELF: "You cannot remove your own two-step verification. Ask another owner.",
+  RIGHT_NOT_ALLOWED: "This right cannot be given on this page.",
   COUNTRY_UNKNOWN: "This country is not open yet. Add it first in Countries.",
   PRESIDENT_IN_OFFICE: "This organisation already has a president. The change goes through its own succession.",
   AFFILIATION_TAKEN: "Another club of the federation already has this affiliation number.",

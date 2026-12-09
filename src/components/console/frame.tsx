@@ -3,10 +3,11 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
-import { sharedFetch } from "@/lib/shared-fetch";
+import { dropShared, sharedFetch } from "@/lib/shared-fetch";
 import { consoleCopy } from "../console-copy";
 import { EmptyState, PageHeader } from "../ui";
-import { hubEntryOf, hubGroups, hubHome, type HubItem } from "./hub-nav";
+import { entryPage, hubEntryOf, hubGroups, hubHome, type HubItem } from "./hub-nav";
+import { HubGate, type Gate } from "./security";
 import { tag } from "./shared";
 
 const wideQuery = "(min-width: 900px)";
@@ -31,24 +32,47 @@ export function HubFrame({ locale, title, subtitle, children }: { locale: Locale
   const current = hubEntryOf(path);
   // On a phone only the group of the page is open, like the application's menu; on a wide screen, all of them.
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(wideQuery).matches, () => true);
-  // The same read as the account menu (shared), so opening a page costs no extra request.
-  const [operator, setOperator] = useState<boolean | null>(null);
+  // Hub, step 4: the door of the hub, read before anything else. The pages mount only once it is
+  // open, so none of them asks the server for data the session may not read yet.
+  const [gate, setGate] = useState<Gate | null>(null);
+  const [round, setRound] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    sharedFetch("/api/workspace?brief=1", 30000)
-      .then(async (r) => (r.ok ? ((await r.json()) as { operator?: boolean }) : null))
-      .then((w) => !cancelled && setOperator(!!w?.operator))
-      .catch(() => !cancelled && setOperator(false));
+    sharedFetch("/api/console/security?view=gate", 30000)
+      .then(async (r) => (r.ok ? ((await r.json()) as Gate) : ({ operator: false } as Gate)))
+      .then((g) => !cancelled && setGate(g))
+      .catch(() => !cancelled && setGate({ operator: false }));
     return () => {
       cancelled = true;
     };
-  }, []);
-  if (operator === false)
+  }, [round]);
+  if (gate?.operator === false)
     return (
       <main id="main" className="access console">
         <EmptyState title={t.denied} />
       </main>
     );
+  if (!gate) return <main id="main" className="access console" aria-busy="true" />;
+  if (gate.state !== "open")
+    return (
+      <main id="main" className="access console hub-door">
+        <PageHeader title={t.hub.entries.home} />
+        <HubGate
+          locale={locale}
+          gate={gate}
+          onOpen={() => {
+            dropShared("/api/console/security?view=gate");
+            setRound((n) => n + 1);
+          }}
+        />
+      </main>
+    );
+  const allowed = (i: HubItem) => {
+    const page = entryPage[i.id];
+    return !page || gate.access[page] !== "none";
+  };
+  const currentPage = entryPage[current];
+  const denied = !!currentPage && gate.access[currentPage] === "none";
   const item = (i: HubItem) => {
     const label = t.hub.entries[i.id];
     if (!i.href)
@@ -70,7 +94,10 @@ export function HubFrame({ locale, title, subtitle, children }: { locale: Locale
         <ul>
           <li>{item(hubHome)}</li>
         </ul>
-        {hubGroups.map((g) => (
+        {hubGroups
+          .map((g) => ({ ...g, items: g.items.filter(allowed) }))
+          .filter((g) => g.items.length)
+          .map((g) => (
           <details key={g.id} className="hub-group" open={wide || g.items.some((i) => i.id === current) || undefined}>
             <summary>{t.hub.groups[g.id]}</summary>
             <ul>
@@ -83,7 +110,7 @@ export function HubFrame({ locale, title, subtitle, children }: { locale: Locale
       </nav>
       <main id="main" className="access console hub-content">
         <PageHeader title={title ?? t.hub.entries[current]} subtitle={subtitle} />
-        {children}
+        {denied ? <EmptyState title={t.denied} /> : children}
       </main>
     </div>
   );

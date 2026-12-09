@@ -8,6 +8,7 @@ import { consoleExecute, consoleHome } from "../../src/domains/console/service";
 import { API_KEY_PATTERN, metricsSchema, requestPageSchema, taskPageSchema } from "../../src/domains/sylas/contrat";
 import { parsePageQuery, QueryError, withheldSubject } from "../../src/domains/sylas/schema";
 import { RATE_PER_MINUTE, sylasAuth, sylasKeys, sylasKeysExecute, sylasMetrics, sylasRequests, sylasTasks } from "../../src/domains/sylas/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * 02/12/2026, the SYLAS contract: the owners alone make the keys; a key opens
@@ -33,6 +34,7 @@ async function user(name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 async function ticket(by: Principal, subject: string, extra: { category?: string; state?: string; firstReply?: boolean; closedDaysAgo?: number } = {}) {
@@ -115,6 +117,7 @@ it("opens the API to a key of SYLAS only while its maker is an operator; 60 call
   const fromEnv = await user("Owner Env");
   const email = (await db.query('SELECT email FROM "user" WHERE id=$1', [fromEnv.userId])).rows[0].email as string;
   process.env.PFM_OPERATOR_EMAILS = `autre@example.test, ${email.toUpperCase()}`;
+  await unlockHub(db);
   const envKey = await sylasKeysExecute(db, fromEnv, { action: "createKey", name: "SYLAS env" });
   expect((await sylasAuth(db, `Bearer ${envKey.key}`)).keyId).toBe(envKey.id);
   delete process.env.PFM_OPERATOR_EMAILS;

@@ -7,6 +7,7 @@ import { MAX_FAILURES, recordSignIn, signInBlocked } from "../../src/domains/acc
 import { signupAllowed } from "../../src/domains/access/signup";
 import { consoleExecute } from "../../src/domains/console/service";
 import { mcpAuth, mcpKeysExecute } from "../../src/domains/mcp/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (06/11/2026), broken authentication: the failures of an address
@@ -39,6 +40,7 @@ beforeAll(async () => {
   owner = await user("Alex");
   support = await user("Sam Support");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner'),($2,'support')", [owner.userId, support.userId]);
+  await unlockHub(db);
 });
 afterAll(async () => {
   await db.end();

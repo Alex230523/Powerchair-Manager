@@ -29,6 +29,12 @@ export const eventKinds = {
   "operator.added": "critical",
   "operator.revoked": "warning",
   "operator.key_created": "warning",
+  /** Hub, step 4: five wrong codes of double authentication, the hub closed for fifteen minutes. */
+  "operator.factor_locked": "warning",
+  /** Hub, step 4: an owner removed another operator's double authentication (lost phone). */
+  "operator.factor_reset": "critical",
+  /** Hub, step 4: an owner changed what a role may see or change. */
+  "operator.rights_changed": "warning",
   /** A support access opened on an organisation. */
   "support.borrow": "warning",
   /** A whole file of an organisation's data taken out. */

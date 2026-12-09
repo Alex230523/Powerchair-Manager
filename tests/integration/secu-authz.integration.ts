@@ -13,6 +13,7 @@ import { orgMcpAuth } from "../../src/domains/mcp/organization";
 import { bankExecute } from "../../src/domains/bank/service";
 import { clubExecute } from "../../src/domains/club/service";
 import { registryView } from "../../src/domains/classification/registry";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (07/11/2026), badly defined permissions. Club A, club B and their
@@ -71,6 +72,7 @@ beforeAll(async () => {
   owner = await user("Alex");
   support = await user("Sam Support");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner'),($2,'support')", [owner.userId, support.userId]);
+  await unlockHub(db);
 });
 afterAll(async () => {
   await db.end();

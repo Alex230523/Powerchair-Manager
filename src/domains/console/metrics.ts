@@ -6,7 +6,7 @@ import { jobStates, overdueMails } from "../jobs/health";
 import { pdfDocument, type PdfLine } from "../../lib/pdf";
 import { firstReplyMedianHours } from "../support/stats";
 import { keyReview } from "./schema";
-import { operatorScope } from "./service";
+import { operatorScope, requireAccess } from "./service";
 
 /**
  * Console, series A (06/11/2026): the platform's figures kept day by day
@@ -171,6 +171,7 @@ export async function alertTick(db: Pool, env: Record<string, string | undefined
 }
 export async function alertPrefView(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "supervision");
     const row = (await c.query("SELECT email,hour,rules FROM platform_alert_pref WHERE operator_id=$1", [o.userId])).rows[0] as { email: boolean; hour: number; rules: AlertRule[] } | undefined;
     const last = (await c.query("SELECT day::text AS day,items FROM platform_alert_log WHERE operator_id=$1 ORDER BY day DESC LIMIT 1", [o.userId])).rows[0] as { day: string; items: AlertItem[] } | undefined;
     return { email: row?.email ?? true, hour: row?.hour ?? 7, rules: row?.rules ?? [...alertRules], allRules: [...alertRules], last: last ?? null, now: await alertItems(db) };
@@ -178,6 +179,7 @@ export async function alertPrefView(db: Pool, p: Principal) {
 }
 export async function alertPrefSave(db: Pool, p: Principal, input: z.infer<typeof alertPrefCommand>) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "supervision");
     await c.query("INSERT INTO platform_alert_pref(operator_id,email,hour,rules) VALUES($1,$2,$3,$4) ON CONFLICT (operator_id) DO UPDATE SET email=EXCLUDED.email,hour=EXCLUDED.hour,rules=EXCLUDED.rules,updated_at=now()", [o.userId, input.email, input.hour, input.rules]);
     return { ok: true as const };
   });
@@ -272,13 +274,19 @@ export async function generateReport(db: Pool, month: string) {
   return { id, summary };
 }
 export async function reportsView(db: Pool, p: Principal) {
-  return operatorScope(db, p, async (c) => ({
+  return operatorScope(
+    db,
+    p,
+    async (c) => ({
     reports: (await c.query("SELECT id,month::text AS month,generated_at,summary FROM platform_report ORDER BY month DESC LIMIT 36")).rows as { id: string; month: string; generated_at: string; summary: ReportSummary }[],
     months: (await c.query("SELECT DISTINCT to_char(date_trunc('month',day),'YYYY-MM-DD') AS m FROM platform_metric_daily WHERE day<date_trunc('month',CURRENT_DATE) ORDER BY m DESC LIMIT 36")).rows.map((r) => r.m as string),
-  }));
+  }),
+    "supervision",
+  );
 }
 export async function reportPdf(db: Pool, p: Principal, id: string) {
-  return operatorScope(db, p, async (c) => {
+  return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "supervision");
     const r = (await c.query("SELECT month::text AS month,pdf FROM platform_report WHERE id=$1", [id])).rows[0] as { month: string; pdf: Buffer } | undefined;
     if (!r) throw new AccessError("NOT_FOUND", 404);
     return r;
@@ -286,7 +294,7 @@ export async function reportPdf(db: Pool, p: Principal, id: string) {
 }
 export async function reportGenerate(db: Pool, p: Principal, month: string) {
   return operatorScope(db, p, async (c, o) => {
-    if (o.role !== "owner" && o.role !== "finance") throw new AccessError("FORBIDDEN");
+    requireAccess(o, "supervision", "write");
     const r = await generateReport(db, month);
     await c.query("INSERT INTO platform_action(operator_id,kind,payload) VALUES($1,'report.generate',$2)", [o.userId, JSON.stringify({ month })]);
     return { ok: true as const, id: r.id };

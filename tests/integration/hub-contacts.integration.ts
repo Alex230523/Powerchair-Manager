@@ -6,6 +6,7 @@ import type { Principal } from "../../src/domains/access/service";
 import { consoleCommand, consoleExecute, consoleHome, consoleOrganization } from "../../src/domains/console/service";
 import { contactCard, contactCommand, contactExecute, contactList, partnerCommand, partnerExecute, partnersView, prefillFrom } from "../../src/domains/console/contacts";
 import { sylasTasks } from "../../src/domains/sylas/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Hub, step 3 (06/12/2026), on the real database: the platform's contact
@@ -27,6 +28,7 @@ async function operator(name: string, role: string) {
   await db.query("INSERT INTO person(user_id) VALUES($1)", [userId]);
   await db.query('INSERT INTO session(id,"userId",token,"expiresAt") VALUES($1,$2,$3,now()+interval \'1 day\')', [sessionId, userId, randomUUID()]);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [userId, role]);
+  await unlockHub(db);
   return { userId, sessionId };
 }
 const person = (name: string, extra: Record<string, unknown> = {}) => contactCommand.parse({ action: "create", category: "prospect", kind: "person", name, email: "camille@example.test", phone: "0470 00 00 00", ...extra });

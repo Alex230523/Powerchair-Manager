@@ -325,6 +325,41 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Deze organisatie heeft al een voorzitter. De wissel verloopt via haar eigen opvolging.",
     en: englishErrors["PRESIDENT_IN_OFFICE"] ?? "Action unavailable.",
   },
+  SECOND_FACTOR_SETUP: {
+    fr: "Le hub demande d'abord votre double authentification. Ouvrez le hub pour la mettre en place.",
+    nl: "De hub vraagt eerst uw tweestapsverificatie. Open de hub om ze in te stellen.",
+    en: englishErrors["SECOND_FACTOR_SETUP"] ?? "Action unavailable.",
+  },
+  SECOND_FACTOR_REQUIRED: {
+    fr: "Ouvrez le hub et tapez votre code à six chiffres.",
+    nl: "Open de hub en typ uw code van zes cijfers.",
+    en: englishErrors["SECOND_FACTOR_REQUIRED"] ?? "Action unavailable.",
+  },
+  FACTOR_LOCKED: {
+    fr: "Trop de codes faux. Réessayez dans 15 minutes.",
+    nl: "Te veel foute codes. Probeer opnieuw over 15 minuten.",
+    en: englishErrors["FACTOR_LOCKED"] ?? "Action unavailable.",
+  },
+  FACTOR_ALREADY_SET: {
+    fr: "Votre double authentification est déjà en place.",
+    nl: "Uw tweestapsverificatie is al ingesteld.",
+    en: englishErrors["FACTOR_ALREADY_SET"] ?? "Action unavailable.",
+  },
+  FACTOR_NOT_SET: {
+    fr: "Mettez d'abord votre double authentification en place.",
+    nl: "Stel eerst uw tweestapsverificatie in.",
+    en: englishErrors["FACTOR_NOT_SET"] ?? "Action unavailable.",
+  },
+  FACTOR_RESET_SELF: {
+    fr: "Vous ne pouvez pas retirer votre propre double authentification. Demandez à un autre propriétaire.",
+    nl: "U kunt uw eigen tweestapsverificatie niet verwijderen. Vraag het aan een andere eigenaar.",
+    en: englishErrors["FACTOR_RESET_SELF"] ?? "Action unavailable.",
+  },
+  RIGHT_NOT_ALLOWED: {
+    fr: "Ce droit ne peut pas être donné sur cette page.",
+    nl: "Dit recht kan niet gegeven worden op deze pagina.",
+    en: englishErrors["RIGHT_NOT_ALLOWED"] ?? "Action unavailable.",
+  },
   AFFILIATION_TAKEN: {
     fr: "Un autre club de la fédération a déjà ce numéro d'affiliation.",
     nl: "Een andere club van de federatie heeft dit aansluitingsnummer al.",

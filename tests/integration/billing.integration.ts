@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { execute, workspace, type Principal } from "../../src/domains/access/service";
 import { consoleExecute, consoleOrganization, consoleHome } from "../../src/domains/console/service";
 import { billingExecute, billingTick, billingView, organizationBilling } from "../../src/domains/billing/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, steps 3 and 4 (05/11/2026): an organisation suspended by the
@@ -35,6 +36,7 @@ async function actor(org: string, role: string, name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 const mails = async (org: string, key: string) => (await db.query("SELECT count(*)::int AS n FROM mail_job WHERE organization_id=$1 AND resource_id=$2", [org, key])).rows[0].n as number;

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /**
  * Hub, step 3 (06/12/2026): the platform's contact book and partners, at
@@ -27,6 +27,7 @@ test("an operator works the contact book and reads the partners", async ({ page 
     await expect(page.getByRole("button", { name: "Se déconnecter" })).toBeVisible({ timeout: 15000 });
     const user = (await db.query('SELECT id FROM "user" WHERE email=$1', [email])).rows[0].id as string;
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'support')", [user]);
+    await unlockHub(db, user);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console/contacts");
     await expect(page.getByRole("link", { name: "Sportéa (anciennement FéMA)" })).toBeVisible();

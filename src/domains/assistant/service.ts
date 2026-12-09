@@ -1,7 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { AccessError, type Principal } from "../access/service";
-import { operatorScope, type Operator } from "../console/service";
+import { operatorScope, requireAccess, type Operator } from "../console/service";
 /** Series D: a tool run inside the assistant's own transaction carries no console session (no second journal entry, no lock to wait on). */
 const inner = (p: Principal): Principal => ({ ...p, sessionId: `assistant:${p.sessionId}` });
 import { allowedScopes, runTool } from "../mcp/service";
@@ -125,6 +125,7 @@ export async function pendingDetails(c: PoolClient, name: string, input: Record<
 export async function assistantTurn(db: Pool, p: Principal, input: AssistantInput, call: CallModel = anthropicCall): Promise<AssistantTurn> {
   if (!assistantConfigured() && call === anthropicCall) throw new AccessError("ASSISTANT_OFF", 503);
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "assistant");
     const spent = ((await c.query("SELECT input_tokens+output_tokens AS n FROM operator_assistant_usage WHERE operator_id=$1 AND day=CURRENT_DATE", [o.userId])).rows[0]?.n ?? 0) as number;
     if (spent >= dailyTokens()) throw new AccessError("ASSISTANT_QUOTA", 429);
     const available = toolsFor(o);
@@ -206,6 +207,7 @@ export async function assistantTurn(db: Pool, p: Principal, input: AssistantInpu
 /** The assistant's state for the panel: configured or not, the tools of this operator, the tokens of the day. */
 export async function assistantView(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "assistant");
     const usage = (await c.query("SELECT calls,input_tokens,output_tokens FROM operator_assistant_usage WHERE operator_id=$1 AND day=CURRENT_DATE", [o.userId])).rows[0] as { calls: number; input_tokens: number; output_tokens: number } | undefined;
     const month = (await c.query("SELECT COALESCE(sum(input_tokens+output_tokens),0)::int AS n,COALESCE(sum(calls),0)::int AS calls FROM operator_assistant_usage WHERE day>=date_trunc('month',CURRENT_DATE)")).rows[0] as { n: number; calls: number };
     return { configured: assistantConfigured(), model: MODEL, tools: toolsFor(o).map((t) => ({ name: t.name, readOnly: t.readOnly })), today: usage ?? { calls: 0, input_tokens: 0, output_tokens: 0 }, month };

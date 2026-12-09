@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /** 05/11/2026: the federation's rulebook page (international, step 2) and the operator's console (step 1), at 390 px. */
 async function axe(page: Page, label: string) {
@@ -82,6 +82,7 @@ test("an operator reads the console; a club president is refused", async ({ page
     await page.goto("/fr/console");
     await expect(page.getByText("Cette console est réservée aux exploitants de la plateforme.")).toBeVisible();
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
+    await unlockHub(db, user);
     await page.goto("/fr/console");
     await expect(page.getByRole("heading", { level: 1, name: "Console de la plateforme" })).toBeVisible();
     await expect(page.locator(".console-bar")).toContainText("Console");
@@ -177,6 +178,7 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     // The operator.
     const user = await signIn(page, db, "Alex Facturation", `billing-${stamp}@example.test`);
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
+    await unlockHub(db, user);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
     await page.goto("/fr/console/billing");
@@ -293,6 +295,7 @@ test("a president writes to the support, the operator answers from the console a
     // The operator answers from the console.
     const user = await signIn(page, db, "Sam Support", `desk-${stamp}@example.test`);
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'support')", [user]);
+    await unlockHub(db, user);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
     await page.goto("/fr/console/support");
@@ -354,6 +357,7 @@ test("the sheet shows the first steps, the timeline and the duplicates; the club
     // The operator: the sheet of club A.
     const user = await signIn(page, db, "Alex Propriétaire", `owner-d-${stamp}@example.test`);
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
+    await unlockHub(db, user);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
     await page.goto("/fr/console/organizations");
@@ -434,6 +438,7 @@ test("a president creates the club's MCP connector and asks it the teams; the ow
     // The owner: the countries, with the Dutch club counted, and Norway added.
     const user = await signIn(page, db, "Alex Pays", `owner-e-${stamp}@example.test`);
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
+    await unlockHub(db, user);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/console");
     await page.goto("/fr/console/countries");

@@ -19,16 +19,18 @@ import { securityEvent } from "../security/events";
 import { securityJournal } from "../security/alerts";
 import { createOptions, hubOrganizationExecute, presidencyInvitations } from "./organizations";
 import { bookTodos, clientFollowUp } from "./contacts";
+import { accessOf, atLeast, type AccessLevel, type AccessOverride, type HubAccess, type HubPage } from "./hub-access";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
-export type Operator = { userId: string; name: string; role: OperatorRole };
+export type Operator = { userId: string; name: string; role: OperatorRole; access: HubAccess };
 export function envOperators(env: Record<string, string | undefined> = process.env) {
   return (env.PFM_OPERATOR_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 }
-async function operatorOf(c: PoolClient, p: Principal): Promise<Operator> {
+/** The account, its role and its rights, before the double authentication is asked. */
+export async function operatorIdentity(c: PoolClient, p: Principal): Promise<Operator & { email: string }> {
   const u = (await c.query('SELECT u.id,u.name,lower(u.email) AS email,o.role FROM "user" u LEFT JOIN platform_operator o ON o.user_id=u.id AND o.revoked_at IS NULL WHERE u.id=$1 AND u.active', [p.userId])).rows[0] as
     | { id: string; name: string; email: string; role: OperatorRole | null }
     | undefined;
@@ -36,7 +38,25 @@ async function operatorOf(c: PoolClient, p: Principal): Promise<Operator> {
   const role: OperatorRole | null = u.role ?? (envOperators().includes(u.email) ? "owner" : null);
   if (!role) throw new AccessError("FORBIDDEN");
   await consoleSession(c, p, u.id);
-  return { userId: u.id, name: u.name, role };
+  const overrides = role === "owner" ? [] : ((await c.query("SELECT role,page,level FROM hub_role_access WHERE role=$1", [role])).rows as AccessOverride[]);
+  return { userId: u.id, name: u.name, email: u.email, role, access: accessOf(role, overrides) };
+}
+/** Sessions without a person typing: a key of the MCP server, the assistant's inner calls. */
+export const keySession = (p: Principal) => p.sessionId.startsWith("mcp:") || p.sessionId.startsWith("assistant:");
+async function operatorOf(c: PoolClient, p: Principal): Promise<Operator> {
+  const who = await operatorIdentity(c, p);
+  const o: Operator = { userId: who.userId, name: who.name, role: who.role, access: who.access };
+  // Hub, step 4: the hub opens only in a session where the code was given (docs/HUB-PLATEFORME.md §5).
+  if (!keySession(p) && !(await c.query("SELECT 1 FROM operator_hub_unlock WHERE session_id=$1 AND user_id=$2", [p.sessionId, o.userId])).rowCount) {
+    const enrolled = (await c.query("SELECT 1 FROM operator_second_factor WHERE user_id=$1 AND confirmed_at IS NOT NULL", [o.userId])).rowCount;
+    throw new AccessError(enrolled ? "SECOND_FACTOR_REQUIRED" : "SECOND_FACTOR_SETUP");
+  }
+  return o;
+}
+/** May this operator read or change this page of the hub? */
+export const may = (o: Pick<Operator, "access">, page: HubPage, level: AccessLevel = "read") => atLeast(o.access[page], level);
+export function requireAccess(o: Pick<Operator, "access">, page: HubPage, level: AccessLevel = "read") {
+  if (!may(o, page, level)) throw new AccessError("FORBIDDEN");
 }
 /**
  * Series D: the console wants a session younger than PFM_OPERATOR_SESSION_HOURS (12): past that, the
@@ -44,7 +64,7 @@ async function operatorOf(c: PoolClient, p: Principal): Promise<Operator> {
  * assistant's inner calls have no session here and are not concerned.
  */
 const sessionOf = async (c: PoolClient, p: Principal, userId: string) => {
-  if (p.sessionId.startsWith("mcp:") || p.sessionId.startsWith("assistant:")) return null;
+  if (keySession(p)) return null;
   return ((await c.query('SELECT "createdAt" AS created_at,COALESCE("ipAddress",\'\') AS ip,COALESCE("userAgent",\'\') AS ua FROM session WHERE id=$1 AND "userId"=$2', [p.sessionId, userId])).rows[0] as { created_at: Date; ip: string; ua: string } | undefined) ?? null;
 };
 async function consoleSession(c: PoolClient, p: Principal, userId: string) {
@@ -75,14 +95,12 @@ async function logConsoleSession(db: Pool, p: Principal, userId: string) {
     c.release();
   }
 }
-export const canWrite = (o: Operator) => o.role === "owner" || o.role === "support";
-/** Owner and finance keep the books of the platform. */
-export const canBill = (o: Operator) => o.role === "owner" || o.role === "finance";
-export async function operatorScope<T>(db: Pool, p: Principal, fn: (c: PoolClient, o: Operator) => Promise<T>) {
+export async function operatorScope<T>(db: Pool, p: Principal, fn: (c: PoolClient, o: Operator) => Promise<T>, page?: HubPage, level: AccessLevel = "read") {
   const c = await db.connect();
   try {
     await c.query("BEGIN");
     const o = await operatorOf(c, p);
+    if (page) requireAccess(o, page, level);
     await logConsoleSession(db, p, o.userId);
     const out = await fn(c, o);
     await c.query("COMMIT");
@@ -98,7 +116,7 @@ export async function operatorScope<T>(db: Pool, p: Principal, fn: (c: PoolClien
 export async function isOperator(db: Pool, p: Principal) {
   const c = await db.connect();
   try {
-    await operatorOf(c, p);
+    await operatorIdentity(c, p);
     return true;
   } catch {
     return false;
@@ -249,7 +267,8 @@ export type OrganizationRow = {
   suspended_at: string | null;
 };
 export async function consoleOrganizations(db: Pool, p: Principal, raw: { q?: string; kind?: string; country?: string }) {
-  return operatorScope(db, p, async (c) => {
+  return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "organizations");
     const q = (raw.q ?? "").trim().slice(0, 80);
     const rows = (
       await c.query(
@@ -327,6 +346,7 @@ async function duplicatesOf(c: PoolClient, org: string) {
 
 export async function consoleOrganization(db: Pool, p: Principal, id: string) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "organizations");
     const org = (
       await c.query(
         `SELECT o.id,o.name,o.kind,o.country_code AS country,f.name AS federation,o.created_at,o.disabled_modules,o.province,o.training_format,o.suspended_at,o.suspended_reason,
@@ -351,7 +371,7 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
     // The officers: name and role; the e-mail only for those who answer support.
     const officers = (
       await c.query(
-        `SELECT u.name,r.role,${canWrite(o) ? "u.email" : "NULL"} AS email,r.valid_from FROM role_assignment r JOIN "user" u ON u.id=r.user_id AND u.active
+        `SELECT u.name,r.role,${may(o, "organizations", "write") ? "u.email" : "NULL"} AS email,r.valid_from FROM role_assignment r JOIN "user" u ON u.id=r.user_id AND u.active
           WHERE r.organization_id=$1 AND r.role IN ('club_president','federation_president','federation_worker') AND r.revoked_at IS NULL AND r.valid_from<=now() AND (r.valid_until IS NULL OR r.valid_until>now())
           ORDER BY r.role,u.name`,
         [id],
@@ -394,14 +414,14 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
       duplicates: await duplicatesOf(c, id),
       officers,
       // Hub, step 2: the presidency invitations, and whether the hub may name a first president now.
-      invitations: await presidencyInvitations(c, id, canWrite(o)),
+      invitations: await presidencyInvitations(c, id, may(o, "organizations", "write")),
       // Hub, step 3: its follow-up in the platform's contact book.
       followUp: await clientFollowUp(c, id),
-      canInvitePresident: canWrite(o) && !officers.some((f) => f.role === (org.kind === "federation" ? "federation_president" : "club_president")),
+      canInvitePresident: may(o, "organizations", "write") && !officers.some((f) => f.role === (org.kind === "federation" ? "federation_president" : "club_president")),
       notes,
       actions,
-      canWrite: canWrite(o),
-      canBill: canBill(o),
+      canWrite: may(o, "organizations", "write"),
+      canBill: may(o, "billing", "write"),
       subscription: subscription ?? null,
       plans,
       borrows: borrows.map(({ operator_id: _omit, ...b }) => ({ ...b, active: !b.ended_at && new Date(b.expires_at) > new Date() })),
@@ -412,11 +432,12 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
 
 /** Hub, step 2: the countries and federations of the « Créer une organisation » form. */
 export async function consoleCreateOptions(db: Pool, p: Principal) {
-  return operatorScope(db, p, async (c, o) => ({ ...(await createOptions(c)), canWrite: canWrite(o) }));
+  return operatorScope(db, p, async (c, o) => ({ ...(await createOptions(c)), canWrite: may(o, "organizations", "write") }), "organizations");
 }
 
 export async function consoleSupervision(db: Pool, p: Principal) {
-  return operatorScope(db, p, async (c) => {
+  return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "supervision");
     const jobs = await jobStates(db);
     const mails = (await c.query("SELECT state,count(*)::int AS n FROM mail_job WHERE created_at>now()-interval '7 days' GROUP BY state ORDER BY state")).rows as { state: string; n: number }[];
     const storage = (await c.query("SELECT o.id,o.name,sum(s.size_bytes)::bigint AS bytes,count(*)::int AS files FROM storage_file s JOIN organization o ON o.id=s.organization_id GROUP BY o.id,o.name ORDER BY bytes DESC LIMIT 20")).rows.map((r) => ({
@@ -448,6 +469,7 @@ export function browserOf(ua: string) {
 }
 export async function consoleOperators(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "operators");
     const rows = (
       await c.query(
         'SELECT o.user_id,u.name,u.email,o.role,o.created_at,o.revoked_at FROM platform_operator o JOIN "user" u ON u.id=o.user_id ORDER BY o.revoked_at NULLS FIRST,o.created_at',
@@ -483,11 +505,11 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
   return operatorScope(db, p, async (c, o) => {
     if (command.action === "createOrganization" || command.action === "invitePresident" || command.action === "resendInvitation" || command.action === "cancelInvitation") {
       // Hub, step 2: owner and support create and invite; finance and read only see.
-      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      if (!may(o, "organizations", "write")) throw new AccessError("FORBIDDEN");
       return hubOrganizationExecute(c, o, command);
     }
     if (command.action === "note") {
-      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      if (!may(o, "organizations", "write")) throw new AccessError("FORBIDDEN");
       const ok = (await c.query("SELECT 1 FROM organization WHERE id=$1", [command.organizationId])).rowCount;
       if (!ok) throw new AccessError("NOT_FOUND", 404);
       const id = (await c.query("INSERT INTO platform_note(organization_id,operator_id,text) VALUES($1,$2,$3) RETURNING id", [command.organizationId, o.userId, command.text])).rows[0].id as string;
@@ -496,7 +518,7 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
     }
     if (command.action === "duplicatesNotify") {
       // Series D: counted here, told to the presidency with no name; the club links the identities itself.
-      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      if (!may(o, "organizations", "write")) throw new AccessError("FORBIDDEN");
       const org = (await c.query("SELECT id,kind FROM organization WHERE id=$1", [command.organizationId])).rows[0] as { id: string; kind: string } | undefined;
       if (!org) throw new AccessError("NOT_FOUND", 404);
       const n = (await duplicatesOf(c, org.id)).count;
@@ -513,7 +535,7 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
     }
     if (command.action === "suspend" || command.action === "reinstate") {
       // Step 3: read only for the organisation's members, with the reason; written in its own journal too.
-      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      if (!may(o, "organizations", "write")) throw new AccessError("FORBIDDEN");
       const org = (await c.query("SELECT id,suspended_at FROM organization WHERE id=$1 FOR UPDATE", [command.organizationId])).rows[0] as { id: string; suspended_at: string | null } | undefined;
       if (!org) throw new AccessError("NOT_FOUND", 404);
       if (command.action === "suspend") {
@@ -529,7 +551,8 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
     }
     if (command.action === "borrow") {
       // Step 3b: a presidency mandate for a while, the presidency told, both journals written.
-      if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+      // Hub, step 4: owners and support only, whatever the rights of the page (docs/HUB-PLATEFORME.md §4).
+      if (!may(o, "organizations", "write") || (o.role !== "owner" && o.role !== "support")) throw new AccessError("FORBIDDEN");
       const org = (await c.query("SELECT id,name,kind FROM organization WHERE id=$1", [command.organizationId])).rows[0] as { id: string; name: string; kind: "club" | "federation" } | undefined;
       if (!org) throw new AccessError("NOT_FOUND", 404);
       if ((await c.query("SELECT 1 FROM platform_borrow WHERE operator_id=$1 AND organization_id=$2 AND ended_at IS NULL AND expires_at>now()", [o.userId, org.id])).rowCount) throw new AccessError("BORROW_OPEN", 409);
@@ -633,6 +656,7 @@ export async function borrowTick(db: Pool) {
 /** Every country the platform knows, with what lives there; the owner adds or renames one. */
 export async function consoleCountries(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "countries");
     const countries = (
       await c.query(
         `SELECT k.code,k.name_fr,k.name_nl,k.name_en,k.currency,k.sort,
@@ -650,12 +674,12 @@ export async function consoleCountries(db: Pool, p: Principal) {
            FROM country k ORDER BY k.sort,k.code`,
       )
     ).rows as { code: string; name_fr: string; name_nl: string; name_en: string; currency: string; sort: number; federations: number; clubs: number; suspended: number; players: number; policies: number; mrr: number; open: number; late: number; transfers_in: number; transfers_out: number; last_activity: string | null }[];
-    return { countries, canEdit: o.role === "owner" };
+    return { countries, canEdit: may(o, "countries", "write") };
   });
 }
 export async function consoleCountryExecute(db: Pool, p: Principal, command: { code: string; name_fr: string; name_nl: string; name_en: string; currency: string; sort: number }) {
   return operatorScope(db, p, async (c, o) => {
-    if (o.role !== "owner") throw new AccessError("FORBIDDEN");
+    requireAccess(o, "countries", "write");
     const r = await c.query(
       `INSERT INTO country(code,name_fr,name_nl,name_en,currency,sort) VALUES($1,$2,$3,$4,$5,$6)
          ON CONFLICT (code) DO UPDATE SET name_fr=EXCLUDED.name_fr,name_nl=EXCLUDED.name_nl,name_en=EXCLUDED.name_en,currency=EXCLUDED.currency,sort=EXCLUDED.sort RETURNING (xmax=0) AS created`,
