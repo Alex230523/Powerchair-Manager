@@ -33,6 +33,8 @@ import {
   type Deadline,
   type FinanceCard,
   type Metric,
+  type NextMatch,
+  type TeamForm,
   type TodoKey,
   type WeekEvent,
 } from "./summary";
@@ -419,6 +421,7 @@ export async function computeFor(
     scopes.push("calendar");
     metrics.unshift(metric("upcomingEvents", upcoming, { href: "/calendar" }));
   }
+  const { nextMatch, form } = club && !light ? await matchBlock(c, org, agenda, teamId) : { nextMatch: null, form: null };
 
   // Administrative dates of the next 30 days, next to the events.
   const deadlines: Deadline[] = [];
@@ -602,6 +605,68 @@ export async function computeFor(
     ...(finance ? { finance } : {}),
     ...(week ? { week } : {}),
     ...(focus ? { focus } : {}),
+    ...(club ? { nextMatch, form } : {}),
+  };
+}
+
+/**
+ * Design overhaul, step 4: the next match and the team's form. The match is
+ * found through the agenda, which already applies the calendar's reading
+ * rules: no match the actor could not open in the calendar. The form is that
+ * match's team, else the team chosen in the top bar.
+ */
+async function matchBlock(c: PoolClient, org: string, agenda: AgendaItem[], teamId: string | null): Promise<{ nextMatch: NextMatch | null; form: TeamForm | null }> {
+  const ids = agenda.filter((e) => e.status === "scheduled" && new Date(e.startsAt).getTime() > Date.now()).map((e) => e.id);
+  const m = ids.length
+    ? (
+        await c.query(
+          `SELECT m.id,m.calendar_event_id,m.opponent,m.home,m.kind,m.competition,m.starts_at,m.team_id,t.name AS team,
+                  COALESCE(pl.name,NULLIF(m.venue,'')) AS place
+             FROM match m JOIN team t ON t.id=m.team_id LEFT JOIN calendar_place pl ON pl.id=m.place_id
+            WHERE m.organization_id=$1 AND m.calendar_event_id=ANY($2::uuid[]) AND m.status='scheduled'
+              AND ($3::uuid IS NULL OR m.team_id=$3)
+            ORDER BY m.starts_at,m.id LIMIT 1`,
+          [org, ids, teamId],
+        )
+      ).rows[0]
+    : undefined;
+  let nextMatch: NextMatch | null = null;
+  if (m) {
+    const a = (
+      await c.query(
+        `SELECT count(*)::int AS invited,count(*) FILTER (WHERE i.response<>'none')::int AS answered,count(*) FILTER (WHERE i.response='present')::int AS present
+           FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id WHERE r.event_id=$1 AND i.withdrawn_at IS NULL`,
+        [m.calendar_event_id],
+      )
+    ).rows[0] as { invited: number; answered: number; present: number };
+    nextMatch = {
+      id: m.id,
+      eventId: m.calendar_event_id,
+      opponent: m.opponent,
+      home: m.home,
+      kind: m.kind,
+      competition: m.competition,
+      startsAt: new Date(m.starts_at).toISOString(),
+      place: m.place,
+      team: m.team,
+      answers: a.invited ? a : null,
+    };
+  }
+  const formTeam = m?.team_id ?? teamId;
+  if (!formTeam) return { nextMatch, form: null };
+  const rows = (
+    await c.query(
+      `SELECT m.id,m.opponent,m.our_score,m.their_score,m.starts_at,t.name AS team FROM match m JOIN team t ON t.id=m.team_id
+        WHERE m.organization_id=$1 AND m.team_id=$2 AND m.status='played' AND m.our_score IS NOT NULL AND m.their_score IS NOT NULL
+        ORDER BY m.starts_at DESC,m.id LIMIT 8`,
+      [org, formTeam],
+    )
+  ).rows;
+  return {
+    nextMatch,
+    form: rows.length
+      ? { team: rows[0].team, results: rows.map((r) => ({ id: r.id, opponent: r.opponent, ours: r.our_score, theirs: r.their_score, date: new Date(r.starts_at).toISOString() })) }
+      : null,
   };
 }
 

@@ -21,7 +21,7 @@ Après la première connexion, chaque rôle a sa **visite d'accueil**, puis une 
 | Président de club indépendant | L'équipe de la plateforme, après sa demande « Créer mon club » | « Bien démarrer », et l'encadré « Votre essai » tant que l'essai court | « Ouvrir mon club sans fédération » |
 | Arbitre | La fédération (Arbitres, « Inviter un arbitre ») | Mon espace arbitre : disponibilités, désignations | « Refuser une désignation » |
 | Collaborateur fédéral | Le président de la fédération, avec des droits choisis | L'espace de la fédération, selon ses droits | « Désigner un arbitre » |
-| Président de fédération | L'équipe de la plateforme | L'espace de la fédération | aucune pour l'instant |
+| Président de fédération | L'équipe de la plateforme (console, « Créer une organisation », type Fédération) | L'espace de la fédération, avec sa visite d'accueil | aucune pour l'instant |
 
 ## Les chemins en détail
 
@@ -54,7 +54,7 @@ Après la première connexion, chaque rôle a sa **visite d'accueil**, puis une 
 ### Fédération
 
 1. La fédération écrit à l'équipe (adresse `PFM_CONTACT_EMAIL`, affichée sur `/join`).
-2. Aujourd'hui, l'équipe crée la fédération en ligne de commande (`scripts/bootstrap.ts`) ; le président passe par « Mot de passe oublié ». **C'est le seul trou du parcours** : l'étape 5 du chantier ajoute « Créer une fédération » dans la console, avec une vraie invitation.
+2. L'équipe la crée dans la console : « Créer une organisation », type Fédération, puis « Créer et inviter le président » (`src/domains/console/organizations.ts`, hub étape 2, 06/12/2026). Le président reçoit une vraie invitation, comme tout le monde. La ligne de commande (`scripts/bootstrap.ts`) n'est plus nécessaire pour cela.
 3. Le président de la fédération ajoute ses clubs, invite leurs présidents, ses arbitres et ses collaborateurs.
 
 ## Quand on change un écran d'arrivée

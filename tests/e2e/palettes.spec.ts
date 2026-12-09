@@ -85,6 +85,16 @@ test("club colour: choice, first paint, public page, every main page in both the
       "INSERT INTO team_membership(organization_id,team_id,profile_id,role) VALUES($1,$2,$3,'player')",
       [club, team, player],
     );
+    // Design overhaul, step 4: a match ahead, so every colour is checked on the home's match block too.
+    const series = (await db.query("INSERT INTO calendar_series(organization_id,interval_days,occurrences,created_by) VALUES($1,0,1,$2) RETURNING id", [club, user])).rows[0].id;
+    const matchEvent = (
+      await db.query(
+        "INSERT INTO calendar_event(organization_id,series_id,ordinal,title,kind,timezone,starts_at,ends_at,local_start,local_end,team_id,responsible_user_id,visibility) VALUES($1,$2,1,'Lions contre Ours','friendly','Europe/Brussels',now()+interval '3 days',now()+interval '3 days 2 hours','2026-12-12T14:00','2026-12-12T16:00',$3,$4,'organization') RETURNING id",
+        [club, series, team, user],
+      )
+    ).rows[0].id;
+    await db.query("INSERT INTO match(organization_id,team_id,opponent,kind,starts_at,calendar_event_id,created_by) VALUES($1,$2,'Ours','league',now()+interval '3 days',$3,$4)", [club, team, matchEvent, user]);
+    await db.query("INSERT INTO match(organization_id,team_id,opponent,kind,starts_at,status,our_score,their_score,created_by) VALUES($1,$2,'Loups','league',now()-interval '7 days','played',4,2,$3)", [club, team, user]);
     await page.goto("/fr");
     await page.locator(".profile-menu > summary").click();
     await Promise.all([
@@ -164,6 +174,7 @@ test("club colour: choice, first paint, public page, every main page in both the
           ]) {
             await page.goto(path);
             await expect(page.locator("main h1").first()).toBeVisible();
+            if (name === "home") await expect(page.locator(".match-hero")).toContainText("Ours");
             if (palette === "none")
               await expect(page.locator("html")).not.toHaveAttribute(
                 "data-club",

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["president", "coach", "parent", "player"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Un accueil plus clair",
+    "text": "Le prochain match s'affiche en haut, dans la couleur du club, avec les réponses reçues. La forme de l'équipe et les chiffres clés sont plus lisibles."
+  },
+  "nl": {
+    "title": "Een duidelijker startscherm",
+    "text": "De volgende wedstrijd staat bovenaan, in de kleur van de club, met de ontvangen antwoorden. De vorm van de ploeg en de kerncijfers zijn beter leesbaar."
+  },
+  "en": {
+    "title": "A clearer home page",
+    "text": "The next match shows at the top, in the club's colour, with the answers received. The team's form and the key figures are easier to read."
+  }
+}
