@@ -8,6 +8,7 @@ import { alertItems, computeMetrics } from "../../src/domains/console/metrics";
 import { mcpKeys, mcpKeysExecute } from "../../src/domains/mcp/service";
 import { billingExecute } from "../../src/domains/billing/service";
 import { careCommand, careExecute, securityView } from "../../src/domains/legal/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, series D (06/11/2026): the organisation's sheet enriched (first
@@ -38,6 +39,7 @@ async function actor(org: string, role: string, name: string) {
 async function operator(name: string, role: string, sessionAge?: string) {
   const p = await user(name, sessionAge);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 

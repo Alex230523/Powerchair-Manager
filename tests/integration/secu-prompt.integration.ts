@@ -7,6 +7,7 @@ import { billingExecute } from "../../src/domains/billing/service";
 import { supportExecute } from "../../src/domains/support/service";
 import { assistantInput, assistantTurn, type CallModel, type ModelReply } from "../../src/domains/assistant/service";
 import { mcpHandle } from "../../src/domains/mcp/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (07/11/2026), prompt injection against the console's assistant.
@@ -66,6 +67,7 @@ beforeAll(async () => {
   await actor(clubB, "club_president", "Eva Martin");
   owner = await user("Alex");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [owner.userId]);
+  await unlockHub(db);
   const plan = (await billingExecute(db, owner, { action: "plan", id: null, code: "club-an", name: "Club, annuel", amountCents: 24000, period: "year", basis: "organization", active: true })).id!;
   const sub = (await billingExecute(db, owner, { action: "subscribe", organizationId: clubB, planId: plan, startedOn: "2026-09-01", note: "" })).id!;
   invoiceB = (await billingExecute(db, owner, { action: "invoice", subscriptionId: sub, periodFrom: "2026-09-01", periodTo: "2027-08-31", dueDays: 30 })).id!;

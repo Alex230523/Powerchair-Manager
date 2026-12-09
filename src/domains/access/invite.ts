@@ -8,6 +8,8 @@ const brusselsDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/B
 import { AccessError, audit } from "./service";
 import { isAdmin, permissions, roleAllowed, type Permission, type Role } from "./policy";
 import { saveCare } from "../trips/service";
+import { isClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 
 /**
  * Wave 16 (I2): invitations tied to a person's file, and the guided
@@ -305,7 +307,8 @@ export const welcomeCommand = z.discriminatedUnion("action", [
     locale: z.enum(["fr", "nl", "en"]),
     password: z.string().min(12).max(128),
     privacy: z.literal(true),
-    classification: z.enum(["PF1", "PF2", "pending"]).nullable(),
+    // Multi-sport, step 2: a class of the club's sport or « pending », checked at acceptance.
+    classification: z.string().regex(/^[A-Za-z0-9._]{1,20}$/).nullable(),
     chair: z.enum(["own", "club"]).nullable(),
     care: z.string().trim().max(1000),
     /** Wave 17 (J3): « Visible par les autres clubs de la fédération », off unless ticked. */
@@ -402,6 +405,7 @@ export async function welcomeComplete(db: Pool, token: string, userId: string, i
       );
       // The player's own file, or the child's for a parent.
       const player = invite.role === "player" ? invite.profile_id : invite.role === "guardian" ? invite.guardian_of : null;
+      if (player && input.classification && input.classification !== "pending" && !isClassOf(await organizationSport(c, org), input.classification)) throw new AccessError("INVALID_INPUT", 400);
       if (player && input.classification)
         await c.query(
           `INSERT INTO player_sport_profile(profile_id,organization_id,classification,updated_by) VALUES($1,$2,$3,$4)

@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
 import { billingExecute } from "../../src/domains/billing/service";
 import { mcpAuth, mcpHandle, mcpKeys, mcpKeysExecute, RATE_PER_MINUTE } from "../../src/domains/mcp/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, step 6 (06/11/2026): the MCP server. A key of an operator with
@@ -28,6 +29,7 @@ async function user(name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 const call = (auth: Awaited<ReturnType<typeof mcpAuth>>, name: string, args: Record<string, unknown> = {}, id = 1) => mcpHandle(db, auth, { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });

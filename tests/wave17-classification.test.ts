@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   classificationCommand,
   defaultTexts,
+  isDecisionOf,
   outcome,
   publishable,
   registrationOpen,
@@ -65,7 +66,11 @@ describe("wave 17, J4: classification", () => {
     const create = { action: "create", day: "2026-11-20", registrationDeadline: "2026-11-10", sharedVenueId: null, venue: "Namur", clubIds: [uuid], classifierIds: [] };
     expect(classificationCommand.safeParse(create).success).toBe(true);
     expect(classificationCommand.safeParse({ ...create, clubIds: [] }).success).toBe(false);
-    expect(classificationCommand.safeParse({ action: "mark", id: uuid, present: true, decision: "PF3", comment: "" }).success).toBe(false);
+    // Multi-sport, step 2: the command checks the shape, the service the sport's classes.
+    expect(classificationCommand.safeParse({ action: "mark", id: uuid, present: true, decision: "PF 3", comment: "" }).success).toBe(false);
+    expect(isDecisionOf("powerchair_football", "PF3")).toBe(false);
+    expect(isDecisionOf("powerchair_football", "PF2")).toBe(true);
+    expect(isDecisionOf("powerchair_football", "review")).toBe(true);
     expect(classificationCommand.safeParse({ action: "mark", id: uuid, present: true, decision: "review" }).success).toBe(true);
     expect(classificationCommand.safeParse({ action: "texts", texts: { PF1: { fr: "a", nl: "b", en: "c" }, PF2: { fr: "a", nl: "b" } } }).success).toBe(false);
   });

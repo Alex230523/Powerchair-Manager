@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /**
  * Security (07/11/2026), badly defined permissions: a platform operator opens
@@ -27,6 +27,7 @@ test("a support access corrects the club, never moves its money", async ({ page 
     await expect(page.getByRole("button", { name: "Se déconnecter" })).toBeVisible({ timeout: 15000 });
     const user = (await db.query('SELECT id FROM "user" WHERE email=$1', [email])).rows[0].id;
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'support')", [user]);
+    await unlockHub(db, user);
     const club = (await db.query("INSERT INTO organization(name,kind,city,iban) VALUES($1,'club','Namur',$2) RETURNING id", [`Club soutenu ${stamp}`, iban])).rows[0].id;
     // The console's « Ouvrir comme président (support) », as it writes it.
     await db.query("INSERT INTO organization_membership(organization_id,user_id) VALUES($1,$2)", [club, user]);

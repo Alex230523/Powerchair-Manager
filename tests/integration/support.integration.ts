@@ -8,6 +8,7 @@ import { alertItems, computeMetrics } from "../../src/domains/console/metrics";
 import { consoleSupport, consoleTicket, dataRequestCertificate, privacyTick, supportExecute, supportOperatorExecute, supportView } from "../../src/domains/support/service";
 import { careCommand, careExecute, dataRequestCreate, myDataRequests, securityView } from "../../src/domains/legal/service";
 import { runTool } from "../../src/domains/mcp/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, series C (06/11/2026): the support desk (a person writes, the
@@ -39,6 +40,7 @@ async function actor(org: string, role: string, name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 const mails = async (key: string) => (await db.query("SELECT count(*)::int AS n FROM mail_job WHERE resource_id=$1", [key])).rows[0].n as number;

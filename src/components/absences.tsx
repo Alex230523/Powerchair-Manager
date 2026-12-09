@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/locale";
 import type { absencesView } from "@/domains/absences/service";
 import { errors } from "./access-copy";
 import { useData, usePost } from "./use-api";
+import { Fold } from "./fold";
 import { EmptyState } from "./ui";
 
 export const absenceCopy = {
@@ -122,15 +123,8 @@ export function AbsencesPanel({ locale }: { locale: Locale }) {
     ).then((ok) => ok && form.reset());
   }
   return (
-    // 04/11/2026: folded by default, the count in the title; opened in one click.
-    <details className="card fold-card absences-fold">
-      <summary>
-        <h2 id="absences-title">
-          {t.title}
-          {data.absences.length > 0 && <span className="tab-count"> {data.absences.length}</span>}
-        </h2>
-      </summary>
-      <div className="card-body">
+    // 04/11/2026: folded by default, the count readable folded; opened in one click (Fold, navigation step 2).
+    <Fold className="absences-fold" headingId="absences-title" icon="calendar" title={t.title} badge={data.absences.length > 0 ? data.absences.length : undefined}>
       <p className="muted">{t.intro}</p>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
@@ -196,7 +190,6 @@ export function AbsencesPanel({ locale }: { locale: Locale }) {
           <button className="button secondary" disabled={busy}>{t.declare}</button>
         </form>
       )}
-      </div>
-    </details>
+    </Fold>
   );
 }

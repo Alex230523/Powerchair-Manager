@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { AccessError, type Principal } from "../access/service";
-import { canBill, canWrite, consoleExecute, consoleHome, consoleOrganization, consoleOrganizations, consoleSupervision, operatorScope, type Operator } from "../console/service";
+import { may, requireAccess, consoleExecute, consoleHome, consoleOrganization, consoleOrganizations, consoleSupervision, operatorScope, type Operator } from "../console/service";
 import { billingCommand, billingExecute, billingView } from "../billing/service";
 import { consoleCommand, keyReview } from "../console/schema";
 import { consoleSupport, consoleTicket, supportOperatorExecute } from "../support/service";
@@ -33,6 +33,7 @@ const keyHash = (key: string) => createHash("sha256").update(key).digest("hex");
 export type KeyRow = { id: string; name: string; prefix: string; scopes: McpScope[]; calls: number; created_at: string; last_used_at: string | null; revoked_at: string | null };
 export async function mcpKeys(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "operators");
     const keys = (await c.query("SELECT id,name,prefix,scopes,calls,created_at,last_used_at,revoked_at FROM operator_api_key WHERE operator_id=$1 ORDER BY revoked_at NULLS FIRST,created_at DESC", [o.userId])).rows as KeyRow[];
     // Series D: a key never used, idle for 60 days or older than 180 days is flagged for review.
     return { keys: keys.map((k) => ({ ...k, review: k.revoked_at ? null : keyReview(k) })), scopes: allowedScopes(o), endpoint: "/api/mcp" };
@@ -40,10 +41,11 @@ export async function mcpKeys(db: Pool, p: Principal) {
 }
 /** The scopes an operator may give a key: never more than their own role. */
 export function allowedScopes(o: Operator): McpScope[] {
-  return mcpScopes.filter((s) => (s === "billing:write" ? canBill(o) : s === "support:write" ? canWrite(o) : true));
+  return mcpScopes.filter((s) => (s === "billing:write" ? may(o, "billing", "write") : s === "support:write" ? may(o, "support", "write") : true));
 }
 export async function mcpKeysExecute(db: Pool, p: Principal, command: McpKeyCommand) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "operators");
     if (command.action === "createKey") {
       const allowed = allowedScopes(o);
       if (command.scopes.some((s) => !allowed.includes(s))) throw new AccessError("FORBIDDEN");

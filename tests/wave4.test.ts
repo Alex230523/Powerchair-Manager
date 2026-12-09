@@ -1,3 +1,4 @@
+import { isClassOf } from "../src/domains/sports/catalogue";
 import { describe, expect, it } from "vitest";
 import {
   clubCommand,
@@ -36,11 +37,13 @@ describe("licences and classifications", () => {
         action: "decideClassification",
         profileId: id(),
         decision: "validated",
-        classification: "PF3",
+        classification: "PF 3",
         validUntil: null,
         note: "",
       }).success,
     ).toBe(false);
+    // Multi-sport, step 2: a well formed class outside the federation's sport is refused by the service.
+    expect(isClassOf("powerchair_football", "PF3")).toBe(false);
     expect(
       federationCommand.safeParse({
         action: "suspendLicense",

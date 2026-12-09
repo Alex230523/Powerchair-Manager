@@ -76,6 +76,12 @@ export const SEALED_COLUMNS = [
     id: "id",
     aad: ["open-reg:", "id"],
   },
+  {
+    table: "operator_second_factor",
+    column: "secret_sealed",
+    id: "user_id",
+    aad: ["operator_second_factor:", "user_id"],
+  },
 ] as const;
 
 type Query = (

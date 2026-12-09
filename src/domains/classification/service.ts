@@ -1,4 +1,6 @@
 import type { Pool, PoolClient } from "pg";
+import { isClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import { fedCan } from "../access/policy";
 import { account, active, audit, AccessError, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
@@ -11,6 +13,7 @@ import {
   publishable,
   registrationOpen,
   shownClass,
+  isDecisionOf,
   textsOf,
   validDates,
   type ClassificationCommand,
@@ -36,6 +39,8 @@ type Ctx = {
   orgName: string;
   userId: string;
   fed: string | null;
+  /** Multi-sport, step 2: the sport of the active organization, whose classes are checked and shown. */
+  sport: string;
   /** Federation president or worker. */
   manage: boolean;
   /** A referee of the federation: classifier of the days naming them. */
@@ -64,6 +69,7 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Ctx) => 
       orgName: a.organization_name,
       userId: p.userId,
       fed,
+      sport: await organizationSport(c, a.organization_id),
       manage: mfa && federation && fedCan(a.role, a.grants, "federation.classification"),
       referee: mfa && federation && a.role === "referee",
       club: mfa && a.kind === "club" && (rights.includes("people.manage") || rights.includes("teams.manage")),
@@ -80,7 +86,7 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Ctx) => 
 
 /* ------------------------------------------------------------ Notifications */
 
-const said: Record<"invited" | "cancelled" | "PF1" | "PF2" | "review", Record<Lang, string>> = {
+const said: Record<"invited" | "cancelled" | "review", Record<Lang, string>> & Record<string, Record<Lang, string> | undefined> = {
   invited: {
     fr: "invitation à la journée de classification du {day}, inscriptions jusqu'au {deadline}",
     nl: "uitnodiging voor de classificatiedag van {day}, inschrijven tot {deadline}",
@@ -187,7 +193,7 @@ const lineSql = `SELECT l.id,l.session_id,l.organization_id AS club_id,o.name AS
   FROM classification_session_player l JOIN club_person cp ON cp.id=l.profile_id AND cp.organization_id=l.organization_id
   JOIN organization o ON o.id=l.organization_id LEFT JOIN player_sport_profile sp ON sp.profile_id=l.profile_id`;
 
-async function details(c: PoolClient, sessions: Session[], lines: Line[], today: string) {
+async function details(c: PoolClient, sessions: Session[], lines: Line[], today: string, sport: string) {
   const ids = sessions.map((s) => s.id);
   const clubs = (
     await c.query("SELECT k.session_id,o.id,o.name FROM classification_session_club k JOIN organization o ON o.id=k.organization_id WHERE k.session_id=ANY($1::uuid[]) ORDER BY lower(o.name)", [ids])
@@ -196,7 +202,7 @@ async function details(c: PoolClient, sessions: Session[], lines: Line[], today:
     await c.query('SELECT k.session_id,u.id,u.name FROM classification_session_classifier k JOIN "user" u ON u.id=k.user_id WHERE k.session_id=ANY($1::uuid[]) ORDER BY lower(u.name)', [ids])
   ).rows as { session_id: string; id: string; name: string }[];
   return sessions.map((s) => {
-    const mine = lines.filter((l) => l.session_id === s.id).map((l) => ({ ...l, classification: shownClass(l.classification) }));
+    const mine = lines.filter((l) => l.session_id === s.id).map((l) => ({ ...l, classification: shownClass(l.classification, sport) }));
     return {
       ...s,
       registrationOpen: registrationOpen({ status: s.status, registration_deadline: s.deadline }, today),
@@ -231,7 +237,7 @@ export async function classificationView(db: Pool, p: Principal) {
         )
       ).rows as Session[];
       const lines = (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) ORDER BY lower(o.name),lower(cp.full_name)`, [sessions.map((x) => x.id)])).rows as Line[];
-      const out = { ...empty, mode: s.manage ? ("federation" as const) : ("classifier" as const), sessions: await details(s.c, sessions, lines, today) };
+      const out = { ...empty, mode: s.manage ? ("federation" as const) : ("classifier" as const), sessions: await details(s.c, sessions, lines, today, s.sport) };
       if (!s.manage) return out;
       const clubs = (await s.c.query("SELECT id,name FROM organization WHERE federation_id=$1 AND kind='club' ORDER BY lower(name)", [s.fed])).rows;
       const classifiers = (
@@ -273,9 +279,9 @@ export async function classificationView(db: Pool, p: Principal) {
               ORDER BY lower(cp.full_name) LIMIT 1000`,
             [s.org],
           )
-        ).rows.map((r) => ({ id: r.id as string, full_name: r.full_name as string, birth_year: r.birth_year as number | null, classification: shownClass(r.classification) }))
+        ).rows.map((r) => ({ id: r.id as string, full_name: r.full_name as string, birth_year: r.birth_year as number | null, classification: shownClass(r.classification, s.sport) }))
       : [];
-    return { ...empty, mode: "club" as const, sessions: await details(s.c, sessions, lines, today), eligible };
+    return { ...empty, mode: "club" as const, sessions: await details(s.c, sessions, lines, today, s.sport), eligible };
   });
 }
 
@@ -415,6 +421,8 @@ export async function classificationExecute(db: Pool, p: Principal, command: Cla
           )
         ).rows[0] as { id: string; session_id: string } | undefined;
         if (!line) throw new AccessError("NOT_FOUND", 404);
+        // The decision is a class of the federation's sport (or « À revoir »).
+        if (command.decision && !isDecisionOf(s.sport, command.decision)) throw new AccessError("INVALID_INPUT", 400);
         if (!s.manage) {
           const named = s.referee && (await s.c.query("SELECT 1 FROM classification_session_classifier WHERE session_id=$1 AND user_id=$2", [line.session_id, s.userId])).rowCount;
           if (!named) throw new AccessError("FORBIDDEN");
@@ -452,19 +460,20 @@ export async function classificationExecute(db: Pool, p: Principal, command: Cla
              classification_checked_by=EXCLUDED.classification_checked_by,classification_checked_at=now(),updated_by=EXCLUDED.updated_by,updated_at=now(),version=player_sport_profile.version+1`,
           [l.profile_id, l.organization_id, result.classification, result.status, result.note, s.userId],
         );
-        // International, step 3: a PF1/PF2 decision goes to the person's registry, with this federation as classifier.
-        if (result.status === "validated" && (result.classification === "PF1" || result.classification === "PF2")) {
+        // International, step 3: a decided class goes to the person's registry, with this federation as classifier and its sport.
+        if (result.status === "validated" && isClassOf(s.sport, result.classification)) {
           const personId = (await s.c.query("SELECT person_id FROM club_person WHERE id=$1", [l.profile_id])).rows[0]?.person_id as string | undefined;
           if (personId)
             await s.c.query(
-              "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by) VALUES($1,$2,$3,NULL,$4,'',false,'session',$5,$6,$7)",
-              [personId, result.classification, session.day, s.fed, session.id, l.comment ?? "", s.userId],
+              "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($1,$2,$3,NULL,$4,'',false,'session',$5,$6,$7,$8)",
+              [personId, result.classification, session.day, s.fed, session.id, l.comment ?? "", s.userId, s.sport],
             );
         }
         await audit(s.c, l.organization_id, s.userId, "classification.session.decision", l.profile_id, { session: session.id, decision: l.decision, federation: s.fed });
         await tell(s.c, l.organization_id, [...(await presidents(s.c, l.organization_id)), ...(await aroundPlayer(s.c, l.organization_id, l.profile_id))], {
           person: l.full_name,
-          status: said[l.decision],
+          // Multi-sport: a class without its own sentence (another sport's) is told the same way.
+          status: said[l.decision] ?? { fr: `classification ${l.decision} validée`, nl: `classificatie ${l.decision} gevalideerd`, en: `classification ${l.decision} validated` },
           path: `/players/${l.profile_id}`,
           key: `${session.id}:${l.profile_id}`,
         });

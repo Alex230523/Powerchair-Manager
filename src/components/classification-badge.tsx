@@ -38,7 +38,7 @@ export function useClassificationTexts() {
 export function ClassificationBadge({ locale, value }: { locale: Locale; value: string | null | undefined }) {
   const texts = useClassificationTexts();
   const c = shownClass(value);
-  const label = classificationCopy[locale].classes[c];
+  const label = (classificationCopy[locale].classes as Record<string, string>)[c] ?? c;
   if (c === "PF1" || c === "PF2")
     return (
       <Tip label={label} tone="info">

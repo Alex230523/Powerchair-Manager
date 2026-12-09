@@ -108,6 +108,8 @@ test("calendar venue, recurring exceptions, cancellation, views and revoked priv
     }
     await page.goto("/fr/calendar");
     // Wave 17 (C4): « Ajouter un lieu » in the header opens the place window.
+    // Navigation, step 4: « Ajouter un lieu » sits in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Ajouter un lieu", exact: true }).click();
     const placeWindow = page.getByRole("dialog", { name: "Ajouter un lieu" });
     await placeWindow.getByLabel("Nom du lieu", { exact: true }).fill("Salle pilote");

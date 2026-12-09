@@ -68,7 +68,7 @@ type Copy = {
   month: string;
   todo: string;
   todoNone: string;
-  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "invoicesLate", string>;
+  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "invoicesLate" | "contactsDue" | "partnersNotice" | "contactsToErase", string>;
   more: string;
   recentActions: string;
   recentNone: string;
@@ -477,6 +477,7 @@ const fr: Copy = {
       errors: "Erreurs et mails",
       switches: "Interrupteurs",
       operators: "Gestionnaires",
+      security: "Droits et sécurité",
       assistant: "Assistant",
     },
   },
@@ -546,6 +547,9 @@ const fr: Copy = {
     noDpa: "Clubs sans accord de traitement",
     suspended: "Organisations suspendues",
     invoicesLate: "Factures en retard",
+    contactsDue: "Prochaines actions du carnet à faire",
+    partnersNotice: "Partenaires à renouveler (préavis atteint)",
+    contactsToErase: "Contacts sans nouvelles depuis 3 ans, à effacer",
   },
   more: "et {n} de plus",
   recentActions: "Dernières interventions",
@@ -741,7 +745,7 @@ const fr: Copy = {
     securityAlertLine: "{n} événement(s), {r} destinataire(s)",
     securityRules: { critical: "Événement critique", lockouts: "Adresses bloquées", flood: "Inondation refusée", keys: "Clés refusées", origin: "Requêtes d'un autre site", borrow: "Accès de support" },
     securityColumns: { when: "Quand", kind: "Événement", who: "Compte · organisation", source: "Source" },
-    securityKinds: { "auth.lockout": "Adresse bloquée après 10 mots de passe faux", "auth.operator_signin": "Connexion d'un opérateur", "rate.limited": "Trop de demandes refusées", "key.invalid": "Clé refusée", "request.bad_origin": "Requête depuis un autre site", "cron.unauthorized": "Mauvais secret du planificateur", "operator.added": "Opérateur ajouté", "operator.revoked": "Opérateur retiré", "operator.key_created": "Clé MCP d'opérateur créée", "support.borrow": "Accès de support ouvert", "data.export": "Export de données" },
+    securityKinds: { "auth.lockout": "Adresse bloquée après 10 mots de passe faux", "auth.operator_signin": "Connexion d'un opérateur", "rate.limited": "Trop de demandes refusées", "key.invalid": "Clé refusée", "request.bad_origin": "Requête depuis un autre site", "cron.unauthorized": "Mauvais secret du planificateur", "operator.added": "Opérateur ajouté", "operator.revoked": "Opérateur retiré", "operator.key_created": "Clé MCP d'opérateur créée", "operator.factor_locked": "Hub fermé après 5 codes faux", "operator.factor_reset": "Double authentification d'un gestionnaire retirée", "operator.rights_changed": "Droits d'un rôle modifiés", "support.borrow": "Accès de support ouvert", "data.export": "Export de données" },
     securityNone: "Aucun événement de sécurité.",
   },
   operators: {
@@ -965,6 +969,7 @@ const nl: Copy = {
       errors: "Fouten en mails",
       switches: "Schakelaars",
       operators: "Beheerders",
+      security: "Rechten en beveiliging",
       assistant: "Assistent",
     },
   },
@@ -1034,6 +1039,9 @@ const nl: Copy = {
     noDpa: "Clubs zonder verwerkersovereenkomst",
     suspended: "Geschorste organisaties",
     invoicesLate: "Facturen te laat",
+    contactsDue: "Volgende acties uit het adresboek",
+    partnersNotice: "Partners te vernieuwen (opzeg bereikt)",
+    contactsToErase: "Contacten zonder nieuws sinds 3 jaar, te wissen",
   },
   more: "en {n} meer",
   recentActions: "Laatste tussenkomsten",
@@ -1229,7 +1237,7 @@ const nl: Copy = {
     securityAlertLine: "{n} gebeurtenis(sen), {r} ontvanger(s)",
     securityRules: { critical: "Kritieke gebeurtenis", lockouts: "Geblokkeerde adressen", flood: "Geweigerde overspoeling", keys: "Geweigerde sleutels", origin: "Verzoeken van een andere site", borrow: "Supporttoegang" },
     securityColumns: { when: "Wanneer", kind: "Gebeurtenis", who: "Account · organisatie", source: "Bron" },
-    securityKinds: { "auth.lockout": "Adres geblokkeerd na 10 foute wachtwoorden", "auth.operator_signin": "Aanmelding van een operator", "rate.limited": "Te veel verzoeken geweigerd", "key.invalid": "Sleutel geweigerd", "request.bad_origin": "Verzoek van een andere site", "cron.unauthorized": "Verkeerd geheim van de planner", "operator.added": "Operator toegevoegd", "operator.revoked": "Operator verwijderd", "operator.key_created": "MCP-sleutel van operator aangemaakt", "support.borrow": "Supporttoegang geopend", "data.export": "Export van gegevens" },
+    securityKinds: { "auth.lockout": "Adres geblokkeerd na 10 foute wachtwoorden", "auth.operator_signin": "Aanmelding van een operator", "rate.limited": "Te veel verzoeken geweigerd", "key.invalid": "Sleutel geweigerd", "request.bad_origin": "Verzoek van een andere site", "cron.unauthorized": "Verkeerd geheim van de planner", "operator.added": "Operator toegevoegd", "operator.revoked": "Operator verwijderd", "operator.key_created": "MCP-sleutel van operator aangemaakt", "operator.factor_locked": "Hub gesloten na 5 foute codes", "operator.factor_reset": "Tweestapsverificatie van een beheerder verwijderd", "operator.rights_changed": "Rechten van een rol gewijzigd", "support.borrow": "Supporttoegang geopend", "data.export": "Export van gegevens" },
     securityNone: "Geen beveiligingsgebeurtenissen.",
   },
   operators: {
@@ -1453,6 +1461,7 @@ const en: Copy = {
       errors: "Errors and mails",
       switches: "Switches",
       operators: "Managers",
+      security: "Rights and security",
       assistant: "Assistant",
     },
   },
@@ -1522,6 +1531,9 @@ const en: Copy = {
     noDpa: "Clubs without a processing agreement",
     suspended: "Suspended organisations",
     invoicesLate: "Invoices late",
+    contactsDue: "Next actions of the contact book due",
+    partnersNotice: "Partners to renew (notice reached)",
+    contactsToErase: "Contacts without news for 3 years, to erase",
   },
   more: "and {n} more",
   recentActions: "Latest interventions",
@@ -1717,7 +1729,7 @@ const en: Copy = {
     securityAlertLine: "{n} event(s), {r} recipient(s)",
     securityRules: { critical: "Critical event", lockouts: "Locked addresses", flood: "Refused flood", keys: "Refused keys", origin: "Requests from another site", borrow: "Support access" },
     securityColumns: { when: "When", kind: "Event", who: "Account · organisation", source: "Source" },
-    securityKinds: { "auth.lockout": "Address locked after 10 wrong passwords", "auth.operator_signin": "An operator signed in", "rate.limited": "Too many requests refused", "key.invalid": "Key refused", "request.bad_origin": "Request from another site", "cron.unauthorized": "Wrong scheduler secret", "operator.added": "Operator added", "operator.revoked": "Operator removed", "operator.key_created": "Operator MCP key created", "support.borrow": "Support access opened", "data.export": "Data export" },
+    securityKinds: { "auth.lockout": "Address locked after 10 wrong passwords", "auth.operator_signin": "An operator signed in", "rate.limited": "Too many requests refused", "key.invalid": "Key refused", "request.bad_origin": "Request from another site", "cron.unauthorized": "Wrong scheduler secret", "operator.added": "Operator added", "operator.revoked": "Operator removed", "operator.key_created": "Operator MCP key created", "operator.factor_locked": "Hub closed after 5 wrong codes", "operator.factor_reset": "A manager's two-step verification removed", "operator.rights_changed": "A role's rights changed", "support.borrow": "Support access opened", "data.export": "Data export" },
     securityNone: "No security event.",
   },
   operators: {

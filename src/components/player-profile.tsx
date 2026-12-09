@@ -6,6 +6,7 @@ import { disciplineCopy } from "./discipline-copy";
 import { workshopCopy } from "./workshop-copy";
 import { BillingSplit } from "./billing-split";
 import { CareCard } from "./care-card";
+import { Fold } from "./fold";
 import { PlayerProgress, useProgress } from "./player-progress";
 import { NationalCard } from "./national";
 import { progressCopy } from "./progress-copy";
@@ -406,10 +407,12 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
           />
         )}
 
+        {/* Navigation, step 3: health data stays folded, and out of the page, until opened. */}
         <Card
           title={t.confidential}
           icon="lock"
           tone="confidential"
+          sensitive
           action={
             view.confidential && view.can.editConfidential
               ? editButton("confidential", t.confidential)
@@ -1036,16 +1039,25 @@ export function Card({
   wide,
   children,
   id,
+  sensitive,
 }: {
   title: string;
   icon?: IconName;
   tone?: "confidential";
+  /** Health data (navigation, step 3): the shared folding block, folded and out of the page until opened. */
+  sensitive?: boolean;
   action?: ReactNode;
   wide?: boolean;
   children: ReactNode;
   /** An anchor for links to this card (7: the coach's courses). */
   id?: string;
 }) {
+  if (sensitive)
+    return (
+      <Fold className="profile-fold" title={title} icon={icon} tone={tone} actions={action} sensitive>
+        {children}
+      </Fold>
+    );
   return (
     <article
       id={id}

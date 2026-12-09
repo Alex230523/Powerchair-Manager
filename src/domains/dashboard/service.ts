@@ -39,7 +39,9 @@ import {
 import { presenceRules, readiness } from "./presence";
 import { fundingDeadlines, moneyDeadlinesIn, openTasksCount } from "../funding/service";
 import { resolveScope, seasonOptions, teamMembers } from "../scope/service";
-import { seasonKeyFigures } from "../statistics/key-figures";
+import { seasonKeyFigures, type KeyFigures } from "../statistics/key-figures";
+import { classesOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import { duesSeasonRows } from "../dues/service";
 import { today } from "../calendar/access";
 import { duesTotals } from "../dues/schema";
@@ -499,7 +501,7 @@ export async function computeFor(
     const k = await seasonKeyFigures(c, org, seasonRow, teamId ? [teamId] : null);
     const season = `?season=${seasonRow.id}`;
     metrics.push(
-      metric("seasonPlayers", k.players, { href: `/players${season}`, split: { pf1: k.pf1, pf2: k.pf2, other: Math.max(0, k.players - k.pf1 - k.pf2) } }),
+      metric("seasonPlayers", k.players, { href: `/players${season}`, split: await playerSplit(c, org, k) }),
       metric("seasonTeams", k.teams, { href: `/teams${season}` }),
       metric("seasonCoaches", k.coaches, { href: `/coaches${season}` }),
       ...(on("equipment") ? [metric("chairs", k.chairs, { href: "/equipment", extra: k.chairs_service })] : []),
@@ -632,4 +634,10 @@ export const minorsWithoutGuardianSql = `SELECT count(*) FROM club_person cp WHE
   AND NOT EXISTS (SELECT 1 FROM guardian_relationship g WHERE g.organization_id=cp.organization_id AND g.subject_profile_id=cp.id AND g.revoked_at IS NULL AND g.kind IN ('declared','legal_verified') AND (g.ends_on IS NULL OR g.ends_on>=CURRENT_DATE))`;
 async function count(c: PoolClient, sql: string, values: unknown[]) {
   return Number((await c.query(sql, values)).rows[0]?.count ?? 0) || 0;
+}
+
+/** The season's players by class of the club's sport (multi-sport, step 3); everyone else (pending, not classified) in « other ». */
+async function playerSplit(c: PoolClient, org: string, k: KeyFigures) {
+  const classes = classesOf(await organizationSport(c, org)).map((key) => ({ key, n: k.by_class[key] ?? 0 }));
+  return { classes, other: Math.max(0, k.players - classes.reduce((sum, x) => sum + x.n, 0)) };
 }

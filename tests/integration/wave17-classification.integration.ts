@@ -139,6 +139,8 @@ it("lets the named classifier mark and decide, nobody else", async () => {
   expect((await classificationView(db, otherReferee)).sessions).toEqual([]);
   await expect(mark(lines[a1], true, "PF2", otherReferee)).rejects.toMatchObject({ code: "FORBIDDEN" });
   await expect(run(presidentA, clubA, { action: "mark", id: lines[a1], present: true, decision: "PF2", comment: "" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  // Multi-sport, step 2: a decision outside the federation's sport is refused.
+  await expect(mark(lines[a1], true, "PF3")).rejects.toMatchObject({ code: "INVALID_INPUT" });
   await mark(lines[a1], true, "PF2");
   // Not everyone marked yet: publishing is refused, nothing changes.
   await expect(run(fedPresident, federation, { action: "publish", id: session })).rejects.toMatchObject({ code: "CLASSIFICATION_INCOMPLETE" });

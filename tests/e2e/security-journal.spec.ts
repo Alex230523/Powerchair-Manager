@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /**
  * Security (07/11/2026), missing logging and alerting. The platform's owner
@@ -27,6 +27,7 @@ test("the owner reads the security journal, a wrong scheduler secret in it", asy
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
     await page.getByRole("button", { name: "Se connecter", exact: true }).click();
     await expect(page.getByRole("button", { name: "Se déconnecter" })).toBeVisible({ timeout: 15000 });
+    await unlockHub(db, user);
     // The operator's sign-in is in the journal.
     await expect.poll(async () => (await db.query("SELECT count(*)::int AS n FROM security_event WHERE kind='auth.operator_signin' AND actor_id=$1", [user])).rows[0].n).toBe(1);
     // The scheduler's door, knocked with a wrong secret (when the server has one).
