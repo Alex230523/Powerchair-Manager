@@ -47,6 +47,12 @@ export const SEALED_COLUMNS = [
     aad: ["document:", "id"],
   },
   {
+    table: "solidarity_request",
+    column: "message_sealed",
+    id: "id",
+    aad: ["solidarity:", "id"],
+  },
+  {
     table: "tax_donor",
     column: "national_sealed",
     id: "id",

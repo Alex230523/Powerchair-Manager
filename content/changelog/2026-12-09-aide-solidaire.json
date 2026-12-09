@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "parent",
+    "player",
+    "president"
+  ],
+  "link": "/dues",
+  "image": null,
+  "fr": {
+    "title": "Aide solidaire sur la cotisation",
+    "text": "Dans Cotisations, une famille peut demander un coup de main, sans justificatif. Seule la présidence lit la demande, et le message est effacé dès la réponse."
+  },
+  "nl": {
+    "title": "Solidaire hulp bij het lidgeld",
+    "text": "Bij Lidgelden kan een gezin om hulp vragen, zonder bewijsstuk. Alleen het voorzitterschap leest de aanvraag, en het bericht wordt gewist zodra er een antwoord is."
+  },
+  "en": {
+    "title": "Solidarity help with the fee",
+    "text": "In Fees, a family can ask for a hand, without proof. Only the presidency reads the request, and the message is erased as soon as it is answered."
+  }
+}

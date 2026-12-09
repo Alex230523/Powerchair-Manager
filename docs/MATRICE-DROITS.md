@@ -78,6 +78,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/dues/attestations/pdf` | connexion | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/dues/attestations/settings` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/dues/split` (+ écriture) | connexion | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
+| `/api/dues/solidarity` (+ écriture) | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
 | `/api/equipment` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/equipment/compliance` (+ écriture) | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/equipment/workshop` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
@@ -263,6 +264,7 @@ Notes :
 - `/api/dues/attestations/pdf` : Attestation de mutuelle en PDF, avec logo, BCE et signature (point 9)
 - `/api/dues/attestations/settings` : Signataire et signature (administrateurs), envoi automatique des attestations (point 9)
 - `/api/dues/split` : Deux foyers : qui reçoit les cotisations et les attestations d'un enfant, répartition en % (point 29)
+- `/api/dues/solidarity` : Aide solidaire : demande d'une famille, lue par la seule présidence (finances ASBL, étape 6)
 - `/api/equipment/compliance` : Conforme pour un match : contrôles d'un fauteuil (lecture si le fauteuil est visible, saisie avec equipment.manage)
 - `/api/expenses` : Notes de frais : chacun dépose les siennes et ne voit qu'elles (finances ASBL, étape 2)
 - `/api/expenses/file/[id]` : Pièce d'une note : son auteur et qui lit les finances

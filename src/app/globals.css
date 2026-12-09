@@ -13938,3 +13938,18 @@ main :is(.toolbar-filters, .directory-filters) label:not(.check) {
   align-self: end;
   margin-block-end: var(--space-2);
 }
+/* Finances aux normes ASBL, étape 6 : l'aide solidaire. */
+.solidarity-list {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.solidarity-message {
+  margin: var(--space-1) 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-strong);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

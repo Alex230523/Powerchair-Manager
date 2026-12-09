@@ -1,4 +1,5 @@
 "use client";
+import { Solidarity } from "./solidarity";
 import { authorizationSettingsCopy } from "./family-copy";
 import { useClubChildFilter } from "./child-switcher";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -505,6 +506,7 @@ export function Dues({ locale, issueTeam }: { locale: Locale; /** A6: « Émettr
       )}
       {message && <p role="status">{message}</p>}
       {!view && !error && <p role="status">{t.loading}</p>}
+      {view && <Solidarity locale={locale} />}
       {view && (
         <>
           {(view.manage || view.readOnly) && (
