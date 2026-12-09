@@ -124,12 +124,14 @@ type Row = {
   place_id: string | null;
   /** International, step 4: mirrored from a tournament; the fixture and the result come from there. */
   tournament_match_id: string | null;
+  /** Multi-sport, step 8c bis: the team's competition format, null for the sport's default. */
+  team_format: string | null;
 };
 async function matchOf(c: PoolClient, org: string, matchId: string, lock = false) {
   const m = (
     await c.query(
       `SELECT m.id,m.team_id,t.name AS team,m.opponent,m.home,m.kind,m.competition,m.starts_at,to_char(m.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS local_start,
-              m.venue,m.status,m.our_score,m.their_score,m.calendar_event_id,m.lineup_published_at,m.validated_at,m.version,m.place_id,m.lineup_reveal_minutes,m.live_token,m.live_public_at,m.tournament_match_id,
+              m.venue,m.status,m.our_score,m.their_score,m.calendar_event_id,m.lineup_published_at,m.validated_at,m.version,m.place_id,m.lineup_reveal_minutes,m.live_token,m.live_public_at,m.tournament_match_id,t.competition_format AS team_format,
               (m.lineup_published_at IS NOT NULL OR (m.lineup_reveal_minutes IS NOT NULL AND now() >= m.starts_at - make_interval(mins => m.lineup_reveal_minutes))) AS lineup_revealed
          FROM match m JOIN team t ON t.id=m.team_id WHERE m.id=$1 AND m.organization_id=$2${lock ? " FOR UPDATE OF m" : ""}`,
       [matchId, org],
@@ -143,7 +145,7 @@ async function squad(c: PoolClient, org: string, m: Row) {
   const rules = await speedRulesOf(c, org);
   const rows = (
     await c.query(
-      `SELECT DISTINCT ON (cp.id) cp.id AS profile_id,cp.full_name,cp.jersey_number,COALESCE(NULLIF(tm.position,''),cp.playing_position) AS position,COALESCE(sp.classification,'not_classified') AS classification,
+      `SELECT DISTINCT ON (cp.id) cp.id AS profile_id,cp.full_name,cp.jersey_number,COALESCE(NULLIF(tm.position,''),cp.playing_position) AS position,COALESCE(sp.classification,'not_classified') AS classification,sp.stick,
               (SELECT l.status FROM license l WHERE l.profile_id=cp.id AND l.organization_id=$1 AND l.season=$3 ORDER BY CASE l.status WHEN 'active' THEN 0 WHEN 'suspended' THEN 1 WHEN 'requested' THEN 2 ELSE 3 END LIMIT 1) AS licence,
               (SELECT count(*)::int FROM club_document d WHERE d.profile_id=cp.id AND d.organization_id=$1 AND NOT d.sensitive AND (d.status IN ('missing','requested','refused','expired') OR (d.status='valid' AND d.expires_on<CURRENT_DATE))) AS documents_due,
               (SELECT json_build_object('name',chair_label(ch.id),'status',ch.status,'serviceDue',COALESCE(ch.next_service_on<CURRENT_DATE,false),
@@ -174,6 +176,8 @@ async function squad(c: PoolClient, org: string, m: Row) {
     jersey_number: number | null;
     position: string;
     classification: string;
+    /** Step 8c bis: hand or T stick (hockey), for the line-up's count of hand sticks. */
+    stick: "hand" | "t_stick" | null;
     licence: string | null;
     documents_due: number;
     chair: { name: string; status: string; serviceDue: boolean } | null;

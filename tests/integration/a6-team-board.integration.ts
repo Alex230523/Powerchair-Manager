@@ -114,3 +114,25 @@ it("follows a player moved to another team", async () => {
 it("keeps two clubs apart", async () => {
   await expect(teamDetail(db, presidentB, teamA)).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
+
+it("enters a hockey team in a competition format, and none for powerchair (multi-sport 8c bis)", async () => {
+  // Powerchair has a single format: nothing to choose, nothing stored.
+  expect((await teamDetail(db, president, teamA)).formats).toEqual([]);
+  await teamsExecute(db, president, { action: "settings", id: empty, name: "Vide", category: "", level: "", homeLocation: "", color: null, staffContactId: null, archived: false, capacity: null, format: "division" }, clubA);
+  expect((await db.query("SELECT competition_format FROM team WHERE id=$1", [empty])).rows[0].competition_format).toBeNull();
+  await db.query("UPDATE organization SET sport='powerchair_hockey' WHERE id=$1", [clubA]);
+  try {
+    expect((await teamDetail(db, president, empty)).formats).toEqual(["super_league", "division"]);
+    await teamsExecute(db, president, { action: "settings", id: empty, name: "Vide", category: "", level: "", homeLocation: "", color: null, staffContactId: null, archived: false, capacity: null, format: "division" }, clubA);
+    expect((await teamDetail(db, president, empty)).team.format).toBe("division");
+    // Saved without a format (an older screen): it stays.
+    await teamsExecute(db, president, { action: "settings", id: empty, name: "Vide", category: "", level: "", homeLocation: "", color: null, staffContactId: null, archived: false, capacity: null }, clubA);
+    expect((await teamDetail(db, president, empty)).team.format).toBe("division");
+    await expect(
+      teamsExecute(db, president, { action: "settings", id: empty, name: "Vide", category: "", level: "", homeLocation: "", color: null, staffContactId: null, archived: false, capacity: null, format: "nhl" }, clubA),
+    ).rejects.toMatchObject({ code: "FORMAT_UNKNOWN" });
+  } finally {
+    await db.query("UPDATE organization SET sport='powerchair_football' WHERE id=$1", [clubA]);
+    await db.query("UPDATE team SET competition_format=NULL WHERE id=$1", [empty]);
+  }
+});
