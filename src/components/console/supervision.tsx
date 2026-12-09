@@ -6,6 +6,7 @@ import type { reportsView } from "@/domains/console/metrics";
 import { formatCents } from "@/domains/dashboard/summary";
 import { formatBytes as bytes } from "@/domains/storage/summary";
 import { consoleCopy } from "../console-copy";
+import { technicalCopy } from "./technical-copy";
 import { errors } from "../access-copy";
 import { Badge, Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
@@ -20,8 +21,27 @@ export function SupervisionView({ locale, when, day }: { locale: Locale; when: (
   const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
   const { data, error } = useData<Supervision>("/api/console?view=supervision", failure);
   if (!data) return error ? <p role="alert">{error}</p> : null;
+  const b = technicalCopy[locale].backups,
+    run = (x: { ok: boolean; finishedAt: string } | null, late: boolean) =>
+      x ? (
+        <>
+          {when(x.finishedAt)} <Badge tone={x.ok ? "success" : "danger"}>{x.ok ? b.ok : b.failed}</Badge> {late && <Badge tone="warning">{b.late}</Badge>}
+        </>
+      ) : (
+        <Badge tone="warning">{b.never}</Badge>
+      );
   return (
     <div className="stack">
+      {/* Hub, step 7: the backups, first, because a missing copy is the one fault that cannot be made up afterwards. */}
+      <Card title={b.title}>
+        <dl className="facts">
+          <dt>{b.backup}</dt>
+          <dd>{run(data.backups.backup, data.backups.backupLate)}</dd>
+          <dt>{b.restore}</dt>
+          <dd>{run(data.backups.restore, data.backups.restoreLate)}</dd>
+        </dl>
+        <p className="muted small">{b.howTo}</p>
+      </Card>
       <Card title={s.jobs}>
         <div className="table-scroll" tabIndex={0}>
           <table className="data-table">

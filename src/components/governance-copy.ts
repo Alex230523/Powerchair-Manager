@@ -58,6 +58,7 @@ const fr = {
   modulesTitle: "Modules",
   modulesIntro:
     "Décochez ce que le club n'utilise pas : le module disparaît du menu et du tableau de bord pour tout le monde. Aucune donnée n'est supprimée, il suffit de recocher pour tout retrouver.",
+  platformCut: "Les cases grisées sont coupées par la plateforme, pour l'instant. Écrivez-nous si vous en avez besoin.",
   core: "Toujours actifs : accueil, joueurs, coachs, inscriptions, présences, calendrier, documents, notifications, réglages, confidentialité.",
   optional: {
     finance: "Trésorerie (comptes du club)",
@@ -178,6 +179,7 @@ const nl: Copy = {
   modulesTitle: "Modules",
   modulesIntro:
     "Vink uit wat de club niet gebruikt: de module verdwijnt voor iedereen uit het menu en het dashboard. Er wordt niets verwijderd; opnieuw aanvinken brengt alles terug.",
+  platformCut: "Grijze vakjes zijn voorlopig uitgeschakeld door het platform. Schrijf ons als u ze nodig hebt.",
   core: "Altijd actief: start, spelers, coaches, inschrijvingen, aanwezigheden, kalender, documenten, meldingen, instellingen, privacy.",
   optional: {
     finance: "Penningmeesterschap (clubrekeningen)",
@@ -297,6 +299,7 @@ const en: Copy = {
   modulesTitle: "Modules",
   modulesIntro:
     "Untick what the club does not use: the module leaves the menu and the dashboard for everyone. No data is deleted; tick it again to get everything back.",
+  platformCut: "Greyed-out boxes are switched off by the platform for now. Write to us if you need them.",
   core: "Always on: home, players, coaches, registrations, attendance, calendar, documents, notifications, settings, privacy.",
   optional: {
     finance: "Accounts (club finances)",

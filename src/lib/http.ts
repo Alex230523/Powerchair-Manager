@@ -9,6 +9,7 @@ import { clientKey, limit, RateLimited, throttle, type Bucket } from "@/lib/rate
 import { securityEvent } from "@/domains/security/events";
 import { after } from "next/server";
 import { assertModule } from "@/domains/club/governance";
+import { placeOf, recordError } from "@/domains/jobs/app-errors";
 import type { OptionalModule } from "@/domains/access/rights";
 export const noStore = { "Cache-Control": "private, no-store" };
 // Security (07/11/2026), cross-site scripting: how a stored file is sent (src/lib/html.ts).
@@ -123,8 +124,20 @@ export function failure(e: unknown) {
       { status: 400, headers: noStore },
     );
   console.error("API request failed", e instanceof Error ? e.name : "unknown");
+  // Hub, step 7: counted for « Erreurs et mails », its message scrubbed of any personal datum.
+  noteError(e);
   return Response.json(
     { error: "UNAVAILABLE" },
     { status: 503, headers: noStore },
   );
+}
+
+/** After the answer, never in its way: a failure to count an error is itself ignored. */
+function noteError(e: unknown) {
+  const err = e instanceof Error ? e : new Error(String(e));
+  try {
+    after(() => recordError(getDb(), { place: placeOf(err.stack), name: err.name, message: err.message }).catch(() => undefined));
+  } catch {
+    // Outside a request (a unit test calling failure()): nothing to count.
+  }
 }

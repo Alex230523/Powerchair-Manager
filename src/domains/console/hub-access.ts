@@ -22,6 +22,9 @@ export const hubPages = [
   "accounts",
   "billing",
   "supervision",
+  "journal",
+  "errors",
+  "switches",
   "operators",
   "security",
   "assistant",
@@ -49,6 +52,10 @@ export const pageBounds: Record<HubPage, [AccessLevel, AccessLevel]> = {
   accounts: ["none", "write"],
   billing: ["none", "write"],
   supervision: ["none", "write"],
+  // Hub, step 7: the journal is read, never changed; the errors and mails, the switches can be.
+  journal: ["none", "read"],
+  errors: ["none", "write"],
+  switches: ["none", "write"],
   operators: ["none", "read"],
   security: ["read", "read"],
   assistant: ["none", "read"],
@@ -76,12 +83,17 @@ export const defaultAccess: Record<LimitedRole, HubAccess> = {
     support: "write",
     // Hub, step 5: the support desk handles the accounts (reset link, lock, deactivation).
     accounts: "write",
+    // Hub, step 7: « je n'ai pas reçu le mail » arrives at the support desk, which sends it again.
+    errors: "write",
   }),
   finance: withBounds({
     ...all("read"),
     partners: "write",
     billing: "write",
     supervision: "write",
+    // Hub, step 7: finance followed the mails with the supervision; a cut module stays an owner's decision.
+    errors: "write",
+    switches: "read",
   }),
   readonly: withBounds(all("read")),
 };

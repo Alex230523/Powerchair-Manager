@@ -24,6 +24,8 @@ import { LoadMore } from "./use-api";
 export type Governance = {
   organizationId: string;
   disabled: string[];
+  own?: string[];
+  forced?: string[];
   presence: PresenceRules;
   dropout: DropoutRules;
   dues: DuesRules;
@@ -266,7 +268,8 @@ export function ModulesPanel({
   post: Post;
 }) {
   const g = governanceCopy[locale];
-  const [off, setOff] = useState<string[]>(gov.disabled);
+  const forced = gov.forced ?? [];
+  const [off, setOff] = useState<string[]>(gov.own ?? gov.disabled);
   return (
     <Card title={g.modulesTitle} labelledBy="settings-modules" headingId="settings-modules">
       <p className="muted">{g.modulesIntro}</p>
@@ -290,7 +293,9 @@ export function ModulesPanel({
             <label key={m} className="check">
               <input
                 type="checkbox"
-                checked={!off.includes(m)}
+                checked={!off.includes(m) && !forced.includes(m)}
+                disabled={forced.includes(m)}
+                aria-describedby={forced.includes(m) ? "platform-cut-note" : undefined}
                 onChange={() =>
                   setOff(
                     off.includes(m) ? off.filter((x) => x !== m) : [...off, m],
@@ -301,6 +306,11 @@ export function ModulesPanel({
             </label>
           ))}
         </fieldset>
+        {forced.length > 0 && (
+          <p id="platform-cut-note" className="muted small">
+            {g.platformCut}
+          </p>
+        )}
         <p className="muted small">{g.core}</p>
         <button className="button" disabled={busy}>
           {g.saveModules}

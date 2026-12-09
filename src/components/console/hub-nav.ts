@@ -5,7 +5,7 @@
  * is not a link: a link to nothing reads as a breakdown.
  */
 import type { HubPage } from "@/domains/console/hub-access";
-export type HubGroup = "organizations" | "support" | "money" | "communication" | "technical";
+export type HubGroup = "organizations" | "support" | "money" | "communication" | "technical" | "team";
 export type HubEntry =
   | "home"
   | "organizations"
@@ -21,6 +21,7 @@ export type HubEntry =
   | "banner"
   | "releases"
   | "health"
+  | "journal"
   | "errors"
   | "switches"
   | "operators"
@@ -42,6 +43,9 @@ export const entryPage: Partial<Record<HubEntry, HubPage>> = {
   accounts: "accounts",
   billing: "billing",
   health: "supervision",
+  journal: "journal",
+  errors: "errors",
+  switches: "switches",
   operators: "operators",
   security: "security",
   assistant: "assistant",
@@ -63,10 +67,17 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
   { id: "support", items: [{ id: "tickets", href: "/console/support" }, { id: "accounts", href: "/console/accounts" }, { id: "privacy" }] },
   { id: "money", items: [{ id: "billing", href: "/console/billing" }] },
   { id: "communication", items: [{ id: "announcements" }, { id: "banner" }, { id: "releases" }] },
+  // Hub, step 7: the journal gets its own entry; the managers and their rights move to their own group (five entries at most).
   {
     id: "technical",
-    items: [{ id: "health", href: "/console/supervision" }, { id: "errors" }, { id: "switches" }, { id: "operators", href: "/console/operators" }, { id: "security", href: "/console/security" }],
+    items: [
+      { id: "health", href: "/console/supervision" },
+      { id: "journal", href: "/console/journal" },
+      { id: "errors", href: "/console/errors" },
+      { id: "switches", href: "/console/switches" },
+    ],
   },
+  { id: "team", items: [{ id: "operators", href: "/console/operators" }, { id: "security", href: "/console/security" }] },
 ];
 
 /** The entry a path belongs to: the organisation's page stays under "Clubs et fédérations". */

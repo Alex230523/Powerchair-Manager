@@ -744,6 +744,28 @@ a.hub-link[aria-current="page"] {
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* Hub, étape 7 : filtres du journal, formulaires d'interrupteurs et aperçu des mails. */
+.hub-journal-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.hub-journal-filters label { display: grid; gap: 0.25rem; }
+.hub-journal-filters .hub-wide { grid-column: 1 / -1; }
+.hub-mail-preview { margin-top: 1rem; }
+.hub-mail-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
 /* Performance, step 1 (09/12/2026): the clicked menu entry shows at once that its screen is coming. */
 a:has(> .link-pending) {
   position: relative;

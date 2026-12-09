@@ -124,7 +124,13 @@ it("switches modules off for the whole club without deleting anything, president
     code: "MODULE_OFF",
   });
   await expect(assertModule(db, auditor, "dues")).resolves.toBeUndefined();
+  // Hub, step 7: a module the platform cuts stays cut whatever the club saves, and the club sees which.
+  await db.query("UPDATE organization SET platform_disabled_modules='{trips}' WHERE id=$1", [club]);
+  expect(await governanceView(db, auditor)).toMatchObject({ own: ["finance", "equipment"], forced: ["trips"] });
   await governanceExecute(db, president, { action: "modules", disabled: [] }, club);
+  await expect(assertModule(db, auditor, "trips")).rejects.toMatchObject({ code: "MODULE_OFF" });
+  await db.query("UPDATE organization SET platform_disabled_modules='{}' WHERE id=$1", [club]);
+  await expect(assertModule(db, auditor, "trips")).resolves.toBeUndefined();
   await expect(assertModule(db, auditor, "finance")).resolves.toBeUndefined();
   const journal = await journalView(db, president, { kind: "rights" });
   expect(journal.rows.filter((r) => r.action === "modules.changed")).toHaveLength(2);

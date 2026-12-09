@@ -108,16 +108,23 @@ async function scope<T>(
 export async function governanceView(db: Pool, p: Principal) {
   return scope(db, p, false, async ({ c, org, role, perms, mfa }) => {
     const orgRow = (
-      await c.query("SELECT disabled_modules,presence_rules,dues_rules,dropout_rules FROM organization WHERE id=$1", [
-        org,
-      ])
+      await c.query(
+        "SELECT disabled_modules,own_disabled_modules,platform_forced_modules(platform_disabled_modules,federation_id) AS forced,presence_rules,dues_rules,dropout_rules FROM organization WHERE id=$1",
+        [org],
+      )
     ).rows[0];
     const disabled = orgRow.disabled_modules as string[];
+    // Ce que le club a choisi, et ce que la plateforme lui coupe (étape 7 du hub) :
+    // l'écran coche le premier et verrouille le second.
+    const own = orgRow.own_disabled_modules as string[];
+    const forced = (orgRow.forced ?? []) as string[];
     const seeProfiles =
       mfa && (perms.includes("mandates.manage") || perms.includes("members.read"));
     return {
       organizationId: org,
       disabled,
+      own,
+      forced,
       presence: presenceRules(orgRow.presence_rules),
       dropout: dropoutRules(orgRow.dropout_rules),
       dues: duesRules(orgRow.dues_rules),
@@ -155,12 +162,14 @@ export async function governanceExecute(
       if (command.action === "modules") {
         if (!isAdmin(role as Role)) throw new AccessError("FORBIDDEN");
         const before = (
-          await c.query("SELECT disabled_modules FROM organization WHERE id=$1", [
+          await c.query("SELECT own_disabled_modules FROM organization WHERE id=$1", [
             org,
           ])
-        ).rows[0].disabled_modules as string[];
+        ).rows[0].own_disabled_modules as string[];
         const after = optionalModules.filter((m) => command.disabled.includes(m));
-        await c.query("UPDATE organization SET disabled_modules=$2 WHERE id=$1", [
+        // Le club n'écrit que son propre choix : la base y ajoute ce que la
+        // plateforme coupe (déclencheur organization_modules_sync).
+        await c.query("UPDATE organization SET own_disabled_modules=$2 WHERE id=$1", [
           org,
           after,
         ]);
