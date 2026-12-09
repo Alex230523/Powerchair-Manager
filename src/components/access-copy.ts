@@ -293,6 +293,21 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Een schijf wordt geregistreerd zodra de subsidie toegekend is.",
     en: "An instalment is recorded once the grant is awarded.",
   },
+  SOLIDARITY_PENDING: {
+    fr: "Une demande d'aide est déjà en cours pour cette cotisation. La présidence la lit ; vous n'avez rien d'autre à faire.",
+    nl: "Er loopt al een hulpaanvraag voor dit lidgeld. Het voorzitterschap leest ze; u hoeft verder niets te doen.",
+    en: "A request for help is already open for this fee. The presidency reads it; there is nothing else to do.",
+  },
+  NOTHING_DUE: {
+    fr: "Il ne reste rien à payer sur cette cotisation.",
+    nl: "Er staat niets meer open op dit lidgeld.",
+    en: "Nothing is left to pay on this fee.",
+  },
+  SOLIDARITY_TOO_MUCH: {
+    fr: "L'aide ne peut pas dépasser ce qui reste à payer : ce qui est déjà payé ne se rembourse pas ici.",
+    nl: "De hulp kan niet hoger zijn dan wat nog openstaat: wat al betaald is, wordt hier niet terugbetaald.",
+    en: "The help cannot exceed what is left to pay: what is already paid is not refunded here.",
+  },
   OVERPAID: {
     fr: "Ce montant dépasse ce qui reste dû : mettez le surplus en crédit pour la famille.",
     nl: "Dit bedrag is hoger dan wat nog openstaat: zet het overschot als tegoed voor het gezin.",
