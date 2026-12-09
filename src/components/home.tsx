@@ -17,6 +17,7 @@ import type { Locale } from "@/lib/locale";
 import { homeCopy } from "./home-copy";
 import { boardCopy } from "./home-board-copy";
 import { HomeFocus } from "./home-focus";
+import { FormCard, NextMatchCard } from "./home-match";
 import { cssVars } from "./css-vars";
 import { Icon, type IconName } from "./icons";
 import { shellCopy } from "./shell-copy";
@@ -265,7 +266,10 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       {data.setup && organizationId && !setupClosed && (
         <SetupCard locale={locale} organizationId={organizationId} state={data.setup} where="home" changed={(next) => setSetupClosed(next.hidden)} />
       )}
-      <section className="dash-section" aria-labelledby="dash-todo">
+      {/* Design overhaul, step 4: the next match in the club's colour, beside « À faire ». */}
+      <div className={data.nextMatch ? "dash-lead dash-section" : undefined}>
+        {data.nextMatch && <NextMatchCard locale={locale} match={data.nextMatch} club={data.context?.organization ?? ""} />}
+      <section className={data.nextMatch ? "dash-todo" : "dash-section"} aria-labelledby="dash-todo">
         <h2 id="dash-todo" className="dash-section-title">
           {t.todo}
           {todoTotal > 0 && <Badge tone="primary">{todoTotal}</Badge>}
@@ -296,6 +300,7 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
           <EmptyState icon="check" tone="success" title={t.allClear} />
         )}
       </section>
+      </div>
       {/* 15: the home by role: the next appointment with its answer, a coach's teams, the federation's day. */}
       {/* 20: the newest delivery for this role, once. */}
       <NewsPopup locale={locale} />
@@ -304,6 +309,24 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
       {/* 16: from 45 days before the end of the season, the yearly assistant. */}
       {data.context?.role === "club_president" && <SeasonPlanCard locale={locale} />}
       {data.start && !data.start.calendarSubscribed && <StartCard locale={locale} href={href("/calendar?subscribe=1")} />}
+      {data.context && data.metrics.length > 0 && (
+        <Card className="dash-section dash-figures-card" title={t.figures} labelledBy="dash-figures" headingId="dash-figures">
+          <ul className="dash-figures stat-row-grid" data-cols="4">
+            {shownMetrics.map((m) => (
+              <li key={m.key}>
+                <MetricCard locale={locale} metric={m} />
+              </li>
+            ))}
+          </ul>
+          {ordered.length > firstCount && (
+            <p className="card-link-row">
+              <button type="button" className="text-button" aria-expanded={moreFigures} onClick={() => setMoreFigures((v) => !v)}>
+                {moreFigures ? t.fewerFigures : t.allFigures}
+              </button>
+            </p>
+          )}
+        </Card>
+      )}
       {data.context && (
         <div className="dash-grid dash-section">
           <Card
@@ -339,24 +362,7 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
             </p>
           </Card>
           <div className="dash-side">
-            {data.metrics.length > 0 && (
-              <Card title={t.figures} labelledBy="dash-figures" headingId="dash-figures">
-                <ul className="dash-figures stat-row-grid" data-cols="2">
-                  {shownMetrics.map((m) => (
-                    <li key={m.key}>
-                      <MetricCard locale={locale} metric={m} />
-                    </li>
-                  ))}
-                </ul>
-                {ordered.length > firstCount && (
-                  <p className="card-link-row">
-                    <button type="button" className="text-button" aria-expanded={moreFigures} onClick={() => setMoreFigures((v) => !v)}>
-                      {moreFigures ? t.fewerFigures : t.allFigures}
-                    </button>
-                  </p>
-                )}
-              </Card>
-            )}
+            {data.form && <FormCard locale={locale} form={data.form} />}
             {data.finance && <FinanceCardView locale={locale} finance={data.finance} dueSoon={dueSoon} />}
           </div>
         </div>
