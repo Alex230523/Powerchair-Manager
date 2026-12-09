@@ -12,6 +12,7 @@
  */
 import { Pool } from "pg";
 import { OTHER_CLUBS, seedTournaments } from "./demo-tournaments";
+import { hockeyAccount, seedHockey } from "./demo-hockey";
 import { randomUUID } from "node:crypto";
 import { createAuth } from "../src/lib/auth";
 import { execute, type Principal } from "../src/domains/access/service";
@@ -148,6 +149,11 @@ async function principal(userId: string, mandateId: string): Promise<P> {
   return p;
 }
 type P = Principal;
+/** An account with the demo password; an existing one is kept. */
+async function signUp(email: string, name: string) {
+  const existing = (await db.query('SELECT id FROM "user" WHERE lower(email)=$1', [email])).rows[0]?.id as string | undefined;
+  return existing ?? (await auth.api.signUpEmail({ body: { email, name, password: DEMO_PASSWORD } })).user.id;
+}
 const day = (offset: number) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -173,6 +179,8 @@ try {
     console.log(`« ${CLUB} » existe déjà.`);
     // Tournaments came later (21/10/2026): added to an existing demo once.
     await seedTournaments(db, CLUB, FEDERATION, refereeAccount.email);
+    // Multi-sport, step 8d: the hockey demo came later, added once.
+    await seedHockey(db, { signUp, principal });
     await markDemo();
     // Wave 16 (E1): the demo events take the club's type matching their kind.
     await db.query("UPDATE calendar_event e SET event_type_id=(SELECT t.id FROM event_type t WHERE t.organization_id=e.organization_id AND t.legacy_kind=e.kind ORDER BY t.position LIMIT 1) WHERE e.event_type_id IS NULL");
@@ -1733,6 +1741,7 @@ try {
   );
 
   await seedTournaments(db, CLUB, FEDERATION, refereeAccount.email);
+  await seedHockey(db, { signUp, principal });
   await markDemo();
   // Wave 16 (E1): the demo events take the club's type matching their kind.
   await db.query("UPDATE calendar_event e SET event_type_id=(SELECT t.id FROM event_type t WHERE t.organization_id=e.organization_id AND t.legacy_kind=e.kind ORDER BY t.position LIMIT 1) WHERE e.event_type_id IS NULL");
@@ -1757,7 +1766,7 @@ function printAccounts() {
       ? "\nComptes de démonstration (mot de passe : celui de PFM_DEMO_PASSWORD)"
       : `\nComptes de démonstration (mot de passe : ${DEMO_PASSWORD})`,
   );
-  for (const a of [...accounts, federationAccount, refereeAccount])
+  for (const a of [...accounts, federationAccount, refereeAccount, hockeyAccount])
     console.log(`  ${a.email.padEnd(22)} ${a.profile}`);
   console.log("\nConnexion : /fr/access\n");
 }

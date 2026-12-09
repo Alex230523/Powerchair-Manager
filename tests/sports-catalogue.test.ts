@@ -260,3 +260,10 @@ describe("discipline et transferts du hockey (étape 8c ter)", () => {
     expect(sportOf("powerchair_football")).toMatchObject({ penaltyPoints: null, penaltyMinutes: {}, oneClubPerSeason: false });
   });
 });
+
+describe("total de points affiché (étape 8d)", () => {
+  it("écrit un total avec la virgule de la langue, même au-delà d'une classe", async () => {
+    const { pointsLabel } = await import("../src/domains/sports/catalogue");
+    expect([pointsLabel(5.5, "fr"), pointsLabel(5.5, "nl"), pointsLabel(5.5, "en"), pointsLabel(12, "fr")]).toEqual(["5,5", "5,5", "5.5", "12"]);
+  });
+});

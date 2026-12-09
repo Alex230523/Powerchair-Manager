@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { journeyView } from "@/domains/competitions/journey";
-import { classLabelOf, fieldCheck, scoreOf } from "@/domains/sports/catalogue";
+import { fieldCheck, pointsLabel, scoreOf } from "@/domains/sports/catalogue";
 import { flushLive, pendingLive, queueLive } from "@/lib/offline-queue";
 import { journeyCopy, type JourneyCopy } from "./match-journey-copy";
 import { errors } from "./access-copy";
@@ -189,8 +189,8 @@ function FieldLine({ ctx, picked }: { ctx: Ctx; picked: Record<string, { starter
   const f = fieldCheck(data.sport, data.match.team_format, starters);
   const parts = [fill(t.field.onField, { n: f.starters, max: f.playersOnField })];
   if (f.points !== null) {
-    const n = classLabelOf(data.sport, String(f.points), locale);
-    parts.push(f.cap === null ? fill(t.field.pointsNoCap, { n }) : fill(t.field.points, { n, cap: classLabelOf(data.sport, String(f.cap), locale) }));
+    const n = pointsLabel(f.points, locale);
+    parts.push(f.cap === null ? fill(t.field.pointsNoCap, { n }) : fill(t.field.points, { n, cap: pointsLabel(f.cap, locale) }));
   }
   if (f.handSticks !== null && f.maxHandSticks !== null) parts.push(fill(t.field.handSticks, { n: f.handSticks, max: f.maxHandSticks }));
   return (

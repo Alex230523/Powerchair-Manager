@@ -29,7 +29,7 @@ Connexion par email et mot de passe uniquement : la double authentification a é
 4. vérification : la base ne doit contenir que des organisations de démo (`organization.is_demo`, posé par le script de démo). Une autre organisation (un vrai club saisi « pour tester », ou une base de production reliée par erreur) arrête le déploiement, avec son nom dans le journal ;
 5. `next build`.
 
-Comptes : `president@demo.pfm`, `coach@demo.pfm`, `joueur@demo.pfm`, `parent@demo.pfm`, `federation@demo.pfm`, `arbitre@demo.pfm`.
+Comptes : `president@demo.pfm`, `coach@demo.pfm`, `joueur@demo.pfm`, `parent@demo.pfm`, `federation@demo.pfm`, `arbitre@demo.pfm`, `hockey@demo.pfm` (club de hockey, depuis l'étape 8d du multi-sport).
 
 ## Une base par aperçu
 
