@@ -69,6 +69,17 @@ Requêtes SQL par appel (démo, après lecture de l'espace de travail) et charge
 
 La démo n'a que 5 événements dans les 14 jours : sur un vrai club, l'écart grandit avec le nombre d'événements (avant, 2 requêtes par événement de l'agenda, plus 3 par événement pour un joueur ou un parent, chacune relisant tout l'annuaire du club). Lecture du menu avec 3 ms par requête : 276 ms → 89 ms.
 
+### Étape 3 : la cloche
+
+Requêtes SQL de `/api/notifications?brief=1` (démo, après lecture de l'espace de travail) :
+
+| | Président | Coach | Parent |
+| --- | ---: | ---: | ---: |
+| Avant | 67 | 30 | 71 |
+| Après | **23** | **19** | **30** |
+
+La cloche vérifie, pour chaque notification, que la personne peut encore voir ce qu'elle désigne. Ces vérifications relisaient les mêmes droits (rôle, équipes, enfants représentés) pour chacune des 100 dernières notifications.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -77,6 +88,7 @@ La démo n'a que 5 événements dans les 14 jours : sur un vrai club, l'écart g
 - **Les compteurs du menu ont leur lecture légère** (étape 2) : `/api/dashboard?only=todos` calcule exactement les mêmes compteurs que l'accueil (même fonction `computeFor`, mode `light`), sans chiffres, agenda, échéances ni cartes. Un test d'intégration vérifie que les deux donnent les mêmes à-faire. Sur l'accueil, le menu reprend la lecture complète que la page vient de faire (`peekShared`) au lieu d'en envoyer une seconde.
 - **Les profils d'une personne se lisent directement** (`ownProfiles`, étape 2) : ses propres fiches et les enfants qu'elle représente, au lieu de tout l'annuaire du club filtré ensuite. Même résultat, et `canRead` accepte cet ensemble déjà lu quand il parcourt plusieurs événements.
 - **Le jour d'un événement pour compter les coachs présents** se lit à l'heure de Bruxelles dans la base (`starts_at::date`), comme le reste du calendrier ; avant, il dépendait du fuseau du serveur.
+- **Une même lecture n'est faite qu'une fois pendant un contrôle de droits** (étape 3) : `sameReadsOnce` (`src/lib/sql.ts`) enveloppe la connexion le temps de la vérification des notifications et rend le résultat déjà obtenu pour un `SELECT` identique (même texte, mêmes valeurs). Il ne vit que le temps d'un appel, ne garde que des lectures et laisse passer toute écriture : rien n'est partagé entre deux personnes ni deux demandes. Choisi plutôt que de réécrire chaque règle de droits en version « par lot », qui aurait dupliqué les règles de sécurité.
 - **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
 
 ## 4. Étapes
@@ -84,8 +96,8 @@ La démo n'a que 5 événements dans les 14 jours : sur un vrai club, l'écart g
 | Étape | Contenu | État |
 | --- | --- | --- |
 | 1 | Retour immédiat au clic dans le menu ; le menu ne relit plus ses données à chaque écran ; ses lectures passent après celles de l'écran | fusionnée (#231) |
-| 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | PR ouverte |
-| 3 | Cloche (`/api/notifications?brief=1`) : 67 requêtes ramenées à quelques-unes | à faire |
+| 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | fusionnée (#236) |
+| 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | PR ouverte |
 | 4 | Écrans en cascade : Présences, Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
 | 5 | Index sur les colonnes lues à chaque demande (migration au prochain numéro libre) | à faire |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |

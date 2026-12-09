@@ -2,7 +2,7 @@
 
 Référence légale, plan et décisions : [docs/finances/CONFORMITE-ASBL.md](../finances/CONFORMITE-ASBL.md). Ticket de suivi : #181.
 
-Migration `0167_pcmn_mapping.sql` (ajout seulement) : table `pcmn_mapping` (club, clé `in:<catégorie>`, `out:<catégorie>` ou `treasury:<bank|cash|other>`, compte de 3 à 10 chiffres). Une ligne n'existe que si le club a changé la proposition.
+Migration `0169_pcmn_mapping.sql` (ajout seulement) : table `pcmn_mapping` (club, clé `in:<catégorie>`, `out:<catégorie>` ou `treasury:<bank|cash|other>`, compte de 3 à 10 chiffres). Une ligne n'existe que si le club a changé la proposition.
 
 ## Ce qui change
 

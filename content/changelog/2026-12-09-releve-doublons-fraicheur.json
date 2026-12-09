@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "president"
+  ],
+  "link": "/funding/statements",
+  "image": null,
+  "fr": {
+    "title": "Relevés : doublons et fraîcheur",
+    "text": "Un virement lu deux fois, ou déjà saisi à la main au livre, est signalé avant que vous ne l'affectiez. Chaque compte dit depuis combien de jours son dernier relevé a été lu."
+  },
+  "nl": {
+    "title": "Uittreksels: dubbels en actualiteit",
+    "text": "Een overschrijving die twee keer werd gelezen, of al met de hand in het boek staat, wordt gemeld voor u ze toewijst. Elke rekening toont hoeveel dagen geleden het laatste uittreksel werd gelezen."
+  },
+  "en": {
+    "title": "Statements: duplicates and freshness",
+    "text": "A transfer read twice, or already entered by hand in the book, is flagged before you allocate it. Each account shows how many days ago its last statement was read."
+  }
+}
