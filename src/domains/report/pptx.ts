@@ -16,8 +16,8 @@ const palette = {
   border: "E5EBF2",
   charts: ["3E6FA8", "2E9C8F", "D08A2E", "B5577A", "7A68B8", "6B8E3E", "C46A4A", "8A96A6"],
 };
-const serif = "Source Serif 4",
-  sans = "DM Sans";
+// Lexend, the app's font (design overhaul): PowerPoint falls back to its own if absent.
+const font = "Lexend";
 
 export async function reportPptx(slides: Slide[], meta: { club: string; title: string; photo: string }) {
   const pptx = new PptxGenJS();
@@ -38,7 +38,7 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
       fill: { color: palette.soft },
       line: { color: palette.border, width: 1 },
       color: palette.muted,
-      fontFace: sans,
+      fontFace: font,
       fontSize: 12,
       align: "center",
       valign: "middle",
@@ -47,15 +47,15 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
     const s = pptx.addSlide();
     s.background = { color: "FFFFFF" };
     if (sl.id === "cover") {
-      s.addText(sl.subtitle ?? "", { x: 0.6, y: 1.2, w: 4.6, h: 0.5, fontFace: sans, fontSize: 16, color: palette.muted });
-      s.addText(sl.title, { x: 0.6, y: 1.8, w: 4.6, h: 1.6, fontFace: serif, fontSize: 34, bold: true, color: palette.heading, valign: "top" });
+      s.addText(sl.subtitle ?? "", { x: 0.6, y: 1.2, w: 4.6, h: 0.5, fontFace: font, fontSize: 16, color: palette.muted });
+      s.addText(sl.title, { x: 0.6, y: 1.8, w: 4.6, h: 1.6, fontFace: font, fontSize: 34, bold: true, color: palette.heading, valign: "top" });
       frame(s, 5.6, 0.6, 3.8, 4.4);
       continue;
     }
-    s.addText(sl.title, { x: 0.5, y: 0.3, w: W - 1, h: 0.7, fontFace: serif, fontSize: 26, bold: true, color: palette.heading });
+    s.addText(sl.title, { x: 0.5, y: 0.3, w: W - 1, h: 0.7, fontFace: font, fontSize: 26, bold: true, color: palette.heading });
     let y = 1.15;
     if (sl.subtitle) {
-      s.addText(sl.subtitle, { x: 0.5, y, w: W - 1, h: 0.4, fontFace: sans, fontSize: 14, color: palette.muted });
+      s.addText(sl.subtitle, { x: 0.5, y, w: W - 1, h: 0.4, fontFace: font, fontSize: 14, color: palette.muted });
       y += 0.5;
     }
     if (sl.numbers) {
@@ -64,9 +64,9 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
           row = Math.floor(i / 3);
         s.addText(
           [
-            { text: n.value, options: { fontFace: serif, fontSize: 30, bold: true, color: palette.primary, breakLine: true } },
-            { text: n.label, options: { fontFace: sans, fontSize: 14, color: palette.text, breakLine: true } },
-            { text: n.note, options: { fontFace: sans, fontSize: 10, color: palette.muted } },
+            { text: n.value, options: { fontFace: font, fontSize: 30, bold: true, color: palette.primary, breakLine: true } },
+            { text: n.label, options: { fontFace: font, fontSize: 14, color: palette.text, breakLine: true } },
+            { text: n.note, options: { fontFace: font, fontSize: 10, color: palette.muted } },
           ],
           {
             shape: pptx.ShapeType.roundRect,
@@ -84,12 +84,12 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
       });
       continue;
     }
-    if (sl.text) s.addText(sl.text, { x: 0.5, y, w: W - 1, h: H - y - 0.4, fontFace: sans, fontSize: 16, color: palette.text, valign: "top", paraSpaceAfter: 8 });
+    if (sl.text) s.addText(sl.text, { x: 0.5, y, w: W - 1, h: H - y - 0.4, fontFace: font, fontSize: 16, color: palette.text, valign: "top", paraSpaceAfter: 8 });
     if (sl.lines?.length) {
       const h = Math.min(H - y - 0.4, 0.45 * sl.lines.length + 0.2);
       s.addText(
         sl.lines.map((l) => ({ text: l, options: { bullet: true, breakLine: true } })),
-        { x: 0.5, y, w: W - 1, h, fontFace: sans, fontSize: 15, color: palette.text, valign: "top", paraSpaceAfter: 6 },
+        { x: 0.5, y, w: W - 1, h, fontFace: font, fontSize: 15, color: palette.text, valign: "top", paraSpaceAfter: 6 },
       );
       y += h + 0.1;
     }
@@ -99,7 +99,7 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
           sl.table.head.map((text) => ({ text, options: { bold: true, color: palette.heading, fill: { color: palette.soft } } })),
           ...sl.table.rows.map((r) => r.map((text) => ({ text }))),
         ],
-        { x: 0.5, y, w: W - 1, fontFace: sans, fontSize: 12, color: palette.text, border: { type: "solid", pt: 1, color: palette.border }, colW: [2.5, W - 3.5] },
+        { x: 0.5, y, w: W - 1, fontFace: font, fontSize: 12, color: palette.text, border: { type: "solid", pt: 1, color: palette.border }, colW: [2.5, W - 3.5] },
       );
     }
     if (sl.charts?.length) {
@@ -114,13 +114,13 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
           chartColors: palette.charts,
           showTitle: true,
           title: c.title,
-          titleFontFace: sans,
+          titleFontFace: font,
           titleFontSize: 13,
           titleColor: palette.heading,
-          catAxisLabelFontFace: sans,
+          catAxisLabelFontFace: font,
           catAxisLabelFontSize: 10,
           catAxisLabelColor: palette.muted,
-          valAxisLabelFontFace: sans,
+          valAxisLabelFontFace: font,
           valAxisLabelFontSize: 9,
           valAxisLabelColor: palette.muted,
           valGridLine: { color: palette.border, size: 1 },
@@ -141,7 +141,7 @@ export async function reportPptx(slides: Slide[], meta: { club: string; title: s
         const x = 0.5 + (i % cols) * (w + 0.3),
           top = y + Math.floor(i / cols) * (h + 0.5);
         frame(s, x, top, w, h);
-        s.addText(p.caption, { x, y: top + h + 0.02, w, h: 0.4, fontFace: sans, fontSize: 11, color: palette.text });
+        s.addText(p.caption, { x, y: top + h + 0.02, w, h: 0.4, fontFace: font, fontSize: 11, color: palette.text });
       });
     }
   }

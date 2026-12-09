@@ -136,3 +136,21 @@
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
+
+/* Design overhaul, step 5: the design gallery shows the free club colour on a few ready-made ones. */
+.design-colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-colours li {
+  display: grid;
+  gap: 6px;
+}
+.design-colours > li > span {
+  font-size: 13px;
+  color: var(--muted);
+}

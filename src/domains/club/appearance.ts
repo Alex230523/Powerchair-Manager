@@ -1,5 +1,3 @@
-/** The club's palettes and background tints (prompt 2.9); night blue and light by default. */
-export const palettes = ["night", "bordeaux", "aubergine", "brown"] as const;
+/** The background tints (prompt 2.9), light by default; the colour itself is free (design overhaul, step 3). */
 export const tints = ["neutral", "light", "strong"] as const;
-export type Palette = (typeof palettes)[number];
 export type Tint = (typeof tints)[number];

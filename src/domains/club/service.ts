@@ -48,8 +48,7 @@ export const logoSchema = z.object({
   data: z.string().max(720000), // base64 of at most 512 KB
 });
 export const removeLogoSchema = z.object({ action: z.literal("removeLogo") });
-/** The club's palette and background tint (prompt 2.9). */
-// Design overhaul, step 3: a free colour (a strict #rrggbb code, or null for the ink) instead of a palette.
+/** The club's colour (a strict #rrggbb code, or null for the ink) and background tint (design overhaul, step 3). */
 export const appearanceSchema = z.object({ action: z.literal("appearance"), accent: z.string().regex(ACCENT_PATTERN).nullable(), tint: z.enum(tints) });
 export const commandSchema = z.discriminatedUnion("action", [
   identitySchema,
@@ -82,7 +81,7 @@ export async function clubView(db: Pool, p: Principal) {
     const user = await account(c, p);
     const org = (
       await c.query(
-        "SELECT o.id,o.name,o.kind,o.sport,o.federation_id,o.federation_request_id,o.federation_requested_at,(SELECT f.name FROM organization f WHERE f.id=o.federation_request_id) AS federation_request_name,o.legal_form,o.founded_year,COALESCE(o.contact_email,'') AS contact_email,o.address,o.company_number,o.signatory,o.iban,o.theme_palette,o.theme_tint,o.theme_accent,extract(epoch FROM l.updated_at)::bigint::text AS logo_version FROM organization o LEFT JOIN organization_logo l ON l.organization_id=o.id WHERE o.id=$1",
+        "SELECT o.id,o.name,o.kind,o.sport,o.federation_id,o.federation_request_id,o.federation_requested_at,(SELECT f.name FROM organization f WHERE f.id=o.federation_request_id) AS federation_request_name,o.legal_form,o.founded_year,COALESCE(o.contact_email,'') AS contact_email,o.address,o.company_number,o.signatory,o.iban,o.theme_tint,o.theme_accent,extract(epoch FROM l.updated_at)::bigint::text AS logo_version FROM organization o LEFT JOIN organization_logo l ON l.organization_id=o.id WHERE o.id=$1",
         [a.organization_id],
       )
     ).rows[0];

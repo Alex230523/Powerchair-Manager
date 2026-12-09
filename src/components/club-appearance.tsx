@@ -2,29 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { accentPresets, accentProperties, accentTokens, normalizeAccent } from "@/lib/accent";
-import { tints, type Palette, type Tint } from "@/domains/club/appearance";
+import { tints, type Tint } from "@/domains/club/appearance";
 import { appearanceCopy } from "./appearance-copy";
 import { errors } from "./access-copy";
 import { useData, usePost } from "./use-api";
-import { Badge, Button, Card, Segmented } from "./ui";
+import { Button, Card, Segmented } from "./ui";
 
 type View = { organization: { id: string; name: string; theme_accent: string | null; theme_tint: Tint }; canEdit: boolean };
 type Choice = { accent: string | null; tint: Tint };
-
-/** A palette shown in its own colours: title, button, chip, card (the /design gallery, until step 5). */
-export function PaletteSample({ locale, palette }: { locale: Locale; palette: Palette }) {
-  const t = appearanceCopy[locale];
-  return (
-    <span className="palette-sample" data-palette={palette} aria-hidden="true">
-      <span className="palette-sample-title">{t.sampleTitle}</span>
-      <span className="palette-sample-row">
-        <span className="palette-sample-button">{t.sampleButton}</span>
-        <Badge tone="primary">{t.sampleChip}</Badge>
-      </span>
-      <span className="palette-sample-card" />
-    </span>
-  );
-}
 
 const clubProperties = ["--club", "--club-deep", "--on-club", "--club-soft", "--club-ink"];
 
@@ -53,8 +38,8 @@ function Swatch({ accent }: { accent: string | null }) {
   return <span ref={ref} className="accent-swatch" data-empty={accent ? undefined : ""} aria-hidden="true" />;
 }
 
-/** What the colour does: the next match block, the active menu entry, the monogram. */
-function Preview({ accent, name, locale }: { accent: string | null; name: string; locale: Locale }) {
+/** What the colour does: the next match block, the active menu entry, the monogram (also the /design gallery). */
+export function Preview({ accent, name, locale }: { accent: string | null; name: string; locale: Locale }) {
   const t = appearanceCopy[locale];
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
