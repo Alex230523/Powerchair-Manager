@@ -48,8 +48,10 @@ afterAll(async () => {
 
 it("shows the catalogue with the clubs and federations of each sport", async () => {
   const v = await consoleSports(db, readonly);
-  expect(v.sports).toHaveLength(1);
+  expect(v.sports.map((s) => s.code)).toEqual(["powerchair_football", "powerchair_hockey"]);
   expect(v.sports[0]).toMatchObject({ code: "powerchair_football", governingBody: "FIPFA", open: true, countries: null, clubs: 3, federations: 1, speedLimitKmh: 10 });
+  // Step 8: the hockey is known but closed to signup until its demo club exists.
+  expect(v.sports[1]).toMatchObject({ code: "powerchair_hockey", governingBody: "IWAS", open: false, clubs: 0, federations: 0, speedLimitKmh: 15 });
   expect(v.unknown).toEqual([]);
   expect((await consoleOrganizations(db, owner, {})).sports).toEqual(["powerchair_football"]);
 });
@@ -81,6 +83,8 @@ it("moves a federation with its clubs, keeps the reason, withdraws a request bet
   expect(log.every((r) => r.reason === "La fédération passe au hockey" && r.payload.to === "powerchair_hockey")).toBe(true);
   expect((await db.query("SELECT count(*)::int AS n FROM audit_log WHERE organization_id=$1 AND action='organization.sport_changed_by_platform'", [club])).rows[0].n).toBe(1);
   // The hub now lists both sports, a code the catalogue does not know is shown, and the filter works.
-  expect((await consoleSports(db, owner)).unknown).toEqual([{ code: "powerchair_hockey", clubs: 1, federations: 1 }]);
+  const after = await consoleSports(db, owner);
+  expect(after.unknown).toEqual([]);
+  expect(after.sports.find((s) => s.code === "powerchair_hockey")).toMatchObject({ clubs: 1, federations: 1 });
   expect((await consoleOrganizations(db, owner, { sport: "powerchair_hockey" })).organizations.map((o) => o.id).sort()).toEqual([federation, club].sort());
 });

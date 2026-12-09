@@ -23,7 +23,7 @@ const fr = {
   adapt: "Demander une adaptation",
   adaptSubject: "Adaptation au {sport} : {option}",
   adaptAll: "une fonction",
-  options: {} as Record<string, string>,
+  options: { corners: "Boutons « Corner » du suivi en direct" } as Record<string, string>,
   unavailable: "Le sport du club ne peut pas être lu pour l'instant.",
   errors: {
     SPORT_LOCKED: "Des matchs, des tournois ou des classifications existent déjà : le sport ne change plus ici.",
@@ -50,7 +50,7 @@ const nl: Copy = {
   adapt: "Een aanpassing vragen",
   adaptSubject: "Aanpassing aan {sport}: {option}",
   adaptAll: "een functie",
-  options: {},
+  options: { corners: "Knoppen « Corner » van de live-opvolging" },
   unavailable: "De sport van de club kan nu niet gelezen worden.",
   errors: {
     SPORT_LOCKED: "Er bestaan al wedstrijden, toernooien of classificaties: de sport verandert hier niet meer.",
@@ -76,7 +76,7 @@ const en: Copy = {
   adapt: "Ask for an adaptation",
   adaptSubject: "Adapting to {sport}: {option}",
   adaptAll: "a function",
-  options: {},
+  options: { corners: "« Corner » buttons of live tracking" },
   unavailable: "The club's sport cannot be read for now.",
   errors: {
     SPORT_LOCKED: "Matches, tournaments or classifications already exist: the sport no longer changes here.",
