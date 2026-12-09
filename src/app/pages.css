@@ -646,6 +646,55 @@ a.hub-link[aria-current="page"] {
   min-width: 0;
 }
 
+/* Aide intégrée, étape 4: « Ma demande », the steps of an application. */
+.application-steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.application-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.application-step.current {
+  color: var(--text);
+  font-weight: 600;
+}
+.application-step.done {
+  color: var(--text);
+}
+.application-step-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font-size: 12px;
+}
+.application-step.current .application-step-mark {
+  border-color: var(--text);
+}
+.application-step.done .application-step-mark {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+.join-steps {
+  margin: 8px 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.join-steps li + li {
+  margin-top: 4px;
+}
+
 /* Hub, step 6 (09/12/2026): the home page. A tile that reaches its threshold
    says it in words (the badge) as well as in colour. */
 .hub-tile-value {
