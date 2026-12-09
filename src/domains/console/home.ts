@@ -11,6 +11,7 @@ import {
   type Thresholds,
 } from "./home-rules";
 import { envOperators, may, operatorScope, type Operator } from "./service";
+import { sportFigures } from "./sports";
 
 /**
  * Hub, step 6 (09/12/2026): the home page (docs/HUB-PLATEFORME.md §3, « Accueil »).
@@ -219,10 +220,12 @@ export async function homeExtras(db: Pool, c: PoolClient, o: Operator) {
       snoozedUntil: string | null;
     }[],
     news: await news(c, o),
+    // Multi-sport, step 8d: the same figures per sport.
+    bySport: await sportFigures(c),
     // « Visiter la démo » (09/12/2026): the organisations marked « démo », opened read only in one click.
     demo: {
       canVisit: may(o, "organizations", "write") && (o.role === "owner" || o.role === "support"),
-      organizations: (await c.query("SELECT id,name,kind FROM organization WHERE is_demo ORDER BY kind DESC,name LIMIT 6")).rows as { id: string; name: string; kind: "club" | "federation" }[],
+      organizations: (await c.query("SELECT id,name,kind FROM organization WHERE is_demo ORDER BY kind DESC,name LIMIT 12")).rows as { id: string; name: string; kind: "club" | "federation" }[],
     },
   };
 }

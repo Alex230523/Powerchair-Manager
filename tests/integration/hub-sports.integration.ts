@@ -3,7 +3,7 @@ import { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import type { Principal } from "../../src/domains/access/service";
-import { consoleOrganizations } from "../../src/domains/console/service";
+import { consoleHome, consoleOrganizations } from "../../src/domains/console/service";
 import { consoleOrganizationSport, consoleSportExecute, consoleSports, moveSport, sportChangeCommand } from "../../src/domains/console/sports";
 import { unlockHub } from "./hub-unlock";
 
@@ -87,4 +87,14 @@ it("moves a federation with its clubs, keeps the reason, withdraws a request bet
   expect(after.unknown).toEqual([]);
   expect(after.sports.find((s) => s.code === "powerchair_hockey")).toMatchObject({ clubs: 1, federations: 1 });
   expect((await consoleOrganizations(db, owner, { sport: "powerchair_hockey" })).organizations.map((o) => o.id).sort()).toEqual([federation, club].sort());
+});
+
+it("gives the home figures per sport: organisations, players, matches of 30 days, adaptation requests (8d)", async () => {
+  const person = (await db.query("INSERT INTO person DEFAULT VALUES RETURNING id")).rows[0].id;
+  await db.query("INSERT INTO club_person(organization_id,person_id,full_name,directory_roles) VALUES($1,$2,'Joueuse de hockey','{player}')", [club, person]);
+  await db.query("INSERT INTO support_ticket(organization_id,user_id,category,subject,state) VALUES($1,$2,'sport','Demander une adaptation','open')", [club, owner.userId]);
+  const v = await consoleHome(db, owner);
+  const hockey = v.bySport.find((s) => s.code === "powerchair_hockey")!;
+  expect(hockey).toMatchObject({ known: true, clubs: 1, federations: 1, players: 1, requestsOpen: 1 });
+  expect(v.bySport.map((s) => s.code).slice(0, 2)).toEqual(["powerchair_football", "powerchair_hockey"]);
 });

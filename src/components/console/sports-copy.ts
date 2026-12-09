@@ -28,6 +28,10 @@ const fr = {
   reason: "Raison",
   confirm: "Changer",
   cancel: "Annuler",
+  /** Step 8d: the home figures per sport. */
+  figures: "Par sport",
+  figuresIntro: "Les chiffres de la plateforme, sport par sport.",
+  figureColumns: { clubs: "Clubs", federations: "Fédérations", players: "Joueurs actifs", matches30: "Matchs joués (30 jours)", requestsOpen: "Demandes d'adaptation ouvertes" },
   changed: "Sport changé.",
 };
 type Copy = typeof fr;
@@ -54,6 +58,9 @@ const nl: Copy = {
   reason: "Reden",
   confirm: "Wijzigen",
   cancel: "Annuleren",
+  figures: "Per sport",
+  figuresIntro: "De cijfers van het platform, sport per sport.",
+  figureColumns: { clubs: "Clubs", federations: "Federaties", players: "Actieve spelers", matches30: "Gespeelde wedstrijden (30 dagen)", requestsOpen: "Open aanpassingsaanvragen" },
   changed: "Sport gewijzigd.",
 };
 const en: Copy = {
@@ -79,6 +86,9 @@ const en: Copy = {
   reason: "Reason",
   confirm: "Change",
   cancel: "Cancel",
+  figures: "By sport",
+  figuresIntro: "The platform's figures, sport by sport.",
+  figureColumns: { clubs: "Clubs", federations: "Federations", players: "Active players", matches30: "Matches played (30 days)", requestsOpen: "Open adaptation requests" },
   changed: "Sport changed.",
 };
 export const sportsCopy: Record<Locale, Copy> = { fr, nl, en };

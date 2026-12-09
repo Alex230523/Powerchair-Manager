@@ -15,6 +15,7 @@ import { homeCopy } from "./home-copy";
 import { HomeTile, NewsFold, ThresholdsFold } from "./home-parts";
 import { TodoCard } from "./home-todo";
 import { DemoVisitCard } from "./demo-visit";
+import { SportFiguresFold } from "./home-sports";
 
 type Home = Awaited<ReturnType<typeof consoleHome>>;
 
@@ -269,6 +270,8 @@ export function HomeView({
           />
         </ul>
       </Fold>
+      {/* Multi-sport, step 8d: the same figures per sport. */}
+      <SportFiguresFold locale={locale} rows={data.bySport} />
       <Fold title={homeCopy[locale].trends}>
         {months.length ? (
           <div className="table-scroll" tabIndex={0}>
