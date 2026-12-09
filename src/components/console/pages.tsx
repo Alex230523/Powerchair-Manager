@@ -9,6 +9,7 @@ import { EmptyState } from "../ui";
 import { useData } from "../use-api";
 import { ClubRequestsCard } from "../console-independent";
 import { HubFrame, useHubDates, useOpenOrganization } from "./frame";
+import { SecurityView } from "./security";
 import { fill } from "./shared";
 import { HomeView } from "./home";
 import { OrganizationsView } from "./organizations";
@@ -119,6 +120,15 @@ export function HubPartnersPage({ locale }: { locale: Locale }) {
   return (
     <HubFrame locale={locale} title={contactsCopy[locale].partnersTitle}>
       <PartnersView locale={locale} day={day} />
+    </HubFrame>
+  );
+}
+
+/** Hub, step 4: « Droits et sécurité ». */
+export function HubSecurityPage({ locale }: { locale: Locale }) {
+  return (
+    <HubFrame locale={locale}>
+      <SecurityView locale={locale} />
     </HubFrame>
   );
 }

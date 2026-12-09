@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { AccessError, audit, type Principal } from "../access/service";
 import { inviteProfile } from "../access/invite";
-import { canWrite, operatorScope } from "../console/service";
+import { may, operatorScope, requireAccess } from "../console/service";
 import { claimDiscount } from "../billing/service";
 import { discountCode } from "../billing/schema";
 import { brusselsToday } from "../people/service";
@@ -164,6 +164,7 @@ export type ClubRequest = {
 /** The console's list: the requests waiting first, then the last decisions. */
 export async function clubRequestsView(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "requests");
     const rows = (
       await c.query(
         `SELECT r.id,r.club_name,r.country_code,r.city,r.president_name,r.president_email,r.message,r.discount_code,r.locale,r.state,r.confirmed_at,r.decided_at,u.name AS decided_by_name,r.decision_reason,r.organization_id,
@@ -173,7 +174,7 @@ export async function clubRequestsView(db: Pool, p: Principal) {
           ORDER BY (r.state='pending') DESC,COALESCE(r.decided_at,r.confirmed_at) DESC LIMIT 200`,
       )
     ).rows as ClubRequest[];
-    return { requests: rows, canDecide: canWrite(o), trialDays, countries: openCountries };
+    return { requests: rows, canDecide: may(o, "requests", "write"), trialDays, countries: openCountries };
   });
 }
 
@@ -181,7 +182,8 @@ export async function clubRequestsView(db: Pool, p: Principal) {
 export async function clubRequestExecute(db: Pool, p: Principal, command: ClubRequestCommand, env: Env = process.env, transport?: Transport) {
   let refusal: { email: string; locale: Locale; club: string; reason: string } | null = null;
   const out = await operatorScope(db, p, async (c, o) => {
-    if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+    requireAccess(o, "requests");
+    if (!may(o, "requests", "write")) throw new AccessError("FORBIDDEN");
     const r = (await c.query("SELECT * FROM club_request WHERE id=$1 FOR UPDATE", [command.id])).rows[0] as (ClubRequest & { state: string }) | undefined;
     if (!r) throw new AccessError("NOT_FOUND", 404);
     if (r.state !== "pending") throw new AccessError("REQUEST_DECIDED", 409);

@@ -17,6 +17,7 @@ export const SEALED_COLUMNS = [
   ["push_job", "payload_ciphertext"],
   ["webhook", "secret_sealed"],
   ["open_registration", "token_sealed"],
+  ["operator_second_factor", "secret_sealed"],
 ] as const;
 
 type Query = (

@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { execute, workspace, type Principal } from "../../src/domains/access/service";
 import { borrowTick, consoleExecute, consoleOrganization } from "../../src/domains/console/service";
 import { clubView } from "../../src/domains/club/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, step 3b (06/11/2026): an operator opens an organisation as its
@@ -29,6 +30,7 @@ async function user(name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 

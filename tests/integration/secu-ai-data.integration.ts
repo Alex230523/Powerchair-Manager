@@ -7,6 +7,7 @@ import { supportExecute } from "../../src/domains/support/service";
 import { assistantTurn, type CallModel, type ModelReply } from "../../src/domains/assistant/service";
 import { mcpHandle, runTool } from "../../src/domains/mcp/service";
 import { runOrgTool } from "../../src/domains/mcp/organization";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (07/11/2026), data leaking to an AI, on the real database. A
@@ -49,6 +50,7 @@ beforeAll(async () => {
   await member(clubB, "club_president", "Eva Martin", "eva.martin@example.be");
   owner = await user("Alex");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [owner.userId]);
+  await unlockHub(db);
   await supportExecute(db, parent, { action: "open", category: "question", subject: "Cotisation de ma fille", text: `Rappelez-moi au ${details[0]} ou à ${details[1]}. Remboursez sur ${details[2]}. Son numéro national : ${details[3]}.` });
   await supportExecute(db, parent, { action: "open", category: "data", subject: "Effacement de mes données", text: "Je demande l'effacement de toutes les données de ma fille Ana, suivie pour épilepsie." });
   ticket = (await db.query("SELECT id FROM support_ticket WHERE category='question'")).rows[0].id;

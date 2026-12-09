@@ -394,3 +394,13 @@ a.hub-link[aria-current="page"] {
     max-width: 9rem;
   }
 }
+
+/* Hub, step 4 (07/12/2026): the door of the hub. The QR code keeps a white
+   quiet zone whatever the theme, or a phone in a dark room cannot read it. */
+.hub-qr { display: block; width: 200px; height: 200px; padding: 12px; background: #fff; border-radius: 8px; }
+.hub-key { font-size: 1rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.backup-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
+.backup-codes code { font-size: 1rem; letter-spacing: 0.05em; }
+@media print {
+  .hub-door .page-header, .hub-door .actions, .site-header, .bottom-nav { display: none !important; }
+}

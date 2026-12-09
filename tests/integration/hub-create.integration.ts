@@ -14,6 +14,7 @@ import {
   consoleOrganization,
 } from "../../src/domains/console/service";
 import { federationClubsExecute } from "../../src/domains/federation/clubs";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Hub, step 2 (06/12/2026), on the real database: owner and support create a
@@ -53,6 +54,7 @@ async function operator(name: string, role: string) {
     p.userId,
     role,
   ]);
+  await unlockHub(db);
   return p;
 }
 async function accept(id: string, who: { userId: string; email: string }) {

@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { escapeLike } from "../../lib/sql";
 import { AccessError, type Principal } from "../access/service";
-import { canBill, canWrite, operatorScope } from "./service";
+import { may, operatorScope, requireAccess } from "./service";
 
 /**
  * Hub, step 3 (06/12/2026): the platform's own contact book. Its tables
@@ -115,6 +115,7 @@ export type ContactFilters = { tab: ContactTab; q: string; country: string; regi
 /** One tab of the book, with what its filters offer. */
 export async function contactList(db: Pool, p: Principal, f: ContactFilters) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "contacts");
     const q = escapeLike(f.q.trim().slice(0, 80)),
       country = /^([A-Z]{2}|INT)$/.test(f.country) ? f.country : "",
       region = f.region.slice(0, 80),
@@ -165,7 +166,7 @@ export async function contactList(db: Pool, p: Principal, f: ContactFilters) {
     }
     const regions = (await c.query(`SELECT DISTINCT region FROM (SELECT region FROM hub_contact UNION SELECT ${provinceName("province")} FROM organization) r(region) WHERE region<>'' ORDER BY region`)).rows.map((r) => r.region as string);
     const countries = (await c.query("SELECT DISTINCT country FROM (SELECT country_code FROM hub_contact UNION SELECT country_code FROM organization) r(country) WHERE country<>'' ORDER BY country")).rows.map((r) => r.country as string);
-    return { rows, regions, countries, canWrite: canWrite(o) };
+    return { rows, regions, countries, canWrite: may(o, "contacts", "write") };
   });
 }
 
@@ -208,7 +209,8 @@ async function exchangesOf(c: PoolClient, id: string) {
 /** A card of the book: identity, follow-up, people and exchanges. The e-mail and phone only for who writes. */
 export async function contactCard(db: Pool, p: Principal, id: string) {
   return operatorScope(db, p, async (c, o) => {
-    const show = canWrite(o);
+    requireAccess(o, "contacts");
+    const show = may(o, "contacts", "write");
     const card = (
       await c.query(
         `SELECT h.*,h.next_action_on::text,h.country_code,par.name AS parent_name,${stale} AS stale FROM hub_contact h LEFT JOIN hub_contact par ON par.id=h.parent_id WHERE h.id=$1`,
@@ -269,7 +271,8 @@ const values = (v: z.infer<typeof contactFields>) => [
 
 export async function contactExecute(db: Pool, p: Principal, command: ContactCommand) {
   return operatorScope(db, p, async (c, o) => {
-    if (!canWrite(o)) throw new AccessError("FORBIDDEN");
+    requireAccess(o, "contacts");
+    requireAccess(o, "contacts", "write");
     if (command.action === "create" || command.action === "update") {
       if (command.kind === "person" && command.parentId) {
         const parent = (await c.query("SELECT kind FROM hub_contact WHERE id=$1", [command.parentId])).rows[0] as { kind: string } | undefined;
@@ -338,7 +341,8 @@ export async function linkClient(c: PoolClient, contactId: string, organizationI
 
 /** What the « Créer une organisation » form takes from a prospect's card. */
 export async function prefillFrom(db: Pool, p: Principal, contactId: string) {
-  return operatorScope(db, p, async (c) => {
+  return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "contacts");
     const h = (await c.query("SELECT id,name,org_type,country_code,region,email FROM hub_contact WHERE id=$1 AND kind='organization' AND organization_id IS NULL", [contactId])).rows[0] as
       | { id: string; name: string; org_type: string; country_code: string; region: string; email: string }
       | undefined;
@@ -364,17 +368,19 @@ export type Partner = {
 };
 export async function partnersView(db: Pool, p: Principal) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "partners");
     const partners = (
       await c.query(
         "SELECT id,name,service,cost_cents,period,contract_until::text,notice_days,touches_data,data_note,website,note,ended_on::text,(contract_until-notice_days)::text AS notice_on FROM hub_partner ORDER BY ended_on IS NOT NULL,lower(name)",
       )
     ).rows as Partner[];
-    return { partners, canEdit: o.role === "owner" || canBill(o) };
+    return { partners, canEdit: may(o, "partners", "write") };
   });
 }
 export async function partnerExecute(db: Pool, p: Principal, command: PartnerCommand) {
   return operatorScope(db, p, async (c, o) => {
-    if (!canBill(o)) throw new AccessError("FORBIDDEN");
+    requireAccess(o, "partners");
+    requireAccess(o, "partners", "write");
     if (command.action === "save") {
       const args = [command.name, command.service, command.costCents, command.period, command.contractUntil || null, command.noticeDays, command.touchesData, command.dataNote, command.website, command.note];
       const id = command.id

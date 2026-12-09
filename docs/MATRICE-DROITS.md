@@ -51,6 +51,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console/club-requests` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/contacts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/partners` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/security` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/billing` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/contacts` (+ écriture) | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/courses` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -235,6 +236,7 @@ Notes :
 - `/api/console/club-requests` : Demandes de club sans fédération (12/11/2026) : acceptées ou refusées à la main par les opérateurs owner et support, jamais par un mandat de club ou de fédération
 - `/api/console/contacts` : Carnet de contacts et prospects de la plateforme (hub, étape 3) : propre à la plateforme, jamais le carnet d'un club ; owner et support écrivent, finance et lecture seule lisent sans e-mail ni téléphone
 - `/api/console/partners` : Partenaires et prestataires de la plateforme (hub, étape 3) : owner et finance écrivent, les autres opérateurs lisent
+- `/api/console/security` : Porte du hub et droits et sécurité (hub, étape 4) : double authentification de l'opérateur avant toute page du hub, droits par page modifiés par les propriétaires seulement
 - `/api/console/billing` : Facturation de la plateforme (05/11/2026) : formules, abonnements, factures, rappels ; opérateurs owner et finance ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/billing/mollie` : Retour de Mollie, sans session : l'identifiant du lien seulement, relu par l'API ; 503 tant que MOLLIE_API_KEY manque (comme les tâches sans CRON_SECRET), GET 405 (tests/international-console.test.ts, tests/integration/billing-mollie.integration.ts)
 - `/api/cron/[job]` : Appelé par le planificateur avec CRON_SECRET seulement : 401 sans le secret, 503 tant qu'aucun secret n'est configuré (tests/b2-production.test.ts)
@@ -317,6 +319,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/console/contacts/new` |  |  |  |  |  |  |  |  |  |   |
 | `/console/contacts/[id]` |  |  |  |  |  |  |  |  |  |   |
 | `/console/partners` |  |  |  |  |  |  |  |  |  |   |
+| `/console/security` |  |  |  |  |  |  |  |  |  |   |
 | `/console/requests` |  |  |  |  |  |  |  |  |  |   |
 | `/console/supervision` |  |  |  |  |  |  |  |  |  |   |
 | `/console/support` |  |  |  |  |  |  |  |  |  |   |

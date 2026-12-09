@@ -6,6 +6,7 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import { billingExecute, billingView, organizationBilling } from "../../src/domains/billing/service";
 import { createPaymentLink, mollieConfigured, mollieMode, mollieWebhook } from "../../src/domains/billing/mollie";
 import { ublForOperator, ublForOrganization } from "../../src/domains/billing/ubl";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, series B (06/11/2026): the Mollie payment link on a sent invoice,
@@ -46,6 +47,7 @@ async function actor(org: string, role: string, name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 
