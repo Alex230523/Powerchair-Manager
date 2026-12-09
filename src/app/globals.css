@@ -13953,3 +13953,25 @@ main :is(.toolbar-filters, .directory-filters) label:not(.check) {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+/* Finances aux normes ASBL, étape 7 : les ventes groupées. */
+.group-sale-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+.group-sale-figures dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.group-sale-figures dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.group-sale-holder {
+  margin-block: var(--space-2);
+}
+.group-sale-table {
+  margin-block-end: var(--space-3);
+}

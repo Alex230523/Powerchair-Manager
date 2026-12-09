@@ -15,6 +15,7 @@ const href: Record<FinanceSection, string> = {
   overview: "/funding",
   operations: "/funding/operations",
   expenses: "/funding/expenses",
+  sales: "/funding/sales",
   budget: "/funding/budget",
   forecast: "/funding/forecast",
   reserved: "/funding/reserved",
@@ -29,7 +30,8 @@ export function FinanceNav({ locale, current }: { locale: Locale; current: Finan
   // B8: nothing about tax receipts for a club that is not approved.
   const { taxApproved, federation } = useScope();
   // 35: the federation has neither tax receipts nor affiliations to pay; its income is grants and sponsors.
-  const sections = financeSections.filter((s) => (s !== "tax" || taxApproved || current === "tax") && !(federation && (s === "tax" || s === "affiliations")));
+  // ASBL 7: nor group sales, which are a club's waffles and calendars.
+  const sections = financeSections.filter((s) => (s !== "tax" || taxApproved || current === "tax") && !(federation && (s === "tax" || s === "affiliations" || s === "sales")));
   return (
     <nav className="finance-nav" aria-label={t.label}>
       <ul>

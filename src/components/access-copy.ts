@@ -303,6 +303,36 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Er staat niets meer open op dit lidgeld.",
     en: "Nothing is left to pay on this fee.",
   },
+  SALE_CLOSED: {
+    fr: "Cette vente est clôturée : rouvrez-la pour la modifier.",
+    nl: "Deze verkoop is afgesloten: heropen hem om hem te wijzigen.",
+    en: "This sale is closed: reopen it to change it.",
+  },
+  SALE_PRICE_FIXED: {
+    fr: "Le prix ne change plus : des retours sont déjà notés à ce prix.",
+    nl: "De prijs ligt vast: er zijn al teruggaven tegen deze prijs genoteerd.",
+    en: "The price is fixed: returns are already recorded at this price.",
+  },
+  STOCK_TOO_SMALL: {
+    fr: "Le stock du club ne suffit pas pour cette quantité.",
+    nl: "De voorraad van de club volstaat niet voor dit aantal.",
+    en: "The club's stock is too small for this quantity.",
+  },
+  SALE_HAS_PAYMENTS: {
+    fr: "Cette vente a déjà des versements au livre : clôturez-la plutôt que de la supprimer.",
+    nl: "Deze verkoop heeft al stortingen in het boek: sluit hem af in plaats van hem te verwijderen.",
+    en: "This sale already has payments in the book: close it instead of deleting it.",
+  },
+  ALLOCATION_HAS_RETURNS: {
+    fr: "Cette part a déjà des retours : elle reste dans l'historique.",
+    nl: "Dit deel heeft al teruggaven: het blijft in de geschiedenis.",
+    en: "This share already has returns: it stays in the history.",
+  },
+  RETURN_TOO_MANY: {
+    fr: "On ne peut pas rendre plus que ce qui reste en main.",
+    nl: "Er kan niet meer teruggegeven worden dan wat nog in handen is.",
+    en: "You cannot return more than what is still in hand.",
+  },
   SOLIDARITY_TOO_MUCH: {
     fr: "L'aide ne peut pas dépasser ce qui reste à payer : ce qui est déjà payé ne se rembourse pas ici.",
     nl: "De hulp kan niet hoger zijn dan wat nog openstaat: wat al betaald is, wordt hier niet terugbetaald.",

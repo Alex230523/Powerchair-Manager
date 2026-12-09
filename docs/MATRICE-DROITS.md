@@ -96,6 +96,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/federal-calendar` | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
 | `/api/finance/expenses` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/finance/expenses/batch/[id]` | connexion | introuvable | refusé | refusé | refusé | introuvable | refusé | introuvable | introuvable | introuvable |
+| `/api/finance/group-sales` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/fines` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/federation/commission` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
 | `/api/federation/policy` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -271,6 +272,7 @@ Notes :
 - `/api/family` : Ma famille : les enfants de tous les clubs, réponses, autorisations, part des cotisations ; ses propres coordonnées (points 27 à 29)
 - `/api/finance/expenses` : Notes de frais côté trésorerie : quatre yeux, seuil de la présidence, lots SEPA
 - `/api/finance/expenses/batch/[id]` : Fichier SEPA pain.001 d'un lot de remboursements
+- `/api/finance/group-sales` : Ventes groupées : stock confié aux équipes, retours, versements au livre
 - `/api/support` : Écrire au support de la plateforme (06/11/2026) : chaque compte, ses propres demandes et leurs réponses ; vingt ouvertes au plus ; écrit même quand l'organisation est suspendue
 - `/api/feedback` : Signaler un problème dans l'application (point 19) : chaque compte, ses propres signalements et leur état ; 10 par jour ; envoi vers GitHub par le serveur, jeton jamais exposé
 - `/api/feedback/shot/[token]` : Capture d'un signalement (déjà masquée), par jeton imprévisible, liée depuis l'issue d'un dépôt privé ; 404 sans jeton valide
@@ -382,6 +384,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/federation/licenses` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/national` |  |  |  |  |  |  |  |  |  |   |
 | `/funding/expenses` |  |  |  |  |  |  |  |  |  |   |
+| `/funding/sales` |  |  |  |  |  |  |  |  |  |   |
 | `/national` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/referees` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/team` |  |  |  |  |  |  |  |  |  |   |
