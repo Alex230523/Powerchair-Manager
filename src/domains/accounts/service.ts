@@ -1,4 +1,5 @@
 import { legalSignals } from "../legal-values/values";
+import { accountOf, balanced, defaultAccount, isMappingKey, journalLines, mappingKeys, type LedgerRow } from "./pcmn";
 import type { Pool, PoolClient } from "pg";
 import { reservedAt } from "../finance/allocations";
 import { mfaSatisfied } from "../../lib/security-policy";
@@ -212,6 +213,8 @@ export async function accountsView(db: Pool, p: Principal, yearStart?: string) {
         categories.map((category) => ({ direction, category, rubric: mapping.get(`${direction}:${category}`) ?? defaultRubric(direction, category as Category), custom: mapping.has(`${direction}:${category}`) })),
       ),
       suggestions: { loans, partners },
+      /** Étape 4 des finances ASBL : le compte du PCMN de chaque catégorie et trésorerie. */
+      pcmn: await pcmnOf(s.c, s.org).then((custom) => mappingKeys.map((key) => ({ key, account: accountOf(key, custom), custom: custom.has(key), proposed: defaultAccount(key) }))),
       /** Étape 3 des finances ASBL : seuils de la comptabilité simplifiée et TVA sur le sponsoring. */
       signals: legalSignals({
         receiptsCents: figures.statement.totalIn,
@@ -263,6 +266,17 @@ export async function accountsExecute(db: Pool, p: Principal, cmd: AccountsComma
         ).rows[0].id as string;
         await audit(s.c, s.org, s.userId, cmd.action === "closePeriod" ? "finance.close" : "finance.reopen", id, { from: lock.until, to: until });
         return { id };
+      }
+      if (cmd.action === "pcmn") {
+        if (!isMappingKey(cmd.key)) throw new AccessError("INVALID_INPUT", 400);
+        if (cmd.account === null || cmd.account === defaultAccount(cmd.key)) await s.c.query("DELETE FROM pcmn_mapping WHERE organization_id=$1 AND key=$2", [s.org, cmd.key]);
+        else
+          await s.c.query(
+            "INSERT INTO pcmn_mapping(organization_id,key,account,updated_by) VALUES($1,$2,$3,$4) ON CONFLICT (organization_id,key) DO UPDATE SET account=EXCLUDED.account,updated_by=EXCLUDED.updated_by,updated_at=now()",
+            [s.org, cmd.key, cmd.account, s.userId],
+          );
+        await audit(s.c, s.org, s.userId, "accounts.pcmn", s.org, { key: cmd.key });
+        return { id: s.org };
       }
       if (cmd.action === "mapping") {
         if ((cmd.direction === "in") !== ["dues", "gifts", "subsidies", "goods_in", "other_in"].includes(cmd.rubric)) throw new AccessError("INVALID_INPUT", 400);
@@ -418,6 +432,31 @@ export async function accountsBook(db: Pool, p: Principal, yearStart: string) {
     const b = book(entries, opening);
     const rows = b.rows.map((r) => ({ ...r, rubric: mapping.get(`${r.direction}:${r.category}`) ?? defaultRubric(r.direction, r.category as Category) }));
     return { year, club: identity, lockedUntil: lock.until, ...b, rows };
+  });
+}
+
+async function pcmnOf(c: PoolClient, org: string) {
+  return new Map((await c.query("SELECT key,account FROM pcmn_mapping WHERE organization_id=$1", [org])).rows.map((r) => [r.key as string, r.account as string]));
+}
+
+/**
+ * Étape 4 des finances ASBL : les écritures en partie double d'un exercice,
+ * pour le comptable. Les opérations annulées ou supprimées n'y sont pas.
+ */
+export async function accountsJournal(db: Pool, p: Principal, yearStart: string) {
+  return scope(db, p, false, async (s) => {
+    const year = fiscalYear(await fiscalStart(s.c, s.org), yearStart);
+    const rows = (
+      await s.c.query(
+        `SELECT entry_no,occurred_on::text,label,direction,category,amount_cents,method,counterparty,reference FROM finance_transaction
+          WHERE organization_id=$1 AND occurred_on BETWEEN $2 AND $3 AND cancelled_at IS NULL AND deleted_at IS NULL ORDER BY entry_no`,
+        [s.org, year.from, year.to],
+      )
+    ).rows as LedgerRow[];
+    const lines = journalLines(rows, await pcmnOf(s.c, s.org));
+    // Une écriture déséquilibrée ne sort jamais : elle ferait rejeter tout le fichier par le logiciel du comptable.
+    if (!balanced(lines)) throw new Error("Unbalanced journal");
+    return { year, lines };
   });
 }
 

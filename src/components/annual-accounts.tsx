@@ -14,6 +14,7 @@ import { FinanceNav } from "./finance-nav";
 import { financeSectionsCopy } from "./finance-sections-copy";
 import { Icon } from "./icons";
 import { BookClosing } from "./book-closing";
+import { PcmnExport } from "./pcmn-export";
 import { bookCopy } from "./book-copy";
 import { LegalSignals } from "./volunteer-allowance";
 import { HelpTip } from "./info-tip";
@@ -256,6 +257,8 @@ export function AnnualAccounts({ locale, year: initialYear }: { locale: Locale; 
       <LegalSignals signals={data.signals} locale={locale} />
 
       <BookClosing locale={locale} data={data} busy={busy} send={send} day={day} />
+
+      <PcmnExport locale={locale} data={data} busy={busy} send={send} />
 
       <Card title={a.workflow} id="accounts-workflow" className="no-print">
         <p className="muted">{fill(a.deadlineAssembly, { date: day(data.deadlines.assembly) })}</p>

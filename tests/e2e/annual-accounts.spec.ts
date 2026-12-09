@@ -102,6 +102,24 @@ test("annual accounts: draft, manual line, verified, approved, printed; financia
     expect(book.status()).toBe(200);
     expect(book.headers()["content-disposition"]).toContain(`livre-${last}.xlsx`);
     await axe(page, "accounts closing");
+
+    // 4c. Finances aux normes ASBL, étape 4 : les écritures PCMN pour le comptable, et un compte changé.
+    const pcmn = page.getByRole("region", { name: "Export pour le comptable" });
+    await expect(pcmn.getByRole("link", { name: "Télécharger les écritures (CSV)" })).toHaveAttribute("href", `/api/accounts/journal?year=${last}-01-01&locale=fr&format=csv`);
+    await pcmn.getByText("Comptes utilisés").click();
+    await pcmn.getByRole("textbox", { name: "Compte · Cotisations" }).first().fill("732000");
+    await pcmn.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Compte enregistré." })).toBeVisible();
+    await expect(pcmn.getByRole("row").filter({ hasText: "modifié" }).first()).toContainText("proposé : 730000");
+    const csv = await page.request.get(`/api/accounts/journal?year=${last}-01-01&locale=fr&format=csv`);
+    expect(csv.status()).toBe(200);
+    expect(csv.headers()["content-disposition"]).toContain(`ecritures-pcmn-${last}.csv`);
+    const text = await csv.text();
+    expect(text).toContain("Journal;Date;Pièce;Compte;Libellé;Débit;Crédit");
+    expect(text).toContain(";732000;");
+    const excel = await page.request.get(`/api/accounts/journal?year=${last}-01-01&locale=fr&format=xlsx`);
+    expect(excel.headers()["content-type"]).toContain("spreadsheetml");
+    await axe(page, "accounts pcmn");
     await page.goto("/fr/funding/operations");
     await expect(page.getByRole("note").filter({ hasText: "sont clôturées" })).toBeVisible();
     const row = page.getByRole("row").filter({ hasText: "Opération" }).first();
