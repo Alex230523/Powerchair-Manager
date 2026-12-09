@@ -8,6 +8,8 @@ import { journeyCopy, type JourneyCopy } from "./match-journey-copy";
 import { errors } from "./access-copy";
 import { fill } from "./fleet-copy";
 import { Badge, Button, Card, EmptyState, PageHeader, Tabs } from "./ui";
+import { Fold } from "./fold";
+import { bricksCopy } from "./bricks-copy";
 import { HeadToHead } from "./match-cards";
 import { sidelineCopy } from "./sideline-copy";
 import { publicLiveCopy } from "./public-live-copy";
@@ -82,6 +84,8 @@ export function MatchJourney({ locale, id }: { locale: Locale; id: string }) {
       <PageHeader
         title={m.home ? `${m.team} · ${m.opponent}` : `${m.opponent} · ${m.team}`}
         subtitle={[when, m.venue].filter(Boolean).join(" · ")}
+        // Navigation, step 5: the game guide is a page to read, so it sits in « Plus d'actions ».
+        more={{ label: bricksCopy[locale].more, items: [{ label: t.guideGame, icon: "help", href: `/${locale}/guide/game` }] }}
         actions={
           <>
             {/* 14: the match day on a phone, for those who manage the team. */}
@@ -90,9 +94,6 @@ export function MatchJourney({ locale, id }: { locale: Locale; id: string }) {
                 {sidelineCopy[locale].open}
               </Link>
             )}
-            <Link className="button secondary" href={`/${locale}/guide/game`}>
-              {t.guideGame}
-            </Link>
           </>
         }
       />
@@ -315,7 +316,8 @@ function BeforeStep({ ctx }: { ctx: Ctx }) {
       </Card>
 
       {/* Lot 3 (05/11/2026): the public page of the match, by a link the club shares. */}
-      <Card title={publicLiveCopy[locale].share} id="journey-live">
+      {/* Navigation, step 5: optional, so folded until the link exists. */}
+      <Fold title={publicLiveCopy[locale].share} icon="share" defaultOpen={!!m.live_token} className="journey-live-fold">
         <div className="journey-live">
           <p className="muted">{publicLiveCopy[locale].shareIntro}</p>
           {m.live_token ? (
@@ -350,7 +352,7 @@ function BeforeStep({ ctx }: { ctx: Ctx }) {
             </div>
           )}
         </div>
-      </Card>
+      </Fold>
       <Card title={t.trip} id="journey-trip">
         {data.trip ? (
           <Link href={`/${locale}/trips?trip=${data.trip.id}`}>{data.trip.title}</Link>

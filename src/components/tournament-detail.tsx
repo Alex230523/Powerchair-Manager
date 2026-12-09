@@ -7,6 +7,8 @@ import { stages, type Stage } from "@/domains/tournaments/schema";
 import { Badge, Button, Card, DataTable, EmptyState, Field, PageHeader } from "./ui";
 import { Modal } from "./modal";
 import { Icon } from "./icons";
+import { Fold } from "./fold";
+import { bricksCopy } from "./bricks-copy";
 import { showToast } from "./toast";
 import { useData, usePost } from "./use-api";
 import { fill, tournamentsCopy } from "./tournaments-copy";
@@ -82,26 +84,24 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
       <PageHeader
         title={tr.name}
         subtitle={`${fill(t.organisedBy, { name: tr.owner })} · ${tr.year} · ${t.formats[tr.format]}`}
+        // Navigation, step 5: one main button (« Ajouter une journée »); the rest in « Plus d'actions ».
+        more={
+          data.manage
+            ? {
+                label: bricksCopy[locale].more,
+                items: [
+                  { label: t.edit, icon: "settings", run: () => setDialog({ kind: "edit" }) },
+                  { label: t.invite, icon: "userPlus", run: () => setDialog({ kind: "invite" }), hidden: !open },
+                  { label: t.finish, icon: "badgeCheck", run: () => setConfirming("finish"), hidden: !open },
+                ],
+              }
+            : undefined
+        }
         actions={
-          data.manage ? (
-            <>
-              <Button variant="secondary" icon="settings" onClick={() => setDialog({ kind: "edit" })}>
-                {t.edit}
-              </Button>
-              {open && (
-                <>
-                  <Button variant="secondary" icon="userPlus" onClick={() => setDialog({ kind: "invite" })}>
-                    {t.invite}
-                  </Button>
-                  <Button variant="secondary" icon="badgeCheck" disabled={busy} onClick={() => confirmThen("finish", () => void send({ action: "finish" }, t.finishedDone))}>
-                    {t.finish}
-                  </Button>
-                  <Button icon="plus" onClick={() => setDialog({ kind: "day", day: null })}>
-                    {t.addDay}
-                  </Button>
-                </>
-              )}
-            </>
+          data.manage && open ? (
+            <Button icon="plus" onClick={() => setDialog({ kind: "day", day: null })}>
+              {t.addDay}
+            </Button>
           ) : undefined
         }
       >
@@ -114,9 +114,17 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
         </p>
       </PageHeader>
       {confirming === "finish" && (
-        <p className="notice" role="alert">
-          {t.finishConfirm}
-        </p>
+        <div className="notice" role="alert">
+          <p>{t.finishConfirm}</p>
+          <p className="actions">
+            <Button icon="badgeCheck" disabled={busy} onClick={() => confirmThen("finish", () => void send({ action: "finish" }, t.finishedDone))}>
+              {t.finish}
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming("")}>
+              {t.cancel}
+            </Button>
+          </p>
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
       {tr.description && <p className="intro">{tr.description}</p>}
@@ -244,7 +252,8 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
             </Card>
           ))}
         </div>
-        <Card title={t.players} icon="players" className="flush">
+        {/* Navigation, step 5: long and secondary, so folded; the count reads folded. */}
+        <Fold title={t.players} icon="players" className="flush" badge={data.scorers.length || undefined}>
           {data.scorers.length ? (
             <DataTable label={t.players}>
               <thead>
@@ -287,7 +296,7 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
           ) : (
             <p className="muted card-padded">{t.playersEmpty}</p>
           )}
-        </Card>
+        </Fold>
       </section>
 
       <section aria-labelledby="days-title" className="tournament-days">
@@ -451,7 +460,7 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
             <p className="muted">{t.clubsEmpty}</p>
           )}
         </Card>
-        <Card title={t.rulesTitle} icon="document">
+        <Fold title={t.rulesTitle} icon="document">
           <ul className="plain-list rules-list">
             {(tr.format === "league" || tr.format === "custom") && <li>{fill(t.ruleLegs, { v: tr.rules.legs === 2 ? t.legsTwo : t.legsOne })}</li>}
             {tr.format === "groups_knockout" && <li>{fill(t.ruleGroups, { groups: tr.rules.groups, qualifiers: tr.rules.qualifiers })}</li>}
@@ -461,7 +470,7 @@ export function TournamentDetail({ locale, id }: { locale: Locale; id: string })
             {(tr.format === "knockout" || tr.format === "groups_knockout") && tr.rules.shootout && <li>{t.ruleShootout}</li>}
             {tr.rules.other && <li className="message-text">{tr.rules.other}</li>}
           </ul>
-        </Card>
+        </Fold>
       </div>
 
       {dialog?.kind === "edit" && (
