@@ -89,6 +89,8 @@ test("the team chosen in the top bar follows the president; teams are created, c
     await page.goto(`/fr/players?team=${teamB}`);
     await loaded(page, "/fr/players");
     await expect(page.locator("#directory-team")).toHaveValue(teamB);
+    // The team chosen by the link is counted on « Filtrer », so a shorter list says why.
+    await expect(page.locator("main").getByRole("button", { name: /^Filtrer/ })).toHaveAccessibleName("Filtrer (1 filtre actif)");
     await expect(page.locator("main")).toContainText("Yanis El Amrani");
     await expect(page.locator("main table")).not.toContainText("Emma Peeters");
     await axe(page, "players filtered");
@@ -96,8 +98,11 @@ test("the team chosen in the top bar follows the president; teams are created, c
     await page.goto("/fr/calendar");
     await loaded(page, "/fr/calendar");
     await expect(page.locator("#calendar-team")).toHaveValue("");
+    // Navigation, step 4: the team filter sits behind « Filtrer », which then counts it.
+    await page.locator("main").getByRole("button", { name: /^Filtrer/ }).click();
     await page.locator("#calendar-team").selectOption(teamB);
     await expect(page.locator("#calendar-team")).toHaveValue(teamB);
+    await expect(page.locator("main").getByRole("button", { name: /^Filtrer/ })).toHaveAccessibleName("Filtrer (1 filtre actif)");
     await expect(page.getByRole("button", { name: "Appliquer à toute la plateforme", exact: true })).toHaveCount(0);
     await axe(page, "calendar filtered");
     await page.goto("/fr/dues");

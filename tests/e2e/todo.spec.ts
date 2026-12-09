@@ -70,6 +70,8 @@ test("the club's to-do, by category", async ({ page }) => {
     await expect(page.getByText("Assurance en retard")).toHaveCount(0);
 
     // 5. The yearly model, checked then applied.
+    // Navigation, step 4: in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Année administrative de l'ASBL" }).click();
     const year = page.getByRole("dialog", { name: "Année administrative de l'ASBL" });
     await expect(year.getByRole("group", { name: "Confirmation annuelle du registre UBO" })).toBeVisible();

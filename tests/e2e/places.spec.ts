@@ -89,6 +89,8 @@ test("places: private sheet, rate, proposal validated by the federation, window 
     await page.goto("/fr/venues");
     await expect(page.locator(".place-card").filter({ hasText: "Salle Alpha" }).locator(".badge").filter({ hasText: "Validé" })).toBeVisible();
     await page.goto("/fr/calendar");
+    // Navigation, step 4: « Ajouter un lieu » sits in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await page.getByRole("button", { name: "Ajouter un lieu", exact: true }).click();
     const fromCalendar = page.getByRole("dialog", { name: "Ajouter un lieu" });
     await fromCalendar.getByLabel("Nom du lieu").fill("Restaurant du club");
