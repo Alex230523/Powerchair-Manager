@@ -8,7 +8,7 @@ const brusselsDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/B
 import { AccessError, audit } from "./service";
 import { isAdmin, permissions, roleAllowed, type Permission, type Role } from "./policy";
 import { saveCare } from "../trips/service";
-import { isClassOf } from "../sports/catalogue";
+import { classesOf, isClassOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
 
 /**
@@ -354,6 +354,9 @@ export async function welcomeView(db: Pool, token: string) {
     prefill: { firstName: firstName ?? "", lastName: rest.join(" "), birthDate: invite.role === "player" ? (info.birth_date ?? null) : null, phone: info.phone ?? "" },
     /** Club information step (classification, chair, care): players and parents only. */
     sport: invite.role === "player" || invite.role === "guardian",
+    /** Step 8b: the classes a player may declare, those of the club's sport (powerchair: PF1, PF2). */
+    classes: [...classesOf(await organizationSport(db, invite.organization_id))],
+    sportCode: await organizationSport(db, invite.organization_id),
   };
 }
 

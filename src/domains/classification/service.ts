@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from "pg";
-import { isClassOf } from "../sports/catalogue";
+import { classesOf, isClassOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
 import { fedCan } from "../access/policy";
 import { account, active, audit, AccessError, type Principal } from "../access/service";
@@ -222,6 +222,9 @@ export async function classificationView(db: Pool, p: Principal) {
       organization_id: s.org,
       today,
       texts,
+      // Multi-sport, step 8b: the decisions offered are the classes of the sport.
+      sport: s.sport,
+      decisions: [...classesOf(s.sport), "review"],
       can: { manage: s.manage, mark: s.manage || s.referee, register: s.club && !!s.fed },
       sessions: [] as Awaited<ReturnType<typeof details>>,
       options: null as null | { clubs: { id: string; name: string }[]; classifiers: { id: string; name: string; role: string }[]; venues: { id: string; name: string; city: string }[] },
@@ -289,6 +292,8 @@ export async function classificationView(db: Pool, p: Principal) {
 export async function classificationTextsView(db: Pool, p: Principal) {
   return scope(db, p, false, async (s) => ({
     texts: textsOf(s.fed ? (await s.c.query("SELECT classification_texts FROM organization WHERE id=$1", [s.fed])).rows[0]?.classification_texts : null),
+    // Multi-sport, step 8b: the badges show the classes of the member's sport.
+    sport: s.sport,
   }));
 }
 

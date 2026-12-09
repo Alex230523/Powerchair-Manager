@@ -5,8 +5,9 @@ import { isLocale, type Locale } from "../../lib/locale";
 import { AccessError, account, active, audit, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
 import { publish } from "../notifications/queue";
-import { drafts } from "./drafts";
-import { draftQuizzes, draftTerms, moreDrafts } from "./drafts-more";
+import { draftQuizzes } from "./drafts-more";
+import { proposedFor } from "./by-sport";
+import { organizationSport } from "../sports/service";
 import { chapterContent, guideCommand, inLocale, quizSchema, readerAudiences, t3, type ChapterContent, type GuideCommand, type Quiz, type Text3 } from "./schema";
 import type { z } from "zod";
 
@@ -17,7 +18,7 @@ import type { z } from "zod";
  * « Chez nous » under a chapter, seen by its own members only. Reading a
  * chapter ticks a welcome journey's « À lire » step that points to it.
  */
-export type GuideCtx = { c: PoolClient; org: string; kind: string; role: string; userId: string; fed: string | null; manage: boolean; note: boolean };
+export type GuideCtx = { c: PoolClient; org: string; kind: string; role: string; userId: string; fed: string | null; manage: boolean; note: boolean; sport: string };
 export async function guideScope<T>(db: Pool, p: Principal, write: boolean, fn: (x: GuideCtx) => Promise<T>, expected?: string) {
   const c = await db.connect();
   try {
@@ -33,7 +34,9 @@ export async function guideScope<T>(db: Pool, p: Principal, write: boolean, fn: 
     // 32: the guide is the « communication » competence's.
     const manage = federation && mfa && fedCan(a.role, a.grants, "federation.communication");
     const note = !federation && mfa && (a.role === "club_president" || rights.includes("mandates.manage"));
-    const out = await fn({ c, org: a.organization_id, kind: a.kind, role: a.role, userId: p.userId, fed, manage, note });
+    // Step 8b: the guide is the federation's, so it is written for the federation's sport.
+    const sport = await organizationSport(c, fed ?? a.organization_id);
+    const out = await fn({ c, org: a.organization_id, kind: a.kind, role: a.role, userId: p.userId, fed, manage, note, sport });
     await c.query("COMMIT");
     return out;
   } catch (e) {
@@ -116,7 +119,7 @@ export async function guideSearch(db: Pool, p: Principal, q: string, locale: Loc
 export async function guideIndex(db: Pool, p: Principal, locale: Locale) {
   return guideScope(db, p, false, async (x) => {
     const mine = readerAudiences(x.role, x.kind);
-    const base = { organization_id: x.org, can: { manage: x.manage, note: x.note }, audiences: mine };
+    const base = { organization_id: x.org, can: { manage: x.manage, note: x.note }, audiences: mine, proposed: proposedFor(x.sport).chapters.length };
     if (!x.fed) return { ...base, federation: null, chapters: [], drafts: 0 };
     const federation = (await x.c.query("SELECT id,name FROM organization WHERE id=$1", [x.fed])).rows[0] as { id: string; name: string };
     const rows = await chapters(x.c, x.fed, x.manage);
@@ -242,7 +245,8 @@ export async function guideExecute(db: Pool, p: Principal, raw: z.input<typeof g
         case "adopt": {
           need();
           let added = 0;
-          for (const d of [...drafts, ...moreDrafts]) {
+          const proposed = proposedFor(x.sport);
+          for (const d of proposed.chapters) {
             const id = (
               await x.c.query("INSERT INTO guide_chapter(federation_id,slug,position,audiences,created_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT (federation_id,slug) DO NOTHING RETURNING id", [
                 x.org,
@@ -261,7 +265,7 @@ export async function guideExecute(db: Pool, p: Principal, raw: z.input<typeof g
           }
           // G12: the proposed lexicon, when the federation has none yet.
           if (!(await x.c.query("SELECT 1 FROM guide_term WHERE federation_id=$1", [x.org])).rowCount)
-            for (const [i, t] of draftTerms.entries())
+            for (const [i, t] of proposed.terms.entries())
               await x.c.query("INSERT INTO guide_term(federation_id,term,definition,position,updated_by) VALUES($1,$2,$3,$4,$5)", [x.org, JSON.stringify(t.term), JSON.stringify(t.definition), i, x.userId]);
           await audit(x.c, x.org, x.userId, "guide.adopted", x.org, { added });
           return { id: x.org, added };

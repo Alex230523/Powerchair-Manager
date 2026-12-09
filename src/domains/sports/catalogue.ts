@@ -246,3 +246,20 @@ export function sportOptionsOf(code: string | null | undefined, chosen: readonly
   const allowed = sportOf(code).doubtOptions;
   return [...new Set(chosen)].filter((k) => allowed.includes(k));
 }
+
+/**
+ * Step 8b: a class as people read it. Points take the language's decimal
+ * comma (« 2,5 » in French and Dutch); a class keeps its name (« PF2 »).
+ * The stored value never changes (« 2.5 »).
+ */
+export function classLabelOf(code: string | null | undefined, value: string, locale: Locale): string {
+  if (sportOf(code).classification.family !== "points" || !isClassOf(code, value)) return value;
+  return locale === "en" ? value : value.replace(".", ",");
+}
+/** Step 8b: the range and cap of a points sport, for the texts that explain a class; null for the others. */
+export function pointsRangeOf(code: string | null | undefined, locale: Locale): { min: string; max: string; cap: string } | null {
+  const c = sportOf(code).classification;
+  if (c.family !== "points") return null;
+  const f = (n: number) => (locale === "en" ? String(n) : String(n).replace(".", ","));
+  return { min: f(c.min), max: f(c.max), cap: f(c.capOnField) };
+}

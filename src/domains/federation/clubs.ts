@@ -7,6 +7,7 @@ import { seasonOf } from "../finance/schema";
 import { brusselsToday } from "../people/service";
 import { ageBand } from "../statistics/club-math";
 import { shownClass } from "../classification/schema";
+import { organizationSport } from "../sports/service";
 import { notice } from "../notifications/notice";
 import { presidencyOf } from "../console/service";
 
@@ -140,6 +141,8 @@ export async function federationTeamsView(db: Pool, p: Principal) {
     ).rows as { id: string; club_id: string; club: string; name: string; category: string; level: string; players: number; licensed: number; coaches: string }[];
     // Wave 17 (J4): the players of each team, sporting information only
     // (name, classification, licence, age category); never contacts, health or dues.
+    // Multi-sport, step 8b: the classes of the federation's sport (points for hockey).
+    const sport = await organizationSport(s.c, s.fed);
     const players = (
       await s.c.query(
         `SELECT DISTINCT ON (m.team_id,cp.id) m.team_id,cp.id,cp.full_name,cp.birth_date::text AS birth_date,se.starts_on::text AS season_start,
@@ -158,7 +161,7 @@ export async function federationTeamsView(db: Pool, p: Principal) {
       id: r.id as string,
       full_name: r.full_name as string,
       age: ageBand(r.birth_date, r.season_start),
-      classification: shownClass(r.classification),
+      classification: shownClass(r.classification, sport),
       classification_status: r.classification_status as "unverified" | "requested" | "validated" | "refused",
       license_status: (r.license_status ?? null) as "requested" | "active" | "suspended" | null,
       license_number: (r.license_number ?? null) as string | null,
