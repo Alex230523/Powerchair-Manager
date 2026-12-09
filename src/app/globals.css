@@ -178,122 +178,19 @@
     --shadow-pop-ink: light-dark(rgb(22 24 27 / 12%), rgb(0 0 0 / 40%));
   }
 }
-/* The club's palette (prompt 2.9): neutral ink by default (design overhaul step 2; the key stays "night"), three validated alternatives, each in light-dark().
-   Contrasts measured like the wave 13 table: texts 4.5:1 at least on every background (brown's muted is one
-   step darker than proposed, #706459, to reach 4.7:1 on the accent background). Semantic, team, event-type
-   and chart colours never change with the palette. */
-[data-palette="night"] {
-  --primary: #16181b;
-  --primary-hover: #33373d;
-  --heading: #16181b;
-  --text: #24272c;
-  --muted: #575e67;
-  --background: #f1f3f5;
-  --surface-soft: #f6f7f8;
-  --accent-soft: #edeff2;
-  --border: #e2e5e9;
-}
-[data-palette="bordeaux"] {
-  --primary: #592b41;
-  --primary-hover: #6e3752;
-  --heading: #4a2336;
-  --text: #3a2a31;
-  --muted: #76606a;
-  --background: #fcf9fa;
-  --surface-soft: #f8f2f4;
-  --accent-soft: #f3e6eb;
-  --border: #eee3e7;
-}
-[data-palette="aubergine"] {
-  --primary: #40345e;
-  --primary-hover: #524475;
-  --heading: #352b4f;
-  --text: #2f2b3a;
-  --muted: #6a6479;
-  --background: #faf9fc;
-  --surface-soft: #f5f3f9;
-  --accent-soft: #ece8f4;
-  --border: #e8e4ef;
-}
-[data-palette="brown"] {
-  --primary: #4d3828;
-  --primary-hover: #624834;
-  --heading: #3f2e21;
-  --text: #33291f;
-  --muted: #706459;
-  --background: #fcfaf7;
-  --surface-soft: #f7f3ee;
-  --accent-soft: #f0e8df;
-  --border: #ece5dc;
-}
-@supports (color: light-dark(#000, #fff)) {
-  /* The neutral default again inside a sample (the palette choice previews it on another palette). */
-  [data-palette="night"] {
-    --primary: light-dark(#16181b, #ecedef);
-    --primary-hover: light-dark(#33373d, #d2d5d9);
-    --heading: light-dark(#16181b, #f2f3f5);
-    --text: light-dark(#24272c, #e4e6e9);
-    --muted: light-dark(#575e67, #a2a8b0);
-    --background: light-dark(#f1f3f5, #0f1012);
-    --surface-soft: light-dark(#f6f7f8, #202226);
-    --accent-soft: light-dark(#edeff2, #2a2c31);
-    --border: light-dark(#e2e5e9, #2d3035);
-    --surface: light-dark(#ffffff, #1a1b1f);
-    --on-primary: light-dark(#ffffff, #16181b);
-  }
-  [data-palette="bordeaux"] {
-    --primary: light-dark(#592b41, #dca7be);
-    --primary-hover: light-dark(#6e3752, #e7bccf);
-    --heading: light-dark(#4a2336, #f8eff3);
-    --text: light-dark(#3a2a31, #efe6ea);
-    --muted: light-dark(#76606a, #b5a4ac);
-    --background: light-dark(#fcf9fa, #18110f);
-    --surface-soft: light-dark(#f8f2f4, #271c21);
-    --accent-soft: light-dark(#f3e6eb, rgb(220 167 190 / 14%));
-    --border: light-dark(#eee3e7, #3b2b33);
-    --surface: light-dark(#ffffff, #1f1619);
-    --on-primary: light-dark(#ffffff, #1a0f14);
-  }
-  [data-palette="aubergine"] {
-    --primary: light-dark(#40345e, #bcafe0);
-    --primary-hover: light-dark(#524475, #cdc3ea);
-    --heading: light-dark(#352b4f, #f3f1f9);
-    --text: light-dark(#2f2b3a, #e9e6f1);
-    --muted: light-dark(#6a6479, #a9a3ba);
-    --background: light-dark(#faf9fc, #13111a);
-    --surface-soft: light-dark(#f5f3f9, #211d2b);
-    --accent-soft: light-dark(#ece8f4, rgb(188 175 224 / 14%));
-    --border: light-dark(#e8e4ef, #332d41);
-    --surface: light-dark(#ffffff, #1a1723);
-    --on-primary: light-dark(#ffffff, #14111c);
-  }
-  [data-palette="brown"] {
-    --primary: light-dark(#4d3828, #dbbd9c);
-    --primary-hover: light-dark(#624834, #e6cdb1);
-    --heading: light-dark(#3f2e21, #f7f2ec);
-    --text: light-dark(#33291f, #eee7df);
-    --muted: light-dark(#706459, #b2a698);
-    --background: light-dark(#fcfaf7, #16120e);
-    --surface-soft: light-dark(#f7f3ee, #251f19);
-    --accent-soft: light-dark(#f0e8df, rgb(219 189 156 / 14%));
-    --border: light-dark(#ece5dc, #3b3128);
-    --surface: light-dark(#ffffff, #1d1813);
-    --on-primary: light-dark(#ffffff, #18120c);
-  }
-}
-/* Background tint: neutral, light (the palette's own, default) or strong (4 % of the primary). Cards stay white. */
+/* Background tint: neutral, light (default) or strong (4 % of the club's colour, the ink without one). Cards stay white. */
 [data-tint="neutral"] {
   --background: #fafafa;
 }
 [data-tint="strong"] {
-  --background: color-mix(in srgb, var(--primary) 4%, #ffffff);
+  --background: color-mix(in srgb, var(--club, var(--primary)) 4%, #ffffff);
 }
 @supports (color: light-dark(#000, #fff)) {
   [data-tint="neutral"] {
     --background: light-dark(#fafafa, #111317);
   }
   [data-tint="strong"] {
-    --background: color-mix(in srgb, var(--primary) 4%, light-dark(#ffffff, #0f1012));
+    --background: color-mix(in srgb, var(--club, var(--primary)) 4%, light-dark(#ffffff, #0f1012));
   }
 }
 /* The two theme switches: the system preference unless the user chose a theme. */
@@ -5327,88 +5224,7 @@ input.narrow {
 .data-table {
   position: relative;
 }
-/* The club's palette choice (prompt 2.9): each sample carries its own palette. */
-.palette-choice {
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  border: 0;
-}
-.palette-choice legend {
-  margin-bottom: var(--space-2);
-  padding: 0;
-  font-weight: 600;
-}
-.palette-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-  gap: var(--space-3);
-}
-.palette-option {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-.palette-option[data-checked] {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary);
-}
-.palette-option input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-.palette-option:has(input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-.palette-sample {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--background);
-  color: var(--text);
-}
-.palette-sample-title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--heading);
-}
-.palette-sample-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.palette-sample-button {
-  padding: 2px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.palette-sample-card {
-  height: 1.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  background: var(--surface);
-}
-.palette-name {
-  font-weight: 600;
-}
-.design-palettes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* Settings > Club > Appearance: the background tint under the colour. */
 .palette-tint {
   display: flex;
   flex-wrap: wrap;
@@ -13020,7 +12836,7 @@ a.match-context {
  * look like fields (checkboxes, radio, file, the top bar's capsules, the
  * command window, segmented choices, coloured chips).
  */
-:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea):not(.capsule select, .command-input input, .segment input, .palette-option input, .kind-option input, .chip-check input, .dg-select input, .chart-legend-item input) {
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea):not(.capsule select, .command-input input, .segment input, .kind-option input, .chip-check input, .dg-select input, .chart-legend-item input) {
   min-height: var(--control-height);
   padding: 8px 12px;
   border: 1px solid var(--field-border);

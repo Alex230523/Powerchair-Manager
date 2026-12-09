@@ -7,9 +7,9 @@ import { Filters } from "./filters";
 import { Fold } from "./fold";
 import { Badge, Button, Card, DataTable, EmptyState, Field, IconTile, KpiCard, PageHeader, Segmented, Tabs, describedBy } from "./ui";
 import { ChartFrame, LineChart, StackedBarChart, type ChartSeries } from "./charts";
-import { PaletteSample } from "./club-appearance";
+import { Preview } from "./club-appearance";
 import { appearanceCopy } from "./appearance-copy";
-import { palettes } from "@/domains/club/appearance";
+import { accentPresets } from "@/lib/accent";
 
 /** The gallery of shared components, rendered once per theme (development only). */
 export function DesignGallery({ locale }: { locale: Locale }) {
@@ -169,11 +169,12 @@ function Samples({ locale, theme }: { locale: Locale; theme: "light" | "dark" })
       </section>
       <section aria-labelledby={id("h-palettes")}>
         <h3 id={id("h-palettes")}>{t.sections.palettes}</h3>
-        <ul className="palette-grid design-palettes">
-          {palettes.map((p) => (
-            <li key={p} className="palette-option">
-              <PaletteSample locale={locale} palette={p} />
-              <span className="palette-name">{appearanceCopy[locale].palettes[p]}</span>
+        {/* Design overhaul, step 5: the free club colour replaces the four palettes; a few ready-made ones, and none. */}
+        <ul className="design-colours">
+          {[...accentPresets.filter((p) => ["orange", "bordeaux", "blue", "green", "yellow"].includes(p.id)).map((p) => ({ id: p.id, hex: p.hex as string | null })), { id: "none", hex: null }].map((p) => (
+            <li key={p.id}>
+              <Preview accent={p.hex} name="Club Démo" locale={locale} />
+              <span>{p.hex ? appearanceCopy[locale].presets[p.id as keyof (typeof appearanceCopy)["fr"]["presets"]] : appearanceCopy[locale].none}</span>
             </li>
           ))}
         </ul>
