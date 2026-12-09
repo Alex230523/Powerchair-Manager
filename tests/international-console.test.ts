@@ -124,7 +124,7 @@ describe("the support access (console, step 3b)", () => {
     expect(consoleCommand.safeParse({ action: "borrow", organizationId: "00000000-0000-4000-8000-000000000000", reason: "Vérification", minutes: 600 }).success).toBe(false);
     // The « at least one president » rule looks at mandates without an end: a borrow has one.
     expect(readFileSync("src/domains/access/service.ts", "utf8")).toMatch(/role IN \('club_president','federation_president'\) AND r\.valid_until IS NULL/);
-    expect(readFileSync("src/domains/console/service.ts", "utf8")).toContain("make_interval(mins => $4)");
+    expect(readFileSync("src/domains/console/borrow.ts", "utf8")).toContain("make_interval(mins => $4)");
   });
 });
 

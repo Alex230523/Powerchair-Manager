@@ -43,7 +43,15 @@ export const consoleCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("suspend"), organizationId: z.uuid(), reason: z.string().trim().min(5).max(500) }),
   z.object({ action: z.literal("reinstate"), organizationId: z.uuid() }),
   /** Step 3b: open the organisation as its president for a while, with a reason the presidency reads. */
-  z.object({ action: z.literal("borrow"), organizationId: z.uuid(), reason: z.string().trim().min(5).max(500), minutes: z.number().int().min(5).max(120).default(30) }),
+  /** Hub, step 5: read only unless « write » is ticked, with a second reason. */
+  z.object({
+    action: z.literal("borrow"),
+    organizationId: z.uuid(),
+    reason: z.string().trim().min(5).max(500),
+    minutes: z.number().int().min(5).max(120).default(30),
+    write: z.boolean().default(false),
+    writeReason: z.string().trim().max(500).default(""),
+  }),
   z.object({ action: z.literal("borrowEnd"), id: z.uuid() }),
   /** Series D: the presidency is told of the probable duplicates of identity in its club (never merged by the platform). */
   z.object({ action: z.literal("duplicatesNotify"), organizationId: z.uuid() }),

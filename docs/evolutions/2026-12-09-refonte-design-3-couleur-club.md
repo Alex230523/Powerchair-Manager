@@ -12,7 +12,7 @@ Troisième étape du plan de [DESIGN.md](../DESIGN.md#le-plan--cinq-étapes-une-
 
 ## Fichiers
 
-- `db/migrations/0162_theme_accent.sql` : colonne `theme_accent` (code strict), reprise des palettes.
+- `db/migrations/0163_theme_accent.sql` : colonne `theme_accent` (code strict), reprise des palettes.
 - `src/lib/accent.ts` : couleurs prêtes à l'emploi, contraste, ajustement, variables `--club*` et bloc de style.
 - `src/lib/appearance.ts`, `src/app/[locale]/layout.tsx`, `src/components/club-palette.tsx` : pose avant le premier rendu (`data-club`, `<style nonce>`).
 - `src/components/club-appearance.tsx`, `appearance-copy.ts` : le nouveau réglage, en FR, NL et EN.

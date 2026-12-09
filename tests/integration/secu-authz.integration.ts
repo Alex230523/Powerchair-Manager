@@ -100,7 +100,7 @@ it("never lets a delegate hand out, through a staff role, a right he does not ho
 });
 
 it("opens the club to a support access, never its mandates, its keys or its money", async () => {
-  const borrow = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérifier la page des cotisations", minutes: 30 })) as { id: string; mandateId: string };
+  const borrow = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérifier la page des cotisations", minutes: 30, write: true, writeReason: "Corriger la page des cotisations" })) as { id: string; mandateId: string };
   await execute(db, support, { action: "context", mandateId: borrow.mandateId });
   const limited = { code: "SUPPORT_LIMITED" };
   await expect(execute(db, support, { action: "invite", email: "friend@example.test", role: "club_president", grants: [], validUntil: null })).rejects.toMatchObject(limited);

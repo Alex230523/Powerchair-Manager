@@ -52,7 +52,9 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console/club-requests` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/contacts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/partners` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/accounts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/security` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/search` | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/billing` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/contacts` (+ écriture) | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/courses` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -81,9 +83,13 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/exercises/library` (+ écriture) | connexion | oui | oui | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/exercises/library/[id]/diagram` | connexion | introuvable | introuvable | refusé | refusé | introuvable | refusé | introuvable | introuvable | introuvable |
 | `/api/exercises/program/[eventId]` | connexion | introuvable | introuvable | refusé | refusé | refusé | refusé | refusé | introuvable | refusé |
+| `/api/expenses` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
+| `/api/expenses/file/[id]` | connexion | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable |
 | `/api/exports` (+ écriture) | · | · | · | · | · | · | · | · | · | · |
 | `/api/family` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/federal-calendar` | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
+| `/api/finance/expenses` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
+| `/api/finance/expenses/batch/[id]` | connexion | introuvable | refusé | refusé | refusé | introuvable | refusé | introuvable | introuvable | introuvable |
 | `/api/fines` (+ écriture) | connexion | oui | refusé | refusé | refusé | oui | refusé | oui | oui | oui |
 | `/api/federation/commission` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
 | `/api/federation/policy` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -237,7 +243,9 @@ Notes :
 - `/api/console/club-requests` : Demandes de club sans fédération (12/11/2026) : acceptées ou refusées à la main par les opérateurs owner et support, jamais par un mandat de club ou de fédération
 - `/api/console/contacts` : Carnet de contacts et prospects de la plateforme (hub, étape 3) : propre à la plateforme, jamais le carnet d'un club ; owner et support écrivent, finance et lecture seule lisent sans e-mail ni téléphone
 - `/api/console/partners` : Partenaires et prestataires de la plateforme (hub, étape 3) : owner et finance écrivent, les autres opérateurs lisent
+- `/api/console/accounts` : Comptes (hub, étape 5) : recherche par adresse, état, lien de mot de passe, déblocage, désactivation ; jamais le mot de passe ni le compte d'un gestionnaire
 - `/api/console/security` : Porte du hub et droits et sécurité (hub, étape 4) : double authentification de l'opérateur avant toute page du hub, droits par page modifiés par les propriétaires seulement
+- `/api/console/search` : Recherche globale du hub (hub, étape 5) : organisations, comptes, contacts et demandes, chaque sorte selon les droits de l'opérateur
 - `/api/console/billing` : Facturation de la plateforme (05/11/2026) : formules, abonnements, factures, rappels ; opérateurs owner et finance ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/billing/mollie` : Retour de Mollie, sans session : l'identifiant du lien seulement, relu par l'API ; 503 tant que MOLLIE_API_KEY manque (comme les tâches sans CRON_SECRET), GET 405 (tests/international-console.test.ts, tests/integration/billing-mollie.integration.ts)
 - `/api/cron/[job]` : Appelé par le planificateur avec CRON_SECRET seulement : 401 sans le secret, 503 tant qu'aucun secret n'est configuré (tests/b2-production.test.ts)
@@ -247,7 +255,11 @@ Notes :
 - `/api/dues/attestations/settings` : Signataire et signature (administrateurs), envoi automatique des attestations (point 9)
 - `/api/dues/split` : Deux foyers : qui reçoit les cotisations et les attestations d'un enfant, répartition en % (point 29)
 - `/api/equipment/compliance` : Conforme pour un match : contrôles d'un fauteuil (lecture si le fauteuil est visible, saisie avec equipment.manage)
+- `/api/expenses` : Notes de frais : chacun dépose les siennes et ne voit qu'elles (finances ASBL, étape 2)
+- `/api/expenses/file/[id]` : Pièce d'une note : son auteur et qui lit les finances
 - `/api/family` : Ma famille : les enfants de tous les clubs, réponses, autorisations, part des cotisations ; ses propres coordonnées (points 27 à 29)
+- `/api/finance/expenses` : Notes de frais côté trésorerie : quatre yeux, seuil de la présidence, lots SEPA
+- `/api/finance/expenses/batch/[id]` : Fichier SEPA pain.001 d'un lot de remboursements
 - `/api/support` : Écrire au support de la plateforme (06/11/2026) : chaque compte, ses propres demandes et leurs réponses ; vingt ouvertes au plus ; écrit même quand l'organisation est suspendue
 - `/api/feedback` : Signaler un problème dans l'application (point 19) : chaque compte, ses propres signalements et leur état ; 10 par jour ; envoi vers GitHub par le serveur, jeton jamais exposé
 - `/api/feedback/shot/[token]` : Capture d'un signalement (déjà masquée), par jeton imprévisible, liée depuis l'issue d'un dépôt privé ; 404 sans jeton valide
@@ -321,6 +333,9 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/console/contacts/[id]` |  |  |  |  |  |  |  |  |  |   |
 | `/console/partners` |  |  |  |  |  |  |  |  |  |   |
 | `/console/security` |  |  |  |  |  |  |  |  |  |   |
+| `/console/accounts` |  |  |  |  |  |  |  |  |  |   |
+| `/console/accounts/[id]` |  |  |  |  |  |  |  |  |  |   |
+| `/console/search` |  |  |  |  |  |  |  |  |  |   |
 | `/console/requests` |  |  |  |  |  |  |  |  |  |   |
 | `/console/supervision` |  |  |  |  |  |  |  |  |  |   |
 | `/console/support` |  |  |  |  |  |  |  |  |  |   |
@@ -331,6 +346,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/documents` |  |  |  |  |  |  |  |  |  |   |
 | `/don/[token]` |  |  |  |  |  |  |  |  |  |   |
 | `/dues` |  |  |  |  |  |  |  |  |  |   |
+| `/expenses` |  |  |  |  |  |  |  |  |  |   |
 | `/family` |  |  |  |  |  |  |  |  |  |   |
 | `/dues/attestations` |  |  |  |  |  |  |  |  |  |   |
 | `/equipment` |  |  |  |  |  |  |  |  |  |   |
@@ -351,6 +367,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/federation/discipline` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/licenses` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/national` |  |  |  |  |  |  |  |  |  |   |
+| `/funding/expenses` |  |  |  |  |  |  |  |  |  |   |
 | `/national` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/referees` |  |  |  |  |  |  |  |  |  |   |
 | `/federation/team` |  |  |  |  |  |  |  |  |  |   |

@@ -27,6 +27,9 @@ import { contactsCopy } from "./contacts-copy";
 import { ContactsView } from "./contacts";
 import { ContactView, NewContactView } from "./contact";
 import { PartnersView } from "./partners";
+import { AccountsView, AccountView } from "./accounts";
+import { SearchView } from "./search";
+import { supportCopy } from "./support-copy";
 
 type Home = Awaited<ReturnType<typeof consoleHome>>;
 
@@ -54,7 +57,7 @@ export function HubHomePage({ locale }: { locale: Locale }) {
 export type HubSection = "organizations" | "requests" | "countries" | "support" | "billing" | "supervision" | "operators" | "assistant";
 
 /** Every other page of the hub: the frame and the view the console already had. */
-export function HubSectionPage({ locale, section }: { locale: Locale; section: HubSection }) {
+export function HubSectionPage({ locale, section, ticket = null }: { locale: Locale; section: HubSection; ticket?: string | null }) {
   const { when, day } = useHubDates(locale);
   const open = useOpenOrganization(locale);
   return (
@@ -62,7 +65,7 @@ export function HubSectionPage({ locale, section }: { locale: Locale; section: H
       {section === "organizations" && <OrganizationsView locale={locale} open={open} day={day} />}
       {section === "requests" && <ClubRequestsCard locale={locale} day={day} open={open} />}
       {section === "countries" && <CountriesView locale={locale} when={when} />}
-      {section === "support" && <SupportView locale={locale} when={when} day={day} open={open} />}
+      {section === "support" && <SupportView locale={locale} when={when} day={day} open={open} initialTicket={ticket} />}
       {section === "billing" && <BillingView locale={locale} day={day} open={open} />}
       {section === "supervision" && <SupervisionView locale={locale} when={when} day={day} />}
       {section === "operators" && <OperatorsView locale={locale} day={day} />}
@@ -129,6 +132,32 @@ export function HubSecurityPage({ locale }: { locale: Locale }) {
   return (
     <HubFrame locale={locale}>
       <SecurityView locale={locale} />
+    </HubFrame>
+  );
+}
+
+/** Hub, step 5: « Support › Comptes », the search and one account. */
+export function HubAccountsPage({ locale, q }: { locale: Locale; q: string }) {
+  const { when } = useHubDates(locale);
+  return (
+    <HubFrame locale={locale}>
+      <AccountsView key={q} locale={locale} q={q} when={when} />
+    </HubFrame>
+  );
+}
+export function HubAccountPage({ locale, id }: { locale: Locale; id: string }) {
+  const { when, day } = useHubDates(locale);
+  return (
+    <HubFrame locale={locale}>
+      <AccountView locale={locale} id={id} when={when} day={day} />
+    </HubFrame>
+  );
+}
+/** Hub, step 5: the results of the search box of the hub. */
+export function HubSearchPage({ locale, q }: { locale: Locale; q: string }) {
+  return (
+    <HubFrame locale={locale} title={supportCopy[locale].search.label}>
+      <SearchView key={q} locale={locale} q={q} />
     </HubFrame>
   );
 }

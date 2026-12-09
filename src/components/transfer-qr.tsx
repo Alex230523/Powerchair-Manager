@@ -8,6 +8,7 @@ import { epcPayload, formatReference } from "@/domains/bank/reference";
 import { bankCopy } from "./bank-copy";
 import { fill } from "./fleet-copy";
 import { Button } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * B1: the transfer QR (EPC069-12) of a fee or an instalment, with the
@@ -55,7 +56,12 @@ export function TransferQr({
         <dd>{formatIban(payment.iban)}</dd>
         <dt>{t.toPay}</dt>
         <dd>{amount}</dd>
-        <dt>{t.reference}</dt>
+        <dt>
+          <span className="with-tip">
+            {t.reference}
+            <HelpTip id="structuredReference" locale={locale} />
+          </span>
+        </dt>
         <dd>{formatReference(reference)}</dd>
       </dl>
       <figcaption className="notice">{t.qrWarning}</figcaption>

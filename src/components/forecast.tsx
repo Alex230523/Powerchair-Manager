@@ -8,6 +8,7 @@ import { useData } from "./use-api";
 import { ChartFrame, LineChart, type ChartSeries } from "./charts";
 import { FinanceNav } from "./finance-nav";
 import { DataTable, EmptyState, KpiCard, PageHeader } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * H4: « Prévisions », the cash expected month by month over 12 months in
@@ -46,6 +47,7 @@ export function Forecast({ locale }: { locale: Locale }) {
       <PageHeader
         title={t.title}
         subtitle={t.intro}
+        tip={<HelpTip id="forecast" locale={locale} />}
         actions={
           data ? (
             <a className="button secondary" href={`/api/finance/forecast?format=pdf&locale=${locale}`} download>

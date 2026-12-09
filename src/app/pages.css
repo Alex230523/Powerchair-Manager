@@ -135,6 +135,51 @@
   color: var(--muted);
 }
 
+/* ---------- Notes de frais (finances ASBL, étape 2) ---------- */
+.expense-form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.expense-form label,
+.expense-decision label,
+.expense-pay label,
+.expense-paid label {
+  display: grid;
+  gap: 4px;
+}
+.expense-form .wide {
+  grid-column: 1 / -1;
+}
+.expense-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.expense-item:last-child {
+  border-bottom: 0;
+}
+.expense-decision,
+.expense-pay,
+.expense-paid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.expense-pay {
+  margin-top: 16px;
+}
+.expense-history > summary,
+.expense-threshold > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* Type scale (design overhaul, step 2 bis): the profile menu, tighter and on one line per setting. */
 /* The profile choice heads the menu, a little apart from the links. */
 .profile-menu-body > label:first-child {
@@ -153,6 +198,7 @@
   text-overflow: ellipsis;
   font-weight: 500;
 }
+
 /* 06/12/2026, navigation step 2: the one folding block (Fold, fold.tsx). */
 .card.fold {
   padding: 0;
@@ -555,4 +601,47 @@ a.hub-link[aria-current="page"] {
 .accent-preview-match {
   color: var(--club-ink);
   font-weight: 600;
+}
+
+/* Hub, step 5 (09/12/2026): the support access of the platform, on every page of the organisation. Never hidden. */
+.support-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--content-padding);
+  /* A fixed red, not --danger: in the dark theme it turns light and white text would not read. */
+  background: #a8322d;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.support-banner-end {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 2px solid #fff;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.support-banner-end:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+/* Hub, step 5: the search box of the hub, above the menu. */
+.hub-search {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.hub-search input {
+  flex: 1;
+  min-width: 0;
 }

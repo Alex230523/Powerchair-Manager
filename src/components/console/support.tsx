@@ -13,13 +13,14 @@ type SupportList = Awaited<ReturnType<typeof consoleSupport>>;
 type SupportTicket = Awaited<ReturnType<typeof consoleTicket>>;
 
 /** Console, series C (06/11/2026): the support desk, the canned replies and the GDPR requests followed. */
-export function SupportView({ locale, when, day, open }: { locale: Locale; when: (iso: string) => string; day: (iso: string) => string; open: (id: string) => void }) {
+export function SupportView({ locale, when, day, open, initialTicket = null }: { locale: Locale; when: (iso: string) => string; day: (iso: string) => string; open: (id: string) => void; initialTicket?: string | null }) {
   const t = consoleCopy[locale],
     s = t.supportDesk;
   const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
   const [state, setState] = useState("");
   const [q, setQ] = useState("");
-  const [ticket, setTicket] = useState<string | null>(null);
+  // Hub, step 5: the search of the hub opens a request directly (?ticket=).
+  const [ticket, setTicket] = useState<string | null>(initialTicket);
   const { data, error, setError, reload } = useData<SupportList>(`/api/console/support?state=${state}&q=${encodeURIComponent(q)}`, failure);
   const { busy, message, post } = usePost("/api/console/support", reload, setError, failure);
   const [template, setTemplate] = useState<SupportList["templates"][number] | "new" | null>(null);

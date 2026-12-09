@@ -135,6 +135,15 @@ export async function allowed(
     [target.recipient_user_id],
   );
   const user = result.rows[0];
+  // Hub, step 5: the platform tells a person it deactivated (or reactivated) their account; the
+  // mail leaves only while the account is still in the state the operator put it in.
+  if (target.resource_type === "account") {
+    if (!user || (envelope && envelope.email.toLowerCase() !== user.email.toLowerCase())) return false;
+    const action = (
+      await db.query("SELECT kind FROM platform_action WHERE id::text=$1 AND payload->>'userId'=$2", [target.resource_id, user.id])
+    ).rows[0] as { kind: string } | undefined;
+    return action?.kind === "account.deactivate" ? !user.active : action?.kind === "account.reactivate" && !!user.active;
+  }
   if (
     !user?.active ||
     (envelope && envelope.email.toLowerCase() !== user.email.toLowerCase())

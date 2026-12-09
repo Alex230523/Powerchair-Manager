@@ -6,6 +6,7 @@ import {
   account,
   active,
   audit,
+  supportRights,
   type Principal,
 } from "../access/service";
 import { permissions, type Permission } from "../access/policy";
@@ -68,7 +69,7 @@ async function scope<T>(
     if (a.kind !== "club") throw new AccessError("CLUB_ONLY");
     const user = await account(c, p);
     const mfa = mfaSatisfied(!!user.twoFactorEnabled);
-    const rights = permissions(a.role, a.grants);
+    const rights = await supportRights(c, a.id, permissions(a.role, a.grants));
     const own = await ownProfiles(c, {
       ...a,
       twoFactorEnabled: !!user.twoFactorEnabled,

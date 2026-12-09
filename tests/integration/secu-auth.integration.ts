@@ -86,7 +86,7 @@ it("refuses a sign-up without an invitation for that very address, still valid",
 it("takes his keys and his support accesses from an operator who leaves", async () => {
   const created = (await mcpKeysExecute(db, support, { action: "createKey", name: "Claude de Sam", scopes: ["console:read"] })) as { id: string; key: string };
   expect((await mcpAuth(db, `Bearer ${created.key}`)).keyId).toBe(created.id);
-  const borrow = (await consoleExecute(db, support, { action: "borrow", organizationId: club, reason: "Vérification du calendrier", minutes: 30 })) as { mandateId?: string };
+  const borrow = (await consoleExecute(db, support, { action: "borrow", organizationId: club, reason: "Vérification du calendrier", minutes: 30, write: false, writeReason: "" })) as { mandateId?: string };
   expect(borrow).toBeTruthy();
   expect((await db.query("SELECT count(*)::int AS n FROM platform_borrow WHERE operator_id=$1 AND ended_at IS NULL", [support.userId])).rows[0].n).toBe(1);
   await consoleExecute(db, owner, { action: "revokeOperator", userId: support.userId });

@@ -11,6 +11,7 @@ import { cssVars } from "./css-vars";
 import { FinanceNav } from "./finance-nav";
 import { Modal } from "./modal";
 import { Badge, Card, EmptyState, KpiCard, PageHeader } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * 9, part 1: the cash in three figures (total, reserved, available) with a
@@ -84,6 +85,7 @@ export function ReservedFunds({ locale }: { locale: Locale }) {
       <PageHeader
         title={t.title}
         subtitle={t.intro}
+        tip={<HelpTip id="reservedFunds" locale={locale} />}
         actions={
           data?.can.edit ? (
             <button type="button" className="button" onClick={() => setEditing("new")}>

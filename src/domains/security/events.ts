@@ -37,6 +37,14 @@ export const eventKinds = {
   "operator.rights_changed": "warning",
   /** A support access opened on an organisation. */
   "support.borrow": "warning",
+  /** Hub, step 5: a support access that may change the organisation's data (second reason given). */
+  "support.borrow_write": "warning",
+  /** Hub, step 5: the platform deactivated or reactivated a person's account. */
+  "account.deactivated": "warning",
+  "account.reactivated": "info",
+  /** Hub, step 5: a sign-in lock lifted, a reset link sent by the platform. */
+  "account.unlocked": "info",
+  "account.reset_sent": "info",
   /** A whole file of an organisation's data taken out. */
   "data.export": "info",
 } as const;

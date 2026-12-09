@@ -69,7 +69,7 @@ it("writes each attack once, with a fingerprint, never the address or the e-mail
   for (let i = 0; i < 13; i++) await limit(db, "public-write", "hash-of-an-address").catch(() => undefined);
   expect(await count("rate.limited")).toBe(1);
   // A support access on club A: journaled with club A, never club B.
-  const b = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérification du calendrier", minutes: 30 })) as { id: string };
+  const b = (await consoleExecute(db, support, { action: "borrow", organizationId: clubA, reason: "Vérification du calendrier", minutes: 30, write: false, writeReason: "" })) as { id: string };
   expect((await db.query("SELECT organization_id,actor_id FROM security_event WHERE kind='support.borrow'")).rows).toEqual([{ organization_id: clubA, actor_id: support.userId }]);
   await consoleExecute(db, support, { action: "borrowEnd", id: b.id });
   expect((await db.query("SELECT count(*)::int AS n FROM security_event WHERE organization_id=$1", [clubB])).rows[0].n).toBe(0);

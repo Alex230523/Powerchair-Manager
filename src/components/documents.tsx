@@ -22,29 +22,49 @@ import {
 } from "./documents-copy";
 import { registrationErrors } from "./registrations-copy";
 import { Button, Panel, Badge, PageHeader, Tabs } from "./ui";
+import { Fold } from "./fold";
+import { Filters } from "./filters";
+import { bricksCopy } from "./bricks-copy";
 import { DocumentsDrive } from "./documents-drive";
 import { driveCopy } from "./drive-copy";
 import { DataGrid, postCommand } from "./data-grid";
 import { bulkCopy } from "./bulk-copy";
 import { LoadMore } from "./use-api";
 import { SignaturePad, signatureCopy } from "./signature-pad";
+import { HelpTip } from "./info-tip";
 type View = Awaited<ReturnType<typeof documentView>>;
 function Field({
   id,
   label,
+  tip,
   children,
 }: {
   id: string;
   label: string;
+  /** 06/12/2026: a « (i) » after the label (HelpTip), outside it. */
+  tip?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={id}>{label}</label>
+      {tip ? (
+        <div className="with-tip">
+          <label htmlFor={id}>{label}</label>
+          {tip}
+        </div>
+      ) : (
+        <label htmlFor={id}>{label}</label>
+      )}
       {children}
     </div>
   );
 }
+// Navigation, step 6: the words of a link that was written inline, now in « Plus d'actions ».
+const attachLabel = {
+  fr: "Associer à un entraînement",
+  nl: "Aan training koppelen",
+  en: "Attach to training",
+};
 const remindLabel = {
   fr: "Relancer les documents manquants",
   nl: "Herinneren aan ontbrekende documenten",
@@ -180,7 +200,19 @@ export function Documents({ locale }: { locale: Locale }) {
   return (
     <>
       <main id="main" className="access documents">
-        <PageHeader title={t.title} subtitle={t.intro} />
+        {/* Navigation, step 6: the page's shortcuts sit in « Plus d'actions ». */}
+        <PageHeader
+          title={t.title}
+          subtitle={t.intro}
+          more={{
+            label: bricksCopy[locale].more,
+            items: [
+              { label: remindLabel[locale], icon: "bell", href: `/${locale}/settings/notifications?kind=documents#settings-reminders`, hidden: !data?.manage },
+              { label: attachLabel[locale], icon: "calendar", href: `/${locale}/calendar`, hidden: !data },
+              { label: t.refresh, run: () => void task(load) },
+            ],
+          }}
+        />
         <Tabs
           label={t.title}
           idPrefix="documents-tab"
@@ -206,16 +238,6 @@ export function Documents({ locale }: { locale: Locale }) {
         {tab === "list" && (
         <div id="documents-panel-list" role="tabpanel" aria-labelledby="documents-tab-list">
         {family.node}
-        {data?.manage && (
-          <p>
-            <Link
-              className="button secondary"
-              href={`/${locale}/settings/notifications?kind=documents#settings-reminders`}
-            >
-              {remindLabel[locale]}
-            </Link>
-          </p>
-        )}
         <div role="status">{loading ? t.loading : message}</div>
         {error && (
           <p role="alert" className="error-message">
@@ -258,15 +280,6 @@ export function Documents({ locale }: { locale: Locale }) {
                   </div>
                 );
               })}
-            <div className="actions">
-              <Link className="button secondary" href={"/" + locale + "/calendar"}>
-                {locale === "fr"
-                  ? "Associer à un entraînement"
-                  : locale === "en"
-                    ? "Attach to training"
-                    : "Aan training koppelen"}
-              </Link>
-            </div>
             <Panel title={t.library}>
               <p className="muted">{t.limits}</p>
               <Field id="document-search" label={t.search}>
@@ -276,30 +289,33 @@ export function Documents({ locale }: { locale: Locale }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </Field>
-              <Field id="document-status" label={t.status}>
-                <select
-                  id="document-status"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                >
-                  <option value="">{t.all}</option>
-                  {statuses.map((v) => (
-                    <option key={v} value={v}>
-                      {sl[v]}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field id="document-category" label={t.category}>
-                <select
-                  id="document-category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">{t.all}</option>
-                  {filterOptions}
-                </select>
-              </Field>
+              {/* Navigation, step 6: the search stays in sight; state and category sit behind « Filtrer ». */}
+              <Filters locale={locale} active={(status ? 1 : 0) + (category ? 1 : 0)} onClear={() => (setStatus(""), setCategory(""))}>
+                <Field id="document-status" label={t.status}>
+                  <select
+                    id="document-status"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option value="">{t.all}</option>
+                    {statuses.map((v) => (
+                      <option key={v} value={v}>
+                        {sl[v]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field id="document-category" label={t.category}>
+                  <select
+                    id="document-category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="">{t.all}</option>
+                    {filterOptions}
+                  </select>
+                </Field>
+              </Filters>
               <DataGrid
                 locale={locale}
                 label={t.library}
@@ -529,7 +545,7 @@ export function Documents({ locale }: { locale: Locale }) {
                           maxLength={2000}
                         />
                       </Field>
-                      <Field id="review-expires" label={t.expires}>
+                      <Field id="review-expires" label={t.expires} tip={<HelpTip id="docExpiry" locale={locale} />}>
                         <input
                           id="review-expires"
                           name="expires"
@@ -710,7 +726,7 @@ export function Documents({ locale }: { locale: Locale }) {
             )}
             {data.manage && (
               <>
-                <Panel title={t.request}>
+                <Fold title={t.request} icon="message">
                   <form
                     onSubmit={(e) =>
                       form(e, async (d) => {
@@ -755,16 +771,19 @@ export function Documents({ locale }: { locale: Locale }) {
                         {categoryOptions}
                       </select>
                     </Field>
-                    <label className="check">
-                      <input type="checkbox" name="sensitive" />
-                      {t.sensitive}
-                    </label>
+                    <span className="with-tip">
+                      <label className="check">
+                        <input type="checkbox" name="sensitive" />
+                        {t.sensitive}
+                      </label>
+                      <HelpTip id="docSensitive" locale={locale} />
+                    </span>
                     <Button disabled={busy || !data.seasons.length}>
                       {t.create}
                     </Button>
                   </form>
-                </Panel>
-                <Panel title={t.rules}>
+                </Fold>
+                <Fold title={t.rules} icon="checkAll">
                   <p>{t.ruleHint}</p>
                   <ul>
                     {data.rules.map((r) => (
@@ -899,14 +918,17 @@ export function Documents({ locale }: { locale: Locale }) {
                       />
                       {t.active}
                     </label>
-                    <label className="check">
-                      <input
-                        name="sensitive"
-                        type="checkbox"
-                        defaultChecked={rule?.sensitive}
-                      />
-                      {t.sensitive}
-                    </label>
+                    <span className="with-tip">
+                      <label className="check">
+                        <input
+                          name="sensitive"
+                          type="checkbox"
+                          defaultChecked={rule?.sensitive}
+                        />
+                        {t.sensitive}
+                      </label>
+                      <HelpTip id="docSensitive" locale={locale} />
+                    </span>
                     <Button disabled={busy || !data.seasons.length}>
                       {t.saveRule}
                     </Button>
@@ -943,8 +965,8 @@ export function Documents({ locale }: { locale: Locale }) {
                       </ul>
                     </>
                   )}
-                </Panel>
-                <Panel title={t.templates}>
+                </Fold>
+                <Fold title={t.templates} icon="document">
                   <Field id="template-select" label={t.template}>
                     <select
                       id="template-select"
@@ -1013,14 +1035,11 @@ export function Documents({ locale }: { locale: Locale }) {
                     <p>{t.templateHint}</p>
                     <Button disabled={busy}>{t.saveTemplate}</Button>
                   </form>
-                </Panel>
+                </Fold>
               </>
             )}
           </>
         )}
-        <Button disabled={busy} onClick={() => void task(load)}>
-          {t.refresh}
-        </Button>
         </div>
         )}
       </main>
