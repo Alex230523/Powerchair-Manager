@@ -8,6 +8,7 @@ import { Badge, Card, EmptyState } from "./ui";
 import { Modal } from "./modal";
 import { duesSettingsCopy } from "./dues-settings-copy";
 import { duesIssueCopy } from "./dues-issue-copy";
+import { HelpTip } from "./info-tip";
 export { duesSettingsCopy };
 
 type Plan = {
@@ -200,7 +201,10 @@ export function DuesSettingsPanel({
             );
           }}
         >
-          <h3>{t.auto.title}</h3>
+          <div className="with-tip">
+            <h3>{t.auto.title}</h3>
+            <HelpTip id="autoReminders" locale={locale} />
+          </div>
           <p className="muted small">{t.auto.intro}</p>
           <label className="check">
             <input type="checkbox" name="auto" defaultChecked={rules.auto} />

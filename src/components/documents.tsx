@@ -31,19 +31,30 @@ import { DataGrid, postCommand } from "./data-grid";
 import { bulkCopy } from "./bulk-copy";
 import { LoadMore } from "./use-api";
 import { SignaturePad, signatureCopy } from "./signature-pad";
+import { HelpTip } from "./info-tip";
 type View = Awaited<ReturnType<typeof documentView>>;
 function Field({
   id,
   label,
+  tip,
   children,
 }: {
   id: string;
   label: string;
+  /** 06/12/2026: a « (i) » after the label (HelpTip), outside it. */
+  tip?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={id}>{label}</label>
+      {tip ? (
+        <div className="with-tip">
+          <label htmlFor={id}>{label}</label>
+          {tip}
+        </div>
+      ) : (
+        <label htmlFor={id}>{label}</label>
+      )}
       {children}
     </div>
   );
@@ -534,7 +545,7 @@ export function Documents({ locale }: { locale: Locale }) {
                           maxLength={2000}
                         />
                       </Field>
-                      <Field id="review-expires" label={t.expires}>
+                      <Field id="review-expires" label={t.expires} tip={<HelpTip id="docExpiry" locale={locale} />}>
                         <input
                           id="review-expires"
                           name="expires"
@@ -760,10 +771,13 @@ export function Documents({ locale }: { locale: Locale }) {
                         {categoryOptions}
                       </select>
                     </Field>
-                    <label className="check">
-                      <input type="checkbox" name="sensitive" />
-                      {t.sensitive}
-                    </label>
+                    <span className="with-tip">
+                      <label className="check">
+                        <input type="checkbox" name="sensitive" />
+                        {t.sensitive}
+                      </label>
+                      <HelpTip id="docSensitive" locale={locale} />
+                    </span>
                     <Button disabled={busy || !data.seasons.length}>
                       {t.create}
                     </Button>
@@ -904,14 +918,17 @@ export function Documents({ locale }: { locale: Locale }) {
                       />
                       {t.active}
                     </label>
-                    <label className="check">
-                      <input
-                        name="sensitive"
-                        type="checkbox"
-                        defaultChecked={rule?.sensitive}
-                      />
-                      {t.sensitive}
-                    </label>
+                    <span className="with-tip">
+                      <label className="check">
+                        <input
+                          name="sensitive"
+                          type="checkbox"
+                          defaultChecked={rule?.sensitive}
+                        />
+                        {t.sensitive}
+                      </label>
+                      <HelpTip id="docSensitive" locale={locale} />
+                    </span>
                     <Button disabled={busy || !data.seasons.length}>
                       {t.saveRule}
                     </Button>

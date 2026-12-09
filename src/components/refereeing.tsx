@@ -9,6 +9,7 @@ import { errors } from "./access-copy";
 import { fill, refereeingCopy } from "./refereeing-copy";
 import { useData, usePost } from "./use-api";
 import { Badge, Card, EmptyState } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * 25 and 36 to 39: the refereeing circuit. The referee's desk (answers,
@@ -476,7 +477,10 @@ export function FederationRefereeing({ locale }: { locale: Locale }) {
   for (const m of data.matches) if (m.day_id) days.set(m.day_id, [...(days.get(m.day_id) ?? []), m]);
   return (
     <section className="refereeing" aria-labelledby="fed-ref-title">
-      <h2 id="fed-ref-title">{t.deskTitle}</h2>
+      <div className="with-tip">
+        <h2 id="fed-ref-title">{t.deskTitle}</h2>
+        <HelpTip id="refereeDesk" locale={locale} />
+      </div>
       <p className="muted">{t.deskIntro}</p>
       {message && <p role="status">{message}</p>}
       {!data.referees.length && <p className="notice">{t.noReferee}</p>}

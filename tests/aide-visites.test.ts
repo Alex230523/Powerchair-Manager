@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
 import { pageTourFor, pageTours } from "../src/components/page-tours";
 import { tutorialCopy } from "../src/components/tutorial-copy";
 import { helpTips, roleTip } from "../src/components/help-tips-copy";
@@ -85,5 +86,15 @@ describe("05/12/2026: « (i) », one catalogue of explanations", () => {
   });
   it("explains every role an invitation can give", () => {
     for (const r of roles) expect(roleTip[r], r).toBeDefined();
+  });
+  it("places every explanation somewhere (aide intégrée, étape 2)", () => {
+    const code = readdirSync("src/components")
+      .filter((f) => f.endsWith(".tsx"))
+      .map((f) => readFileSync(`src/components/${f}`, "utf8"))
+      .join("\n");
+    const unused = Object.keys(helpTips.fr).filter(
+      (id) => !code.includes(`"${id}"`) && !Object.values(roleTip).includes(id as never),
+    );
+    expect(unused).toEqual([]);
   });
 });

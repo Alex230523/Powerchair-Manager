@@ -8,6 +8,7 @@ import { errors } from "./access-copy";
 import { sidelineCopy, fill } from "./sideline-copy";
 import { journeyCopy } from "./match-journey-copy";
 import { Tabs } from "./ui";
+import { HelpTip } from "./info-tip";
 
 /**
  * 14: « Bord de terrain ». One column, big buttons, strong contrast, usable
@@ -217,7 +218,10 @@ function Lineup({ locale, data }: { locale: Locale; data: View }) {
   );
   return (
     <>
-      <h2>{t.starters}</h2>
+      <div className="with-tip">
+        <h2>{t.starters}</h2>
+        <HelpTip id="lineup" locale={locale} />
+      </div>
       {list(true)}
       <h2>{t.subs}</h2>
       {list(false)}

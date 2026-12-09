@@ -15,6 +15,7 @@ import { financeSectionsCopy } from "./finance-sections-copy";
 import { Icon } from "./icons";
 import { BookClosing } from "./book-closing";
 import { bookCopy } from "./book-copy";
+import { HelpTip } from "./info-tip";
 
 type View = Awaited<ReturnType<typeof accountsView>>;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
@@ -75,6 +76,7 @@ export function AnnualAccounts({ locale, year: initialYear }: { locale: Locale; 
       <PageHeader
         title={a.title}
         subtitle={a.intro}
+        tip={<HelpTip id="annualAccounts" locale={locale} />}
         actions={
           <span className="no-print row-actions">
             <Link className="button secondary" href={`/${locale}/funding`}>

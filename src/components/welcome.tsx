@@ -316,7 +316,7 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
             }}
           >
             {view.child && <p className="muted">{t.about(view.child)}</p>}
-            <Field id="welcome-classification" label={t.classification} help={t.classificationHelp}>
+            <Field id="welcome-classification" label={t.classification} help={t.classificationHelp} tip={<HelpTip id="classificationPending" locale={locale} />}>
               <select
                 id="welcome-classification"
                 value={draft.classification}
@@ -332,7 +332,9 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
               </select>
             </Field>
             <fieldset className="welcome-choice">
-              <legend>{t.chair}</legend>
+              <legend>
+                {t.chair} <HelpTip id="clubChair" locale={locale} />
+              </legend>
               {(["own", "club", ""] as const).map((c) => (
                 <label key={c || "unknown"}>
                   <input type="radio" name="chair" value={c} checked={draft.chair === c} onChange={() => set("chair", c)} />
@@ -351,10 +353,13 @@ export function Welcome({ locale, token, signedIn }: { locale: Locale; token: st
               />
             </Field>
             {/* Wave 17 (J3): the player's or the parent's own choice, off by default. */}
-            <label className="check">
-              <input type="checkbox" checked={draft.transferVisible} onChange={(e) => set("transferVisible", e.target.checked)} aria-describedby="welcome-transfer-help" />
-              {t.transferVisible}
-            </label>
+            <span className="with-tip">
+              <label className="check">
+                <input type="checkbox" checked={draft.transferVisible} onChange={(e) => set("transferVisible", e.target.checked)} aria-describedby="welcome-transfer-help" />
+                {t.transferVisible}
+              </label>
+              <HelpTip id="transferMarket" locale={locale} />
+            </span>
             <p className="field-help" id="welcome-transfer-help">
               {t.transferHelp}
             </p>

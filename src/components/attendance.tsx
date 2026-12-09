@@ -20,6 +20,7 @@ import {
   queueMark,
   saveSnapshot,
 } from "@/lib/offline-queue";
+import { HelpTip } from "./info-tip";
 type View = Awaited<ReturnType<typeof attendanceView>>;
 const offlineCopy = {
   fr: {
@@ -523,7 +524,10 @@ function SeasonView({ locale }: { locale: Locale }) {
                           defaultValue={i.comment}
                         />
                       </label>
-                      <Button disabled={busy}>{t.respond}</Button>
+                      <span className="with-tip">
+                        <Button disabled={busy}>{t.respond}</Button>
+                        <HelpTip id="attendanceAnswer" locale={locale} />
+                      </span>
                     </form>
                   )}
                 {e.manage &&

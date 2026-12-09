@@ -14,6 +14,7 @@ import { Badge, PageHeader, Card, EmptyState, ExportButton } from "./ui";
 import { parseCsv } from "@/lib/spreadsheet";
 import { ClassificationBadge } from "./classification-badge";
 import { ClassificationDays } from "./classification-days";
+import { HelpTip } from "./info-tip";
 
 const tag = (l: Locale) => (l === "en" ? "en-GB" : `${l}-BE`);
 const fillCount = (s: string, n: number) => s.replace("{n}", String(n));
@@ -89,8 +90,18 @@ export function ClubLicenses({ locale }: { locale: Locale }) {
                     )}
                     <th scope="col">{t.player}</th>
                     <th scope="col">{t.born}</th>
-                    <th scope="col">{t.license}</th>
-                    <th scope="col">{t.classification}</th>
+                    <th scope="col">
+                      <span className="with-tip">
+                        {t.license}
+                        <HelpTip id="licenseStatus" locale={locale} />
+                      </span>
+                    </th>
+                    <th scope="col">
+                      <span className="with-tip">
+                        {t.classification}
+                        <HelpTip id="classificationStatus" locale={locale} />
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
