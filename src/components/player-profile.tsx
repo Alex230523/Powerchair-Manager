@@ -23,6 +23,7 @@ import {
   rate,
 } from "@/domains/player-profile/schema";
 import { overMatchSpeed } from "@/domains/equipment/schema";
+import { classLabelOf } from "@/domains/sports/catalogue";
 import { playerProfileCopy, matchCopy } from "./player-profile-copy";
 import { licensesCopy } from "./licenses-copy";
 import { kindLabels } from "./calendar-copy";
@@ -677,6 +678,7 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
                   classification: f.get("classification"),
                   classificationValidUntil: f.get("until") || null,
                   control: f.get("control"),
+                  stick: f.get("stick") || null,
                   sportNotes: f.get("notes"),
                 }))
               }
@@ -688,9 +690,10 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
                   name="classification"
                   defaultValue={view.sport.classification}
                 >
-                  {classifications.map((c) => (
+                  {(view.sportRules?.classes ?? classifications).map((c) => (
                     <option key={c} value={c}>
-                      {t.classifications[c]}
+                      {(t.classifications as Record<string, string>)[c] ??
+                        classLabelOf(view.sportRules?.code, c, locale)}
                     </option>
                   ))}
                 </select>
@@ -719,6 +722,22 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
                   ))}
                 </select>
               </label>
+              {view.sportRules?.sticks && (
+                <label htmlFor="sport-stick">
+                  {t.stick}
+                  <select
+                    id="sport-stick"
+                    name="stick"
+                    defaultValue={view.sport.stick ?? ""}
+                  >
+                    {(["", "hand", "t_stick"] as const).map((k) => (
+                      <option key={k} value={k}>
+                        {t.sticks[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label htmlFor="sport-notes">
                 {t.sportNotes}
                 <textarea
@@ -780,6 +799,12 @@ export function PlayerProfile({ locale, id, embedded = false, onChanged, initial
               </dd>
               <dt>{t.control}</dt>
               <dd>{t.controls[view.sport.control] ?? "—"}</dd>
+              {view.sportRules?.sticks && (
+                <>
+                  <dt>{t.stick}</dt>
+                  <dd>{t.sticks[(view.sport.stick ?? "") as "" | "hand" | "t_stick"]}</dd>
+                </>
+              )}
               <dt>{t.sportNotes}</dt>
               <dd>{text(view.sport.sport_notes)}</dd>
             </dl>

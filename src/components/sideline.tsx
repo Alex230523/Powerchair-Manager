@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { journeyView } from "@/domains/competitions/journey";
+import { scoreOf, scoringKindsOf } from "@/domains/sports/catalogue";
 import { flushActions, loadSideline, pendingActions, popAction, queueAction, saveSideline, type QueuedAction } from "@/lib/offline-queue";
 import { errors } from "./access-copy";
 import { sidelineCopy, fill } from "./sideline-copy";
@@ -121,8 +122,8 @@ export function Sideline({ locale, id }: { locale: Locale; id: string }) {
     .map((q) => ({ id: String(q.body.clientId), client_id: String(q.body.clientId), kind: String(q.body.kind), profile_id: (q.body.profileId as string | null) ?? null, name: data.lineup.find((x) => x.profile_id === q.body.profileId)?.full_name ?? "", minute: (q.body.minute as number | null) ?? null, cancelled_at: null }));
   const undone = new Set(queue.filter((q) => q.body.action === "undoLive").map((q) => String(q.body.eventId)));
   const events = [...(data.live as LiveEvent[]).filter((e) => !e.cancelled_at && !undone.has(e.id) && !waitingLive.some((w) => w.client_id === e.client_id)), ...waitingLive];
-  const ours = events.filter((e) => e.kind === "goal").length,
-    theirs = events.filter((e) => e.kind === "goal_against").length;
+  // Multi-sport, step 8c: the sport counts the score (a T-stick goal is two in hockey).
+  const { ours, theirs } = scoreOf(data.sport, events);
   const waitingPresence = new Map(queue.filter((q) => q.body.action === "presence").map((q) => [String(q.body.profileId), String(q.body.actual)]));
   return (
     <main id="main" className="sideline">
@@ -236,7 +237,12 @@ function Lineup({ locale, data }: { locale: Locale; data: View }) {
 
 function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; events: LiveEvent[]; act: (label: string, body: Record<string, unknown>) => Promise<void> }) {
   // An older answer without the list keeps the buttons, as before step 8.
-  const corners = !Array.isArray(data.liveKinds) || (data.liveKinds as string[]).includes("corner");
+  const kinds = Array.isArray(data.liveKinds) ? (data.liveKinds as string[]) : null;
+  const corners = !kinds || kinds.includes("corner");
+  // Step 8c (hockey): T-stick goals, ours and theirs, and the green card.
+  const tStick = !!kinds?.includes("goal_t_stick");
+  const green = !!kinds?.includes("green");
+  const ourKinds = scoringKindsOf(data.sport, "ours");
   const t = sidelineCopy[locale];
   const [form, setForm] = useState<"goal" | "card" | "sub" | null>(null);
   // The optional stopwatch: started at, what ran before a pause, and the last tick (set by the handlers and the interval, never while rendering).
@@ -250,8 +256,8 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
   const m = clock.since === null && !clock.before ? null : Math.floor(shown / 60000);
   const minuteNow = () => (clock.since === null && !clock.before ? null : Math.floor((clock.before + (clock.since === null ? 0 : Date.now() - clock.since)) / 60000));
   const live = (label: string, kind: string, profileId: string | null) => act(label, { action: "live", clientId: crypto.randomUUID(), kind, profileId, minute: minuteNow() });
-  const removeLast = (kind: string, label: string) => {
-    const last = [...events].reverse().find((e) => e.kind === kind);
+  const removeLast = (kind: string | string[], label: string) => {
+    const last = [...events].reverse().find((e) => (Array.isArray(kind) ? kind.includes(e.kind) : e.kind === kind));
     if (last) void act(label, { action: "undoLive", eventId: last.id });
   };
   const players = data.lineup;
@@ -260,8 +266,10 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const scorer = String(f.get("scorer")),
-      assist = String(f.get("assist") ?? "");
-    void live(`${t.kinds.goal} ${label(scorer)}`, "goal", scorer);
+      assist = String(f.get("assist") ?? ""),
+      // The button pressed: the T-stick goal (hockey) or the plain one.
+      kind = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "goal_t_stick" ? "goal_t_stick" : "goal";
+    void live(`${t.kinds[kind]} ${label(scorer)}`, kind, scorer);
     if (assist) void live(`${t.kinds.assist} ${label(assist)}`, "assist", assist);
     setForm(null);
   }
@@ -302,7 +310,7 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
           <button type="button" className="button sideline-big" onClick={() => setForm("goal")} disabled={!players.length}>
             + <span className="sr-only">{t.plusOurs}</span>
           </button>
-          <button type="button" className="button secondary sideline-big" onClick={() => removeLast("goal", t.minusOurs)}>
+          <button type="button" className="button secondary sideline-big" onClick={() => removeLast(ourKinds, t.minusOurs)}>
             - <span className="sr-only">{t.minusOurs}</span>
           </button>
         </div>
@@ -311,7 +319,12 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
           <button type="button" className="button danger sideline-big" onClick={() => void live(fill(t.plusTheirs, { opponent: data.match.opponent }), "goal_against", null)}>
             + <span className="sr-only">{fill(t.plusTheirs, { opponent: data.match.opponent })}</span>
           </button>
-          <button type="button" className="button secondary sideline-big" onClick={() => removeLast("goal_against", fill(t.minusTheirs, { opponent: data.match.opponent }))}>
+          {tStick && (
+            <button type="button" className="button danger sideline-big" onClick={() => void live(fill(t.plusTheirsT, { opponent: data.match.opponent }), "goal_against_t_stick", null)}>
+              +2 <span className="sr-only">{fill(t.plusTheirsT, { opponent: data.match.opponent })}</span>
+            </button>
+          )}
+          <button type="button" className="button secondary sideline-big" onClick={() => removeLast(["goal_against", "goal_against_t_stick"], fill(t.minusTheirs, { opponent: data.match.opponent }))}>
             - <span className="sr-only">{fill(t.minusTheirs, { opponent: data.match.opponent })}</span>
           </button>
         </div>
@@ -320,9 +333,14 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
         <form className="sideline-form" onSubmit={goal}>
           {options("scorer", "side-scorer", t.scorer)}
           {options("assist", "side-assist", t.assister, t.noAssist)}
-          <button type="submit" className="button sideline-big">
+          <button type="submit" className="button sideline-big" value="goal">
             {t.confirmGoal}
           </button>
+          {tStick && (
+            <button type="submit" className="button sideline-big" value="goal_t_stick">
+              {t.confirmGoalT}
+            </button>
+          )}
           <button type="button" className="button secondary sideline-big" onClick={() => setForm(null)}>
             {t.cancel}
           </button>
@@ -333,6 +351,12 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
           {options("player", "side-card-player", t.player)}
           <fieldset>
             <legend>{t.card}</legend>
+            {green && (
+              <label className="check sideline-big" htmlFor="side-green">
+                <input id="side-green" type="radio" name="color" value="green" />
+                {t.green}
+              </label>
+            )}
             <label className="check sideline-big" htmlFor="side-yellow">
               <input id="side-yellow" type="radio" name="color" value="yellow" defaultChecked />
               {t.yellow}
@@ -439,7 +463,8 @@ function End({ locale, data, events, ours, theirs, queue, online, send, reload }
   const t = sidelineCopy[locale];
   const [status, setStatus] = useState(""),
     [announcement, setAnnouncement] = useState<string | null>(data.announcement);
-  const scorers = [...new Set(events.filter((e) => e.kind === "goal").map((e) => e.name))].filter(Boolean);
+  const scoring = scoringKindsOf(data.sport, "ours");
+  const scorers = [...new Set(events.filter((e) => scoring.includes(e.kind)).map((e) => e.name))].filter(Boolean);
   async function validate() {
     if (!online || queue) return setStatus(t.needOnline);
     const r = await send({ action: "validate", version: data.match.version, ourScore: ours, theirScore: theirs });

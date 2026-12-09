@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sportsCopy } from "../src/components/console/sports-copy";
-import { classesOf, classLabelOf, pointsRangeOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, scoreOf, scoringKindsOf, classLabelOf, pointsRangeOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { proposedFor } from "../src/domains/guide/by-sport";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
 import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
 import { speedState } from "../src/domains/equipment/workshop";
 import { defaultRules, readRules, rulesFor } from "../src/domains/tournaments/schema";
-import { liveKinds } from "../src/domains/competitions/journey";
+import { liveKinds, tally } from "../src/domains/competitions/journey";
 
 // Multi-sport, step 1: the catalogue only moves values the code already uses.
 // If one of these fails, a powerchair constant changed without the catalogue.
@@ -184,5 +184,31 @@ describe("textes selon le sport (étape 8b)", () => {
   it("ne propose le Guide du powerchair qu'au powerchair", () => {
     expect(proposedFor("powerchair_football").chapters.length).toBe(7);
     expect(proposedFor("powerchair_hockey")).toEqual({ chapters: [], terms: [] });
+  });
+});
+
+describe("règles de match du hockey (étape 8c)", () => {
+  it("compte un but en T pour deux points, et un but pour un joueur", () => {
+    const events = [{ kind: "goal" }, { kind: "goal_t_stick" }, { kind: "goal_against_t_stick" }, { kind: "assist" }, { kind: "green" }];
+    expect(scoreOf("powerchair_hockey", events)).toEqual({ ours: 3, theirs: 2 });
+    // Powerchair football ignores kinds it does not have.
+    expect(scoreOf("powerchair_football", events)).toEqual({ ours: 1, theirs: 0 });
+    expect(scoringKindsOf("powerchair_hockey", "ours")).toEqual(["goal", "goal_t_stick"]);
+    const t = tally(
+      [
+        { kind: "goal_t_stick", profile_id: "a", cancelled_at: null },
+        { kind: "goal", profile_id: "a", cancelled_at: null },
+        { kind: "green", profile_id: "b", cancelled_at: null },
+        { kind: "goal_t_stick", profile_id: "a", cancelled_at: "2026-12-09" },
+      ],
+      "powerchair_hockey",
+    );
+    expect([t.ours, t.theirs, t.per.get("a")?.goals, t.per.get("b")?.green]).toEqual([3, 0, 2, 1]);
+  });
+  it("donne au hockey le carton vert et la crosse", () => {
+    expect(sportOf("powerchair_hockey").cards).toEqual(["green", "yellow", "red"]);
+    expect(sportOf("powerchair_hockey").sticks).toBe(true);
+    expect(sportOf("powerchair_football").sticks).toBe(false);
+    expect(sportOf("powerchair_football").cards).toEqual(["yellow", "red"]);
   });
 });
