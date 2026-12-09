@@ -191,9 +191,12 @@ export function serviceState(
   soon.setUTCDate(soon.getUTCDate() + 14);
   return next <= soon.toISOString().slice(0, 10) ? "soon" : "ok";
 }
-/** A chair faster than the match limit is flagged, never blocked: it may be used for training only. */
-export function overMatchSpeed(speed: number | string | null) {
-  return speed !== null && Number(speed) > MAX_MATCH_SPEED_KMH;
+/**
+ * A chair faster than the match limit is flagged, never blocked: it may be used for training only.
+ * Multi-sport, step 4: `limit` is the sport's (catalogue); null when the sport has none.
+ */
+export function overMatchSpeed(speed: number | string | null, limit: number | null = MAX_MATCH_SPEED_KMH) {
+  return limit !== null && speed !== null && Number(speed) > limit;
 }
 
 /* ------------------------------------------------------------ Wave 17 (Q1) */

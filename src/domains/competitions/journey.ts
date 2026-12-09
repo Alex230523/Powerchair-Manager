@@ -12,7 +12,7 @@ import { brusselsToday } from "../people/service";
 import { seasonOf } from "../finance/schema";
 import { manageable } from "./service";
 import { matchEvent, proposeScore } from "./friendly";
-import { speedState } from "../equipment/workshop";
+import { speedRulesOf, speedState } from "../equipment/workshop";
 import { exerciseRights, tacticOptions, tacticsOf } from "../exercises/service";
 
 /**
@@ -137,8 +137,7 @@ async function matchOf(c: PoolClient, org: string, matchId: string, lock = false
 }
 /** Current players of the team, each with the facts the line-up checks. */
 async function squad(c: PoolClient, org: string, m: Row) {
-  const r = (await c.query("SELECT chair_speed_limit_kmh::float AS limit,speed_check_days AS days FROM organization WHERE id=$1", [org])).rows[0];
-  const rules = { limit: Number(r.limit), days: Number(r.days) };
+  const rules = await speedRulesOf(c, org);
   const rows = (
     await c.query(
       `SELECT DISTINCT ON (cp.id) cp.id AS profile_id,cp.full_name,cp.jersey_number,COALESCE(NULLIF(tm.position,''),cp.playing_position) AS position,COALESCE(sp.classification,'not_classified') AS classification,
