@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "roles": ["president"],
+  "link": "/documents",
+  "image": null,
+  "fr": {
+    "title": "Documents, ASBL et newsletters mieux rangés",
+    "text": "Dans Documents, les raccourcis sont dans « Plus d'actions » et l'état et la catégorie derrière « Filtrer » ; demander un document, les documents obligatoires et les modèles se replient sous la liste. Dans la vie de l'ASBL, l'historique du registre se replie. Les newsletters déjà envoyées se replient sous les brouillons."
+  },
+  "nl": {
+    "title": "Documenten, vzw en nieuwsbrieven beter geordend",
+    "text": "In Documenten staan de snelkoppelingen onder « Meer acties » en status en categorie achter « Filteren »; een document vragen, verplichte documenten en sjablonen klappen in onder de lijst. In het vzw-leven klapt de geschiedenis van het register in. Verstuurde nieuwsbrieven klappen in onder de concepten."
+  },
+  "en": {
+    "title": "Documents, non-profit and newsletters, tidier",
+    "text": "In Documents, shortcuts are in « More actions » and state and category behind « Filter »; asking for a document, required documents and templates fold below the list. In the non-profit's life, the register's history folds away. Newsletters already sent fold below the drafts."
+  }
+}

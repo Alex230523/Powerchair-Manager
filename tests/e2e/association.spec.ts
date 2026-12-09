@@ -39,6 +39,8 @@ test("the register and the assembly, on a phone", async ({ page }) => {
     await page.getByRole("combobox", { name: /^Personne/ }).selectOption({ label: "Martine Membre" });
     await page.getByRole("button", { name: "Inscrire au registre" }).click();
     await expect(page.locator(".asbl-members").getByText("Martine Membre")).toBeVisible();
+    // Navigation, step 6: the register's history is folded, its count readable.
+    await page.getByRole("button", { name: /^Historique du registre/ }).click();
     await expect(page.locator(".asbl-history").getByText(/Admission · Membre effectif/)).toBeVisible();
     await axe(page, "register");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
