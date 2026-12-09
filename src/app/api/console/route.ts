@@ -12,7 +12,7 @@ export async function GET(request: Request) {
       url = new URL(request.url),
       view = url.searchParams.get("view") ?? "home";
     const db = getDb();
-    if (view === "organizations") return Response.json(await consoleOrganizations(db, p, { q: url.searchParams.get("q") ?? "", kind: url.searchParams.get("kind") ?? "", country: url.searchParams.get("country") ?? "" }), { headers: noStore });
+    if (view === "organizations") return Response.json(await consoleOrganizations(db, p, { q: url.searchParams.get("q") ?? "", kind: url.searchParams.get("kind") ?? "", country: url.searchParams.get("country") ?? "", sport: url.searchParams.get("sport") ?? "" }), { headers: noStore });
     if (view === "organization") return Response.json(await consoleOrganization(db, p, z.uuid().parse(url.searchParams.get("id"))), { headers: noStore });
     if (view === "create") return Response.json(await consoleCreateOptions(db, p), { headers: noStore });
     if (view === "supervision") return Response.json(await consoleSupervision(db, p), { headers: noStore });

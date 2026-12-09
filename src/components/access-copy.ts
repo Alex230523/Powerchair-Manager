@@ -151,6 +151,16 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Deze federatie organiseert een andere sport dan die van de club.",
     en: "This federation organises another sport than the club's.",
   },
+  SPORT_UNKNOWN: {
+    fr: "Ce sport n'est pas dans le catalogue.",
+    nl: "Deze sport staat niet in de catalogus.",
+    en: "This sport is not in the catalogue.",
+  },
+  SPORT_FROM_FEDERATION: {
+    fr: "Ce club joue le sport de sa fédération : changez le sport de la fédération.",
+    nl: "Deze club speelt de sport van zijn federatie: wijzig de sport van de federatie.",
+    en: "This club plays its federation's sport: change the federation's sport.",
+  },
   SPORT_NOT_OPEN: {
     fr: "Ce sport n'est pas encore ouvert dans ce pays.",
     nl: "Deze sport is nog niet open in dit land.",

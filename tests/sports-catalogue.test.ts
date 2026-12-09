@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sportsCopy } from "../src/components/console/sports-copy";
 import { classesOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
@@ -124,5 +125,14 @@ describe("parcours selon le sport", () => {
     expect(isOpenSport("wheelchair_basketball", "BE")).toBe(false);
     expect(sportOf("powerchair_football").doubtOptions).toEqual([]);
     expect(sportOptionsOf("powerchair_football", ["speed_check"])).toEqual([]);
+  });
+});
+
+describe("sports dans le hub", () => {
+  it("a tous ses textes en trois langues, sans tiret", () => {
+    const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v).map((x) => `${k}.${x}`) : [k])).sort();
+    expect(keys(sportsCopy.nl)).toEqual(keys(sportsCopy.fr));
+    expect(keys(sportsCopy.en)).toEqual(keys(sportsCopy.fr));
+    expect(JSON.stringify(sportsCopy)).not.toMatch(/[—–]/);
   });
 });

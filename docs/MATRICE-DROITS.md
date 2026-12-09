@@ -51,6 +51,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console/support` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/club-requests` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/contacts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/sports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/partners` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/security` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/billing` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
@@ -236,6 +237,7 @@ Notes :
 - `/api/console/support` : Support et demandes RGPD de la console (06/11/2026) : tickets, réponses types, rappels aux présidences ; opérateurs owner et support pour écrire ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/club-requests` : Demandes de club sans fédération (12/11/2026) : acceptées ou refusées à la main par les opérateurs owner et support, jamais par un mandat de club ou de fédération
 - `/api/console/contacts` : Carnet de contacts et prospects de la plateforme (hub, étape 3) : propre à la plateforme, jamais le carnet d'un club ; owner et support écrivent, finance et lecture seule lisent sans e-mail ni téléphone
+- `/api/console/sports` : Sports de la plateforme et sport d'une organisation (plusieurs handisports, étape 7) : lecture par la page Pays, changement par Organisations en écriture, avec raison
 - `/api/console/partners` : Partenaires et prestataires de la plateforme (hub, étape 3) : owner et finance écrivent, les autres opérateurs lisent
 - `/api/console/security` : Porte du hub et droits et sécurité (hub, étape 4) : double authentification de l'opérateur avant toute page du hub, droits par page modifiés par les propriétaires seulement
 - `/api/console/billing` : Facturation de la plateforme (05/11/2026) : formules, abonnements, factures, rappels ; opérateurs owner et finance ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club

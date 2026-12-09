@@ -9,6 +9,8 @@ import { Badge, EmptyState } from "../ui";
 import { useData } from "../use-api";
 import { fill } from "./shared";
 import { createCopy } from "./create-copy";
+import { sportsCopy } from "./sports-copy";
+import { sportName } from "@/domains/sports/catalogue";
 
 type Organizations = Awaited<ReturnType<typeof consoleOrganizations>>;
 
@@ -18,14 +20,18 @@ export function OrganizationsView({ locale, open, day }: { locale: Locale; open:
   const failure = useCallback((code: string) => errors[code]?.[locale] ?? code, [locale]);
   const [q, setQ] = useState(""),
     [kind, setKind] = useState(""),
-    [country, setCountry] = useState("");
+    [country, setCountry] = useState(""),
+    [sport, setSport] = useState("");
   const [sent, setSent] = useState(q);
   useEffect(() => {
     const h = setTimeout(() => setSent(q), 300);
     return () => clearTimeout(h);
   }, [q]);
-  const url = `/api/console?view=organizations&q=${encodeURIComponent(sent)}&kind=${kind}&country=${country}`;
+  const url = `/api/console?view=organizations&q=${encodeURIComponent(sent)}&kind=${kind}&country=${country}&sport=${sport}`;
   const { data, error } = useData<Organizations>(url, failure);
+  // Multi-sport, step 7: the sport filter and column, once the platform has more than one sport.
+  const sp = sportsCopy[locale];
+  const severalSports = (data?.sports.length ?? 0) > 1 || !!sport;
   return (
     <div className="stack">
       {error && <p role="alert">{error}</p>}
@@ -59,6 +65,19 @@ export function OrganizationsView({ locale, open, day }: { locale: Locale; open:
             ))}
           </select>
         </label>
+        {severalSports && (
+          <label>
+            {sp.sport}
+            <select value={sport} onChange={(e) => setSport(e.target.value)}>
+              <option value="">{sp.allSports}</option>
+              {(data?.sports ?? []).map((c) => (
+                <option key={c} value={c}>
+                  {sportName(c, locale)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       {data && (
         <>
@@ -69,6 +88,7 @@ export function OrganizationsView({ locale, open, day }: { locale: Locale; open:
                 <thead>
                   <tr>
                     <th scope="col">{o.columns.name}</th>
+                    {severalSports && <th scope="col">{sp.columns.sport}</th>}
                     <th scope="col">{o.columns.country}</th>
                     <th scope="col">{o.columns.federation}</th>
                     <th scope="col" className="num">{o.columns.members}</th>
@@ -87,6 +107,7 @@ export function OrganizationsView({ locale, open, day }: { locale: Locale; open:
                         </button>{" "}
                         <Badge tone={r.kind === "federation" ? "info" : "neutral"}>{r.kind === "federation" ? o.federation : o.club}</Badge>
                       </th>
+                      {severalSports && <td>{sportName(r.sport, locale)}</td>}
                       <td>{r.country}</td>
                       <td>{r.federation ?? ""}</td>
                       <td className="num">{r.members}</td>
