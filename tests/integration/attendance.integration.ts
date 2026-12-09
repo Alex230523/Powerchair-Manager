@@ -14,6 +14,11 @@ import {
   commandSchema,
 } from "../../src/domains/attendance/service";
 import { notificationAllowed } from "../../src/domains/attendance/access";
+import {
+  audience,
+  audiences,
+  type Event,
+} from "../../src/domains/calendar/access";
 import { processOne } from "../../src/domains/notifications/worker";
 import { brusselsDay } from "../../src/lib/today";
 const schema = "attendance_" + randomUUID().replaceAll("-", ""),
@@ -567,4 +572,17 @@ it("uses the moved event start as a response cutoff and threshold checkpoint", a
   ).rejects.toMatchObject({ code: "RESPONSE_CLOSED" });
   expect(await attendanceTick(db)).toBe(1);
   expect((await reg()).alert_sent_at).not.toBeNull();
+});
+// Performance, step 4: the candidates of several sessions in one query equal those read one by one.
+it("reads the candidates of several sessions at once, as one by one", async () => {
+  const e = (
+    await db.query("SELECT * FROM calendar_event WHERE id=$1", [eventId])
+  ).rows[0] as Event;
+  const sort = (l: { id: string }[]) =>
+    [...l].sort((a, b) => a.id.localeCompare(b.id));
+  const one = await audience(db, e);
+  const many = await audiences(db, org, [eventId]);
+  expect(one.length).toBeGreaterThan(0);
+  expect(sort(many.get(eventId) ?? [])).toEqual(sort(one));
+  expect((await audiences(db, orgB, [eventId])).size).toBe(0);
 });
