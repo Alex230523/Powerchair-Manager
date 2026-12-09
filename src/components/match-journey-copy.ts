@@ -22,6 +22,8 @@ export type JourneyCopy = {
   warning: string;
   problems: Record<"licence" | "chairBroken" | "documents" | "chairService" | "noChair" | "speedCheck" | "suspended" | "transferPayment", string>;
   suspendedFor: string;
+  /** Multi-sport, step 8c bis: what the starters add up to, against the team's format. */
+  field: { label: string; onField: string; points: string; pointsNoCap: string; handSticks: string; problems: Record<import("@/domains/sports/catalogue").FieldProblem, string> };
   notPresent: string;
   publish: string;
   unpublish: string;
@@ -107,6 +109,20 @@ export const journeyCopy: Record<Locale, JourneyCopy> = {
     warning: "À vérifier",
     problems: { licence: "pas de licence valide", chairBroken: "fauteuil en panne", documents: "documents à fournir", chairService: "révision dépassée", noChair: "pas de fauteuil attribué", speedCheck: "contrôle de vitesse à refaire", suspended: "suspendu", transferPayment: "indemnité de transfert pas encore confirmée par la fédération" },
     suspendedFor: "suspendu, encore {n} match(s)",
+    field: {
+      label: "Sur le terrain",
+      onField: "{n} / {max} titulaires",
+      points: "{n} / {cap} points",
+      pointsNoCap: "{n} points",
+      handSticks: "{n} / {max} crosses à main",
+      problems: {
+        tooMany: "trop de titulaires pour ce format",
+        classLimit: "trop de joueurs de cette classe sur le terrain",
+        pointsOver: "plafond de points dépassé",
+        handSticks: "trop de crosses à main",
+        unclassified: "un titulaire n'a pas de classe : la compétition décide combien il compte",
+      },
+    },
     notPresent: "n'a pas répondu « présent »",
     publish: "Publier la composition",
     unpublish: "Retirer la publication",
@@ -200,6 +216,20 @@ export const journeyCopy: Record<Locale, JourneyCopy> = {
     warning: "Na te kijken",
     problems: { licence: "geen geldige licentie", chairBroken: "rolstoel defect", documents: "documenten te bezorgen", chairService: "nazicht verlopen", noChair: "geen rolstoel toegewezen", speedCheck: "snelheidscontrole opnieuw te doen", suspended: "geschorst", transferPayment: "transfervergoeding nog niet bevestigd door de federatie" },
     suspendedFor: "geschorst, nog {n} wedstrijd(en)",
+    field: {
+      label: "Op het veld",
+      onField: "{n} / {max} basisspelers",
+      points: "{n} / {cap} punten",
+      pointsNoCap: "{n} punten",
+      handSticks: "{n} / {max} handsticks",
+      problems: {
+        tooMany: "te veel basisspelers voor dit formaat",
+        classLimit: "te veel spelers van deze klasse op het veld",
+        pointsOver: "puntenplafond overschreden",
+        handSticks: "te veel handsticks",
+        unclassified: "een basisspeler heeft geen klasse: de competitie beslist hoeveel die speler telt",
+      },
+    },
     notPresent: "antwoordde niet « aanwezig »",
     publish: "Opstelling publiceren",
     unpublish: "Publicatie intrekken",
@@ -293,6 +323,20 @@ export const journeyCopy: Record<Locale, JourneyCopy> = {
     warning: "To check",
     problems: { licence: "no valid licence", chairBroken: "chair broken", documents: "documents to provide", chairService: "service overdue", noChair: "no chair assigned", speedCheck: "speed check to redo", suspended: "suspended", transferPayment: "transfer compensation not yet confirmed by the federation" },
     suspendedFor: "suspended, {n} more match(es)",
+    field: {
+      label: "On the field",
+      onField: "{n} / {max} starters",
+      points: "{n} / {cap} points",
+      pointsNoCap: "{n} points",
+      handSticks: "{n} / {max} hand sticks",
+      problems: {
+        tooMany: "too many starters for this format",
+        classLimit: "too many players of this class on the field",
+        pointsOver: "points cap exceeded",
+        handSticks: "too many hand sticks",
+        unclassified: "a starter has no class: the competition decides what that player counts for",
+      },
+    },
     notPresent: "did not answer « present »",
     publish: "Publish the line-up",
     unpublish: "Withdraw the publication",

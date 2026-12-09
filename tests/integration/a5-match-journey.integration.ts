@@ -186,6 +186,13 @@ it("14: marks presences from the pitch side, takes an assist and a timeout, file
     await run(coach, { action: "live", clientId: greenCard, kind: "green", profileId: ana, minute: 9 });
     expect(scored).toMatchObject({ ours: 2, theirs: 0 });
     expect((h.sport as string) ?? "").toBe("powerchair_hockey");
+    // Step 8c bis: the view gives the team's format and each player's stick, for the line-up's count.
+    await db.query("UPDATE team SET competition_format='division' WHERE id=$1", [team]);
+    const f = await journeyView(db, coach, match);
+    if (!f.manage) throw new Error("manage");
+    expect(f.match.team_format).toBe("division");
+    expect(f.players.find((p) => p.profile_id === ana)!.stick).toBe("t_stick");
+    await db.query("UPDATE team SET competition_format=NULL WHERE id=$1", [team]);
     await db.query("DELETE FROM match_live_event WHERE client_id=ANY($1::uuid[])", [[tGoal, greenCard]]);
     await db.query("UPDATE player_sport_profile SET stick=NULL WHERE profile_id=$1", [ana]);
     await db.query("UPDATE organization SET sport_options='{corners}' WHERE id=$1", [clubA]);

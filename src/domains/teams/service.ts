@@ -8,6 +8,8 @@ import { resolveScope, seasonOptions, teamOptions } from "../scope/service";
 import { teamColors, type TeamColor } from "./colors";
 import { seasonOf } from "../finance/schema";
 import { brusselsToday } from "../people/service";
+import { organizationSport } from "../sports/service";
+import { formatsOf, isFormatOf } from "../sports/catalogue";
 
 /**
  * Wave 12: the president's view of all teams (one card per team), a team
@@ -28,6 +30,8 @@ export const teamsCommand = z.discriminatedUnion("action", [
     color: z.enum(teamColors).nullable(),
     /** Places in the team (wave 16, R1); null: no limit. */
     capacity: z.number().int().min(1).max(100).nullable().default(null),
+    /** Multi-sport, step 8c bis: the competition format (hockey: Super League or division); null: the sport's default. */
+    format: z.string().trim().max(40).nullable().optional(),
   }),
   z.object({
     action: z.literal("settings"),
@@ -40,6 +44,8 @@ export const teamsCommand = z.discriminatedUnion("action", [
     staffContactId: z.uuid().nullable(),
     archived: z.boolean(),
     capacity: z.number().int().min(1).max(100).nullable().default(null),
+    /** Left out: the format stays as it is. */
+    format: z.string().trim().max(40).nullable().optional(),
   }),
   /** Settings > Activities > Places per team: every team of the season at once. */
   z.object({
@@ -112,6 +118,8 @@ export type TeamCard = {
   staff_contact_name: string | null;
   /** Places (wave 16, R1), null: no limit. */
   capacity: number | null;
+  /** Multi-sport, step 8c bis: the competition format, null for the sport's default. */
+  format: string | null;
   players: number;
   /** Attendance over the last 30 days on closed registers, in percent, or null. */
   attendance: number | null;
@@ -122,7 +130,7 @@ export type TeamCard = {
 /** Current players of team t (one per person), the figure the places are compared with. */
 export const playersSql = `(SELECT count(DISTINCT m.profile_id)::int FROM team_membership m JOIN club_person cp ON cp.id=m.profile_id WHERE m.team_id=t.id AND m.role='player' AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=CURRENT_DATE AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE) AND cp.status='active')`;
 const cardSql = `
-  SELECT t.id,t.name,t.season_id,t.category,t.level,t.home_location,t.color,t.archived,t.staff_contact_id,sc.full_name AS staff_contact_name,t.capacity,
+  SELECT t.id,t.name,t.season_id,t.category,t.level,t.home_location,t.color,t.archived,t.staff_contact_id,sc.full_name AS staff_contact_name,t.capacity,t.competition_format AS format,
     (SELECT count(DISTINCT m.profile_id)::int FROM team_membership m JOIN club_person cp ON cp.id=m.profile_id WHERE m.team_id=t.id AND m.role='player' AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=CURRENT_DATE AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE) AND cp.status='active') AS players,
     (SELECT CASE WHEN count(*)=0 THEN NULL ELSE round(100.0*count(*) FILTER (WHERE i.actual IN ('present','late','early'))/count(*))::int END
        FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN calendar_event e ON e.id=r.event_id
@@ -133,6 +141,24 @@ const cardSql = `
     COALESCE((SELECT json_agg(json_build_object('id',cp.id,'full_name',cp.full_name,'role',m.role) ORDER BY m.role,cp.full_name) FROM team_membership m JOIN club_person cp ON cp.id=m.profile_id WHERE m.team_id=t.id AND m.role IN ('coach','assistant') AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=CURRENT_DATE AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE) AND cp.status='active'),'[]') AS coaches
   FROM team t LEFT JOIN club_person sc ON sc.id=t.staff_contact_id
   WHERE t.organization_id=$1`;
+
+/**
+ * Multi-sport, step 8c bis: the format kept for a team. Only a format of the
+ * club's sport; null for a sport with a single format (nothing to choose) or
+ * when none is given.
+ */
+async function formatFor(c: PoolClient, org: string, value: string | null | undefined) {
+  if (!value) return null;
+  const sport = await organizationSport(c, org);
+  if (formatsOf(sport).length < 2) return null;
+  if (!isFormatOf(sport, value)) throw new AccessError("FORMAT_UNKNOWN", 400);
+  return value;
+}
+/** The formats a team of the club can be entered in; empty when the sport has one. */
+async function formatChoices(c: PoolClient, org: string) {
+  const all = formatsOf(await organizationSport(c, org));
+  return all.length > 1 ? all.map((f) => f.code) : [];
+}
 
 /** One card per team of the chosen season (archived teams last). */
 export async function teamsView(db: Pool, p: Principal, raw: { season?: string; team?: string } = {}) {
@@ -147,6 +173,7 @@ export async function teamsView(db: Pool, p: Principal, raw: { season?: string; 
       organization_id: s.org,
       can: { manage: s.manage },
       seasonId: chosen.seasonId,
+      formats: await formatChoices(s.c, s.org),
       season: seasons.find((x) => x.id === chosen.seasonId) ?? null,
       teams,
       people: s.manage
@@ -207,6 +234,7 @@ export async function teamDetail(db: Pool, p: Principal, id: string) {
       organization_id: s.org,
       can: { manage: s.manage, ...board.can },
       team,
+      formats: await formatChoices(s.c, s.org),
       roster,
       staff: staff.map((x) => ({ ...x, ...board.contacts[x.profile_id] })),
       others: others.filter((t) => allowed.has(t.id)),
@@ -326,8 +354,8 @@ export async function teamsExecute(db: Pool, p: Principal, cmd: TeamsCommand, ex
             throw new AccessError("NOT_FOUND", 404);
           const id = (
             await s.c.query(
-              "INSERT INTO team(organization_id,season_id,name,category,level,home_location,color,capacity) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id",
-              [s.org, cmd.seasonId, cmd.name, cmd.category, cmd.level, cmd.homeLocation, cmd.color, cmd.capacity ?? null],
+              "INSERT INTO team(organization_id,season_id,name,category,level,home_location,color,capacity,competition_format) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",
+              [s.org, cmd.seasonId, cmd.name, cmd.category, cmd.level, cmd.homeLocation, cmd.color, cmd.capacity ?? null, await formatFor(s.c, s.org, cmd.format)],
             )
           ).rows[0].id as string;
           await audit(s, "team.create", id, { name: cmd.name, color: cmd.color });
@@ -337,8 +365,8 @@ export async function teamsExecute(db: Pool, p: Principal, cmd: TeamsCommand, ex
           if (cmd.staffContactId && !(await s.c.query("SELECT 1 FROM club_person WHERE id=$1 AND organization_id=$2", [cmd.staffContactId, s.org])).rowCount)
             throw new AccessError("NOT_FOUND", 404);
           const changed = await s.c.query(
-            "UPDATE team SET name=$3,category=$4,level=$5,home_location=$6,color=$7,staff_contact_id=$8,archived=$9,capacity=$10 WHERE id=$1 AND organization_id=$2",
-            [cmd.id, s.org, cmd.name, cmd.category, cmd.level, cmd.homeLocation, cmd.color, cmd.staffContactId, cmd.archived, cmd.capacity ?? null],
+            "UPDATE team SET name=$3,category=$4,level=$5,home_location=$6,color=$7,staff_contact_id=$8,archived=$9,capacity=$10,competition_format=CASE WHEN $11 THEN $12 ELSE competition_format END WHERE id=$1 AND organization_id=$2",
+            [cmd.id, s.org, cmd.name, cmd.category, cmd.level, cmd.homeLocation, cmd.color, cmd.staffContactId, cmd.archived, cmd.capacity ?? null, cmd.format !== undefined, cmd.format === undefined ? null : await formatFor(s.c, s.org, cmd.format)],
           );
           if (!changed.rowCount) throw new AccessError("NOT_FOUND", 404);
           await audit(s, "team.settings", cmd.id, { name: cmd.name, color: cmd.color, archived: cmd.archived, capacity: cmd.capacity ?? null });

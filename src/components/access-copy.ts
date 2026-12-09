@@ -568,6 +568,12 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Meld u opnieuw aan om door te gaan.",
     en: englishErrors["UNAUTHENTICATED"] ?? "Action unavailable.",
   },
+  // Multi-sport, step 8c bis: a team entered in a format its sport does not have.
+  FORMAT_UNKNOWN: {
+    fr: "Ce format de compétition n'existe pas pour le sport du club.",
+    nl: "Dit competitieformaat bestaat niet voor de sport van de club.",
+    en: "This competition format does not exist for the club's sport.",
+  },
   NOT_FOUND: {
     fr: "Élément introuvable dans ce contexte.",
     nl: "Item niet gevonden in deze context.",

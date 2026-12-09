@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sportsCopy } from "../src/components/console/sports-copy";
-import { classesOf, scoreOf, scoringKindsOf, classLabelOf, pointsRangeOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, fieldCheck, formatOf, formatsOf, isFormatOf, scoreOf, scoringKindsOf, classLabelOf, pointsRangeOf, liveEventsOf, DEFAULT_SPORT, everyClassLabel, isOpenSport, openSportsFor, sportOptionsOf, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
 import { proposedFor } from "../src/domains/guide/by-sport";
 import { suitLabel } from "../src/components/exercises-copy";
 import { pitch } from "../src/domains/exercises/drawing";
@@ -210,5 +210,45 @@ describe("règles de match du hockey (étape 8c)", () => {
     expect(sportOf("powerchair_hockey").sticks).toBe(true);
     expect(sportOf("powerchair_football").sticks).toBe(false);
     expect(sportOf("powerchair_football").cards).toEqual(["yellow", "red"]);
+  });
+});
+
+describe("formats de compétition et composition (étape 8c bis)", () => {
+  it("donne au hockey la Super League et les divisions, au powerchair un seul format", () => {
+    expect(formatsOf("powerchair_hockey").map((f) => f.code)).toEqual(["super_league", "division"]);
+    expect(formatsOf("powerchair_football").map((f) => f.code)).toEqual(["standard"]);
+    expect(isFormatOf("powerchair_hockey", "division")).toBe(true);
+    expect(isFormatOf("powerchair_football", "division")).toBe(false);
+    // An unknown or empty format falls back to the sport's default.
+    expect(formatOf("powerchair_hockey", null).code).toBe("super_league");
+    expect(formatOf("powerchair_hockey", "nope").code).toBe("super_league");
+    // The sport's own values stay those of its default format (tournaments read them).
+    for (const code of sportCodes) {
+      const [first] = formatsOf(code);
+      expect([first.playersOnField, first.periods, first.periodMinutes]).toEqual([sportOf(code).playersOnField, sportOf(code).periods, sportOf(code).periodMinutes]);
+    }
+    expect(formatOf("powerchair_hockey", "division")).toMatchObject({ playersOnField: 4, capOnField: null, maxHandSticks: 2, periodMinutes: 10, sheetMax: 8 });
+  });
+  it("compte les points et les crosses à main des titulaires au hockey", () => {
+    const five = [
+      { classification: "4.5", stick: "hand" },
+      { classification: "3", stick: "hand" },
+      { classification: "2", stick: "hand" },
+      { classification: "1.5", stick: "t_stick" },
+      { classification: "1", stick: "t_stick" },
+    ];
+    expect(fieldCheck("powerchair_hockey", "super_league", five)).toMatchObject({ starters: 5, points: 12, cap: 12, handSticks: 3, maxHandSticks: 3, problems: [] });
+    const over = [...five.slice(0, 4), { classification: "2", stick: "hand" }];
+    expect(fieldCheck("powerchair_hockey", "super_league", over).problems).toEqual(["pointsOver", "handSticks"]);
+    // Division: four on the field, no points cap, two hand sticks.
+    expect(fieldCheck("powerchair_hockey", "division", five).problems).toEqual(["tooMany", "handSticks"]);
+    expect(fieldCheck("powerchair_hockey", "division", five.slice(2)).problems).toEqual([]);
+    expect(fieldCheck("powerchair_hockey", null, [{ classification: "not_classified", stick: null }]).problems).toEqual(["unclassified"]);
+  });
+  it("garde au powerchair la limite de deux PF2, sans points ni crosses", () => {
+    const three = [{ classification: "PF2" }, { classification: "PF2" }, { classification: "PF2" }];
+    expect(fieldCheck("powerchair_football", null, three)).toMatchObject({ points: null, handSticks: null, problems: ["classLimit"] });
+    expect(fieldCheck("powerchair_football", "standard", three.slice(1)).problems).toEqual([]);
+    expect(fieldCheck("powerchair_football", null, [...three, { classification: "PF1" }, { classification: "PF1" }]).problems).toEqual(["tooMany", "classLimit"]);
   });
 });

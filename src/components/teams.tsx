@@ -76,12 +76,15 @@ function TeamForm({
   locale,
   team,
   people,
+  formats,
   busy,
   onSubmit,
 }: {
   locale: Locale;
   team?: TeamCard;
   people: { id: string; full_name: string }[];
+  /** Multi-sport, step 8c bis: the competition formats of the club's sport; empty when it has one. */
+  formats: string[];
   busy: boolean;
   onSubmit: (f: FormData) => void;
 }) {
@@ -114,6 +117,18 @@ function TeamForm({
           <input name="homeLocation" maxLength={160} defaultValue={team?.home_location ?? ""} />
         </label>
       </div>
+      {formats.length > 0 && (
+        <label>
+          {t.format}
+          <select name="format" defaultValue={team?.format ?? formats[0]}>
+            {formats.map((f) => (
+              <option key={f} value={f}>
+                {t.formats[f] ?? f}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="form-pair">
         <label>
           {(teamsCopy[locale] as (typeof teamsCopy)["fr"]).places.capacity}
@@ -247,6 +262,7 @@ export function Teams({ locale }: { locale: Locale }) {
           <TeamForm
             locale={locale}
             people={data.people}
+            formats={data.formats}
             busy={busy}
             onSubmit={(f) =>
               void post(
@@ -260,6 +276,7 @@ export function Teams({ locale }: { locale: Locale }) {
                   homeLocation: String(f.get("homeLocation") ?? ""),
                   color: String(f.get("color") ?? "") || null,
                   capacity: capacityOf(f),
+                  ...(data.formats.length ? { format: String(f.get("format") ?? "") || null } : {}),
                 },
                 t.saved,
               ).then((ok) => ok && setCreating(false))
@@ -388,6 +405,7 @@ export function TeamSheet({ locale, id }: { locale: Locale; id: string }) {
             locale={locale}
             team={team}
             people={data.people}
+            formats={data.formats}
             busy={busy}
             onSubmit={(f) =>
               void post(
@@ -403,6 +421,7 @@ export function TeamSheet({ locale, id }: { locale: Locale; id: string }) {
                   staffContactId: String(f.get("staffContactId") ?? "") || null,
                   archived: f.get("archived") === "on",
                   capacity: capacityOf(f),
+                  ...(data.formats.length ? { format: String(f.get("format") ?? "") || null } : {}),
                 },
                 t.saved,
               )

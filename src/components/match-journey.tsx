@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import type { journeyView } from "@/domains/competitions/journey";
-import { scoreOf } from "@/domains/sports/catalogue";
+import { classLabelOf, fieldCheck, scoreOf } from "@/domains/sports/catalogue";
 import { flushLive, pendingLive, queueLive } from "@/lib/offline-queue";
 import { journeyCopy, type JourneyCopy } from "./match-journey-copy";
 import { errors } from "./access-copy";
@@ -173,6 +173,44 @@ function MemberView({ t, data }: { t: JourneyCopy; data: Member }) {
   );
 }
 
+/**
+ * Multi-sport, step 8c bis: what the starters ticked add up to against the
+ * team's format (players, points cap, hand sticks). A warning, never a
+ * refusal: the referee decides, and a team may start one short.
+ */
+function FieldLine({ ctx, picked }: { ctx: Ctx; picked: Record<string, { starter: boolean }> }) {
+  const { t, locale, data } = ctx;
+  const byId = new Map(data.players.map((p) => [p.profile_id, p]));
+  const starters = Object.entries(picked)
+    .filter(([, v]) => v.starter)
+    .map(([id]) => byId.get(id))
+    .filter((p) => !!p)
+    .map((p) => ({ classification: p.classification, stick: p.stick }));
+  const f = fieldCheck(data.sport, data.match.team_format, starters);
+  const parts = [fill(t.field.onField, { n: f.starters, max: f.playersOnField })];
+  if (f.points !== null) {
+    const n = classLabelOf(data.sport, String(f.points), locale);
+    parts.push(f.cap === null ? fill(t.field.pointsNoCap, { n }) : fill(t.field.points, { n, cap: classLabelOf(data.sport, String(f.cap), locale) }));
+  }
+  if (f.handSticks !== null && f.maxHandSticks !== null) parts.push(fill(t.field.handSticks, { n: f.handSticks, max: f.maxHandSticks }));
+  return (
+    <div className="journey-field" aria-live="polite">
+      <p className="muted small">
+        <strong>{t.field.label}</strong> : {parts.join(" · ")}
+      </p>
+      {f.problems.length > 0 && (
+        <p className="journey-badges">
+          {f.problems.map((k) => (
+            <Badge key={k} tone="warning" dot>
+              {t.warning} : {t.field.problems[k]}
+            </Badge>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function BeforeStep({ ctx }: { ctx: Ctx }) {
   const { t, locale, data, busy, send } = ctx;
   const m = data.match;
@@ -279,6 +317,7 @@ function BeforeStep({ ctx }: { ctx: Ctx }) {
               );
             })}
           </ul>
+          <FieldLine ctx={ctx} picked={picked} />
           <p className="actions">
             <Button disabled={busy}>{t.saveLineup}</Button>
             {data.lineup.length > 0 && (

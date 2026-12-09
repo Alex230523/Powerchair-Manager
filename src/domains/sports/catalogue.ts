@@ -30,6 +30,26 @@ export type Classification =
 /** A court with a goal at each end (powerchair football, hockey). */
 export type Court = { length: number; width: number; goalWidth: number; goalAreaDepth: number; goalAreaWidth: number; centreRadius: number };
 
+/**
+ * Step 8c bis: what a competition asks of a team on the field. A sport has at
+ * least one; the first is the default. Hockey's Super League and its lower
+ * divisions do not field the same number of players, nor allow the same
+ * sticks, nor play as long (G-sport Vlaanderen rulebook, 15/09/2026).
+ */
+export type MatchFormat = {
+  code: string;
+  /** Players on the field, goalkeeper included. */
+  playersOnField: number;
+  /** Most points on the field (points family); null for no cap. */
+  capOnField: number | null;
+  /** Most hand sticks on the field at once; null when the sport has no stick rule. */
+  maxHandSticks: number | null;
+  periods: number;
+  periodMinutes: number;
+  /** Most players on the match sheet; null when no rulebook sets it. */
+  sheetMax: number | null;
+};
+
 export type Sport = {
   code: SportCode;
   name: Record<Locale, string>;
@@ -55,6 +75,8 @@ export type Sport = {
   cards: readonly string[];
   /** Step 8c: players hold a stick, hand or T (hockey); the profile records which. */
   sticks: boolean;
+  /** Step 8c bis: the formats a team can be entered in, the first being the default. */
+  formats: readonly MatchFormat[];
   /** Speed a chair must not exceed in play; null when the sport has none. */
   speedLimitKmh: number | null;
   /**
@@ -94,6 +116,7 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     goalPoints: { goal: { side: "ours", points: 1 }, goal_against: { side: "theirs", points: 1 } },
     cards: ["yellow", "red"],
     sticks: false,
+    formats: [{ code: "standard", playersOnField: 4, capOnField: null, maxHandSticks: null, periods: 2, periodMinutes: 20, sheetMax: null }],
     speedLimitKmh: 10,
     // FIPFA laws as read for the tactical board (wave 4): basketball court
     // 28 x 15 m, goal 6 m wide, goal area 5 m deep and 8 m wide.
@@ -134,6 +157,12 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     },
     cards: ["green", "yellow", "red"],
     sticks: true,
+    // Step 8c bis: Super League 1 + 4, 12 points, 3 hand sticks, 2 x 20 min;
+    // 1st and 2nd division 1 + 3, no cap in the rulebook, 2 hand sticks, 2 x 10 min.
+    formats: [
+      { code: "super_league", playersOnField: 5, capOnField: 12, maxHandSticks: 3, periods: 2, periodMinutes: 20, sheetMax: 10 },
+      { code: "division", playersOnField: 4, capOnField: null, maxHandSticks: 2, periods: 2, periodMinutes: 10, sheetMax: 8 },
+    ],
     speedLimitKmh: 15,
     // IPCH game rules 2018: 26 x 16 m, goal 2.5 m wide, goal area a half
     // circle of 1.75 m (drawn as its bounding box until the board draws arcs).
@@ -303,4 +332,50 @@ export function scoreOf(code: string | null | undefined, events: readonly { kind
     else if (v?.side === "theirs") theirs += v.points;
   }
   return { ours, theirs };
+}
+
+/** Step 8c bis: the formats of a sport, in catalogue order (the first is the default). */
+export function formatsOf(code: string | null | undefined): readonly MatchFormat[] {
+  return sportOf(code).formats;
+}
+export function isFormatOf(code: string | null | undefined, value: unknown): value is string {
+  return typeof value === "string" && formatsOf(code).some((f) => f.code === value);
+}
+/** A team's format: the one it was entered in, or the sport's default (a team made before step 8c bis, or of another sport). */
+export function formatOf(code: string | null | undefined, value: string | null | undefined): MatchFormat {
+  const all = formatsOf(code);
+  return all.find((f) => f.code === value) ?? all[0];
+}
+
+export type FieldProblem = "tooMany" | "classLimit" | "pointsOver" | "handSticks" | "unclassified";
+/**
+ * Step 8c bis: what the starters of a line-up add up to, and what breaks the
+ * format's rules. Pure, a warning for the coach and never a refusal: the
+ * referee decides, and a coach may start one short. An unclassified player
+ * counts for nothing in the total but is named, since the competition
+ * decides what he counts for (provisional class).
+ */
+export function fieldCheck(
+  code: string | null | undefined,
+  format: string | null | undefined,
+  starters: readonly { classification: string | null | undefined; stick?: string | null }[],
+): { format: string; starters: number; playersOnField: number; points: number | null; cap: number | null; handSticks: number | null; maxHandSticks: number | null; problems: FieldProblem[] } {
+  const sp = sportOf(code),
+    f = formatOf(code, format),
+    c = sp.classification,
+    problems: FieldProblem[] = [];
+  if (starters.length > f.playersOnField) problems.push("tooMany");
+  let points: number | null = null,
+    cap: number | null = null;
+  if (c.family === "classes") {
+    for (const [klass, max] of Object.entries(c.maxOnField)) if (starters.filter((x) => x.classification === klass).length > max) problems.push("classLimit");
+  } else if (c.family === "points") {
+    points = lineupCheck(code, starters.map((x) => x.classification), null).count;
+    cap = f.capOnField;
+    if (cap !== null && points > cap) problems.push("pointsOver");
+    if (starters.some((x) => !isClassOf(code, x.classification))) problems.push("unclassified");
+  }
+  const handSticks = sp.sticks ? starters.filter((x) => x.stick === "hand").length : null;
+  if (handSticks !== null && f.maxHandSticks !== null && handSticks > f.maxHandSticks) problems.push("handSticks");
+  return { format: f.code, starters: starters.length, playersOnField: f.playersOnField, points, cap, handSticks, maxHandSticks: sp.sticks ? f.maxHandSticks : null, problems };
 }
