@@ -1,3 +1,4 @@
+import { DEFAULT_SPORT, lineupCheck } from "../sports/catalogue";
 import { z } from "zod";
 
 /** 6: national teams (no I/O: shared with the pages). */
@@ -41,8 +42,11 @@ export function ageCategory(birth: string | null, season: string) {
   const age = Number(season.slice(0, 4)) - Number(birth.slice(0, 4));
   return age < 18 ? "u18" : age < 23 ? "u23" : "senior";
 }
-/** The number of PF2 a selection would have, and whether the rule allows it. */
-export function pf2Allowed(selected: { classification: string }[], max: number | null) {
-  const n = selected.filter((s) => s.classification === "PF2").length;
-  return { count: n, ok: max === null || n <= max };
+/**
+ * The composition rule of a selection (multi-sport, step 2): for powerchair,
+ * the number of PF2 and the team's limit (national_team.max_pf2); other
+ * sports follow their catalogue (src/domains/sports/catalogue.ts).
+ */
+export function pf2Allowed(selected: { classification: string }[], max: number | null, sport: string = DEFAULT_SPORT) {
+  return lineupCheck(sport, selected.map((s) => s.classification), max);
 }

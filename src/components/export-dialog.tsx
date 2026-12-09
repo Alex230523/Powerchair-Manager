@@ -11,17 +11,28 @@ import { Modal } from "./modal";
 import { exportCopy } from "./export-copy";
 
 /** Selective export: chosen columns, as CSV, Excel or a printable page. */
-export function ExportDialog({ locale, query }: { locale: Locale; query: string }) {
+/**
+ * `onClose` (navigation, step 3): the window is opened from « Plus d'actions »;
+ * the page holds `open` and the dialog shows no button of its own.
+ */
+export function ExportDialog({ locale, query, open: shown, onClose }: { locale: Locale; query: string; open?: boolean; onClose?: () => void }) {
   const t = exportCopy[locale];
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = onClose ? !!shown : own;
+  const setOpen = (v: boolean) => {
+    if (!onClose) setOwn(v);
+    else if (!v) onClose();
+  };
   const [columns, setColumns] = useState<ExportColumn[]>(defaultColumns);
   const href = (format: string) =>
     `/api/people/export?${query}&format=${format}&locale=${locale}&columns=${columns.join(",")}`;
   return (
     <>
-      <button type="button" className="button secondary" onClick={() => setOpen(true)}>
-        {t.open}
-      </button>
+      {!onClose && (
+        <button type="button" className="button secondary" onClick={() => setOpen(true)}>
+          {t.open}
+        </button>
+      )}
       {open && (
         <Modal title={t.title} close={() => setOpen(false)}>
           <p className="muted">{t.intro}</p>

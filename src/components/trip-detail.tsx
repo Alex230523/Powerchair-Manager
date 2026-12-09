@@ -12,6 +12,7 @@ import {
   timeLabel,
   type Detail,
 } from "./trips";
+import { Fold } from "./fold";
 import { Badge, Button, Card } from "./ui";
 import { authorizationCopy } from "@/domains/authorizations/authorization-copy";
 import { TransportSection } from "./trip-transport";
@@ -602,7 +603,8 @@ function TripAuthorizations({ locale, d }: { locale: Locale; d: Detail }) {
 function Documents({ locale, d }: { locale: Locale; d: Detail }) {
   const t = tripsCopy[locale];
   return (
-    <Card title={t.documents} labelledBy="trip-documents" headingId="trip-documents">
+    // Navigation, step 4: folded unless a document needs attention; the count reads folded.
+    <Fold title={t.documents} headingId="trip-documents" icon="document" badge={d.documents.length || undefined} defaultOpen={d.documents.length > 0}>
       <p className="muted">{t.documentsIntro}</p>
       {d.countdown.urgent && d.documents.length > 0 && (
         <p className="notice">
@@ -627,7 +629,7 @@ function Documents({ locale, d }: { locale: Locale; d: Detail }) {
       ) : (
         <p className="muted">{t.documentsOk}</p>
       )}
-    </Card>
+    </Fold>
   );
 }
 
@@ -641,7 +643,8 @@ function CareSection({ locale, d, busy, send }: Props) {
     care.days.includes(d.today) ? d.today : care.days[0],
   );
   return (
-    <Card title={t.care} labelledBy="trip-care" headingId="trip-care">
+    // Health data: folded and out of the page, opened by itself on the days of the trip.
+    <Fold title={t.care} headingId="trip-care" icon="lock" sensitive defaultOpen={care.days.includes(d.today)}>
       <p className="muted">{t.careIntro}</p>
       {d.support.some((s) => s.support_needs || s.safety_notes || s.emergency_contact) && (
         <details className="support-list">
@@ -699,7 +702,7 @@ function CareSection({ locale, d, busy, send }: Props) {
       ) : (
         <p className="muted">{t.careNone}</p>
       )}
-    </Card>
+    </Fold>
   );
 }
 
@@ -709,7 +712,8 @@ function Budget({ locale, d, busy, send }: Props) {
   const [lines, setLines] = useState(b.lines.map((l) => ({ label: l.label, amount: (l.planned_cents / 100).toFixed(2) })));
   const planned = b.lines.reduce((n, l) => n + l.planned_cents, 0);
   return (
-    <Card title={t.budget} labelledBy="trip-budget" headingId="trip-budget">
+    // Secondary for the day itself: folded, the planned total readable folded.
+    <Fold title={t.budget} headingId="trip-budget" icon="funding" badge={euros(locale, planned)}>
       <p className="muted">{t.budgetIntro}</p>
       <dl className="report-totals">
         <div>
@@ -761,7 +765,7 @@ function Budget({ locale, d, busy, send }: Props) {
           </div>
         </form>
       )}
-    </Card>
+    </Fold>
   );
 }
 

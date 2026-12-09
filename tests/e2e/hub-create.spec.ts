@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /**
  * Hub, step 2 (06/12/2026): an operator creates a club from « Créer une
@@ -46,6 +46,7 @@ test("an operator creates a club and follows its president's invitation", async 
       "INSERT INTO platform_operator(user_id,role) VALUES($1,'support')",
       [user],
     );
+    await unlockHub(db, user);
     const fed = (
       await db.query(
         "INSERT INTO organization(name,kind) VALUES($1,'federation') RETURNING id",

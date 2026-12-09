@@ -229,6 +229,8 @@ test("new club, federation and referee pages load and pass axe", async ({
       await expect(page.locator("nav summary").filter({ hasText: name })).toHaveCount(1);
     await expect(page.locator("nav summary").filter({ hasText: "Plus" })).toHaveCount(0);
     await page.goto("/fr/calendar");
+    // Navigation, step 4: the calendar's shortcuts sit in « Plus d'actions ».
+    await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await expect(page.locator("main").getByRole("link", { name: "Déplacements", exact: true })).toBeVisible();
     // Wave 17 (C4): « Lieux » is managed on its page, a place is added from the calendar.
     await expect(page.locator("main").getByRole("link", { name: "Gérer les lieux", exact: true })).toBeVisible();

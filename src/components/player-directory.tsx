@@ -13,8 +13,11 @@ import { Badge, Button, EmptyState, PageHeader } from "./ui";
 import { Modal } from "./modal";
 import { SheetDialog, DepartureDialog } from "./player-sheet";
 import { fillIn, sheetCopy } from "./player-sheet-copy";
-import { PlayerImport } from "./player-import";
+import { PlayerImport, importCopy } from "./player-import";
 import { ExportDialog } from "./export-dialog";
+import { exportCopy } from "./export-copy";
+import { bricksCopy } from "./bricks-copy";
+import { Filters } from "./filters";
 import { DataGrid, downloadCsv, postCommand } from "./data-grid";
 import { keysCopy } from "./keys-copy";
 import { eachRow } from "./table-state";
@@ -184,7 +187,7 @@ export function PlayerDirectory({
     [newBirth, setNewBirth] = useState(""),
     [newName, setNewName] = useState(""),
     [onlyUnguarded, setOnlyUnguarded] = useState(missingGuardian),
-    [importKey, setImportKey] = useState(0),
+    [dialog, setDialog] = useState<"" | "import" | "export">(importing ? "import" : ""),
     [confirming, setConfirming] = useState(""),
     [q, setQ] = useState(""),
     [position, setPosition] = useState(""),
@@ -398,63 +401,33 @@ export function PlayerDirectory({
   };
   return (
     <main id="main" className="access player-directory">
-      <PageHeader title={title} subtitle={data?.context.name ?? t.intro} actions={<><div className="directory-actions">
-          {/* 1: the coaches' page keeps neither registrations nor dues; its export sits here, top right. */}
-          {/* 7: « Créer un rôle » leads to the staff roles (Réglages › Membres et droits). */}
-          {role === "coach" && !former && data?.coachExtras && (
-            <Link className="button secondary" href={`/${locale}/settings/members#settings-roles`}>
-              {staffRolesCopy[locale].create}
-            </Link>
-          )}
-          {role === "player" && (
-            <>
-              <Link
-                className="button secondary"
-                href={`/${locale}/${data?.capabilities.registrationsManage ? "registrations" : "registrations/mine"}`}
-              >
-                {data?.capabilities.registrationsManage
-                  ? t.registrations
-                  : locale === "fr"
-                    ? "Mes inscriptions"
-                    : locale === "nl"
-                      ? "Mijn inschrijvingen"
-                      : "My applications"}
-              </Link>
-              <Link className="button secondary" href={`/${locale}/dues`}>
-                {t.dues}
-              </Link>
-            </>
-          )}
-          {role === "coach" && data?.capabilities.canExport && (
-            <ExportDialog
-              locale={locale}
-              query={`organizationId=${data.context.id}&status=all&directoryRole=${role}&former=${former}&q=${encodeURIComponent(q)}&team=${team}&playingPosition=${encodeURIComponent(position)}`}
-            />
-          )}
-          {/* Navigation, step 1: current and former players are tabs of « Joueurs »; the coaches keep their button. */}
-          {role === "coach" && (
-            <Link className="button secondary" href={`/${locale}/${route}${former ? "" : "/former"}`}>
-              {former ? t.activeCoach : t.formerCoach}
-            </Link>
-          )}
-          {manager && !former && data && (
-            <PlayerImport
-              key={importKey}
-              locale={locale}
-              role={role}
-              canInvite={!!data.capabilities.invite}
-              initiallyOpen={importing || importKey > 0}
-              organizationId={data.context.id}
-              teams={data.teams.filter(
-                (x) => !x.archived && !x.season_archived,
-              )}
-              done={(text) => {
-                void load().then(() => setMessage(text));
-              }}
-            />
-          )}
-          {manager && !former && (
+      {/* Navigation, step 3: one main button (« Ajouter »), every other action in « Plus d'actions ». */}
+      <PageHeader
+        title={title}
+        subtitle={data?.context.name ?? t.intro}
+        more={{
+          label: bricksCopy[locale].more,
+          items: [
+            { label: exportCopy[locale].open, icon: "download", run: () => setDialog("export"), hidden: !data?.capabilities.canExport },
+            { label: importCopy[locale], icon: "players", run: () => setDialog("import"), hidden: !(manager && !former && data) },
+            // 7: « Créer un rôle » leads to the staff roles (Réglages › Membres et droits).
+            { label: staffRolesCopy[locale].create, icon: "shield", href: `/${locale}/settings/members#settings-roles`, hidden: !(role === "coach" && !former && data?.coachExtras) },
+            // Current and former players are tabs of « Joueurs » (step 1); the coaches keep this link.
+            { label: former ? t.activeCoach : t.formerCoach, icon: "whistle", href: `/${locale}/${route}${former ? "" : "/former"}`, hidden: role !== "coach" },
+            {
+              label: data?.capabilities.registrationsManage ? t.registrations : locale === "fr" ? "Mes inscriptions" : locale === "nl" ? "Mijn inschrijvingen" : "My applications",
+              icon: "clipboardList",
+              href: `/${locale}/${data?.capabilities.registrationsManage ? "registrations" : "registrations/mine"}`,
+              hidden: role !== "player",
+            },
+            { label: t.dues, icon: "dues", href: `/${locale}/dues`, hidden: role !== "player" },
+          ],
+        }}
+        actions={
+          manager &&
+          !former && (
             <Button
+              icon="plus"
               onClick={() => {
                 setCreating(true);
                 setFailure("");
@@ -463,8 +436,31 @@ export function PlayerDirectory({
             >
               {role === "player" ? t.add : t.addCoach}
             </Button>
-          )}
-        </div></>} />
+          )
+        }
+      />
+      {data && (
+        <ExportDialog
+          locale={locale}
+          open={dialog === "export"}
+          onClose={() => setDialog("")}
+          query={`organizationId=${data.context.id}&status=all&directoryRole=${role}&former=${former}&q=${encodeURIComponent(q)}&team=${team}&playingPosition=${encodeURIComponent(position)}`}
+        />
+      )}
+      {manager && !former && data && (
+        <PlayerImport
+          locale={locale}
+          role={role}
+          canInvite={!!data.capabilities.invite}
+          open={dialog === "import"}
+          onClose={() => setDialog("")}
+          organizationId={data.context.id}
+          teams={data.teams.filter((x) => !x.archived && !x.season_archived)}
+          done={(text) => {
+            void load().then(() => setMessage(text));
+          }}
+        />
+      )}
       {!person && !creating && feedback}
       {!data && (
         <p>
@@ -497,19 +493,21 @@ export function PlayerDirectory({
               </button>
             </p>
           )}
-          <form
-            className="directory-filters"
-            onSubmit={(e) => e.preventDefault()}
-          >
+          {/* Navigation, step 3: the search stays in sight, the other filters sit behind « Filtrer » with their count. */}
+          <form className="directory-filters" role="search" onSubmit={(e) => e.preventDefault()}>
             <label>
               {p.search}
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={p.name}
-              />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={p.name} />
             </label>
+          </form>
+          <Filters
+            locale={locale}
+            active={(team ? 1 : 0) + (position ? 1 : 0)}
+            onClear={() => {
+              setTeam("");
+              setPosition("");
+            }}
+          >
             <div className="directory-field">
               <label htmlFor="directory-team">{p.team}</label>
               <select id="directory-team" value={team} onChange={(e) => setTeam(e.target.value)}>
@@ -522,38 +520,22 @@ export function PlayerDirectory({
               </select>
             </div>
             {role === "player" && (
-              <label>
+              <label className="directory-field">
                 {t.position}
-                <select
-                  value={position}
-                  onChange={(e) => setPosition(e.target.value)}
-                >
+                <select value={position} onChange={(e) => setPosition(e.target.value)}>
                   <option value="">{t.all}</option>
-                  {[
-                    ...new Set(
-                      data.profiles
-                        .filter(sporting)
-                        .map((r) => r.playing_position)
-                        .filter(Boolean),
-                    ),
-                  ].map((v) => (
+                  {[...new Set(data.profiles.filter(sporting).map((r) => r.playing_position).filter(Boolean))].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </select>
               </label>
             )}
-          </form>
+          </Filters>
           {role === "player" && (
             <div className="directory-meta">
               <p>
                 {roster.length} {t.count}
               </p>
-              {data.capabilities.canExport && (
-                <ExportDialog
-                  locale={locale}
-                  query={`organizationId=${data.context.id}&status=all&directoryRole=${role}&former=${former}&q=${encodeURIComponent(q)}&team=${team}&playingPosition=${encodeURIComponent(position)}`}
-                />
-              )}
             </div>
           )}
           <DataGrid
@@ -803,7 +785,7 @@ export function PlayerDirectory({
                 manager &&
                 !former &&
                 role === "player" && (
-                  <button className="button" type="button" onClick={() => setImportKey((k) => k + 1)}>
+                  <button className="button" type="button" onClick={() => setDialog("import")}>
                     {setupCopy[locale].empty.players}
                   </button>
                 )

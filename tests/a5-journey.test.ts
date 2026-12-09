@@ -1,3 +1,4 @@
+import { sports } from "../src/domains/sports/catalogue";
 import { describe, it, expect } from "vitest";
 import { eligibility, journeyCommand, tally } from "../src/domains/competitions/journey";
 import { matchSheetPdf } from "../src/domains/competitions/match-sheet";
@@ -30,7 +31,9 @@ describe("A5 match journey", () => {
   });
   it("refuses a live event without its own id (the offline queue relies on it)", () => {
     expect(() => journeyCommand.parse({ action: "live", id: crypto.randomUUID(), kind: "goal", profileId: null, minute: 3 })).toThrow();
-    expect(() => journeyCommand.parse({ action: "live", id: crypto.randomUUID(), clientId: crypto.randomUUID(), kind: "own_goal", profileId: null, minute: 3 })).toThrow();
+    // Multi-sport, step 3: the command checks the shape of the event, the service the club's sport (catalogue).
+    expect(() => journeyCommand.parse({ action: "live", id: crypto.randomUUID(), clientId: crypto.randomUUID(), kind: "Own goal", profileId: null, minute: 3 })).toThrow();
+    expect(sports.powerchair_football.liveEvents).not.toContain("own_goal");
   });
   it("prints a match sheet with the teams, numbers, classifications, staff, referees and score", () => {
     const pdf = Buffer.from(

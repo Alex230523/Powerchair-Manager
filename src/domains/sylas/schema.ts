@@ -27,6 +27,10 @@ export const taskRules = {
   inactive60: "low",
   apiKeysIdle: "low",
   suspended: "low",
+  // Hub, step 3: the platform's contact book and partners.
+  partnersNotice: "high",
+  contactsDue: "normal",
+  contactsToErase: "normal",
 } as const satisfies Record<string, ContractTask["priority"]>;
 export type TaskRule = keyof typeof taskRules;
 export const taskRuleKeys = Object.keys(taskRules) as TaskRule[];
@@ -41,6 +45,9 @@ export const taskTitles: Record<TaskRule, string> = {
   inactive60: "Aucune activité depuis 60 jours",
   apiKeysIdle: "Clé d'API inutilisée depuis 90 jours",
   suspended: "Organisation suspendue",
+  partnersNotice: "Partenaire à renouveler, préavis atteint",
+  contactsDue: "Prochaine action du carnet",
+  contactsToErase: "Contact sans nouvelles depuis 3 ans, à effacer",
 };
 export const taskId = (rule: TaskRule, organizationId: string) => `${rule}:${organizationId}`;
 export const taskTitle = (rule: TaskRule, organization: string) => `${taskTitles[rule]} : ${organization}`.slice(0, 500);

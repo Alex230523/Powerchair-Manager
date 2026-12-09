@@ -6,6 +6,7 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import { consoleHome } from "../../src/domains/console/service";
 import { alertItems, alertPrefSave, alertPrefView, alertTick, computeMetrics, generateReport, monthlyReportTick, reportGenerate, reportPdf, reportsView, snapshotMetrics, trends } from "../../src/domains/console/metrics";
 import { billingExecute } from "../../src/domains/billing/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, series A (06/11/2026): the daily snapshots and the trends the
@@ -29,6 +30,7 @@ async function user(name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 

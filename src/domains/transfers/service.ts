@@ -5,6 +5,8 @@ import { policyFor } from "../federation/policy-service";
 import { certificateNumber } from "../federation/policy";
 import { notice } from "../notifications/notice";
 import { currentRecord, followRecord, writeRecord } from "../classification/registry";
+import { isClassOf } from "../sports/catalogue";
+import { organizationSport } from "../sports/service";
 import type { Pool, PoolClient } from "pg";
 import { fedCan } from "../access/policy";
 import { createHash, randomBytes } from "node:crypto";
@@ -526,8 +528,9 @@ export async function transferExecute(db: Pool, p: Principal, command: TransferC
         if (country.length < 2) throw new AccessError("COUNTRY_REQUIRED", 409);
         // 06/11/2026: the registry first (it follows the person), the club sheet otherwise; the identity code travels with the dossier.
         const identity = (await s.c.query("SELECT cp.person_id,pe.identity_code FROM club_person cp JOIN person pe ON pe.id=cp.person_id WHERE cp.id=$1", [who.id])).rows[0] as { person_id: string; identity_code: string };
-        const record = await currentRecord(s.c, identity.person_id);
-        const classification = record ? record.classification : shownClass((await s.c.query("SELECT classification FROM player_sport_profile WHERE profile_id=$1", [who.id])).rows[0]?.classification);
+        const sport = await organizationSport(s.c, s.fed);
+        const record = await currentRecord(s.c, identity.person_id, s.today, sport);
+        const classification = record ? record.classification : shownClass((await s.c.query("SELECT classification FROM player_sport_profile WHERE profile_id=$1", [who.id])).rows[0]?.classification, sport);
         const id = (
           await s.c.query(
             `INSERT INTO international_transfer(federation_id,club_id,profile_id,full_name,foreign_club,country,training_years,training_format,amount_cents,note,created_by,to_federation_id,status,classification,person_id,identity_code)
@@ -597,7 +600,9 @@ export async function transferExecute(db: Pool, p: Principal, command: TransferC
         if (command.decision === "accepted") {
           // The classification of the dossier enters the receiving federation's registry, as recognised from the origin.
           const d = (await s.c.query("SELECT person_id,classification,federation_id FROM international_transfer WHERE id=$1", [row.id])).rows[0] as { person_id: string | null; classification: string; federation_id: string };
-          if (d.person_id && (d.classification === "PF1" || d.classification === "PF2") && !(await currentRecord(s.c, d.person_id)))
+          // Multi-sport: only a class of the receiving federation's sport, and only when it has none in that sport.
+          const sport = await organizationSport(s.c, fed);
+          if (d.person_id && isClassOf(sport, d.classification) && !(await currentRecord(s.c, d.person_id, s.today, sport)))
             await writeRecord(s.c, s.userId, { personId: d.person_id, classification: d.classification, decidedOn: s.today, validUntil: null, federationId: fed, classifier: row.from_federation, international: true, source: "dossier", note: `Dossier ${certificate}` });
         }
         const subject = `${row.full_name} ← ${row.from_federation}`;

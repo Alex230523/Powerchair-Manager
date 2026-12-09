@@ -7,6 +7,7 @@ import { integrationCommand, integrationsExecute, integrationsView } from "../..
 import { OrgMcpAuthError, orgMcpAuth, orgMcpHandle, orgTools } from "../../src/domains/mcp/organization";
 import { consoleCountries, consoleCountryExecute, consoleOrganization } from "../../src/domains/console/service";
 import { billingExecute, billingView } from "../../src/domains/billing/service";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Console, series E (06/11/2026): a club's own MCP connector (keys of the
@@ -37,6 +38,7 @@ async function actor(org: string, role: string, name: string) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 const call = (auth: Awaited<ReturnType<typeof orgMcpAuth>>, name: string, args: Record<string, unknown> = {}) => orgMcpHandle(db, auth, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });

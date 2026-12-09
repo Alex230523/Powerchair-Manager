@@ -1,4 +1,5 @@
-import type { Pool } from "pg";
+import { sportOf } from "../sports/catalogue";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { AccessError, audit, type Principal } from "../access/service";
 import { publish } from "../notifications/queue";
@@ -66,8 +67,13 @@ export const workshopCommand = z.discriminatedUnion("action", [
 ]);
 export type WorkshopCommand = z.infer<typeof workshopCommand>;
 
-/** The last speed check of a chair against the club's rules. Pure. */
-export function speedState(last: { speed: number; on: string } | null, rules: { limit: number; days: number }, today: string): "ok" | "missing" | "old" | "over" {
+/**
+ * The last speed check of a chair against the club's rules. Pure.
+ * Multi-sport, step 4: `limit` is null when the club's sport has no speed
+ * rule (catalogue): nothing to check, the chair is « ok ».
+ */
+export function speedState(last: { speed: number; on: string } | null, rules: { limit: number | null; days: number }, today: string): "ok" | "missing" | "old" | "over" {
+  if (rules.limit === null) return "ok";
   if (!last) return "missing";
   if (last.speed > rules.limit) return "over";
   const age = Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(last.on + "T12:00:00Z")) / 86400000);
@@ -85,8 +91,17 @@ export function ownership(purchase: number | null, lines: { cost_cents: number |
 }
 
 async function rulesOf(s: Scope) {
-  const r = (await s.c.query("SELECT chair_speed_limit_kmh::float AS limit,speed_check_days AS days FROM organization WHERE id=$1", [s.a.organization_id])).rows[0];
-  return { limit: Number(r.limit), days: Number(r.days) };
+  return speedRulesOf(s.c, s.a.organization_id);
+}
+/**
+ * The club's speed rules (limit and how often a chair is checked). Multi-sport,
+ * step 4: the club's own limit applies only when its sport has one in the
+ * catalogue (powerchair: 10 km/h); otherwise `limit` is null and the speed
+ * checks of the workshop and the line-up are left out.
+ */
+export async function speedRulesOf(c: PoolClient, org: string): Promise<{ limit: number | null; days: number }> {
+  const r = (await c.query("SELECT chair_speed_limit_kmh::float AS limit,speed_check_days AS days,sport FROM organization WHERE id=$1", [org])).rows[0];
+  return { limit: sportOf(r.sport).speedLimitKmh === null ? null : Number(r.limit), days: Number(r.days) };
 }
 async function chairOf(s: Scope, chairId: string, lock = false) {
   const ch = (await s.c.query(`SELECT * FROM equipment_chair WHERE id=$1 AND organization_id=$2${lock ? " FOR UPDATE" : ""}`, [chairId, s.a.organization_id])).rows[0];

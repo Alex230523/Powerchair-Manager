@@ -89,7 +89,7 @@ describe("club without a federation", () => {
     expect(read("src/app/api/club/billing/route.ts")).toContain('principalCounted(request, "user-code")');
     expect(limits["user-code"]).toEqual({ max: 10, window: 3600 });
     // The console's decisions: owner and support only; the codes: owner and finance (canBill).
-    expect(read("src/domains/independent/service.ts")).toContain("if (!canWrite(o)) throw new AccessError(\"FORBIDDEN\")");
+    expect(read("src/domains/independent/service.ts")).toContain("if (!may(o, \"requests\", \"write\")) throw new AccessError(\"FORBIDDEN\")");
     // Acceptance checks the platform's operator still in office, for a club without a federation.
     expect(read("src/domains/access/invite.ts")).toContain("po.revoked_at IS NULL AND po.role IN ('owner','support')");
   });

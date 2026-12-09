@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import { AccessError, active, audit, type Principal } from "../access/service";
 import { brusselsToday } from "../people/service";
 import { notice } from "../notifications/notice";
-import { canBill, operatorScope } from "../console/service";
+import { may, operatorScope, requireAccess } from "../console/service";
 import { billingCommand, discountCode, discountOf, invoiceNumber, monthlyCents, reminderDue, type BillingCommand, type InvoiceState } from "./schema";
 import { createPaymentLink, mollieMode } from "./mollie";
 export { billingCommand };
@@ -111,6 +111,7 @@ const invoiceSql = `SELECT i.id,i.organization_id,o.name AS organization,i.numbe
 
 export async function billingView(db: Pool, p: Principal, raw: { state?: string; organization?: string; country?: string } = {}) {
   return operatorScope(db, p, async (c, o) => {
+    requireAccess(o, "billing");
     const plans = (
       await c.query("SELECT p.*,(SELECT count(*)::int FROM billing_subscription s WHERE s.plan_id=p.id AND s.ended_on IS NULL) AS subscribers FROM billing_plan p ORDER BY p.active DESC,p.name")
     ).rows as Plan[];
@@ -129,7 +130,7 @@ export async function billingView(db: Pool, p: Principal, raw: { state?: string;
     const mrr = subscriptions.filter((s) => !s.ended_on).reduce((n, s) => n + monthlyCents(s.amount_cents, s.period), 0);
     const sum = async (sql: string) => (await c.query(sql)).rows[0].n as number;
     return {
-      canBill: canBill(o),
+      canBill: may(o, "billing", "write"),
       today: brusselsToday(),
       // Series B: Mollie plugged (test or live) or payments by hand.
       mollie: mollieMode(),
@@ -334,7 +335,8 @@ export const yearOn = (iso: string) => {
 
 export async function billingExecute(db: Pool, p: Principal, command: BillingCommand) {
   return operatorScope(db, p, async (c, o) => {
-    if (!canBill(o)) throw new AccessError("FORBIDDEN");
+    requireAccess(o, "billing");
+    if (!may(o, "billing", "write")) throw new AccessError("FORBIDDEN");
     const log = (organizationId: string | null, kind: string, payload: Record<string, unknown>, reason = "") =>
       c.query("INSERT INTO platform_action(operator_id,organization_id,kind,reason,payload) VALUES($1,$2,$3,$4,$5)", [o.userId, organizationId, kind, reason, JSON.stringify(payload)]);
     const today = brusselsToday();

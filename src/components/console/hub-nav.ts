@@ -4,6 +4,7 @@
  * (docs/NAVIGATION.md). An entry without `href` is announced as "bientôt" and
  * is not a link: a link to nothing reads as a breakdown.
  */
+import type { HubPage } from "@/domains/console/hub-access";
 export type HubGroup = "organizations" | "support" | "money" | "communication" | "technical";
 export type HubEntry =
   | "home"
@@ -23,9 +24,26 @@ export type HubEntry =
   | "errors"
   | "switches"
   | "operators"
+  | "security"
   | "assistant";
 
 export type HubItem = { id: HubEntry; href?: string };
+
+/** Hub, step 4: the page of the rights (hub-access.ts) each entry of the menu opens. */
+export const entryPage: Partial<Record<HubEntry, HubPage>> = {
+  home: "home",
+  organizations: "organizations",
+  requests: "requests",
+  countries: "countries",
+  contacts: "contacts",
+  partners: "partners",
+  tickets: "support",
+  billing: "billing",
+  health: "supervision",
+  operators: "operators",
+  security: "security",
+  assistant: "assistant",
+};
 
 export const hubHome: HubItem = { id: "home", href: "/console" };
 
@@ -36,8 +54,8 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
       { id: "organizations", href: "/console/organizations" },
       { id: "requests", href: "/console/requests" },
       { id: "countries", href: "/console/countries" },
-      { id: "contacts" },
-      { id: "partners" },
+      { id: "contacts", href: "/console/contacts" },
+      { id: "partners", href: "/console/partners" },
     ],
   },
   { id: "support", items: [{ id: "tickets", href: "/console/support" }, { id: "accounts" }, { id: "privacy" }] },
@@ -45,7 +63,7 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
   { id: "communication", items: [{ id: "announcements" }, { id: "banner" }, { id: "releases" }] },
   {
     id: "technical",
-    items: [{ id: "health", href: "/console/supervision" }, { id: "errors" }, { id: "switches" }, { id: "operators", href: "/console/operators" }],
+    items: [{ id: "health", href: "/console/supervision" }, { id: "errors" }, { id: "switches" }, { id: "operators", href: "/console/operators" }, { id: "security", href: "/console/security" }],
   },
 ];
 

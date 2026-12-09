@@ -20,6 +20,8 @@ export const createOrganization = z
     /** A club only: the federation receives an affiliation request, and decides. */
     federationId: z.uuid().nullable().default(null),
     president: z.object(president),
+    /** Hub, step 3: the prospect's card that became this organisation (« Devenu client »). */
+    contactId: z.uuid().nullable().default(null),
   })
   .refine((v) => v.kind === "club" || !v.federationId, { path: ["federationId"], message: "FEDERATION_FOR_CLUB_ONLY" });
 export const consoleCommand = z.discriminatedUnion("action", [

@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { Pool } from "pg";
 import { readdir, readFile } from "node:fs/promises";
-import { prepareSignIn } from "../support/session";
+import { prepareSignIn, unlockHub } from "../support/session";
 
 /**
  * 12/11/2026, a club without a federation, on the real server and on a phone
@@ -79,6 +79,7 @@ test("a club asks to open without a federation, the owner makes a code and accep
     await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner')", [user]);
     await owner.getByRole("button", { name: "Se connecter", exact: true }).click();
     await expect(owner.getByRole("button", { name: "Se déconnecter" })).toBeVisible({ timeout: 15000 });
+    await unlockHub(db, user);
     await owner.setViewportSize({ width: 390, height: 844 });
     await owner.goto("/fr/console");
     await owner.goto("/fr/console/billing");

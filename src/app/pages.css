@@ -153,6 +153,113 @@
   text-overflow: ellipsis;
   font-weight: 500;
 }
+/* 06/12/2026, navigation step 2: the one folding block (Fold, fold.tsx). */
+.card.fold {
+  padding: 0;
+}
+.fold-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding-inline-end: var(--space-4);
+}
+.fold-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-4) var(--space-6);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--radius-card);
+}
+.fold-toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.fold-icon {
+  display: inline-flex;
+  color: var(--primary);
+}
+.fold-chevron {
+  display: inline-flex;
+  margin-inline-start: auto;
+  color: var(--muted);
+  transition: transform var(--transition);
+}
+.fold-toggle[aria-expanded="true"] .fold-chevron {
+  transform: rotate(180deg);
+}
+.fold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-6);
+  padding-bottom: var(--space-2);
+}
+.fold-body {
+  padding: 0 var(--space-6) var(--space-5);
+}
+.fold[data-tone="confidential"] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+}
+/* A folding block in the player's sheet sits in its grid like the other cards. */
+.profile-grid > .fold {
+  min-width: 0;
+  margin: 0;
+}
+/* « Filtrer » (filters.tsx): one button, the count, the fields under it. */
+.filter-box {
+  margin-bottom: var(--space-3);
+}
+.filter-box-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.filter-box-bar .tab-count {
+  margin-inline-start: var(--space-1);
+}
+.filter-box-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+/* `hidden` loses against a `display` rule: say it again. */
+.filter-box-panel[hidden],
+.fold-body[hidden] {
+  display: none;
+}
+@media print {
+  .fold-chevron,
+  .filter-box-bar,
+  .page-more {
+    display: none;
+  }
+}
+
 /* Hub, step 1 (06/12/2026): the console's side menu, one address per page. */
 .hub-layout {
   display: grid;
@@ -304,4 +411,14 @@ a.hub-link[aria-current="page"] {
   .spaces-name {
     max-width: 9rem;
   }
+}
+
+/* Hub, step 4 (07/12/2026): the door of the hub. The QR code keeps a white
+   quiet zone whatever the theme, or a phone in a dark room cannot read it. */
+.hub-qr { display: block; width: 200px; height: 200px; padding: 12px; background: #fff; border-radius: 8px; }
+.hub-key { font-size: 1rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.backup-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
+.backup-codes code { font-size: 1rem; letter-spacing: 0.05em; }
+@media print {
+  .hub-door .page-header, .hub-door .actions, .site-header, .bottom-nav { display: none !important; }
 }

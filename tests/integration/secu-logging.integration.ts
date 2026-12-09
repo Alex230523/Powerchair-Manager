@@ -9,6 +9,7 @@ import { limit } from "../../src/lib/rate-limit";
 import { securityEvent } from "../../src/domains/security/events";
 import { securityTick } from "../../src/domains/security/alerts";
 import type { Transport } from "../../src/domains/notifications/transport";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * Security (07/11/2026), missing logging and alerting, on the real database.
@@ -50,6 +51,7 @@ beforeAll(async () => {
   owner = await user("Alex", "alex.owner@example.test");
   support = await user("Sam Support");
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,'owner'),($2,'support')", [owner.userId, support.userId]);
+  await unlockHub(db);
 });
 afterAll(async () => {
   await db.end();

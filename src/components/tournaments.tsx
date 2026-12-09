@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { tournamentsView } from "@/domains/tournaments/service";
-import { defaultRules, formats, tiebreaks, type Format, type Rules } from "@/domains/tournaments/schema";
+import { defaultRules, rulesFor, formats, tiebreaks, type Format, type Rules } from "@/domains/tournaments/schema";
 import { Badge, Button, Card, EmptyState, Field, PageHeader } from "./ui";
 import { Modal } from "./modal";
 import { Icon } from "./icons";
@@ -180,6 +180,7 @@ export function Tournaments({ locale, initialYear }: { locale: Locale; initialYe
           busy={busy}
           year={year}
           clubOptions={data.clubOptions}
+          defaults={rulesFor(data.sport)}
           close={() => setCreating(false)}
           submit={async (body) => {
             const r = await postFor({ action: "create", ...body, organizationId: data.organization_id }, t.created);
@@ -203,6 +204,7 @@ export function TournamentForm({
   year,
   clubOptions,
   initial,
+  defaults,
   close,
   submit,
 }: {
@@ -211,6 +213,8 @@ export function TournamentForm({
   year: number;
   clubOptions: { id: string; name: string; affiliated: boolean }[];
   initial?: Omit<TournamentFields, "clubs">;
+  /** The rules a new tournament starts from: its organizer's sport. */
+  defaults?: Rules;
   close: () => void;
   submit: (body: TournamentFields) => Promise<void>;
 }) {
@@ -218,7 +222,7 @@ export function TournamentForm({
   const [format, setFormat] = useState<Format>(initial?.format ?? "league");
   const [filter, setFilter] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
-  const rules = initial?.rules ?? defaultRules;
+  const rules = initial?.rules ?? defaults ?? defaultRules;
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);

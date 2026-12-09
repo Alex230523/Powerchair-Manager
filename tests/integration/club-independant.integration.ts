@@ -8,6 +8,7 @@ import { billingExecute, billingTick, billingView, clubDiscount, organizationBil
 import { clubRequestExecute, clubRequestsView, clubRequestTick, confirmClub, requestClub, type ClubRequestInput } from "../../src/domains/independent/service";
 import { menuGroups } from "../../src/components/menu";
 import type { Transport } from "../../src/domains/notifications/transport";
+import { unlockHub } from "./hub-unlock";
 
 /**
  * 12/11/2026, a club without a federation, on the real database. A future
@@ -45,6 +46,7 @@ async function user(name: string, email = `${randomUUID()}@example.test`) {
 async function operator(name: string, role: string) {
   const p = await user(name);
   await db.query("INSERT INTO platform_operator(user_id,role) VALUES($1,$2)", [p.userId, role]);
+  await unlockHub(db);
   return p;
 }
 async function accept(id: string, who: { userId: string; email: string }) {

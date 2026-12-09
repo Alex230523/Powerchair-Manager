@@ -53,3 +53,11 @@ export async function signUpVia(
   await db.query('DELETE FROM "rateLimit"');
   return target.request.post("/api/auth/sign-in/email", { headers: options.headers, data: { email: options.data.email, password: options.data.password } }) as Promise<SignUpAnswer>;
 }
+
+/**
+ * Hub, step 4 (07/12/2026): opens the hub for the sessions this account already has, as the code of
+ * double authentication would. The door itself is tested in hub-security.spec.
+ */
+export async function unlockHub(db: Pool, userId: string) {
+  await db.query(`INSERT INTO operator_hub_unlock(session_id,user_id,method) SELECT id,"userId",'code' FROM session WHERE "userId"=$1 ON CONFLICT (session_id) DO NOTHING`, [userId]);
+}

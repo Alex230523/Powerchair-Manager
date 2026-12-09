@@ -13320,47 +13320,6 @@ ul.task-page > li[data-status="done"] .task-title {
   width: min(760px, calc(100vw - 32px));
 }
 
-/* A card that folds (04/11/2026, announced absences): the title is the button. */
-.fold-card {
-  padding: 0;
-}
-.fold-card > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-4) var(--space-6);
-  cursor: pointer;
-  list-style: none;
-}
-.fold-card > summary::-webkit-details-marker {
-  display: none;
-}
-.fold-card > summary::after {
-  content: "";
-  margin-inline-start: auto;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(45deg);
-  transition: transform var(--transition);
-}
-.fold-card[open] > summary::after {
-  transform: rotate(-135deg);
-}
-.fold-card > summary h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-}
-.fold-card > summary:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-.fold-card > .card-body {
-  padding: 0 var(--space-6) var(--space-5);
-}
-
 /* Rien / Lecture / Modification (04/11/2026): each choice a rounded pill inside the frame, the chosen one filled. */
 .module-right > .segmented {
   padding: 3px;

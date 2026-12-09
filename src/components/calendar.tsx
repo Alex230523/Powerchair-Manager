@@ -1,5 +1,7 @@
 "use client";
 import { useClubChildFilter } from "./child-switcher";
+import { bricksCopy } from "./bricks-copy";
+import { Filters } from "./filters";
 import { seasonScheduleCopy } from "./season-schedule-copy";
 import { todoMoreCopy } from "./todo-more-copy";
 import Link from "next/link";
@@ -534,35 +536,29 @@ export function Calendar({
         <PageHeader
           title={t.title}
           subtitle={data?.context.name}
+          // Navigation, step 4: « Nouvel événement » alone; the shortcuts and « Ajouter un lieu » in « Plus d'actions ».
+          more={
+            data
+              ? {
+                  label: bricksCopy[locale].more,
+                  items: [
+                    // H9: the whole season's trainings at once.
+                    { label: seasonScheduleCopy[locale].open, icon: "calendar", href: "/" + locale + "/calendar/season", hidden: !data.manage },
+                    { label: pc.add, icon: "pin", run: () => setPlaceDialog(true), hidden: !data.manage },
+                    { label: pc.manage, icon: "pin", href: "/" + locale + "/venues", hidden: !data.canPlan },
+                    // Trips and halls left the menu (wave 11): they are reached from here too.
+                    { label: extra.trips, icon: "bus", href: "/" + locale + "/trips", hidden: !!data.offModules?.includes("trips") },
+                    { label: ev.tournaments, icon: "trophy", href: "/" + locale + "/tournaments" },
+                    { label: extra.docs, icon: "document", href: "/" + locale + "/documents" },
+                  ],
+                }
+              : undefined
+          }
           actions={
-            data && (
-              <>
-                <Link className="button secondary" href={"/" + locale + "/documents"}>{extra.docs}</Link>
-                {/* Trips and halls left the menu (wave 11): they live here. */}
-                {!data.offModules?.includes("trips") && (
-                  <Link className="button secondary" href={"/" + locale + "/trips"}>{extra.trips}</Link>
-                )}
-                {data.canPlan && (
-                  <Link className="button secondary" href={"/" + locale + "/venues"}>{pc.manage}</Link>
-                )}
-                {/* H9: the whole season's trainings at once. */}
-                {data.manage && (
-                  <Link className="button secondary" href={"/" + locale + "/calendar/season"}>
-                    {seasonScheduleCopy[locale].open}
-                  </Link>
-                )}
-                {data.manage && (
-                  <Button variant="secondary" icon="pin" onClick={() => setPlaceDialog(true)}>
-                    {pc.add}
-                  </Button>
-                )}
-                <Link className="button secondary" href={"/" + locale + "/tournaments"}>{ev.tournaments}</Link>
-                {data.canPlan && (
-                  <Button icon="plus" title={ev.shortcut} aria-keyshortcuts="N" onClick={() => newEvent()}>
-                    {ev.newEvent}
-                  </Button>
-                )}
-              </>
+            data?.canPlan && (
+              <Button icon="plus" title={ev.shortcut} aria-keyshortcuts="N" onClick={() => newEvent()}>
+                {ev.newEvent}
+              </Button>
             )
           }
         />
@@ -641,6 +637,27 @@ export function Calendar({
                     }}
                   />
                 </div>
+                <Segmented
+                  label={p.colorBy}
+                  items={[
+                    { id: "team", label: p.byTeam },
+                    { id: "kind", label: p.byKind },
+                  ]}
+                  value={colorBy}
+                  onChange={(v) => setColorBy(v as ColorBy)}
+                />
+                {money.available && <LayerToggle locale={locale} on={moneyLayer} onChange={setMoneyLayer} />}
+              </Toolbar>
+              {/* Navigation, step 4: the date stays in sight; kind, team and place sit behind « Filtrer » with their count. */}
+              <Filters
+                locale={locale}
+                active={(kindFilter ? 1 : 0) + (team ? 1 : 0) + (place ? 1 : 0)}
+                onClear={() => {
+                  setKindFilter("");
+                  setTeam("");
+                  setPlace("");
+                }}
+              >
                 <div className="toolbar-field">
                   <label htmlFor="calendar-kind">{p.kinds}</label>
                   <select id="calendar-kind" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)}>
@@ -680,17 +697,7 @@ export function Calendar({
                     ))}
                   </select>
                 </div>
-                <Segmented
-                  label={p.colorBy}
-                  items={[
-                    { id: "team", label: p.byTeam },
-                    { id: "kind", label: p.byKind },
-                  ]}
-                  value={colorBy}
-                  onChange={(v) => setColorBy(v as ColorBy)}
-                />
-                {money.available && <LayerToggle locale={locale} on={moneyLayer} onChange={setMoneyLayer} />}
-              </Toolbar>
+              </Filters>
               {view === "week" && data.canPlan && (
                 <details className="calendar-settings">
                   <summary>{w9.copyWeek}</summary>
