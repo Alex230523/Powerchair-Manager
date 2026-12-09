@@ -13,10 +13,15 @@
 type Entry = { at: number; response: Promise<Response> };
 const cache = new Map<string, Entry>();
 
-export function sharedFetch(url: string, maxAge = 5000): Promise<Response> {
+/**
+ * Performance, step 1 (09/12/2026, docs/PERFORMANCE.md): `background` marks the
+ * reads of the menu and the bell. The browser sends them after the screen's own
+ * reads, which are the ones the person is waiting for.
+ */
+export function sharedFetch(url: string, maxAge = 5000, background = false): Promise<Response> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < maxAge) return hit.response.then((r) => r.clone());
-  const response = fetch(url, { cache: "no-store" });
+  const response = fetch(url, background ? { cache: "no-store", priority: "low" } : { cache: "no-store" });
   cache.set(url, { at: Date.now(), response });
   response.then(
     (r) => {

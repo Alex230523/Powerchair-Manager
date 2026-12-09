@@ -765,3 +765,24 @@ a.hub-link[aria-current="page"] {
   border-radius: 8px;
   background: var(--surface-soft);
 }
+
+/* Performance, step 1 (09/12/2026): the clicked menu entry shows at once that its screen is coming. */
+a:has(> .link-pending) {
+  position: relative;
+}
+.link-pending {
+  display: none;
+}
+.link-pending[data-pending] {
+  display: block;
+  position: absolute;
+  left: var(--space-3, 12px);
+  right: var(--space-3, 12px);
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 0%, currentColor 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 0.9s ease-in-out infinite;
+  pointer-events: none;
+}

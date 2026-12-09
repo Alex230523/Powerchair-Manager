@@ -207,6 +207,29 @@ export type WeekEvent = {
   teamColor: string | null;
   place: string | null;
 };
+/**
+ * Design overhaul, step 4: the next match, at the top of the home in the
+ * club's colour. Only a match whose calendar event the actor may read (it is
+ * taken from the agenda), with the answers of its register.
+ */
+export type NextMatch = {
+  id: string;
+  eventId: string;
+  opponent: string;
+  home: boolean;
+  kind: string;
+  competition: string;
+  startsAt: string;
+  place: string | null;
+  team: string | null;
+  /** Invited (not withdrawn), answered (other than « none ») and present. */
+  answers: { invited: number; answered: number; present: number } | null;
+};
+/** The last results of one team (8 at most, newest first), for « Forme ». */
+export type TeamForm = {
+  team: string;
+  results: { id: string; opponent: string; ours: number; theirs: number; date: string }[];
+};
 export type Dashboard = {
   /** Server time of the snapshot; the page renders dates from it, not from the client clock. */
   generatedAt: string;
@@ -240,6 +263,9 @@ export type Dashboard = {
   setup?: SetupState;
   /** 15: the home by role (player or parent, coach, federation). */
   focus?: Focus;
+  /** Design overhaul, step 4. */
+  nextMatch?: NextMatch | null;
+  form?: TeamForm | null;
 };
 export function formatCents(cents: number, locale: string) {
   return new Intl.NumberFormat(locale === "en" ? "en-GB" : `${locale}-BE`, {

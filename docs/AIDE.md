@@ -72,3 +72,7 @@ Chaque profil a son chemin d'arrivée écrit dans `docs/PARCOURS.md`, et l'appli
 Cinq fiches d'aide nouvelles : « Inviter un joueur ou un parent », « Suivre ma demande d'inscription », « Gérer plusieurs enfants », « Refuser une désignation », « Ouvrir mon club sans fédération ». Leur capture d'écran se prend avec `npm run audit:help`.
 
 La carte « Bien démarrer » disait déjà pourquoi chaque étape compte : rien n'y a changé.
+
+## Créer une fédération (étape 5, 09/12/2026)
+
+Rien à coder : le hub de la plateforme (étape 2, 06/12/2026) a déjà ajouté « Créer une organisation » dans la console, pour un club ou une fédération, avec une vraie invitation du premier président. `docs/PARCOURS.md` décrit ce chemin ; le parcours de chaque profil est donc complet.
