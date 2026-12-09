@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { classesOf, DEFAULT_SPORT, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { classesOf, DEFAULT_SPORT, everyClassLabel, exerciseSuitsOf, isExerciseSuitOf, matchSpeedOf, isClassOf, isSportCode, lineupCheck, profileClassificationsOf, shownClassOf, sportCodes, sportName, sportOf, sports } from "../src/domains/sports/catalogue";
+import { suitLabel } from "../src/components/exercises-copy";
+import { pitch } from "../src/domains/exercises/drawing";
 import { MAX_MATCH_SPEED_KMH, overMatchSpeed } from "../src/domains/equipment/schema";
 import { speedState } from "../src/domains/equipment/workshop";
 import { defaultRules, readRules, rulesFor } from "../src/domains/tournaments/schema";
@@ -96,5 +98,20 @@ describe("matériel selon le sport", () => {
     expect(speedState(null, { limit: 10, days: 180 }, "2026-12-07")).toBe("missing");
     expect(speedState(null, { limit: null, days: 180 }, "2026-12-07")).toBe("ok");
     expect(speedState({ speed: 25, on: "2020-01-01" }, { limit: null, days: 180 }, "2026-12-07")).toBe("ok");
+  });
+});
+
+describe("mots selon le sport", () => {
+  it("garde « PF1, PF2, PF1 et PF2 » pour les exercices du powerchair", () => {
+    expect(exerciseSuitsOf("powerchair_football")).toEqual(["PF1", "PF2", "both"]);
+    expect(isExerciseSuitOf("powerchair_football", "PF3")).toBe(false);
+    expect(everyClassLabel("powerchair_football", "et")).toBe("PF1 et PF2");
+    expect(suitLabel("fr", "both", "powerchair_football")).toBe("PF1 et PF2");
+    expect(suitLabel("nl", "both", "powerchair_football")).toBe("PF1 en PF2");
+    expect(suitLabel("en", "PF2", "powerchair_football")).toBe("PF2");
+  });
+  it("dessine le terrain du powerchair et lit la vitesse de ses règles", () => {
+    expect(pitch).toEqual({ length: 28, width: 15, goalWidth: 6, goalAreaDepth: 5, goalAreaWidth: 8, centreRadius: 1.8 });
+    expect(matchSpeedOf("powerchair_football")).toEqual({ limit: MAX_MATCH_SPEED_KMH, body: "FIPFA" });
   });
 });

@@ -1,16 +1,17 @@
 import { z } from "zod";
+import { DEFAULT_SPORT, sportOf } from "../sports/catalogue";
 
 /**
  * 4: the drawn pitch of a sheet (no I/O: shared with the editor). Positions
  * are in metres from the top left corner of the whole pitch, so a half
  * pitch is the left half of the same drawing.
  *
- * The pitch is a basketball court. The measures below follow the FIPFA laws
- * of the game as read when this was written (court 28 x 15 m, goal 6 m wide
- * between two posts, goal area 5 m deep and 8 m wide); they live here only,
- * to be adjusted when the laws change.
+ * The pitch is the court of the sport, read from the catalogue (multi-sport,
+ * step 5). Only powerchair football is open, so every drawing uses its court
+ * (FIPFA: 28 x 15 m); a sport with another court gets its own drawing of the
+ * lines when it opens (docs/MULTI-SPORT.md §6, steps 8 and later).
  */
-export const pitch = { length: 28, width: 15, goalWidth: 6, goalAreaDepth: 5, goalAreaWidth: 8, centreRadius: 1.8 } as const;
+export const pitch = sportOf(DEFAULT_SPORT).court;
 /** SVG units per metre: a player is 14 units, a label 12, the --text-xs size. */
 export const scale = 20;
 

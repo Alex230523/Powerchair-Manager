@@ -36,7 +36,8 @@ describe("exercise sheets", () => {
     expect(exerciseCommand.safeParse(base).success).toBe(true);
     expect(exerciseCommand.safeParse({ ...base, durationMinutes: 0 }).success).toBe(false);
     expect(exerciseCommand.safeParse({ ...base, videoUrl: "http://exemple.be" }).success).toBe(false);
-    expect(exerciseCommand.safeParse({ ...base, suited: "PF3" }).success).toBe(false);
+    // Multi-sport, step 5: the schema checks the shape, the catalogue the class (sports-catalogue.test.ts).
+    expect(exerciseCommand.safeParse({ ...base, suited: "PF 3; drop" }).success).toBe(false);
   });
   it("is in the menu of the president and of the coaches", () => {
     const routes = (w: Workspace) => menuGroups(w).flatMap((g) => g.items.map((i) => i.route));

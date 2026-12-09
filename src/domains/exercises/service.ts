@@ -10,7 +10,9 @@ import { accountIn, notice, presidentsOf } from "../notifications/notice";
  * president, the coaches and the calendar people; written by the president
  * and those with the calendar right. A private sheet is its author's only.
  */
-import { exerciseCommand, type ExerciseCommand, type objectives, type levels, type suitedFor, type genres, type tagColors } from "./schema";
+import { organizationSport } from "../sports/service";
+import { isExerciseSuitOf } from "../sports/catalogue";
+import { exerciseCommand, type ExerciseCommand, type objectives, type levels, type genres, type tagColors } from "./schema";
 import { drawing as drawingSchema, type Drawing } from "./drawing";
 export { exerciseCommand, type ExerciseCommand };
 
@@ -63,7 +65,7 @@ export type Exercise = {
   players_min: number;
   players_max: number;
   level: (typeof levels)[number];
-  suited: (typeof suitedFor)[number];
+  suited: string;
   equipment: string;
   variants: string;
   video_url: string;
@@ -145,7 +147,7 @@ export async function exercisesView(db: Pool, p: Principal) {
           )
         ).rows as Offer[])
       : [];
-    return { organization_id: s.org, user_id: s.userId, can: { write: s.write, propose: s.write && !!federation, decide: s.president }, exercises: rows, tags: await clubTags(s.c, s.org), clubs, offers };
+    return { organization_id: s.org, user_id: s.userId, sport: await organizationSport(s.c, s.org), can: { write: s.write, propose: s.write && !!federation, decide: s.president }, exercises: rows, tags: await clubTags(s.c, s.org), clubs, offers };
   });
 }
 /** One sheet and the trainings it was used in. */
@@ -174,6 +176,7 @@ export async function exerciseDetail(db: Pool, p: Principal, id: string) {
     const federation = ((await s.c.query("SELECT federation_id FROM organization WHERE id=$1", [s.org])).rows[0]?.federation_id ?? null) as string | null;
     return {
       organization_id: s.org,
+      sport: await organizationSport(s.c, s.org),
       can: { write: s.write, propose: s.write && !!federation },
       // Point 12: where the sheet was sent, and the answers.
       sent: (
@@ -229,8 +232,10 @@ export async function exerciseExecute(db: Pool, p: Principal, command: ExerciseC
         if (!x) throw new AccessError("NOT_FOUND", 404);
         return x;
       };
+      // Multi-sport, step 5: « suited to » is a class of the club's sport, or « both ».
+      const sport = await organizationSport(s.c, s.org);
       const values = (c: Extract<ExerciseCommand, { action: "create" | "update" }>) => {
-        if (c.playersMin > c.playersMax) throw new AccessError("INVALID_INPUT", 400);
+        if (c.playersMin > c.playersMax || !isExerciseSuitOf(sport, c.suited)) throw new AccessError("INVALID_INPUT", 400);
         return [c.title, c.objective, c.description, c.safety, c.durationMinutes, c.playersMin, c.playersMax, c.level, c.suited, c.equipment, c.variants, c.videoUrl, c.shared, c.goal ?? "", c.genre ?? "exercise"];
       };
       if (command.action === "create") {
@@ -514,7 +519,7 @@ export async function programPrint(db: Pool, p: Principal, eventId: string) {
     // 4: the drawn pitch of each sheet is printed with it.
     const drawings = new Map<string, Drawing | null>();
     for (const x of items) drawings.set(x.id, x.has_drawing ? await drawingOf(s.c, x.id) : null);
-    return { drawings: Object.fromEntries(drawings), event: e as { id: string; title: string; starts_at: string; ends_at: string; team: string | null }, items };
+    return { sport: await organizationSport(s.c, s.org), drawings: Object.fromEntries(drawings), event: e as { id: string; title: string; starts_at: string; ends_at: string; team: string | null }, items };
   });
 }
 
