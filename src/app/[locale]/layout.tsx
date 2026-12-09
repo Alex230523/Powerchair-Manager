@@ -7,7 +7,8 @@ import { fontClass } from "../fonts";
 import "../globals.css";
 // 13/11/2026: the styles added since globals.css reached its budget of 300 kB (same tokens, loaded after it).
 import "../pages.css";
-import { paletteColor, sessionAppearance, sessionShell } from "@/lib/appearance";
+import { sessionAppearance, sessionShell, themeColor } from "@/lib/appearance";
+import { accentCss } from "@/lib/accent";
 import { scriptNonce } from "@/lib/nonce";
 export const metadata: Metadata = {
   title: "Powerchair Football Manager",
@@ -19,12 +20,12 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, title: "PFM", statusBarStyle: "default" },
 };
-/** The browser's bar follows the club's primary colour (prompt 2.9); dark keeps the dark background. */
+/** The browser's bar follows the club's colour (design overhaul, step 3); dark keeps the dark background. */
 export async function generateViewport(): Promise<Viewport> {
-  const { palette } = await sessionAppearance();
+  const appearance = await sessionAppearance();
   return {
     themeColor: [
-      { media: "(prefers-color-scheme: light)", color: paletteColor[palette] },
+      { media: "(prefers-color-scheme: light)", color: themeColor(appearance) },
       { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
     ],
     width: "device-width",
@@ -40,17 +41,20 @@ export default async function Layout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  // The club's palette and tint are on <html> from the first paint (prompt 2.9).
+  // The club's colour and tint are on <html> from the first paint (prompt 2.9, design overhaul step 3).
   const {
-    appearance: { palette, tint },
+    appearance: { tint, accent },
     signedIn,
   } = await sessionShell();
   const nonce = await scriptNonce();
+  const clubCss = accent ? accentCss(accent) : "";
   return (
     // The theme script may set data-theme before hydration.
-    <html lang={locale} className={fontClass} data-palette={palette === "night" ? undefined : palette} data-tint={tint === "light" ? undefined : tint} suppressHydrationWarning>
+    <html lang={locale} className={fontClass} data-club={clubCss ? "" : undefined} data-tint={tint === "light" ? undefined : tint} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Only codes computed by src/lib/accent.ts reach this block, never typed text. */}
+        {clubCss && <style nonce={nonce}>{clubCss}</style>}
       </head>
       <body>
         <a className="skip" href="#main">

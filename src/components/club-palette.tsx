@@ -1,15 +1,23 @@
 import type { Appearance } from "@/lib/appearance";
+import { accentCss } from "@/lib/accent";
 import { scriptNonce } from "@/lib/nonce";
 
 /**
- * Applies a club's palette before the page paints (public pages, prompt 2.9):
- * a tiny inline script at the top of the page, as for the theme. The values
- * come from the database through a closed list, never from the address. It
- * carries the nonce of the page (src/proxy.ts), or the browser refuses it.
+ * Applies a club's colour and tint before the page paints (public pages,
+ * prompt 2.9, design overhaul step 3): a tiny inline script at the top of the
+ * page, as for the theme, and the colour's style block. The values come from
+ * the database through a closed list or a strict colour code, never from the
+ * address. Both carry the nonce of the page (src/proxy.ts).
  */
 export async function ClubPalette({ appearance }: { appearance: Appearance }) {
-  const palette = ["night", "bordeaux", "aubergine", "brown"].includes(appearance.palette) ? appearance.palette : "night";
   const tint = ["neutral", "light", "strong"].includes(appearance.tint) ? appearance.tint : "light";
-  const script = `(function(d){${palette === "night" ? "delete d.palette" : `d.palette="${palette}"`};${tint === "light" ? "delete d.tint" : `d.tint="${tint}"`}})(document.documentElement.dataset)`;
-  return <script nonce={await scriptNonce()} dangerouslySetInnerHTML={{ __html: script }} />;
+  const css = appearance.accent ? accentCss(appearance.accent) : "";
+  const script = `(function(d){delete d.palette;${css ? 'd.club=""' : "delete d.club"};${tint === "light" ? "delete d.tint" : `d.tint="${tint}"`}})(document.documentElement.dataset)`;
+  const nonce = await scriptNonce();
+  return (
+    <>
+      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
+      {css && <style nonce={nonce}>{css}</style>}
+    </>
+  );
 }
