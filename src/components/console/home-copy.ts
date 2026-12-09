@@ -55,6 +55,7 @@ type Copy = {
     >;
     noOrganization: string;
   };
+  demo: { title: string; intro: string; visit: string; none: string; reason: string };
   trends: string;
   figures: string;
   thresholds: {
@@ -124,6 +125,13 @@ const fr: Copy = {
       borrow: "Accès de support ouvert",
     },
     noOrganization: "sans organisation",
+  },
+  demo: {
+    title: "Visiter la démo",
+    intro: "Ouvre l'organisation de démonstration en lecture seule pendant une heure, comme un accès de support.",
+    visit: "Visiter {name}",
+    none: "Aucune organisation de démonstration sur cette plateforme.",
+    reason: "Visite de la démonstration depuis le hub",
   },
   trends: "Tendances sur douze mois",
   figures: "Tous les chiffres",
@@ -202,6 +210,13 @@ const nl: Copy = {
     },
     noOrganization: "zonder organisatie",
   },
+  demo: {
+    title: "De demo bezoeken",
+    intro: "Opent de demo-organisatie een uur lang alleen-lezen, zoals een supporttoegang.",
+    visit: "{name} bezoeken",
+    none: "Geen demo-organisatie op dit platform.",
+    reason: "Bezoek aan de demo vanuit de hub",
+  },
   trends: "Trends over twaalf maanden",
   figures: "Alle cijfers",
   thresholds: {
@@ -277,6 +292,13 @@ const en: Copy = {
       borrow: "Support access opened",
     },
     noOrganization: "no organisation",
+  },
+  demo: {
+    title: "Visit the demo",
+    intro: "Opens the demonstration organisation read only for an hour, like a support access.",
+    visit: "Visit {name}",
+    none: "No demonstration organisation on this platform.",
+    reason: "Visit of the demonstration from the hub",
   },
   trends: "Twelve-month trends",
   figures: "All the figures",
