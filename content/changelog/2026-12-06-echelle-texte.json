@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "roles": ["all"],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Des tailles de texte plus harmonieuses",
+    "text": "Les champs, les boutons et les titres suivent maintenant une même échelle. Le menu de votre profil est plus compact et plus lisible."
+  },
+  "nl": {
+    "title": "Beter afgestemde tekstgroottes",
+    "text": "Velden, knoppen en titels volgen nu dezelfde schaal. Het menu van uw profiel is compacter en beter leesbaar."
+  },
+  "en": {
+    "title": "More consistent text sizes",
+    "text": "Fields, buttons and titles now follow one scale. Your profile menu is more compact and easier to read."
+  }
+}
