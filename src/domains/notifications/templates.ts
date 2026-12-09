@@ -25,6 +25,7 @@ export const builtKinds = ["weekly_digest", "tax_receipt", "tax_identity"] as co
 export const allKinds = [
   "auth_verify",
   "auth_reset",
+  "account_status",
   ...editableKinds,
   ...clubWrittenKinds,
   ...builtKinds,
@@ -297,6 +298,12 @@ export const builtin: Record<Kind, Record<"fr" | "nl" | "en", Template>> = {
       body: "Hallo {name},\nVerifieer uw adres voor Powerchair Football Manager.\n{url}\nNegeer dit bericht als u geen toegang hebt aangevraagd.",
     },
   },
+  // Hub, step 5: the platform deactivated or reactivated the account; the text says which, and why.
+  account_status: {
+    fr: { subject: "Votre compte · PFM", body: "Bonjour {name},\n{message}\n{url}" },
+    nl: { subject: "Uw account · PFM", body: "Hallo {name},\n{message}\n{url}" },
+    en: { subject: "Your account · PFM", body: "Hello {name},\n{message}\n{url}" },
+  },
   auth_reset: {
     en: {
       subject: "Reset your password · PFM",
@@ -418,6 +425,7 @@ const allowed: Record<Kind, string[]> = {
   registration_update: ["name", "organization", "url"],
   auth_verify: ["name", "url"],
   auth_reset: ["name", "url"],
+  account_status: ["name", "message", "url"],
   invitation: ["name", "organization", "role", "team", "url"],
   access_changed: ["organization", "url"],
   team_assignment: ["organization", "url"],

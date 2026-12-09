@@ -38,6 +38,8 @@ export type Workspace = {
   teams?: TeamOption[];
   /** Hub, step 1 (06/12/2026): the person may open the platform's hub (« Mes espaces »). */
   operator?: boolean;
+  /** Hub, step 5 (09/12/2026): a support access of the platform is open in this context. */
+  support?: { id: string; expires_at: string; write: boolean; organization: string } | null;
 };
 export type NavItem = {
   route: string;

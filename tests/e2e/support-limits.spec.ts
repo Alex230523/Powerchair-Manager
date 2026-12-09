@@ -32,7 +32,8 @@ test("a support access corrects the club, never moves its money", async ({ page 
     // The console's « Ouvrir comme président (support) », as it writes it.
     await db.query("INSERT INTO organization_membership(organization_id,user_id) VALUES($1,$2)", [club, user]);
     const mandate = (await db.query("INSERT INTO role_assignment(organization_id,user_id,role,valid_until,created_by) VALUES($1,$2,'club_president',now()+interval '30 minutes',$2) RETURNING id", [club, user])).rows[0].id;
-    await db.query("INSERT INTO platform_borrow(operator_id,organization_id,mandate_id,reason,expires_at) VALUES($1,$2,$3,'Vérifier la fiche du club',now()+interval '30 minutes')", [user, club, mandate]);
+    // Hub, step 5: an access that may write, with its second reason (read only refuses everything).
+    await db.query("INSERT INTO platform_borrow(operator_id,organization_id,mandate_id,reason,expires_at,write,write_reason) VALUES($1,$2,$3,'Vérifier la fiche du club',now()+interval '30 minutes',true,'Corriger le nom du club')", [user, club, mandate]);
     await page.goto("/fr");
     await page.locator(".profile-menu > summary").click();
     await Promise.all([page.waitForEvent("load"), page.getByRole("combobox", { name: "Profil actif", exact: true }).selectOption(mandate)]);

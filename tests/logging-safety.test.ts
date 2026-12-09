@@ -58,7 +58,10 @@ describe("missing logging and alerting", () => {
     for (const f of ["src/app/api/mcp/route.ts", "src/app/api/mcp/org/route.ts", "src/lib/api-v1.ts", "src/lib/sylas-api.ts"]) expect(read(f), f).toContain('"key.invalid"');
     expect(read("src/app/api/cron/[job]/route.ts")).toContain('await securityEvent(getDb(), "cron.unauthorized"');
     const console = read("src/domains/console/service.ts");
-    for (const k of ["operator.added", "operator.revoked", "support.borrow"]) expect(console, k).toContain(`securityEvent(c, "${k}"`);
+    for (const k of ["operator.added", "operator.revoked"]) expect(console, k).toContain(`securityEvent(c, "${k}"`);
+    // Hub, step 5: the support access lives in its own file, writing gets its own event.
+    for (const k of ["support.borrow", "support.borrow_write"]) expect(read("src/domains/console/borrow.ts"), k).toContain(`securityEvent(c, "${k}"`);
+    for (const k of ["account.deactivated", "account.unlocked", "account.reset_sent"]) expect(read("src/domains/console/accounts.ts"), k).toContain(`"${k}"`);
     expect(read("src/domains/mcp/service.ts")).toContain('securityEvent(c, "operator.key_created"');
     expect(read("src/domains/sylas/service.ts")).toContain('securityEvent(c, "operator.key_created"');
     for (const f of ["src/app/api/people/export/route.ts", "src/app/api/accounts/export/route.ts"]) expect(read(f), f).toContain('securityEvent(getDb(), "data.export"');

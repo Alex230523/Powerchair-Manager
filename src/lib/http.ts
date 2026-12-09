@@ -21,8 +21,14 @@ export async function principal(request: Request) {
   // Console, step 3 (05/11/2026): an organisation suspended by the platform is read only for its
   // members; switching context, the account and the console itself stay reachable.
   if (request.method !== "GET" && request.method !== "HEAD" && !/^\/api\/(workspace|account|auth|console|feedback|support)(\/|$)/.test(new URL(request.url).pathname)) {
-    const r = await getDb().query("SELECT 1 FROM active_context c JOIN organization o ON o.id=c.organization_id WHERE c.session_id=$1 AND c.user_id=$2 AND o.suspended_at IS NOT NULL", [p.sessionId, p.userId]);
-    if (r.rowCount) throw new AccessError("ORG_SUSPENDED", 403);
+    // Hub, step 5 (09/12/2026): a support access of the platform is read only unless the operator asked to write.
+    const r = await getDb().query(
+      `SELECT o.suspended_at IS NOT NULL AS suspended FROM active_context c JOIN organization o ON o.id=c.organization_id
+        LEFT JOIN platform_borrow b ON b.mandate_id=c.mandate_id AND b.ended_at IS NULL AND NOT b.write
+        WHERE c.session_id=$1 AND c.user_id=$2 AND (o.suspended_at IS NOT NULL OR b.id IS NOT NULL)`,
+      [p.sessionId, p.userId],
+    );
+    if (r.rowCount) throw new AccessError(r.rows[0].suspended ? "ORG_SUSPENDED" : "SUPPORT_READ_ONLY", 403);
   }
   return p;
 }

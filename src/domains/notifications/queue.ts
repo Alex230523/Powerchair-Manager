@@ -32,7 +32,8 @@ export type ResourceType =
   | "event_mail"
   | "automation"
   | "tax"
-  | "open_event";
+  | "open_event"
+  | "account";
 export type Envelope = {
   email: string;
   url: string;

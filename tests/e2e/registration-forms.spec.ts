@@ -166,7 +166,8 @@ test("forms list, templates, sharing, question cards and one-click decisions wit
     await expect(toast).toContainText("C’est annulé.");
     await expect.poll(() => status(lucas)).toBe("submitted");
     expect((await db.query("SELECT count(*)::int AS n FROM team_membership WHERE team_id=$1", [tigres])).rows[0].n).toBe(0);
-    expect((await db.query("SELECT count(*)::int AS n FROM mail_job WHERE organization_id=$1 AND state<>'cancelled'", [club])).rows[0].n).toBe(0);
+    // The weekly digest (Wednesday from 7:30 by default) may reach the new president during the test: it is not this decision's mail.
+    expect((await db.query("SELECT count(*)::int AS n FROM mail_job WHERE organization_id=$1 AND state<>'cancelled' AND resource_type<>'digest'", [club])).rows[0].n).toBe(0);
     expect((await db.query("SELECT count(*)::int AS n FROM invitation WHERE organization_id=$1", [club])).rows[0].n).toBe(0);
 
     // 7. A full team: the waiting list instead.

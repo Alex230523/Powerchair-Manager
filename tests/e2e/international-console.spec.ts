@@ -257,11 +257,21 @@ test("the owner bills a club, suspends it, and the president reads the invoice a
     await page.getByRole("button", { name: "Passer dans l'organisation" }).click();
     await expect(page).toHaveURL(/\/fr$/);
     await expect(page.locator(".brand-org")).toContainText("Club facturé", { timeout: 15000 });
-    await page.goto("/fr/console");
+    // Hub, step 5: the red banner on every page, read only by default (every change refused).
+    await expect(page.locator(".support-banner")).toContainText("en tant que support");
+    await expect(page.locator(".support-banner")).toContainText("Lecture seule.");
+    await axe(page, "support banner");
+    const readOnly = await page.evaluate(async () => {
+      const r = await fetch("/api/club", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "x" }) });
+      return { status: r.status, body: (await r.json()) as { error?: string } };
+    });
+    expect(readOnly).toEqual({ status: 403, body: { error: "SUPPORT_READ_ONLY" } });
+    // « Terminer » in the banner ends the access and comes back to the hub.
+    await page.locator(".support-banner").getByRole("button", { name: "Terminer" }).click();
+    await expect(page).toHaveURL(/\/fr\/console$/, { timeout: 15000 });
     await page.goto("/fr/console/organizations");
     await page.getByRole("searchbox").fill("Club facturé");
     await page.getByRole("button", { name: "Club facturé" }).click();
-    await page.getByRole("button", { name: "Terminer l'accès" }).click();
     await expect(page.getByRole("button", { name: "Ouvrir comme président (support)" })).toBeVisible();
     expect((await db.query("SELECT count(*)::int AS n FROM audit_log WHERE organization_id=$1 AND action IN ('platform.borrow','platform.borrow.end')", [club])).rows[0].n).toBe(2);
     await other.close();
