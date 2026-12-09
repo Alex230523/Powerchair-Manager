@@ -54,3 +54,9 @@ Ce document dit **comment l'application explique elle-même son fonctionnement**
 | Création du compte (invitation) | classification « En attente », fauteuil du club, bourse aux transferts |
 
 Les boutons à icône seule ont tous un nom : `tests/icon-buttons.test.ts` lit chaque composant et refuse un `<button>` dont le seul contenu est une icône sans `aria-label`. Les « Modules » et la « Saison » des réglages, et la feuille de match, attendent la fin des PR ouvertes sur ces écrans (navigation, sport, design) pour ne pas les mettre en conflit.
+
+## Les visites des pages (étape 3, 09/12/2026)
+
+16 pages ont leur visite, chacune pour les rôles qui l'utilisent : Documents (tous), Calendrier (tous), Présences, Matchs, Joueurs, Communication et Matériel (président, coach), Cotisations (président, joueur, parent), Finances, Inscriptions (président), Réglages (président, fédération), Ma famille (parent), Mon espace arbitre (arbitre), Clubs de la fédération, Licences et Arbitres de la fédération (fédération). La liste fait foi dans `src/components/page-tours.ts`.
+
+Les étapes visent les repères posés partout (`page-header`, `page-tabs`, `page-actions`, `help`) : aucun attribut ajouté dans les écrans, pour ne pas toucher aux pages que d'autres chantiers modifient. Une visite plus fine (un bouton précis) ajoutera son `data-tour` quand l'écran sera stable.
