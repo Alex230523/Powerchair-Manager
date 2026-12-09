@@ -1,3 +1,4 @@
+import { freshness, probableTwins, type CheckOperation } from "./checks";
 import { emitWebhook } from "../integrations/webhooks";
 import type { Pool, PoolClient } from "pg";
 import { createHash } from "node:crypto";
@@ -160,7 +161,29 @@ export async function bankView(db: Pool, p: Principal) {
         name: string;
       }[],
     };
-    return { organization_id: s.org, can: { manage: s.manage }, today: brusselsToday(), accounts, lines, suggestions, receivables: open, credits, imports, mappings, targets };
+    const today = brusselsToday();
+    // Étape 5 : les doubles probables des lignes à rapprocher, et l'âge du dernier relevé lu par compte.
+    const pending = lines.filter((l) => l.status === "new");
+    const operations = pending.length
+      ? ((
+          await s.c.query(
+            `SELECT entry_no,occurred_on::text,direction,amount_cents,reference,label FROM finance_transaction
+              WHERE organization_id=$1 AND bank_line_id IS NULL AND cancelled_at IS NULL AND deleted_at IS NULL AND occurred_on BETWEEN $2 AND $3`,
+            [s.org, pending.reduce((m, l) => (l.booked_on < m ? l.booked_on : m), today), pending.reduce((m, l) => (l.booked_on > m ? l.booked_on : m), "0000-01-01")],
+          )
+        ).rows as CheckOperation[])
+      : [];
+    const twins = probableTwins(lines, operations);
+    const reads = (
+      await s.c.query(
+        `SELECT a.id,(SELECT (max(i.imported_at) AT TIME ZONE 'Europe/Brussels')::date::text FROM bank_import i WHERE i.organization_id=a.organization_id AND i.bank_account_id=a.id) AS last_import,
+                (SELECT max(l.booked_on)::text FROM bank_line l WHERE l.organization_id=a.organization_id AND l.bank_account_id=a.id) AS last_booked
+           FROM bank_account a WHERE a.organization_id=$1 AND NOT a.archived`,
+        [s.org],
+      )
+    ).rows as { id: string; last_import: string | null; last_booked: string | null }[];
+    const fresh = reads.map((r) => freshness(r.id, r.last_import, r.last_booked, today));
+    return { organization_id: s.org, can: { manage: s.manage }, today, accounts, lines, suggestions, receivables: open, credits, imports, mappings, targets, twins, freshness: fresh };
   });
 }
 

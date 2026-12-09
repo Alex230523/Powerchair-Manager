@@ -27,13 +27,13 @@ Une carte en tête de Santé : dernière sauvegarde, dernier test de restauratio
 
 - **Couper un module** (finances, cotisations, matériel, matchs, licences, rappels, communication, statistiques, déplacements, financements) pour **une organisation**, pour **tous les clubs d'une fédération** (en coupant la fédération) ou pour **toutes les organisations**. Une raison est obligatoire (5 caractères au moins) et gardée au journal (`switch.off`, `switch.on`).
 - **Rien n'est effacé** : couper cache le module, rallumer rend tout.
-- Le **choix du club reste à lui** : une nouvelle colonne `own_disabled_modules` garde ce que le club a coupé, `platform_disabled_modules` ce que la plateforme coupe. `disabled_modules`, que tout le reste de l'application lit déjà, devient l'union des deux, tenue par la base (déclencheurs de la migration `0167`). Une organisation créée pendant une coupure générale la reçoit aussi.
+- Le **choix du club reste à lui** : une nouvelle colonne `own_disabled_modules` garde ce que le club a coupé, `platform_disabled_modules` ce que la plateforme coupe. `disabled_modules`, que tout le reste de l'application lit déjà, devient l'union des deux, tenue par la base (déclencheurs de la migration `0170`). Une organisation créée pendant une coupure générale la reçoit aussi.
 - Côté club (Réglages › Modules) : la case d'un module coupé par la plateforme est **grisée**, avec la phrase « Les cases grisées sont coupées par la plateforme, pour l'instant. Écrivez-nous si vous en avez besoin. » Le club ne peut pas la rallumer ; ce qu'il enregistre ne touche que son propre choix.
 - Qui modifie : les propriétaires. Les autres lisent (finance compris : couper un module reste une décision de propriétaire).
 
 ## Fichiers
 
-- Migration `db/migrations/0167_hub_technical.sql` (`app_error`, `backup_run`, `hub_switch`, `hub_switch_reason`, colonnes et déclencheurs de modules).
+- Migration `db/migrations/0170_hub_technical.sql` (`app_error`, `backup_run`, `hub_switch`, `hub_switch_reason`, colonnes et déclencheurs de modules).
 - `src/domains/jobs/app-errors.ts`, `src/domains/console/technical.ts`, routes `/api/console/journal` et `/api/console/technical`.
 - Écrans `src/components/console/{journal,errors,switches}.tsx`, mots dans `technical-copy.ts`.
 - Droits par page : `journal`, `errors`, `switches` dans `src/domains/console/hub-access.ts`.
