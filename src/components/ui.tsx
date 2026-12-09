@@ -69,9 +69,12 @@ export function PageHeader({
   crumbs,
   crumbsLabel,
   more,
+  tip,
   children,
 }: {
   title: ReactNode;
+  /** 06/12/2026: a « (i) » beside the title (HelpTip), outside the h1 so the heading keeps its own name. */
+  tip?: ReactNode;
   subtitle?: ReactNode;
   /** Page actions, the primary button last. */
   actions?: ReactNode;
@@ -100,7 +103,14 @@ export function PageHeader({
       <div className="page-header-row">
         <div className="page-header-text">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1>{title}</h1>
+          {tip ? (
+            <div className="with-tip">
+              <h1>{title}</h1>
+              {tip}
+            </div>
+          ) : (
+            <h1>{title}</h1>
+          )}
           {subtitle && <p className="page-subtitle">{subtitle}</p>}
         </div>
         {(actions || more) && (
@@ -497,11 +507,14 @@ export function Field({
   help,
   error,
   required,
+  tip,
   children,
   className = "",
 }: {
   id: string;
   label: ReactNode;
+  /** 06/12/2026: a « (i) » after the label, outside it (a button may not sit in a label). */
+  tip?: ReactNode;
   help?: ReactNode;
   error?: ReactNode;
   required?: boolean;
@@ -509,17 +522,27 @@ export function Field({
   children: ReactNode;
   className?: string;
 }) {
+  const labelEl = (
+    <label htmlFor={id}>
+      {label}
+      {required && (
+        <span className="field-required" aria-hidden="true">
+          {" "}
+          *
+        </span>
+      )}
+    </label>
+  );
   return (
     <div className={`field ${error ? "has-error" : ""} ${className}`.replace(/\s+/g, " ").trim()}>
-      <label htmlFor={id}>
-        {label}
-        {required && (
-          <span className="field-required" aria-hidden="true">
-            {" "}
-            *
-          </span>
-        )}
-      </label>
+      {tip ? (
+        <div className="with-tip">
+          {labelEl}
+          {tip}
+        </div>
+      ) : (
+        labelEl
+      )}
       {children}
       {help && (
         <p className="field-help" id={id + "-help"}>

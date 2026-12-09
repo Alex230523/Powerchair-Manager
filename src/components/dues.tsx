@@ -18,6 +18,7 @@ import { undoToast } from "./toast";
 import { toastCopy } from "./toast-copy";
 import { IssueWizard } from "./dues-issue";
 import { duesIssueCopy } from "./dues-issue-copy";
+import { HelpTip } from "./info-tip";
 const copy = {
   fr: {
     collected: "Encaissé",
@@ -478,6 +479,7 @@ export function Dues({ locale, issueTeam }: { locale: Locale; /** A6: « Émettr
             <Link className="button secondary" href={`/${locale}/dues/attestations`}>
               {siblingCopy[locale].attestations}
             </Link>
+            <HelpTip id="mutualAttestation" locale={locale} />
             {view?.manage && (
               <>
                 <Link className="button secondary" href={`/${locale}/settings/notifications?kind=dues#settings-reminders`}>

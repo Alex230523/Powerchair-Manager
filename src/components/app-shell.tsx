@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { SupportBanner } from "./support-banner";
 import { usePathname, useRouter } from "next/navigation";
 import { FirstSteps, PageTourButton } from "./first-steps";
 import { DemoSwitch } from "./demo-switch";
@@ -834,6 +835,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               )}
             </div>
           </header>
+          {state?.support && <SupportBanner locale={locale} support={state.support} />}
           {state?.selected?.suspended_at && (
             <p className="suspended-banner" role="status">
               <Icon name="lock" size={16} /> {t.suspended.replace("{reason}", state.selected.suspended_reason ?? "")}

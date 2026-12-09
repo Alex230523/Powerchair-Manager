@@ -9,6 +9,7 @@ import { EmptyState, PageHeader } from "../ui";
 import { entryPage, hubEntryOf, hubGroups, hubHome, type HubItem } from "./hub-nav";
 import { HubGate, type Gate } from "./security";
 import { tag } from "./shared";
+import { HubSearch } from "./search-box";
 
 const wideQuery = "(min-width: 900px)";
 const subscribeWide = (notify: () => void) => {
@@ -91,6 +92,7 @@ export function HubFrame({ locale, title, subtitle, children }: { locale: Locale
   return (
     <div className="hub-layout">
       <nav className="hub-nav" aria-label={t.hub.nav}>
+        <HubSearch locale={locale} />
         <ul>
           <li>{item(hubHome)}</li>
         </ul>

@@ -40,6 +40,8 @@ export function originHref(origin: string, ref: string) {
       return "/funding/operations";
     case "statement":
       return "/funding/statements";
+    case "expense_claim":
+      return "/funding/expenses";
     case "licence":
     case "training":
       return `/coaches/${ref}`;

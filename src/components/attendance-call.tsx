@@ -17,6 +17,7 @@ import { useScope } from "./use-scope";
 import { undoToast } from "./toast";
 import { cssVars } from "./css-vars";
 import { brusselsDay } from "@/lib/today";
+import { HelpTip } from "./info-tip";
 
 export type View = Awaited<ReturnType<typeof attendanceView>>;
 type Ev = View["events"][number];
@@ -167,7 +168,10 @@ export function AttendanceCall({
     <Card className="call-card">
       <div className="call-head">
         <div>
-          <h2 className="call-title">{e.title}</h2>
+          <div className="with-tip">
+            <h2 className="call-title">{e.title}</h2>
+            <HelpTip id="attendanceStatuses" locale={locale} />
+          </div>
           <p className="muted">
             {day(e.starts_at, true)}
             {e.place_name ? ` · ${e.place_name}` : ""}

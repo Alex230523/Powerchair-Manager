@@ -181,6 +181,62 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Dit boekjaar is goedgekeurd door de algemene vergadering: heropen eerst de jaarrekening (nieuwe versie) voor u de periode heropent.",
     en: "This financial year is approved by the general assembly: reopen its accounts first (new version) before reopening the period.",
   },
+  // Finances ASBL, étape 2 : les notes de frais.
+  OWN_CLAIM: {
+    fr: "C'est votre propre note de frais : une autre personne doit la valider.",
+    nl: "Dit is uw eigen onkostennota: iemand anders moet ze goedkeuren.",
+    en: "This is your own expense claim: someone else must approve it.",
+  },
+  CLAIM_THRESHOLD: {
+    fr: "Ce montant dépasse le seuil du club : seule la présidence peut valider cette note.",
+    nl: "Dit bedrag ligt boven de drempel van de club: alleen het voorzitterschap kan deze nota goedkeuren.",
+    en: "This amount is above the club's threshold: only the presidency can approve this claim.",
+  },
+  CLAIM_STATE: {
+    fr: "Cette note a déjà changé d'état. La page est à jour, réessayez si besoin.",
+    nl: "Deze nota is al van status veranderd. De pagina is bijgewerkt, probeer opnieuw indien nodig.",
+    en: "This claim has already changed. The page is up to date, try again if needed.",
+  },
+  BATCH_STATE: {
+    fr: "Ce virement groupé est déjà payé ou annulé.",
+    nl: "Deze groepsoverschrijving is al betaald of geannuleerd.",
+    en: "This grouped transfer is already paid or cancelled.",
+  },
+  RECEIPT_REQUIRED: {
+    fr: "Joignez le ticket ou la facture (photo ou PDF, 5 Mo au plus).",
+    nl: "Voeg het bonnetje of de factuur toe (foto of pdf, maximaal 5 MB).",
+    en: "Attach the receipt or invoice (photo or PDF, 5 MB at most).",
+  },
+  IBAN_INVALID: {
+    fr: "Ce numéro de compte n'est pas valable : vérifiez l'IBAN (il commence par BE pour un compte belge).",
+    nl: "Dit rekeningnummer is niet geldig: controleer de IBAN (die begint met BE voor een Belgische rekening).",
+    en: "This account number is not valid: check the IBAN (it starts with BE for a Belgian account).",
+  },
+  CLAIM_IN_FUTURE: {
+    fr: "La date ne peut pas être dans le futur.",
+    nl: "De datum kan niet in de toekomst liggen.",
+    en: "The date cannot be in the future.",
+  },
+  CLAIM_TOO_OLD: {
+    fr: "Cette dépense date de plus d'un an : parlez-en directement au trésorier.",
+    nl: "Deze uitgave is meer dan een jaar oud: bespreek het rechtstreeks met de penningmeester.",
+    en: "This expense is more than a year old: talk to the treasurer directly.",
+  },
+  CLAIMS_PENDING_LIMIT: {
+    fr: "Vous avez déjà 30 notes en attente : attendez la réponse du trésorier.",
+    nl: "U hebt al 30 nota's in afwachting: wacht op het antwoord van de penningmeester.",
+    en: "You already have 30 claims waiting: wait for the treasurer's answer.",
+  },
+  NO_BANK_ACCOUNT: {
+    fr: "Choisissez un compte bancaire du club (Finances › Relevés de compte).",
+    nl: "Kies een bankrekening van de club (Financiën › Rekeningafschriften).",
+    en: "Choose one of the club's bank accounts (Finances › Bank statements).",
+  },
+  EXECUTION_IN_PAST: {
+    fr: "La date du virement ne peut pas être passée.",
+    nl: "De datum van de overschrijving kan niet in het verleden liggen.",
+    en: "The transfer date cannot be in the past.",
+  },
   LOCK_IN_FUTURE: {
     fr: "On ne clôture qu'une période terminée : choisissez une date passée.",
     nl: "Alleen een voorbije periode kan afgesloten worden: kies een datum in het verleden.",
@@ -236,7 +292,7 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
   ASSISTANT_BUSY: { fr: "L'assistant est saturé. Réessayez dans une minute.", nl: "De assistent is overbelast. Probeer over een minuut opnieuw.", en: "The assistant is busy. Try again in a minute." },
   ASSISTANT_PENDING: { fr: "Aucune action en attente ne correspond à cette décision.", nl: "Geen wachtende actie komt overeen met deze beslissing.", en: "No pending action matches this decision." },
   ASSISTANT_TURN: { fr: "Écrivez un message avant d'envoyer.", nl: "Schrijf een bericht voor u verzendt.", en: "Write a message before sending." },
-  BORROW_OPEN: { fr: "Vous avez déjà un accès de support ouvert sur cette organisation.", nl: "U hebt al een supporttoegang open op deze organisatie.", en: "You already have a support access open on this organisation." },
+  BORROW_OPEN: { fr: "Vous avez déjà un accès de support ouvert. Terminez-le avant d'en ouvrir un autre.", nl: "U hebt al een supporttoegang open. Beëindig ze voor u een andere opent.", en: "You already have a support access open. End it before opening another one." },
   ALREADY_SUSPENDED: { fr: "Cette organisation est déjà suspendue.", nl: "Deze organisatie is al geschorst.", en: "This organisation is already suspended." },
   NOT_SUSPENDED: { fr: "Cette organisation n'est pas suspendue.", nl: "Deze organisatie is niet geschorst.", en: "This organisation is not suspended." },
   SUBSCRIPTION_EXISTS: { fr: "Cette organisation a déjà un abonnement en cours : terminez-le d'abord.", nl: "Deze organisatie heeft al een lopend abonnement: beëindig het eerst.", en: "This organisation already has a running subscription: end it first." },
@@ -345,6 +401,51 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     fr: "Cette organisation a déjà un président. Le changement passe par sa propre succession.",
     nl: "Deze organisatie heeft al een voorzitter. De wissel verloopt via haar eigen opvolging.",
     en: englishErrors["PRESIDENT_IN_OFFICE"] ?? "Action unavailable.",
+  },
+  SECOND_FACTOR_RECENT: {
+    fr: "Votre dernier code date de plus de 15 minutes. Tapez un nouveau code pour ouvrir cet accès.",
+    nl: "Uw laatste code is ouder dan 15 minuten. Typ een nieuwe code om deze toegang te openen.",
+    en: englishErrors["SECOND_FACTOR_RECENT"] ?? "Action unavailable.",
+  },
+  WRITE_REASON_REQUIRED: {
+    fr: "Pour modifier, donnez une seconde raison (5 caractères au moins).",
+    nl: "Geef een tweede reden om te wijzigen (minstens 5 tekens).",
+    en: englishErrors["WRITE_REASON_REQUIRED"] ?? "Action unavailable.",
+  },
+  SUPPORT_READ_ONLY: {
+    fr: "Cet accès de support est en lecture seule. Terminez-le et rouvrez-le en cochant « Modifier » pour changer quelque chose.",
+    nl: "Deze supporttoegang is alleen-lezen. Beëindig ze en open ze opnieuw met « Wijzigen » aangevinkt.",
+    en: englishErrors["SUPPORT_READ_ONLY"] ?? "Action unavailable.",
+  },
+  ACCOUNT_OPERATOR: {
+    fr: "Le compte d'un gestionnaire de la plateforme se gère dans Gestionnaires, pas ici.",
+    nl: "Het account van een platformbeheerder wordt beheerd in Beheerders, niet hier.",
+    en: englishErrors["ACCOUNT_OPERATOR"] ?? "Action unavailable.",
+  },
+  ACCOUNT_SELF: {
+    fr: "Vous ne pouvez pas désactiver votre propre compte.",
+    nl: "U kunt uw eigen account niet deactiveren.",
+    en: englishErrors["ACCOUNT_SELF"] ?? "Action unavailable.",
+  },
+  ALREADY_INACTIVE: {
+    fr: "Ce compte est déjà désactivé.",
+    nl: "Dit account is al gedeactiveerd.",
+    en: englishErrors["ALREADY_INACTIVE"] ?? "Action unavailable.",
+  },
+  ALREADY_ACTIVE: {
+    fr: "Ce compte est déjà actif.",
+    nl: "Dit account is al actief.",
+    en: englishErrors["ALREADY_ACTIVE"] ?? "Action unavailable.",
+  },
+  NOT_LOCKED: {
+    fr: "Ce compte n'est pas bloqué.",
+    nl: "Dit account is niet geblokkeerd.",
+    en: englishErrors["NOT_LOCKED"] ?? "Action unavailable.",
+  },
+  ACCOUNT_INACTIVE: {
+    fr: "Ce compte est désactivé : réactivez-le d'abord.",
+    nl: "Dit account is gedeactiveerd: activeer het eerst opnieuw.",
+    en: englishErrors["ACCOUNT_INACTIVE"] ?? "Action unavailable.",
   },
   SECOND_FACTOR_SETUP: {
     fr: "Le hub demande d'abord votre double authentification. Ouvrez le hub pour la mettre en place.",
