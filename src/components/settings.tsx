@@ -62,6 +62,7 @@ import { seasonPlanCopy } from "./season-plan-copy";
 import { seasonScheduleCopy } from "./season-schedule-copy";
 import { TaxApproval } from "./tax-approval";
 import { settingsHubCopy } from "./settings-hub-copy";
+import { peekShared } from "@/lib/shared-fetch";
 import { categoryIcons, legacyAnchors, movedAnchors, searchSettings, settingsSections, visibleCategories, type SettingsCategory } from "./settings-nav";
 
 type Member = {
@@ -104,6 +105,30 @@ type PeopleState = {
 };
 
 /**
+ * The workspace, and for a club its people and governance.
+ * Audit 23: people and governance are asked by a club only. Performance, step 4 bis
+ * (docs/PERFORMANCE.md): the menu's brief workspace, read moments ago, already says
+ * whether the profile is a club's; then the three reads leave together instead of
+ * one after the other. The full workspace still decides: if it is not a club's,
+ * the early answers are dropped.
+ */
+async function readSettings(): Promise<[WorkspaceState, Response | null, Response | null]> {
+  const both = () => Promise.all([fetch("/api/people", { cache: "no-store" }), fetch("/api/governance", { cache: "no-store" })]);
+  const brief = peekShared("/api/workspace?brief=1", 5 * 60 * 1000);
+  const early = brief
+    ? brief
+        .then((r) => (r.ok ? (r.json() as Promise<{ selected?: { kind?: string } | null }>) : null))
+        .then((b) => (b?.selected?.kind === "club" ? both() : null))
+        .catch(() => null)
+    : null;
+  const w = await fetch("/api/workspace", { cache: "no-store" });
+  if (!w.ok) throw new Error("UNAVAILABLE");
+  const wv = (await w.json()) as WorkspaceState;
+  if (wv.selected?.kind !== "club") return [wv, null, null];
+  const [p, gv] = (await early) ?? (await both());
+  return [wv, p, gv];
+}
+/**
  * Settings (wave 15, C13): a home with one card per category and a search,
  * then one sub-page per category. The panels are the ones of the former single
  * page, moved as they were; visibility follows the same rights.
@@ -131,12 +156,7 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
     [locale, t.unavailable],
   );
   const load = useCallback(async () => {
-    const w = await fetch("/api/workspace", { cache: "no-store" });
-    if (!w.ok) throw new Error("UNAVAILABLE");
-    const wv = (await w.json()) as WorkspaceState;
-    // Audit 23: the club's people and governance are asked by a club only.
-    const club = wv.selected?.kind === "club";
-    const [p, gv] = club ? await Promise.all([fetch("/api/people", { cache: "no-store" }), fetch("/api/governance", { cache: "no-store" })]) : [null, null];
+    const [wv, p, gv] = await readSettings();
     setWs(wv);
     setDraft(Object.fromEntries(wv.members.map((m) => [m.id, m.grants])));
     setPeople(p?.ok ? await p.json() : null);
@@ -144,13 +164,8 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
   }, []);
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/workspace", { cache: "no-store" })
-      .then(async (w) => {
-        if (!w.ok) throw new Error("UNAVAILABLE");
-        const wv = (await w.json()) as WorkspaceState;
-        // Audit 23: the club's people and governance are asked by a club only.
-        const club = wv.selected?.kind === "club";
-        const [p, gv] = club ? await Promise.all([fetch("/api/people", { cache: "no-store" }), fetch("/api/governance", { cache: "no-store" })]) : [null, null];
+    readSettings()
+      .then(async ([wv, p, gv]) => {
         const pv = p?.ok ? ((await p.json()) as PeopleState) : null;
         const gov = gv?.ok ? ((await gv.json()) as Governance) : null;
         if (cancelled) return;

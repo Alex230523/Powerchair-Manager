@@ -27,6 +27,7 @@ import { TrialCard } from "./trial-card";
 import { bricksCopy } from "./bricks-copy";
 import { Badge, Button, Card, EmptyState, IconTile, KpiCard, PageHeader, Segmented } from "./ui";
 import { sharedFetch } from "@/lib/shared-fetch";
+import { landing } from "./menu";
 type State =
   | { kind: "loading" }
   | { kind: "visitor"; failed: boolean; noContext?: boolean }
@@ -231,7 +232,7 @@ function DashboardView({ locale, data }: { locale: Locale; data: Dashboard }) {
             ? {
                 label: bricksCopy[locale].more,
                 items: [
-                  { label: s.statistics, icon: "chart", href: href("/statistics"), hidden: data.context.statistics === false },
+                  { label: s.statistics, icon: "chart", href: href(landing("/statistics")), hidden: data.context.statistics === false },
                   { label: t.clubSettings, icon: "settings", href: href("/settings"), hidden: data.context.role !== "club_president" },
                 ],
               }
