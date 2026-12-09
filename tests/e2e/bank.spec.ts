@@ -62,6 +62,9 @@ test("bank statement import, reconciliation and the transfer QR", async ({ page 
     await account.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.locator(".bank-accounts")).toContainText("BE68 5390 0754 7034");
     await axe(page, "accounts");
+    // Finances aux normes ASBL, étape 5 : un compte jamais lu est signalé.
+    await expect(page.locator(".bank-accounts")).toContainText("Aucun relevé lu pour ce compte");
+    await expect(page.locator(".bank-accounts")).toContainText("À mettre à jour");
 
     // 2. A camt.053 statement: the preview, then the import.
     const today = (await db.query("SELECT CURRENT_DATE::text AS d")).rows[0].d as string;
@@ -90,6 +93,20 @@ test("bank statement import, reconciliation and the transfer QR", async ({ page 
     await expect(dialog.getByRole("button", { name: "Importer", exact: true })).toBeDisabled();
     await dialog.getByRole("button", { name: "Annuler" }).click();
     expect((await db.query("SELECT count(*)::int AS n FROM bank_line WHERE organization_id=$1", [club])).rows[0].n).toBe(2);
+    await expect(page.locator(".bank-accounts")).toContainText("Dernier relevé lu aujourd'hui");
+
+    // 3b. Étape 5 : le même virement lu par un second fichier (autre référence de banque) est signalé, puis ignoré.
+    await db.query(
+      `INSERT INTO bank_line(organization_id,import_id,bank_account_id,booked_on,amount_cents,counterparty,communication,bank_ref,fingerprint)
+       SELECT organization_id,import_id,bank_account_id,booked_on,amount_cents,'PEETERS MARIE-ANNE','COTISATION  ANA','CODA-E2E','e2e-twin' FROM bank_line WHERE bank_ref='E2E-2' AND organization_id=$1`,
+      [club],
+    );
+    await page.reload();
+    const twin = page.locator("#bank-open .bank-line").filter({ hasText: "MARIE-ANNE" });
+    await expect(twin.getByRole("note")).toContainText("Double probable");
+    await axe(page, "probable duplicate");
+    await twin.getByRole("button", { name: /^Ignorer/ }).click();
+    await expect(twin).toHaveCount(0);
 
     // 4. The transfer without reference, from its suggestion.
     const open = page.locator("#bank-open .bank-line").filter({ hasText: "M. PEETERS" });
