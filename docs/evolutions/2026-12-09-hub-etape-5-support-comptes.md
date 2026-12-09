@@ -37,7 +37,7 @@ Une case **Rechercher dans le hub** en haut du menu, sur toutes les pages. Résu
 
 ## Technique
 
-- Migration `0159_hub_support.sql` : `platform_borrow.write`, `write_reason`, `summary` ; type de mail `account`.
+- Migration `0161_hub_support.sql` : `platform_borrow.write`, `write_reason`, `summary` ; type de mail `account`.
 - `src/domains/console/borrow.ts` (accès de support), `accounts.ts`, `search.ts` ; routes `/api/console/accounts`, `/api/console/search`.
 - `src/domains/access/service.ts` : `supportRights` (santé masquée), `supportBanner` (donné au bandeau par `/api/workspace`).
 - Événements de sécurité : `support.borrow_write`, `account.deactivated`, `account.reactivated`, `account.unlocked`, `account.reset_sent`.
