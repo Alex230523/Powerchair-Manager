@@ -75,11 +75,10 @@ BEGIN
   ELSIF NEW.disabled_modules IS DISTINCT FROM OLD.disabled_modules AND NEW.own_disabled_modules IS NOT DISTINCT FROM OLD.own_disabled_modules THEN
     NEW.own_disabled_modules := NEW.disabled_modules;
   END IF;
-  NEW.disabled_modules := (
-    SELECT COALESCE(array_agg(DISTINCT m ORDER BY m), '{}') FROM (
-      SELECT unnest(NEW.own_disabled_modules) AS m
-      UNION SELECT unnest(platform_forced_modules(NEW.platform_disabled_modules, NEW.federation_id))
-    ) x
+  -- The club's own list keeps its order (what it saved); the platform's cuts follow.
+  NEW.disabled_modules := NEW.own_disabled_modules || ARRAY(
+    SELECT m FROM unnest(platform_forced_modules(NEW.platform_disabled_modules, NEW.federation_id)) AS m
+     WHERE m <> ALL(NEW.own_disabled_modules) ORDER BY m
   );
   RETURN NEW;
 END $$;

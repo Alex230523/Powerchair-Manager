@@ -5,6 +5,8 @@
 # Secrets: PROD_DATABASE_URL (a read-only role is enough) and BACKUP_PASSPHRASE
 # (at least 24 characters, also kept OUTSIDE GitHub: without it the copies
 # cannot be read). See docs/PRODUCTION.md, « Sauvegardes ».
+# Optional PROD_RECORD_URL (a role that may only INSERT into backup_run): each
+# run is then shown in the hub, page « Santé » (hub, step 7).
 name: Backup
 
 on:
@@ -42,12 +44,14 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          RECORD_URL: ${{ secrets.PROD_RECORD_URL }}
         run: scripts/backup.sh "pfm-$(date -u +%Y%m%d).dump.enc"
       - name: Restore into a throwaway database
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           RESTORE_URL: postgresql://restore:restore_only@localhost:5432/pfm_restore
           SOURCE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          RECORD_URL: ${{ secrets.PROD_RECORD_URL }}
         run: scripts/restore-check.sh pfm-*.dump.enc
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

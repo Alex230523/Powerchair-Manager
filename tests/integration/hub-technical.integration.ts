@@ -77,7 +77,7 @@ it("cuts a module for a federation's clubs, keeps the club's own choice apart, a
   expect((await modules(club)).disabled_modules).toEqual(["finance"]);
   // An old path writing disabled_modules writes the club's own choice.
   await db.query("UPDATE organization SET disabled_modules='{trips}' WHERE id=$1", [club]);
-  expect(await modules(club)).toEqual({ disabled_modules: ["finance", "trips"], own_disabled_modules: ["trips"] });
+  expect(await modules(club)).toEqual({ disabled_modules: ["trips", "finance"], own_disabled_modules: ["trips"] });
   const s = await consoleSwitches(db, reader);
   expect(s.canWrite).toBe(false);
   expect(s.organizations.find((o) => o.id === fed)?.reasons).toEqual([{ module: "finance", reason: "Contrôle des comptes" }]);

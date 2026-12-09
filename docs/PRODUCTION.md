@@ -114,6 +114,7 @@ Les anciens processus permanents (`scripts/mail-worker.ts`, `documents-worker.ts
 - `scripts/backup.sh` : `pg_dump` au format compressé, puis chiffrement AES-256 avec `BACKUP_PASSPHRASE` (au moins 24 caractères). La phrase de passe doit aussi être gardée **hors de GitHub** (coffre du président, gestionnaire de mots de passe) : sans elle, aucune copie n'est lisible.
 - `docs/production/backup.yml` : chaque nuit, copie chiffrée conservée 30 jours comme artefact, puis restauration dans une base jetable et comparaison des comptes de lignes (`scripts/restore-check.sh`).
 - La CI fait déjà ce test sur la base de démonstration à chaque modification (étape « Backup and restore »).
+- **Voir les sauvegardes dans le hub** (étape 7) : avec le secret facultatif `PROD_RECORD_URL` (un rôle qui ne peut qu'ajouter des lignes à `backup_run` : `GRANT INSERT ON backup_run TO …`), chaque copie et chaque test de restauration s'écrit dans la base, et la page « Santé » du hub dit quand ils ont tourné. Plus de deux jours sans copie réussie, ou plus de 35 jours sans test de restauration : la carte passe « En retard ».
 - **Restaurer en vrai** : télécharger l'artefact, créer une base neuve, `BACKUP_PASSPHRASE=… RESTORE_URL=… scripts/restore-check.sh fichier.dump.enc`, vérifier, puis faire pointer `DATABASE_URL` vers elle. Ne jamais restaurer par dessus la base en service.
 - Neon garde en plus 6 heures d'historique : utile pour annuler une erreur récente.
 
