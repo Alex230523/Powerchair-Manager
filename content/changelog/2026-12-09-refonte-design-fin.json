@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "all"
+  ],
+  "link": "/",
+  "image": null,
+  "fr": {
+    "title": "Le nouveau design est complet",
+    "text": "Le rapport PowerPoint et le mail du résumé passent aussi à la police Lexend. Les quatre anciennes palettes ont disparu : chaque club garde la couleur qu'il a choisie dans ses réglages."
+  },
+  "nl": {
+    "title": "Het nieuwe ontwerp is klaar",
+    "text": "Het PowerPoint-rapport en de samenvattende e-mail gebruiken nu ook het lettertype Lexend. De vier oude paletten zijn verdwenen: elke club houdt de kleur die hij in zijn instellingen koos."
+  },
+  "en": {
+    "title": "The new design is complete",
+    "text": "The PowerPoint report and the summary email now use the Lexend font too. The four old palettes are gone: each club keeps the colour it chose in its settings."
+  }
+}

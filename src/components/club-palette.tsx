@@ -12,7 +12,7 @@ import { scriptNonce } from "@/lib/nonce";
 export async function ClubPalette({ appearance }: { appearance: Appearance }) {
   const tint = ["neutral", "light", "strong"].includes(appearance.tint) ? appearance.tint : "light";
   const css = appearance.accent ? accentCss(appearance.accent) : "";
-  const script = `(function(d){delete d.palette;${css ? 'd.club=""' : "delete d.club"};${tint === "light" ? "delete d.tint" : `d.tint="${tint}"`}})(document.documentElement.dataset)`;
+  const script = `(function(d){${css ? 'd.club=""' : "delete d.club"};${tint === "light" ? "delete d.tint" : `d.tint="${tint}"`}})(document.documentElement.dataset)`;
   const nonce = await scriptNonce();
   return (
     <>
