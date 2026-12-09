@@ -88,6 +88,33 @@ export async function audience(db: Db, e: Event) {
     )
   ).rows as { id: string; full_name: string; user_id: string | null }[];
 }
+/** audience() of several events in one query (performance, step 4), keyed by event. */
+export async function audiences(
+  db: Db,
+  organizationId: string,
+  eventIds: string[],
+) {
+  const byEvent = new Map<
+    string,
+    { id: string; full_name: string; user_id: string | null }[]
+  >();
+  for (const r of (
+    await db.query(
+      "SELECT DISTINCT e.id AS event_id,c.id,c.full_name,p.user_id FROM calendar_event e JOIN club_person c ON c.organization_id=e.organization_id JOIN person p ON p.id=c.person_id WHERE e.id=ANY($2::uuid[]) AND e.organization_id=$1 AND c.status='active' AND (EXISTS(SELECT 1 FROM calendar_participant q WHERE q.event_id=e.id AND q.profile_id=c.id) OR EXISTS(SELECT 1 FROM team_membership m WHERE m.profile_id=c.id AND m.organization_id=c.organization_id AND m.team_id=e.team_id AND NOT m.cancelled AND m.closed_at IS NULL AND m.starts_on<=CURRENT_DATE AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE)))",
+      [organizationId, eventIds],
+    )
+  ).rows as {
+    event_id: string;
+    id: string;
+    full_name: string;
+    user_id: string | null;
+  }[]) {
+    const list = byEvent.get(r.event_id) ?? [];
+    list.push({ id: r.id, full_name: r.full_name, user_id: r.user_id });
+    byEvent.set(r.event_id, list);
+  }
+  return byEvent;
+}
 /** `own`: the caller's ownProfiles(), when it reads many events in a row (performance, step 2). */
 export async function canRead(db: Db, a: Actor, e: Event, own?: Set<string>) {
   if (e.organization_id !== a.organization_id) return false;
