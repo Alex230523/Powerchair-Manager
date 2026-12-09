@@ -111,6 +111,8 @@ test("unverified accounts, document requests, deposit, review, versions and gene
         exact: true,
       }),
     });
+    // Navigation, step 6: asking for a document is folded below the list.
+    await page.getByRole("button", { name: "Demander un document", exact: true }).click();
     await requestPanel
       .getByLabel("Propriétaire", { exact: true })
       .selectOption(profile);
@@ -203,6 +205,7 @@ test("unverified accounts, document requests, deposit, review, versions and gene
         exact: true,
       }),
     });
+    await page.getByRole("button", { name: "Modèles de documents", exact: true }).click();
     await templatePanel
       .getByLabel("Nom du document", { exact: true })
       .fill("Accusé");

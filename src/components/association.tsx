@@ -8,6 +8,7 @@ import { associationCopy } from "./association-copy";
 import { errors } from "./access-copy";
 import { fromLocalInput } from "./trips";
 import { Badge, Button, Card, EmptyState, PageHeader, Tabs } from "./ui";
+import { Fold } from "./fold";
 
 /**
  * 17: « Vie de l'ASBL ». The register of members (a decided status, a dated
@@ -291,7 +292,8 @@ function RegisterTab({ locale, data, busy, send }: { locale: Locale; data: View;
         </Card>
       )}
       {data.can.read && (
-        <Card title={t.history} headingId="asbl-history" labelledBy="asbl-history">
+        <Fold title={t.history} headingId="asbl-history" icon="document" badge={data.register.length || undefined}>
+          {/* Navigation, step 6: the register's history is long and read now and then, so folded; its count reads folded. */}
           <ol className="plain-list asbl-history">
             {data.register.map((l) => (
               <li key={l.id}>
@@ -345,7 +347,7 @@ function RegisterTab({ locale, data, busy, send }: { locale: Locale; data: View;
               </li>
             ))}
           </ol>
-        </Card>
+        </Fold>
       )}
     </>
   );
@@ -370,7 +372,8 @@ function MeetingsTab({ locale, data, busy, send }: { locale: Locale; data: View;
   return (
     <>
       {data.can.manage && (
-        <Card title={t.plan} headingId="asbl-plan" labelledBy="asbl-plan">
+        <Fold title={t.plan} headingId="asbl-plan" icon="calendar" defaultOpen={!data.year.planned}>
+          {/* Navigation, step 6: planning is folded once this year's assembly is planned, open while it is due. */}
           <p className={data.year.planned ? "muted" : "notice"}>
             {fill(t.deadline, { year: data.year.label, date: dayText(locale, data.year.deadline) })} {data.year.planned && t.deadlinePlanned}
           </p>
@@ -400,7 +403,7 @@ function MeetingsTab({ locale, data, busy, send }: { locale: Locale; data: View;
               </Button>
             </div>
           </form>
-        </Card>
+        </Fold>
       )}
       {data.meetings.map((m) => (
         <MeetingCard key={m.id} locale={locale} m={m} data={data} busy={busy} send={send} />

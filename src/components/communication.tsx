@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { communicationView } from "@/domains/communication/service";
@@ -15,6 +14,7 @@ import { errors } from "./access-copy";
 import { Modal } from "./modal";
 import { useData, usePost } from "./use-api";
 import { Badge, EmptyState, PageHeader, Tabs } from "./ui";
+import { Fold } from "./fold";
 
 type View = Awaited<ReturnType<typeof communicationView>>;
 type Tab = "events" | "newsletter" | "groups" | "alumni" | "sender";
@@ -411,8 +411,9 @@ function Newsletters({ data, t, locale, busy, send, create }: Props & { create?:
         <NewsletterEditor data={data} t={t} busy={busy} send={send} close={() => setEditing(null)} preview={previewHtml} />
       )}
       {!data.newsletters.length && <EmptyState title={t.noNewsletter} />}
-      <ul className="records com-list">
-        {data.newsletters.map((n) =>
+      {/* Navigation, step 6: drafts first; the newsletters already sent fold below, their count readable. */}
+      {(() => {
+        const row = (n: (typeof data.newsletters)[number]) =>
           editing === n.id ? (
             <li key={n.id}>
               <NewsletterEditor data={data} t={t} busy={busy} send={send} close={() => setEditing(null)} preview={previewHtml} current={n} />
@@ -454,9 +455,20 @@ function Newsletters({ data, t, locale, busy, send, create }: Props & { create?:
                 )}
               </div>
             </li>
-          ),
-        )}
-      </ul>
+          );
+        const drafts = data.newsletters.filter((n) => n.status !== "sent"),
+          sent = data.newsletters.filter((n) => n.status === "sent");
+        return (
+          <>
+            {drafts.length > 0 && <ul className="records com-list">{drafts.map(row)}</ul>}
+            {sent.length > 0 && (
+              <Fold title={t.sentFold} icon="message" badge={sent.length} className="com-sent-fold">
+                <ul className="records com-list">{sent.map(row)}</ul>
+              </Fold>
+            )}
+          </>
+        );
+      })()}
       {shown && (
         <Modal title={t.previewTitle} close={() => setPreviewing(null)} className="player-dialog wide-dialog">
           <iframe sandbox="" className="newsletter-preview" title={t.previewTitle} srcDoc={previewHtml(shown.subject, shown.blocks)} />
