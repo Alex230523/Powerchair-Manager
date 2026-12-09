@@ -75,6 +75,17 @@ export type Sport = {
   cards: readonly string[];
   /** Step 8c: players hold a stick, hand or T (hockey); the profile records which. */
   sticks: boolean;
+  /**
+   * Step 8c ter: penalty points instead of a count of yellows (hockey: a
+   * yellow is one point, a direct red two, and a suspension each time the
+   * total reaches an odd number from 3). Null: the federation's yellow
+   * threshold, as for powerchair football.
+   */
+  penaltyPoints: { yellow: number; red: number; from: number } | null;
+  /** Step 8c ter: a player plays competition for one club per season (hockey, save an exemption). */
+  oneClubPerSeason: boolean;
+  /** Step 8c ter: minutes a player sits out after a card on the sideline clock; empty when the sport has none. */
+  penaltyMinutes: Readonly<Record<string, number>>;
   /** Step 8c bis: the formats a team can be entered in, the first being the default. */
   formats: readonly MatchFormat[];
   /** Speed a chair must not exceed in play; null when the sport has none. */
@@ -116,6 +127,9 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     goalPoints: { goal: { side: "ours", points: 1 }, goal_against: { side: "theirs", points: 1 } },
     cards: ["yellow", "red"],
     sticks: false,
+    penaltyPoints: null,
+    penaltyMinutes: {},
+    oneClubPerSeason: false,
     formats: [{ code: "standard", playersOnField: 4, capOnField: null, maxHandSticks: null, periods: 2, periodMinutes: 20, sheetMax: null }],
     speedLimitKmh: 10,
     // FIPFA laws as read for the tactical board (wave 4): basketball court
@@ -157,6 +171,10 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     },
     cards: ["green", "yellow", "red"],
     sticks: true,
+    // Step 8c ter (rulebook §3.4): a yellow is 2 minutes off and 1 point; a red, 5 minutes a man short.
+    penaltyPoints: { yellow: 1, red: 2, from: 3 },
+    penaltyMinutes: { yellow: 2, red: 5 },
+    oneClubPerSeason: true,
     // Step 8c bis: Super League 1 + 4, 12 points, 3 hand sticks, 2 x 20 min;
     // 1st and 2nd division 1 + 3, no cap in the rulebook, 2 hand sticks, 2 x 10 min.
     formats: [

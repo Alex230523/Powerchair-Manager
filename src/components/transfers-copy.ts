@@ -40,6 +40,8 @@ type Copy = {
     forceMajeure: string;
     forceReason: string;
     forceBadge: string;
+    /** Multi-sport, step 8c ter: one club per season (hockey). */
+    oneClub: string;
     kinds: Record<"consented" | "free" | "force_majeure", string>;
     proofAdd: string;
     proofOf: string;
@@ -197,6 +199,7 @@ export const transfersCopy: Record<"fr" | "nl" | "en", Copy> = {
       forceMajeure: "Cas de force majeure (déménagement, scolarité…) : la commission décide, même hors période",
       forceReason: "Raison de la force majeure",
       forceBadge: "Force majeure",
+      oneClub: "A déjà joué cette saison pour son club : en compétition, ce joueur ne pourra jouer pour le nouveau qu'avec une dérogation.",
       kinds: { consented: "Consenti", free: "Libre", force_majeure: "Force majeure" },
       proofAdd: "Déposer la preuve de paiement",
       proofOf: "Preuve de paiement : {name}",
@@ -367,6 +370,7 @@ export const transfersCopy: Record<"fr" | "nl" | "en", Copy> = {
       forceMajeure: "Overmacht (verhuis, school…): de commissie beslist, ook buiten de periode",
       forceReason: "Reden van de overmacht",
       forceBadge: "Overmacht",
+      oneClub: "Speelde dit seizoen al voor de eigen club: in competitie mag die speler alleen met een afwijking voor de nieuwe club spelen.",
       kinds: { consented: "Met akkoord", free: "Vrij", force_majeure: "Overmacht" },
       proofAdd: "Betalingsbewijs neerleggen",
       proofOf: "Betalingsbewijs: {name}",
@@ -550,6 +554,7 @@ export const transfersCopy: Record<"fr" | "nl" | "en", Copy> = {
       forceMajeure: "Force majeure (moving, school…): the commission decides, even outside a period",
       forceReason: "Reason for the force majeure",
       forceBadge: "Force majeure",
+      oneClub: "Already played for their club this season: in competition, they can only play for the new one with an exemption.",
       kinds: { consented: "Agreed", free: "Free", force_majeure: "Force majeure" },
       proofAdd: "File the proof of payment",
       proofOf: "Proof of payment: {name}",

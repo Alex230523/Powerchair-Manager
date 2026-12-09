@@ -5,7 +5,7 @@ import { policyFor } from "../federation/policy-service";
 import { certificateNumber } from "../federation/policy";
 import { notice } from "../notifications/notice";
 import { currentRecord, followRecord, writeRecord } from "../classification/registry";
-import { isClassOf } from "../sports/catalogue";
+import { isClassOf, sportOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
 import type { Pool, PoolClient } from "pg";
 import { fedCan } from "../access/policy";
@@ -176,7 +176,12 @@ async function mine(s: Ctx) {
 
 const offerSql = `SELECT t.id,t.person_id,t.from_organization_id,t.to_organization_id,t.source_organization_id,t.source_profile_id,t.season,t.amount_cents,t.message,t.status,t.player_consent,
     t.decision_note,t.federation_note,t.federation_at,t.completed_at,t.kind,t.force_majeure,t.force_majeure_reason,t.payment_proof_filename,t.payment_confirmed_at,t.created_at,t.version,cp.full_name,fo.name AS from_club,tor.name AS to_club,
-    (SELECT count(*)::int FROM transfer_message m WHERE m.offer_id=t.id) AS messages
+    (SELECT count(*)::int FROM transfer_message m WHERE m.offer_id=t.id) AS messages,
+    tor.sport AS to_sport,
+    -- Multi-sport, step 8c ter: the player already played a league or cup match for his club this season.
+    EXISTS(SELECT 1 FROM match_player mp JOIN match m ON m.id=mp.match_id AND m.organization_id=mp.organization_id
+            WHERE mp.profile_id=t.source_profile_id AND mp.organization_id=t.source_organization_id AND m.status='played' AND m.kind IN ('league','cup')
+              AND m.starts_at>=make_date(left(t.season,4)::int,7,1) AND m.starts_at<make_date(left(t.season,4)::int+1,7,1)) AS played_season
   FROM transfer_offer t JOIN club_person cp ON cp.id=t.source_profile_id LEFT JOIN organization fo ON fo.id=t.from_organization_id JOIN organization tor ON tor.id=t.to_organization_id`;
 export type Offer = {
   id: string;
@@ -205,13 +210,16 @@ export type Offer = {
   from_club: string | null;
   to_club: string;
   messages: number;
+  to_sport: string | null;
+  played_season: boolean;
 };
 const shown = (o: Offer) => {
   // The source profile and organisation stay on the server.
-  const { source_profile_id: _p, source_organization_id: _o, ...rest } = o;
+  const { source_profile_id: _p, source_organization_id: _o, to_sport, played_season, ...rest } = o;
   void _p;
   void _o;
-  return rest;
+  // Multi-sport, step 8c ter: in a sport with one club per season (hockey), the player who already played for his club cannot play competition for the new one this season, save an exemption.
+  return { ...rest, oneClubWarning: sportOf(to_sport).oneClubPerSeason && played_season && !!o.from_organization_id };
 };
 
 export async function transfersView(db: Pool, p: Principal) {
@@ -451,8 +459,8 @@ async function complete(s: Ctx, o: Offer, status: "accepted" | "validated") {
   await s.c.query("UPDATE club_person SET directory_roles=ARRAY(SELECT DISTINCT unnest(directory_roles||'{player}'::text[])),former_roles='{}' WHERE id=$1", [moved.target]);
   // The classification follows the player.
   await s.c.query(
-    `INSERT INTO player_sport_profile(profile_id,organization_id,classification,classification_valid_until,classification_status,control,jersey_size)
-     SELECT $1,$2,classification,classification_valid_until,classification_status,control,jersey_size FROM player_sport_profile WHERE profile_id=$3 ON CONFLICT (profile_id) DO NOTHING`,
+    `INSERT INTO player_sport_profile(profile_id,organization_id,classification,classification_valid_until,classification_status,control,jersey_size,stick)
+     SELECT $1,$2,classification,classification_valid_until,classification_status,control,jersey_size,stick FROM player_sport_profile WHERE profile_id=$3 ON CONFLICT (profile_id) DO NOTHING`,
     [moved.target, o.to_organization_id, o.source_profile_id],
   );
   // Seen by the federation in its licences list, like a token transfer.

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import type { journeyView } from "@/domains/competitions/journey";
-import { scoreOf, scoringKindsOf } from "@/domains/sports/catalogue";
+import { scoreOf, scoringKindsOf, sportOf } from "@/domains/sports/catalogue";
 import { flushActions, loadSideline, pendingActions, popAction, queueAction, saveSideline, type QueuedAction } from "@/lib/offline-queue";
 import { errors } from "./access-copy";
 import { sidelineCopy, fill } from "./sideline-copy";
@@ -247,11 +247,15 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
   const [form, setForm] = useState<"goal" | "card" | "sub" | null>(null);
   // The optional stopwatch: started at, what ran before a pause, and the last tick (set by the handlers and the interval, never while rendering).
   const [clock, setClock] = useState<{ since: number | null; before: number; now: number }>({ since: null, before: 0, now: 0 });
+  // Step 8c ter (hockey): a card sends a player off for minutes of playing time; each penalty ends at a time of the stopwatch.
+  const penaltyMinutes = sportOf(data.sport).penaltyMinutes;
+  const [penalties, setPenalties] = useState<{ key: string; name: string; kind: string; ends: number }[]>([]);
   useEffect(() => {
     if (clock.since === null) return;
-    const timer = setInterval(() => setClock((c) => ({ ...c, now: Date.now() })), 15000);
+    // Every second while a penalty runs, so its countdown reads true; otherwise the minute is enough.
+    const timer = setInterval(() => setClock((c) => ({ ...c, now: Date.now() })), penalties.length ? 1000 : 15000);
     return () => clearInterval(timer);
-  }, [clock.since]);
+  }, [clock.since, penalties.length]);
   const shown = clock.since === null ? clock.before : clock.before + Math.max(0, clock.now - clock.since);
   const m = clock.since === null && !clock.before ? null : Math.floor(shown / 60000);
   const minuteNow = () => (clock.since === null && !clock.before ? null : Math.floor((clock.before + (clock.since === null ? 0 : Date.now() - clock.since)) / 60000));
@@ -279,6 +283,11 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
     const who = String(f.get("player")),
       kind = String(f.get("color"));
     void live(`${t.kinds[kind]} ${label(who)}`, kind, who);
+    const minutes = penaltyMinutes[kind];
+    if (minutes) {
+      const elapsed = clock.before + (clock.since === null ? 0 : Date.now() - clock.since);
+      setPenalties((all) => [...all, { key: crypto.randomUUID(), name: label(who), kind, ends: elapsed + minutes * 60000 }]);
+    }
     setForm(null);
   }
   function sub(e: FormEvent<HTMLFormElement>) {
@@ -441,6 +450,26 @@ function MatchStep({ locale, data, events, act }: { locale: Locale; data: View; 
           {t.reset}
         </button>
       </fieldset>
+      {penalties.length > 0 && (
+        <section className="sideline-penalties" aria-live="polite">
+          <h2>{t.penalties}</h2>
+          {clock.since === null && !clock.before && <p className="muted small">{t.penaltyClock}</p>}
+          <ul>
+            {penalties.map((p) => {
+              const left = Math.max(0, p.ends - shown);
+              const text = left ? `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}` : t.penaltyOver;
+              return (
+                <li key={p.key}>
+                  {fill(t.penaltyLeft, { name: p.name, card: p.kind === "red" ? `${t.kinds.red} · ${t.shortHanded}` : t.kinds[p.kind] ?? p.kind, left: text })}{" "}
+                  <button type="button" className="button secondary" aria-label={`${t.penaltyOver} · ${p.name}`} onClick={() => setPenalties((all) => all.filter((x) => x.key !== p.key))}>
+                    {t.penaltyOver}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <h2>{t.events}</h2>
       {events.length ? (
         <ol className="sideline-events">

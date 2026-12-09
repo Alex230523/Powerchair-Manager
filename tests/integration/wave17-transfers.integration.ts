@@ -190,6 +190,17 @@ it("waits for the player's agreement, then for the federation", async () => {
   expect((await federationLicensesView(db, fed)).toValidate).toBe(1);
   const pending = (await transfersView(db, fed)).offers.find((o) => o.id === offer)!;
   expect(pending.moves).toEqual(["validate", "refuse"]);
+  // Multi-sport, step 8c ter: powerchair has no « one club per season »; in hockey, a league match already played this season is flagged.
+  expect(pending.oneClubWarning).toBe(false);
+  const team = (await db.query("SELECT id FROM team WHERE organization_id=$1 LIMIT 1", [clubA])).rows[0].id;
+  const league = (await db.query("INSERT INTO match(organization_id,team_id,opponent,kind,starts_at,status,our_score,their_score,created_by) VALUES($1,$2,'Ours','league','2026-10-01 14:00+02','played',1,0,$3) RETURNING id", [clubA, team, presidentA.userId])).rows[0].id;
+  await db.query("INSERT INTO match_player(match_id,organization_id,profile_id,minutes) VALUES($1,$2,$3,40)", [league, clubA, anaProfile]);
+  expect((await transfersView(db, fed)).offers.find((o) => o.id === offer)!.oneClubWarning).toBe(false);
+  await db.query("UPDATE organization SET sport='powerchair_hockey' WHERE id=$1", [clubB]);
+  expect((await transfersView(db, fed)).offers.find((o) => o.id === offer)!.oneClubWarning).toBe(true);
+  await db.query("UPDATE organization SET sport='powerchair_football' WHERE id=$1", [clubB]);
+  await db.query("DELETE FROM match_player WHERE match_id=$1", [league]);
+  await db.query("DELETE FROM match WHERE id=$1", [league]);
   await expect(run(presidentA, clubA, { action: "validate", id: offer, decision: "validated", note: "" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   await run(fed, federation, { action: "validate", id: offer, decision: "validated", note: "" });
   expect((await db.query("SELECT status FROM club_person WHERE id=$1", [anaProfile])).rows[0].status).toBe("transferred");

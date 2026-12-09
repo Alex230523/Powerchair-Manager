@@ -187,3 +187,33 @@ it("keeps another federation out", async () => {
   expect((await disciplineHistory(db, presidentB, player)).sanctions).toEqual([]);
   expect((await clubView(otherClub)).sanctions).toEqual([]);
 });
+
+it("counts penalty points in hockey: a yellow is one, a direct red two, a suspension at each odd total from 3 (multi-sport 8c ter)", async () => {
+  await db.query("UPDATE organization SET sport='powerchair_hockey' WHERE id=$1", [fedB]);
+  const s = (await db.query("INSERT INTO season(organization_id,name,starts_on,ends_on) VALUES($1,'Saison',CURRENT_DATE-60,CURRENT_DATE+300) RETURNING id", [clubB])).rows[0].id;
+  const hockeyTeam = (await db.query("INSERT INTO team(organization_id,season_id,name) VALUES($1,$2,'Hockey') RETURNING id", [clubB, s])).rows[0].id;
+  const tom = (await db.query("WITH p AS (INSERT INTO person DEFAULT VALUES RETURNING id) INSERT INTO club_person(organization_id,person_id,full_name,directory_roles) SELECT $1,id,'Tom Hockey','{player}' FROM p RETURNING id", [clubB])).rows[0].id;
+  const game = async (daysAgo: number) =>
+    (
+      await db.query(
+        `INSERT INTO match(organization_id,team_id,opponent,kind,starts_at,venue,created_by,status,our_score,their_score) VALUES($1,$2,'Ours','league',now()-make_interval(days=>$3),'Hall',$4,'played',1,1) RETURNING id`,
+        [clubB, hockeyTeam, daysAgo, otherClub.userId],
+      )
+    ).rows[0].id as string;
+  const card = async (kind: "yellow" | "red", daysAgo: number): Promise<Card> => ({ organizationId: clubB, profileId: tom, kind, competition: "league", matchId: await game(daysAgo), playedAt: new Date(Date.now() - daysAgo * 86400000) });
+  const fedView = async () => (await disciplineView(db, presidentB)) as Extract<Awaited<ReturnType<typeof disciplineView>>, { kind: "federation" }>;
+  // Two yellows: 2 points, one away from a suspension.
+  expect(await cards([await card("yellow", 30), await card("yellow", 25)])).toBe(0);
+  const v = await fedView();
+  expect(v.points).toEqual({ yellow: 1, red: 2, from: 3 });
+  expect(v.near.map((n) => [n.name, n.n])).toEqual([["Tom Hockey", 2]]);
+  // A third yellow: total 3, one match.
+  expect(await cards([await card("yellow", 20)])).toBe(1);
+  // A direct red: total 5, the red's own match plus one for the odd total.
+  expect(await cards([await card("red", 10)])).toBe(1);
+  const proposed = (await fedView()).proposed.map((x) => [x.cause, x.matches]);
+  expect(proposed.sort()).toEqual([
+    ["points", 1],
+    ["red", 2],
+  ]);
+});
