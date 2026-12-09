@@ -185,7 +185,8 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     // IPCH game rules 2018: 26 x 16 m, goal 2.5 m wide, goal area a half
     // circle of 1.75 m (drawn as its bounding box until the board draws arcs).
     court: { length: 26, width: 16, goalWidth: 2.5, goalAreaDepth: 1.75, goalAreaWidth: 3.5, centreRadius: 0 },
-    openForSignup: false,
+    // Opened by Alex on 09/12/2026, after the audit redone before opening (§0 bis).
+    openForSignup: true,
     countries: null,
     doubtOptions: ["corners"],
     audit: "docs/sports/HOCKEY-FAUTEUIL-ELECTRIQUE.md",

@@ -51,7 +51,7 @@ it("shows the catalogue with the clubs and federations of each sport", async () 
   expect(v.sports.map((s) => s.code)).toEqual(["powerchair_football", "powerchair_hockey"]);
   expect(v.sports[0]).toMatchObject({ code: "powerchair_football", governingBody: "FIPFA", open: true, countries: null, clubs: 3, federations: 1, speedLimitKmh: 10 });
   // Step 8: the hockey is known but closed to signup until its demo club exists.
-  expect(v.sports[1]).toMatchObject({ code: "powerchair_hockey", governingBody: "IWAS", open: false, clubs: 0, federations: 0, speedLimitKmh: 15 });
+  expect(v.sports[1]).toMatchObject({ code: "powerchair_hockey", governingBody: "IWAS", open: true, clubs: 0, federations: 0, speedLimitKmh: 15 });
   expect(v.unknown).toEqual([]);
   expect((await consoleOrganizations(db, owner, {})).sports).toEqual(["powerchair_football"]);
 });

@@ -120,8 +120,8 @@ describe("mots selon le sport", () => {
 
 describe("parcours selon le sport", () => {
   it("ouvre le powerchair partout, sans option du doute", () => {
-    expect(openSportsFor()).toEqual(["powerchair_football"]);
-    expect(openSportsFor("BE")).toEqual(["powerchair_football"]);
+    expect(openSportsFor()).toEqual(["powerchair_football", "powerchair_hockey"]);
+    expect(openSportsFor("BE")).toEqual(["powerchair_football", "powerchair_hockey"]);
     expect(isOpenSport("powerchair_football", "US")).toBe(true);
     expect(isOpenSport("wheelchair_basketball", "BE")).toBe(false);
     expect(sportOf("powerchair_football").doubtOptions).toEqual([]);
@@ -139,7 +139,7 @@ describe("sports dans le hub", () => {
 });
 
 describe("hockey en fauteuil électrique (étape 8)", () => {
-  it("suit l'audit refait le 09/12/2026, fermé à l'inscription", () => {
+  it("suit l'audit refait le 09/12/2026, ouvert à l'inscription le 09/12/2026", () => {
     const h = sportOf("powerchair_hockey");
     expect(h.code).toBe("powerchair_hockey");
     expect(h.governingBody).toBe("IWAS");
@@ -149,9 +149,9 @@ describe("hockey en fauteuil électrique (étape 8)", () => {
     expect(h.speedLimitKmh).toBe(15);
     expect(h.court.length).toBe(26);
     expect(h.liveEvents).not.toContain("corner");
-    expect(h.openForSignup).toBe(false);
-    expect(openSportsFor("BE")).toEqual(["powerchair_football"]);
-    expect(isOpenSport("powerchair_hockey", "BE")).toBe(false);
+    expect(h.openForSignup).toBe(true);
+    expect(openSportsFor("BE")).toEqual(["powerchair_football", "powerchair_hockey"]);
+    expect(isOpenSport("powerchair_hockey", "BE")).toBe(true);
     expect(sportName("powerchair_hockey", "fr")).toBe("Hockey en fauteuil électrique");
   });
   it("compte des points avec un plafond de 12", () => {

@@ -5,9 +5,8 @@ d'Alex du 06/12/2026). Il suit la règle du « doute » de `docs/MULTI-SPORT.md`
 (§7 bis) : ce qui n'est pas confirmé par un règlement ne fait **pas** partie des
 réglages du hockey, et reste proposé en option, « repris du powerchair ».
 
-**À refaire avant l'ouverture** (étape 8 du ticket #189) : relire le règlement
-en vigueur à cette date, et faire relire ce document par G-sport Vlaanderen ou
-par un club de hockey belge.
+**Refait avant l'ouverture** (étape 8 du ticket #189) : voir le §0 bis. La
+relecture par G-sport Vlaanderen ou par un club de hockey belge reste à faire.
 
 ## 0. Audit refait le 09/12/2026 (étape 8a)
 
@@ -88,6 +87,11 @@ Le hockey reste aussi incomplet sur le départage des classements, la feuille de
 match élargie, l'inventaire des crosses et le prêt interne entre équipes (§4).
 Ce sont des réglages de compétition ou de matériel ; aucun n'empêche un club de
 s'inscrire, de gérer ses membres et de jouer ses matchs.
+
+**Décision d'Alex (09/12/2026) : le hockey est ouvert à l'inscription.** Un
+nouveau club ou une nouvelle fédération peut le choisir à sa création, depuis
+l'écran d'inscription comme depuis le hub. Les questions du §6 restent à poser
+à G-sport Vlaanderen ; leurs réponses changeront des réglages, pas l'ouverture.
 
 ## 1. Les sources
 
