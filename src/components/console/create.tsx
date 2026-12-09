@@ -8,6 +8,7 @@ import { errors } from "../access-copy";
 import { Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
 import { createCopy } from "./create-copy";
+import { openSportsFor, sportName } from "@/domains/sports/catalogue";
 
 type Options = Awaited<ReturnType<typeof consoleCreateOptions>>;
 type Prefill = Awaited<ReturnType<typeof prefillFrom>>;
@@ -51,6 +52,7 @@ export function CreateOrganizationView({ locale, from = null }: { locale: Locale
   }, [from]);
   if (!data || p === undefined) return error ? <p role="alert">{error}</p> : null;
   const kind = picked ?? p?.kind ?? "club";
+  const sports = openSportsFor();
   if (!data.canWrite) return <p className="muted">{k.readonly}</p>;
   const countryName = (c: Options["countries"][number]) =>
     locale === "nl" ? c.name_nl : locale === "en" ? c.name_en : c.name_fr;
@@ -77,6 +79,8 @@ export function CreateOrganizationView({ locale, from = null }: { locale: Locale
               contactEmail: s("contactEmail"),
               federationId:
                 kind === "club" && s("federation") ? s("federation") : null,
+              // Multi-sport, step 6: no question while one sport is open; a club in a federation takes its sport.
+              sport: sports.length > 1 && !(kind === "club" && s("federation")) ? s("sport") : null,
               contactId: p?.id ?? null,
               president: {
                 firstName: s("firstName"),
@@ -105,6 +109,21 @@ export function CreateOrganizationView({ locale, from = null }: { locale: Locale
             </label>
           ))}
         </fieldset>
+        {sports.length > 1 && (
+          <label>
+            {k.sport}
+            <select name="sport" required aria-describedby="hub-create-sport-help">
+              {sports.map((code) => (
+                <option key={code} value={code}>
+                  {sportName(code, locale)}
+                </option>
+              ))}
+            </select>
+            <span id="hub-create-sport-help" className="field-help">
+              {k.sportHelp}
+            </span>
+          </label>
+        )}
         <label>
           {k.name}
           <input

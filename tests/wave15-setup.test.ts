@@ -10,7 +10,8 @@ describe("getting started", () => {
   it("counts the steps done and shows the card until all are done or it is hidden", () => {
     expect(setupDone(state(3))).toBe(3);
     expect(setupShown(state(0))).toBe(true);
-    expect(setupShown(state(9))).toBe(false);
+    expect(setupShown(state(10))).toBe(false);
+    expect(setupShown(state(9))).toBe(true);
     expect(setupShown(state(2, true))).toBe(false);
   });
   it("opens existing forms and anchors", () => {

@@ -3,11 +3,14 @@ import { z } from "zod";
 /**
  * Getting started of a new club (wave 15, C3). Each step is computed from the
  * club's data, never ticked by hand; "Commencer" opens the form that does it.
- * The club's palette (prompt 2.9) is the ninth step.
+ * The club's palette (prompt 2.9) is the ninth step. Multi-sport, step 6:
+ * « Votre sport » comes first, already done (the sport is chosen when the
+ * club is created); it shows what the sport sets.
  */
-export const setupSteps = ["identity", "season", "team", "coach", "players", "dues", "modules", "presence", "palette"] as const;
+export const setupSteps = ["sport", "identity", "season", "team", "coach", "players", "dues", "modules", "presence", "palette"] as const;
 export type SetupStep = (typeof setupSteps)[number];
 export const setupLinks: Record<SetupStep, string> = {
+  sport: "/settings/club#club-identity-title",
   identity: "/settings/club#club-identity-title",
   season: "/settings/seasons",
   team: "/teams",
@@ -19,6 +22,7 @@ export const setupLinks: Record<SetupStep, string> = {
   palette: "/settings/club#settings-appearance",
 };
 export const setupIcons = {
+  sport: "wheelchair",
   identity: "club",
   season: "calendar",
   team: "team",

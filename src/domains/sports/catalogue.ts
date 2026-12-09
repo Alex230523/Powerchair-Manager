@@ -55,6 +55,14 @@ export type Sport = {
   court: Court;
   /** Offered when a club or federation is created (step 6 onwards). */
   openForSignup: boolean;
+  /** Step 6: the countries where it is offered (ISO codes); null for everywhere. */
+  countries: readonly string[] | null;
+  /**
+   * Step 6, doubt rule (§7 bis): the powerchair functions no rulebook of this
+   * sport confirms. Off by default, offered as options the club may switch
+   * on, each with « Demander une adaptation ». Empty for powerchair football.
+   */
+  doubtOptions: readonly string[];
   /** Where its audit is written down. */
   audit: string;
 };
@@ -78,6 +86,8 @@ export const sports: Readonly<Record<SportCode, Sport>> = {
     // 28 x 15 m, goal 6 m wide, goal area 5 m deep and 8 m wide.
     court: { length: 28, width: 15, goalWidth: 6, goalAreaDepth: 5, goalAreaWidth: 8, centreRadius: 1.8 },
     openForSignup: true,
+    countries: null,
+    doubtOptions: [],
     audit: "docs/MULTI-SPORT.md",
   },
 };
@@ -175,4 +185,20 @@ export function everyClassLabel(code: string | null | undefined, and: string): s
 export function matchSpeedOf(code: string | null | undefined): { limit: number | null; body: string } {
   const sp = sportOf(code);
   return { limit: sp.speedLimitKmh, body: sp.governingBody };
+}
+
+/** Step 6: the sports a new club or federation of this country may choose, in catalogue order. */
+export function openSportsFor(country?: string | null): SportCode[] {
+  return sportCodes.filter((code) => {
+    const sp = sports[code];
+    return sp.openForSignup && (!sp.countries || !country || sp.countries.includes(country));
+  });
+}
+export function isOpenSport(value: unknown, country?: string | null): value is SportCode {
+  return isSportCode(value) && openSportsFor(country).includes(value);
+}
+/** Step 6: the options a club of the sport may switch on (the doubt rule); unknown keys are dropped. */
+export function sportOptionsOf(code: string | null | undefined, chosen: readonly string[]): string[] {
+  const allowed = sportOf(code).doubtOptions;
+  return [...new Set(chosen)].filter((k) => allowed.includes(k));
 }

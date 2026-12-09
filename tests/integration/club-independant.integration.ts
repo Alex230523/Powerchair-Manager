@@ -32,7 +32,7 @@ const transport: Transport = {
     return "local";
   },
 };
-const base: ClubRequestInput = { clubName: "Les Roues Libres", countryCode: "FR", city: "Lille", presidentName: "Inès Martin", presidentEmail: "ines@example.test", message: "Douze joueurs, depuis 2019.", discountCode: "", locale: "fr", acceptTerms: true };
+const base: ClubRequestInput = { sport: "powerchair_football", clubName: "Les Roues Libres", countryCode: "FR", city: "Lille", presidentName: "Inès Martin", presidentEmail: "ines@example.test", message: "Douze joueurs, depuis 2019.", discountCode: "", locale: "fr", acceptTerms: true };
 const tokenOf = (text: string) => /confirm=([a-f0-9]{64})/.exec(text)?.[1] ?? "";
 
 async function user(name: string, email = `${randomUUID()}@example.test`) {
@@ -138,8 +138,9 @@ it("accepts: the club without a federation, its trial, its code, and its preside
   const r = await clubRequestExecute(db, support, { action: "approve", id }, env, transport);
   expect(r).toMatchObject({ ok: true, discount: "applied" });
   await expect(clubRequestExecute(db, owner, { action: "approve", id }, env, transport)).rejects.toMatchObject({ code: "REQUEST_DECIDED" });
-  const club = (await db.query("SELECT name,kind,federation_id,country_code,city,dpa_required FROM organization WHERE id=$1", [r.organizationId])).rows[0];
-  expect(club).toEqual({ name: "Les Roues Libres", kind: "club", federation_id: null, country_code: "FR", city: "Lille", dpa_required: true });
+  const club = (await db.query("SELECT name,kind,federation_id,country_code,city,dpa_required,sport FROM organization WHERE id=$1", [r.organizationId])).rows[0];
+  // Multi-sport, step 6: the sport of the request.
+  expect(club).toEqual({ name: "Les Roues Libres", kind: "club", federation_id: null, country_code: "FR", city: "Lille", dpa_required: true, sport: "powerchair_football" });
   const sub = (await db.query("SELECT s.trial_ends_on::text AS trial,s.auto_invoice,s.discount_cycles_left,p.code,p.amount_cents FROM billing_subscription s JOIN billing_plan p ON p.id=s.plan_id WHERE s.organization_id=$1", [r.organizationId])).rows[0];
   expect(sub).toMatchObject({ auto_invoice: true, discount_cycles_left: 1, code: "club-independant", amount_cents: 9900 });
   expect((await db.query("SELECT ($1::date-$2::date) AS d", [sub.trial, await today()])).rows[0].d).toBe(30);

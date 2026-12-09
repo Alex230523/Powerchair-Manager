@@ -179,7 +179,7 @@ async function protectLastAdmin(db: Db, org: string) {
 async function readWorkspace(db: Db, p: Principal, brief = false) {
   const user = await account(db, p);
   const contexts = await db.query(
-    `SELECT r.id,r.role,r.organization_id,o.name,o.kind FROM role_assignment r JOIN organization o ON o.id=r.organization_id JOIN organization_membership m ON m.organization_id=r.organization_id AND m.user_id=r.user_id JOIN "user" u ON u.id=r.user_id WHERE r.user_id=$1 AND ${current} ORDER BY o.name,r.role`,
+    `SELECT r.id,r.role,r.organization_id,o.name,o.kind,o.sport FROM role_assignment r JOIN organization o ON o.id=r.organization_id JOIN organization_membership m ON m.organization_id=r.organization_id AND m.user_id=r.user_id JOIN "user" u ON u.id=r.user_id WHERE r.user_id=$1 AND ${current} ORDER BY o.name,r.role`,
     [p.userId],
   );
   let selected:

@@ -7,7 +7,8 @@ import type { SeasonOption, TeamOption } from "../domains/scope/service";
 type Copy = (typeof shellCopy)[Locale];
 export type Workspace = {
   user: { name: string; email?: string };
-  contexts: { id: string; name: string; role: Role }[];
+  /** Multi-sport, step 6: each space's sport, shown when the person has spaces of several sports. */
+  contexts: { id: string; name: string; role: Role; sport?: string }[];
   profiles: {
     id: string;
     mandate_id: string;
