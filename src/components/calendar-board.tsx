@@ -1,6 +1,7 @@
 "use client";
 import type { KeyboardEvent } from "react";
 import { localAt, shiftLocal } from "@/domains/calendar/time";
+import { eventSheetCopy } from "./event-sheet-copy";
 import { answerCounts, hourBounds, isAllDay, layoutDay, spokenTime } from "@/domains/calendar/planner";
 import type { Locale } from "@/lib/locale";
 import type { MoneyDeadline } from "@/domains/funding/service";
@@ -30,6 +31,8 @@ export type BoardEvent = {
   type_color?: string | null;
   /** 18: a session in a hall that must be booked, without a confirmed booking (staff only). */
   bookingMissing?: boolean;
+  /** Sport Easy, step 1: the meeting time, in minutes before the start. */
+  meet_minutes_before?: number | null;
 };
 export type ColorBy = "team" | "kind";
 
@@ -313,7 +316,11 @@ export function EventList({
                       <button type="button" className="text-button name-link planner-row-title" data-event="" aria-label={eventName(locale, e)} onClick={() => onSelect(e.id)}>
                         {e.title}
                       </button>
-                      <span className="muted small">{[kindName(locale, e), e.team_name, e.place_name].filter(Boolean).join(" · ")}</span>
+                      <span className="muted small">
+                        {[kindName(locale, e), e.team_name, e.place_name, e.meet_minutes_before && e.status !== "cancelled" ? eventSheetCopy[locale].meetAt(time(new Date(Date.parse(e.starts_at) - e.meet_minutes_before * 60000).toISOString())) : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
                     </span>
                     <span className="planner-row-status">
                       {e.status === "cancelled" ? <Badge tone="neutral">{t.cancelledBadge}</Badge> : <span className="muted small">{a.total ? fill(t.answers, a) : t.noAnswers}</span>}

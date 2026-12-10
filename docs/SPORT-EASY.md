@@ -1,0 +1,127 @@
+# Ce que Sport Easy fait et que Powerchair Manager pourrait reprendre
+
+Alex a envoyé le 10/12/2026 sept captures de Sport Easy, l'application que les Tigers Storm utilisent aujourd'hui. Ce document compare chaque écran à Powerchair Manager (PCM), dit ce qui existe déjà, ce qui existe à moitié et ce qui manque, puis propose des étapes. Une étape = une pull request ; le suivi est dans le ticket « Reprendre les bonnes idées de Sport Easy ».
+
+Rien n'est repris côté buvette ni caisses (exclu depuis le début). On reprend des **idées** (ce que l'écran permet, comment il se lit), pas l'apparence de Sport Easy.
+
+## 1. Ce qu'on voit sur les captures
+
+| Capture | Écran Sport Easy         | En bref                                                                                                                                                                                                                                                                            |
+| ------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | Calendrier               | Deux blocs « Terminés » / « À venir ». Chaque carte : date en colonne à gauche, titre, lieu, heure, nombre de présents. Un match montre sa compétition et sa journée (« Championnat BPCF – #5 »).                                                                                  |
+| 2       | Fiche d'un entraînement  | Onglets Info / Présences / Chat. En tête : « 3 participants · 4 en attente de réponse ». Heure de **rendez-vous** (10 h 45) distincte du début (11 h). Adresse complète et lien « Carte ». Bloc « Tâches » : confier une tâche à un ou plusieurs joueurs pour cet événement.       |
+| 3       | Fiche d'un match         | Mêmes onglets plus « Composition ». Bloc « Live » : saisir les statistiques pendant le match et les partager.                                                                                                                                                                      |
+| 4       | Statistiques joueurs     | Pastilles de filtre Tous / Buts / Passes / Homme du match / Notes. Tableau : joués, victoires, nuls, défaites, buts, passes, homme du match, note moyenne, max, min, cartons, cinq derniers résultats. Première colonne (le joueur) figée. **Légende des sigles sous le tableau.** |
+| 5       | Présences                | Vues Résumé / Par événement / Par tâche. Colonnes groupées par couleur : invitations, présences, absences…                                                                                                                                                                         |
+| 6       | Accueil des statistiques | Une grande carte par compétition (Championnat de Belgique, Championnat BPCF, Coupe de Belgique), puis « Mes statistiques », « Stats d'équipe », « Stats joueurs ».                                                                                                                 |
+| 7       | « Autres »               | Réglages des événements rangés en une liste : lieux, adversaires, tâches, votes et notes de match, membres concernés, présences, inscriptions, accès. Puis le centre d'aide.                                                                                                       |
+
+Partout : une barre basse à cinq onglets (Calendrier, Messages, Membres, Statistiques, Autres) et un en-tête avec le logo du club, les notifications et la photo de profil.
+
+## 2. Comparaison, élément par élément
+
+Relevé sur `main` (e2bc687) le 10/12/2026.
+
+### Calendrier
+
+| Élément                                        | PCM aujourd'hui                                                                                                              | État    |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Vue en liste sur téléphone                     | Oui : sous 760 px le calendrier s'ouvre en « Liste » (`calendar.tsx`, `EventList` dans `calendar-board.tsx`), jour par jour. | Existe  |
+| Lieu et équipe sur chaque ligne                | Oui : type · équipe · lieu sous le titre.                                                                                    | Existe  |
+| Nombre de réponses sur chaque ligne            | Oui, en texte (« x présents, y absents… ») à droite.                                                                         | Existe  |
+| Blocs « Terminés » / « À venir »               | Non : la liste montre une période (mois, semaine) sans séparer le passé du futur.                                            | Partiel |
+| Compétition et journée sur la carte d'un match | Le match a `competition` (texte libre) mais la ligne du calendrier ne l'affiche pas, et la journée (« #5 ») n'existe pas.    | Partiel |
+| Date en colonne, gros chiffre                  | Non : l'heure est à gauche, le jour est un titre de groupe. Question de mise en forme seulement.                             | Partiel |
+
+### Fiche d'un événement
+
+| Élément                                     | PCM aujourd'hui                                                                                                                                               | État    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Détails, programme, invitations             | Oui, en sections (`event-sheet-details`, `-program`, `-invitations`).                                                                                         | Existe  |
+| Compteurs « participants / en attente »     | Oui, mais en une ligne de texte dans la section Invitations, pas en tête.                                                                                     | Partiel |
+| **Heure de rendez-vous** distincte du début | Non : `calendar_event` n'a que début et fin. Les déplacements ont des arrêts avec heure (`trip_stop`), pas les entraînements ni les matchs à domicile.        | Manque  |
+| Adresse et lien carte                       | Oui : lien OpenStreetMap (`mapLink`).                                                                                                                         | Existe  |
+| Tâches de l'événement                       | La table `task` a `event_id` et la tâche renvoie vers l'événement, mais **la fiche de l'événement ne montre pas ses tâches** et ne permet pas d'en créer une. | Partiel |
+| Onglets Info / Présences / Chat             | Sections empilées, pas d'onglets.                                                                                                                             | Partiel |
+| Discussion propre à l'événement             | Non : les fils sont `direct`, `team` ou `parents`, jamais liés à un événement.                                                                                | Manque  |
+
+### Fiche d'un match
+
+| Élément                     | PCM aujourd'hui                                                                                                                                               | État                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Composition                 | Oui, et plus poussée : titulaires, numéros, points de classification, blocages (licence, fauteuil, suspension), publication programmée (`match-journey.tsx`). | Existe (PCM devant) |
+| Saisie en direct et partage | Oui : écran « Terrain » (`/matches/[id]/terrain`, `match_live_event` : buts, cartons, changements) et page publique `/live/[jeton]`.                          | Existe              |
+| Avant / jour J / après      | Oui (convocation, check-list matériel, déplacement).                                                                                                          | Existe (PCM devant) |
+
+### Statistiques
+
+| Élément                                                            | PCM aujourd'hui                                                                                                      | État    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| Buts, passes, minutes, cartons par joueur                          | Oui, en classements séparés (`statistics/game.ts` : buteurs, passeurs, minutes, cartons).                            | Existe  |
+| **Un seul tableau par joueur** avec joués / V / N / D              | Non : pas de victoires-nuls-défaites par joueur, pas de tableau unique.                                              | Partiel |
+| Forme (cinq derniers résultats) par joueur                         | Non.                                                                                                                 | Manque  |
+| **Homme du match** et **notes de match** (vote, moyenne, max, min) | Non : aucune donnée de vote ni de note.                                                                              | Manque  |
+| Légende des sigles sous le tableau                                 | Non : les en-têtes sont abrégés sans explication.                                                                    | Manque  |
+| Première colonne figée au défilement horizontal                    | Pas sur ces tableaux.                                                                                                | Manque  |
+| Filtres en pastilles                                               | Les filtres existent (saison, équipe, période) mais en listes déroulantes.                                           | Partiel |
+| Accueil par compétition                                            | Un graphe « par compétition » existe ; pas d'entrée par compétition. La compétition est un texte libre sur le match. | Partiel |
+| « Mes statistiques » pour un joueur ou un parent                   | La fiche joueur montre présences et matchs ; l'entrée Statistiques est réservée au staff et aux coachs (`menu.ts`).  | Partiel |
+
+### Présences
+
+| Élément                                      | PCM aujourd'hui                                                          | État   |
+| -------------------------------------------- | ------------------------------------------------------------------------ | ------ |
+| Résumé par joueur                            | Oui : onglet « Statistiques » de Présences, plus l'alerte de décrochage. | Existe |
+| Par événement                                | Oui : onglet « Saison » (grille).                                        | Existe |
+| Par tâche (qui a fait quoi, combien de fois) | Non.                                                                     | Manque |
+
+### Réglages et navigation
+
+| Élément                               | PCM aujourd'hui                                                                                                                    | État    |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Lieux                                 | Oui (`/venues`, lieux partagés).                                                                                                   | Existe  |
+| Adversaires                           | Texte libre sur le match (ou équipe de la fédération). Pas de carnet d'adversaires (lieu habituel, contact, bilan des rencontres). | Partiel |
+| Tâches types                          | Oui (`task_template`, préréglages). Pas de **rotation** d'une tâche sur les événements (goûter, lessive des maillots…).            | Partiel |
+| Votes et notes de match               | Non.                                                                                                                               | Manque  |
+| Barre basse                           | Oui, 4 entrées selon le rôle (`bottomNav`). Le joueur n'y a ni Messages ni Statistiques.                                           | Partiel |
+| En-tête logo · notifications · profil | Oui (`app-shell.tsx`).                                                                                                             | Existe  |
+
+## 3. Ce que PCM fait mieux
+
+Composition avec points de classification et blocages, parcours d'un match avant / jour J / après, déplacements et covoiturage, finances ASBL, inscriptions, documents, fédération. Rien de cela n'est dans les captures : Sport Easy reste une application d'équipe, PCM une application de club et de fédération.
+
+## 4. Idées de forme qui rendent l'application plus facile à comprendre
+
+1. **Expliquer chaque sigle sous le tableau** (« J : matchs joués, V : victoires… »). Gratuit, et c'est ce qui manque le plus à nos tableaux de statistiques.
+2. **Les chiffres qui comptent en grand, en tête** : « 3 participants · 4 en attente » avant tout le reste de la fiche.
+3. **Séparer le passé du futur** dans la liste du calendrier : on vient presque toujours pour ce qui arrive.
+4. **Onglets sur la fiche d'un événement** quand elle devient longue (Infos / Présences / Tâches) plutôt que des sections empilées.
+5. **Filtres en pastilles** quand il y a cinq choix ou moins : on voit tous les choix sans ouvrir de menu.
+6. **Première colonne figée** dans les tableaux larges sur téléphone : on sait toujours de quel joueur on lit la ligne.
+7. **Une seule liste « Plus »** qui range les réglages par sujet, comme l'écran « Autres ». PCM a déjà rangé son menu (`docs/NAVIGATION.md`) ; il s'agit seulement de l'entrée « Menu » de la barre basse sur téléphone.
+
+Ces règles s'ajoutent à `docs/NAVIGATION.md` et `docs/DESIGN.md` au fil des étapes qui les appliquent.
+
+## 5. Étapes proposées
+
+Par ordre d'intérêt pour le club. Alex choisit lesquelles on fait et dans quel ordre ; rien n'est codé avant.
+
+| Étape | Contenu                                                                                                                                                                                                                                          | Taille  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| 1     | **Fiche d'événement plus claire** : heure de rendez-vous (nouvelle colonne, reprise dans la liste, le flux iCal et les rappels), compteurs en tête, tâches de l'événement visibles et créables depuis la fiche.                                  | Moyenne |
+| 2     | **Calendrier en liste** : blocs « À venir » / « Terminés », compétition et journée sur la ligne d'un match, nombre de présents en icône.                                                                                                         | Petite  |
+| 3     | **Tableau des joueurs** : un seul tableau (joués, V, N, D, buts, passes, cartons, forme), légende des sigles, première colonne figée, filtres en pastilles. « Mes statistiques » ouvert au joueur et au parent (ses propres chiffres seulement). | Moyenne |
+| 4     | **Homme du match et notes** : vote des joueurs ou note du coach après le match, fenêtre de vote, colonnes MVP / moyenne / max / min dans le tableau de l'étape 3.                                                                                | Moyenne |
+| 5     | **Tâches tournantes** : une tâche type répartie automatiquement sur les événements d'une équipe (goûter, lessive, transport), et vue Présences « par tâche ».                                                                                    | Moyenne |
+| 6     | **Carnet d'adversaires et compétitions** : adversaires enregistrés (lieu, contact, bilan), compétitions choisies dans une liste, accueil des statistiques par compétition.                                                                       | Moyenne |
+| 7     | **Discussion d'un événement** : un fil par événement, ouvert aux invités. À décider avec soin : les règles de la messagerie (mineurs, parents) s'appliquent.                                                                                     | Grande  |
+
+## 6. Décisions
+
+- **10/12/2026** : Alex choisit de commencer par l'étape 1 (fiche d'événement plus claire). Les autres étapes attendent son choix, une à la fois.
+- **Étape 1, faite** (même PR que ce document) :
+  - L'heure de rendez-vous est rangée en **minutes avant le début** (`calendar_event.meet_minutes_before`, migration 0177, de 5 à 240, vide = pas de rendez-vous), pas en heure fixe : un événement déplacé ou une semaine recopiée garde son écart. Le formulaire propose 10, 15, 20, 30, 45 min, 1 h, 1 h 30 et 2 h.
+  - Elle s'affiche en vert en tête des faits de la fiche, sur la ligne de la liste (« Rendez-vous à 17:45 ») et dans l'abonnement iCal (`DESCRIPTION`), car un agenda de téléphone ne montre que l'heure de début. Une modification envoyée sans ce champ le garde ; la vider l'enlève.
+  - La fiche commence par trois grands chiffres : présents, en attente de réponse (sans réponse ou incertains), absents. La ligne détaillée avec « Relancer » reste dans Invitations.
+  - Le lien « Voir sur la carte » (OpenStreetMap) est sur la fiche, à côté de l'adresse ; il n'était que dans le formulaire.
+  - Les tâches de l'événement s'affichent sur sa fiche (`GET /api/tasks?event=`), avec la même règle que le tableau des tâches : ceux qui planifient les voient toutes, les autres seulement celles qui leur sont confiées. Ceux qui planifient en ajoutent une en deux champs (titre, personnes invitées), rangée dans la catégorie « Événements » et datée du jour de l'événement.

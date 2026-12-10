@@ -47,6 +47,8 @@ import { InvitePicker, initialInvite } from "./event-invite";
 import { ProgramPicker } from "./program-picker";
 import { exercisesCopy } from "./exercises-copy";
 import { undoToast, showToast } from "./toast";
+import { EventCounts, EventTasks, MeetField, mapHref, meetTime } from "./event-sheet";
+import { eventSheetCopy } from "./event-sheet-copy";
 type Place = {
   id: string;
   name: string;
@@ -92,6 +94,8 @@ type Item = {
   instructions: string;
   /** A big event of the season (wave 15, C11). */
   highlight?: boolean;
+  /** Sport Easy, step 1: the meeting time, in minutes before the start. */
+  meet_minutes_before?: number | null;
   status: string;
   version: number;
   is_exception: boolean;
@@ -878,9 +882,17 @@ export function Calendar({
                       </>
                     )}
                   </p>
+                  {/* Sport Easy, step 1: who comes and who has not answered, first. */}
+                  <EventCounts locale={locale} attendance={sheetEvent.attendance} />
                   <section aria-labelledby="event-sheet-details">
                     <h3 id="event-sheet-details">{p.details}</h3>
                     <dl className="sheet-facts">
+                      {meetTime(sheetEvent.starts_at, sheetEvent.meet_minutes_before) && (
+                        <div className="sheet-meet">
+                          <dt>{eventSheetCopy[locale].meet}</dt>
+                          <dd>{meetTime(sheetEvent.starts_at, sheetEvent.meet_minutes_before)}</dd>
+                        </div>
+                      )}
                       <div>
                         <dt>{t.start}</dt>
                         <dd>{when(sheetEvent.starts_at)}</dd>
@@ -891,7 +903,17 @@ export function Calendar({
                       </div>
                       <div>
                         <dt>{t.place}</dt>
-                        <dd>{[sheetEvent.place_name ?? sheetEvent.free_location, sheetEvent.place_address].filter(Boolean).join(" · ") || "…"}</dd>
+                        <dd>
+                          {[sheetEvent.place_name ?? sheetEvent.free_location, sheetEvent.place_address].filter(Boolean).join(" · ") || "…"}
+                          {(sheetEvent.place_address || sheetEvent.free_location) && (
+                            <>
+                              {" · "}
+                              <a href={mapHref(sheetEvent.place_address || sheetEvent.free_location || "")} target="_blank" rel="noopener noreferrer">
+                                {eventSheetCopy[locale].map}
+                              </a>
+                            </>
+                          )}
+                        </dd>
                       </div>
                       <div>
                         <dt>{t.responsible}</dt>
@@ -974,6 +996,14 @@ export function Calendar({
                       </p>
                     )}
                   </section>
+                  <EventTasks
+                    key={sheetEvent.id}
+                    locale={locale}
+                    eventId={sheetEvent.id}
+                    day={localAt(sheetEvent.starts_at, "Europe/Brussels").slice(0, 10)}
+                    teamId={sheetEvent.team_id}
+                    people={sheetEvent.canEdit ? sheetEvent.participants : []}
+                  />
                   {!!sheetEvent.program?.length && (
                     <section aria-labelledby="event-sheet-program">
                       <h3 id="event-sheet-program">{exercisesCopy[locale].program.title}</h3>
@@ -1159,6 +1189,7 @@ export function Calendar({
                           equipment: d.get("equipment"),
                           instructions: d.get("instructions"),
                           highlight: d.has("highlight"),
+                          meetMinutesBefore: d.get("meet") ? Number(d.get("meet")) : null,
                           // People come from the invitations (groups and people one by one).
                           participants: [],
                           invite: JSON.parse(String(d.get("invite") ?? "null")) ?? undefined,
@@ -1265,6 +1296,7 @@ export function Calendar({
                           />
                         </Field>
                       </div>
+                      <MeetField locale={locale} value={base?.meet_minutes_before} />
                       {event ? (
                         <>
                           <Field id="event-scope" label={t.scope}>

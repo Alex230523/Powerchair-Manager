@@ -53,6 +53,8 @@ export const eventFields = z.object({
   documents: z.array(id).max(20),
   /** A big event of the season (wave 15, C11): club party, open day, camp. */
   highlight: z.boolean().optional(),
+  /** Sport Easy, step 1: the meeting time, in minutes before the start (null: none; absent: unchanged). */
+  meetMinutesBefore: z.number().int().min(5).max(240).nullable().optional(),
   /** Wave 16 (E1): the club's type (its family sets kind). */
   eventTypeId: id.nullable().optional(),
   invite: inviteSchema,
