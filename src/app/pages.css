@@ -837,3 +837,63 @@ a:has(> .link-pending) {
   padding: 0;
   margin: 0;
 }
+
+/* Sport Easy, étape 3 (docs/SPORT-EASY.md) : filtres en pastilles, colonne des noms figée, légende des sigles. */
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+}
+.filter-pills button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.filter-pills button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.filter-pills button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.data-table.sticky-first {
+  position: relative;
+}
+.data-table.sticky-first tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--border);
+}
+.column-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.column-legend > div {
+  display: flex;
+  gap: var(--space-1);
+}
+.column-legend dt {
+  font-weight: 600;
+  color: var(--text);
+}
+.column-legend dt::after {
+  content: " :";
+}
+.column-legend dd {
+  margin: 0;
+}

@@ -14,6 +14,8 @@ import { exportCopy } from "./export-copy";
 import { useScope } from "./use-scope";
 import { Icon } from "./icons";
 import { fill, placeLabel, statisticsCopy } from "./statistics-copy";
+import { PlayerStatsTable, type TableLine } from "./player-stats-table";
+import { playerStatsCopy, tableColumns } from "./player-stats-copy";
 import {
   ChartCard,
   Failed,
@@ -48,6 +50,8 @@ type Players = Spanned & {
   scorers: (Line & { total: number; average: number | null })[];
   assisters: (Line & { total: number; average: number | null })[];
   minutes: Line[];
+  /** Sport Easy, step 3: every player who played, with results and form. */
+  table: TableLine[];
   discipline: { players: Line[]; teams: { name: string; yellow: number; red: number }[] };
 };
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -94,9 +98,9 @@ export function StatisticsGame({ locale }: { locale: Locale }) {
       <StatisticsHeader
         locale={locale}
         summary={s}
-        onCsv={() => exportAll(["tiles", "teams", "goals", "scorers", "assisters", "minutes", "discipline", "competitions", "opponents", "tournaments"], `statistics-game-${slug(s?.season?.name ?? "club")}.csv`)}
+        onCsv={() => exportAll(["tiles", "table", "teams", "goals", "scorers", "assisters", "minutes", "discipline", "competitions", "opponents", "tournaments"], `statistics-game-${slug(s?.season?.name ?? "club")}.csv`)}
         onXlsx={() =>
-          excelAll(["tiles", "teams", "goals", "scorers", "assisters", "minutes", "discipline", "competitions", "opponents", "tournaments"], scope.organizationId, `${t.title} ${t.tabGame}`, s?.season?.name ?? "", exportCopy[locale].sheet)
+          excelAll(["tiles", "table", "teams", "goals", "scorers", "assisters", "minutes", "discipline", "competitions", "opponents", "tournaments"], scope.organizationId, `${t.title} ${t.tabGame}`, s?.season?.name ?? "", exportCopy[locale].sheet)
         }
       />
       <StatisticsTabs locale={locale} current="game" />
@@ -114,6 +118,7 @@ export function StatisticsGame({ locale }: { locale: Locale }) {
       )}
       {s && (
         <div className="stats-grid">
+          <PlayersTableCard locale={locale} register={register} />
           <TeamsCard locale={locale} register={register} />
           <GoalsCard locale={locale} register={register} />
           <LeadersCard locale={locale} register={register} kind="scorers" />
@@ -126,6 +131,35 @@ export function StatisticsGame({ locale }: { locale: Locale }) {
         </div>
       )}
     </main>
+  );
+}
+
+/** Sport Easy, step 3: the players' table, sortable with pills, its headings explained under it. */
+function PlayersTableCard({ locale, register }: { locale: Locale; register: Register }) {
+  const t = statisticsCopy[locale],
+    c = playerStatsCopy[locale];
+  const [period, setPeriod] = usePeriod("table", "season");
+  const { data, error, retry } = useStat<Players>("players", { period: serializePeriod(period) }, api);
+  const list = useMemo(() => data?.table ?? [], [data]);
+  const rows = useMemo(
+    () => [
+      [c.player, t.game.team, ...tableColumns.map((k) => c.short[k])],
+      ...list.map((l) => [l.name, l.team, l.matches, l.won, l.drawn, l.lost, l.goals, l.assists, l.minutes, l.yellow, l.red, l.form.map((o) => t.game.outcomes[o]).join(" ")]),
+    ],
+    [list, c, t],
+  );
+  useEffect(() => register("table", data ? { title: c.tableTitle, rows } : null), [register, data, rows, c.tableTitle]);
+  return (
+    <ChartCard
+      id="stats-table"
+      className="stats-wide"
+      title={c.tableTitle}
+      sub={periodText(t, locale, data)}
+      menu={<ChartMenu locale={locale} period={period} onPeriod={setPeriod} onCsv={() => downloadCsv(`${slug(c.tableTitle)}.csv`, rows)} xlsx={{ title: c.tableTitle, rows }} />}
+    >
+      {error && <Failed locale={locale} retry={retry} />}
+      {data && <PlayerStatsTable locale={locale} lines={list} />}
+    </ChartCard>
   );
 }
 

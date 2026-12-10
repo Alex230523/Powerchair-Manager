@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
 import { gameStatistics } from "../../src/domains/statistics/game";
 import { matchesView } from "../../src/domains/competitions/service";
+import { myStatistics } from "../../src/domains/statistics/mine";
 
 /** Wave 16 (S2): the « Jeu » tab, two clubs, a coach limited to his team, only played matches. */
 const schema = "w16game_" + randomUUID().replaceAll("-", ""),
@@ -204,4 +205,29 @@ it("5: keeps a score not confirmed out of the figures, and gives each team its c
   const c = await matchesView(db, coach);
   expect([...new Set(c.matches.map((m) => m.team_id))]).toEqual([lions]);
   expect(c.teams.map((t) => t.id)).toEqual([lions]);
+});
+
+// Sport Easy, step 3 (docs/SPORT-EASY.md): one table with results and form; a player sees only his own figures.
+it("gives the staff one table of the players, with each one's results and form", async () => {
+  const p = (await gameStatistics(db, president, "players", {})) as { table: { name: string; matches: number; won: number; drawn: number; lost: number; goals: number; form: string[] }[] };
+  expect(p.table.map((x) => [x.name, x.matches, x.won, x.drawn, x.lost, x.goals, x.form])).toEqual([
+    ["Ben", 3, 2, 0, 1, 5, ["W", "L", "W"]],
+    ["Ana", 2, 1, 1, 0, 3, ["W", "D"]],
+  ]);
+});
+it("shows a player his own season only, by competition, and nothing to someone without a player file", async () => {
+  const player = await actor(clubA, "player");
+  await db.query("UPDATE club_person SET person_id=(SELECT id FROM person WHERE user_id=$1) WHERE id=$2", [player.userId, ana]);
+  const mine = await myStatistics(db, player);
+  expect(mine.season?.name).toBe("2026-27");
+  expect(mine.people).toHaveLength(1);
+  expect(mine.people[0]).toMatchObject({ name: "Ana", line: { matches: 2, won: 1, drawn: 1, lost: 0, goals: 3, form: ["W", "D"] } });
+  expect(mine.people[0].byKind.map((k) => [k.name, k.played])).toEqual([
+    ["cup", 1],
+    ["league", 1],
+  ]);
+  // Never the cancelled match where Ana « scored » nine.
+  expect(mine.people[0].recent.map((m) => m.goals)).toEqual([1, 2]);
+  const other = await actor(clubA, "player");
+  expect((await myStatistics(db, other)).people).toEqual([]);
 });
