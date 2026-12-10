@@ -19,7 +19,7 @@ import { ToastHost } from "./toast";
 import { defaultSeasonId, ScopeProvider, useScope } from "./use-scope";
 import type { Todo } from "@/domains/dashboard/summary";
 import { SeasonCheckPrompt } from "./season-check";
-import { bottomNav, menuGroups, menuPages, settingsItem, tabsFor, type NavItem, type Workspace } from "./menu";
+import { bottomNav, landing, menuGroups, menuPages, settingsItem, tabsFor, type NavItem, type Workspace } from "./menu";
 export { menuGroups, type Workspace };
 import { Badge } from "./ui";
 import { SpacesMenu } from "./spaces-menu";
@@ -480,7 +480,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
       fresh = news?.badges.includes(route);
     // 20: « Nouveau » is a description, not part of the entry's name.
     return (
-      <Link key={route} href={`/${locale}${route}`} aria-current={currentEntry(entry)} aria-describedby={fresh ? "nav-new-description" : undefined} data-tour={tourName(route)}>
+      <Link key={route} href={`/${locale}${landing(route)}`} aria-current={currentEntry(entry)} aria-describedby={fresh ? "nav-new-description" : undefined} data-tour={tourName(route)}>
         <span className="nav-icon">
           <Icon name={icon} />
         </span>
@@ -883,7 +883,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             {bottom.map((i) => {
               const todo = badgeOf(i.route);
               return (
-                <Link key={i.route} href={`/${locale}${i.route}`} aria-current={current(i.route)} data-tour={tourName(i.route)}>
+                <Link key={i.route} href={`/${locale}${landing(i.route)}`} aria-current={current(i.route)} data-tour={tourName(i.route)}>
                   <span className="bottom-icon">
                     <Icon name={i.icon} size={22} />
                     {todo && todo.count > 0 && (

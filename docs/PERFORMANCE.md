@@ -91,6 +91,22 @@ L'écran Présences montre toutes les séances de la saison (ou de la période c
 
 Registres, invitations et journaux (100 dernières lignes par séance, comme avant) se lisent en trois requêtes pour toute la période ; les candidats des séances que la personne gère en une (`audiences`, `src/domains/calendar/access.ts`) ; les contrôles de droits répétés passent par `sameReadsOnce`. L'écart grandit avec le nombre de séances.
 
+### Étape 4 bis : les écrans en cascade
+
+Relevé du §2 après l'étape 1 : la plupart des écrans lancent leurs lectures ensemble. Deux attendaient une réponse avant d'envoyer la suite :
+
+- **Statistiques** : l'entrée du menu menait à `/statistics`, qui ne fait que renvoyer vers `/statistics/club`. Un aller-retour complet avant même que l'écran commence à lire ses graphiques (les lectures partaient à ~440 ms). Le menu et l'accueil pointent maintenant directement sur `/statistics/club` (`landing`, `src/components/menu.ts`) ; l'entrée reste surlignée sur tous les onglets, et l'ancienne adresse redirige toujours.
+- **Réglages** : l'espace de travail, puis seulement ensuite les personnes et la gouvernance du club. Le menu a déjà lu l'espace de travail résumé (étape 1) : s'il dit « club », les trois lectures partent ensemble (`readSettings`, `src/components/settings.tsx`). L'espace de travail complet décide toujours : si ce n'est pas un club, les réponses anticipées sont ignorées.
+
+Écrans du menu (président, médiane de 3 passages, même banc) :
+
+| | Statistiques | Réglages | Médiane des 28 écrans |
+| --- | ---: | ---: | ---: |
+| Après l'étape 1 | 569 ms | 384 ms | 248 ms |
+| Après les étapes 2 à 5 et 4 bis | **211 ms** | **153 ms** | **159 ms** |
+
+Les autres lectures en second (échéances d'argent du calendrier, contacts des collectes, réservations des salles, fils des transferts) servent des blocs secondaires : l'écran s'affiche avant elles. Laissées telles quelles.
+
 ### Étape 5 : les index
 
 Sept index sur des colonnes que l'accueil, la cloche, Présences et le menu lisent à chaque demande, et qu'aucun index existant ne couvrait par leur début (migration `0174_navigation_indexes.sql`) :
@@ -116,6 +132,7 @@ Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en ent
 - **Les profils d'une personne se lisent directement** (`ownProfiles`, étape 2) : ses propres fiches et les enfants qu'elle représente, au lieu de tout l'annuaire du club filtré ensuite. Même résultat, et `canRead` accepte cet ensemble déjà lu quand il parcourt plusieurs événements.
 - **Le jour d'un événement pour compter les coachs présents** se lit à l'heure de Bruxelles dans la base (`starts_at::date`), comme le reste du calendrier ; avant, il dépendait du fuseau du serveur.
 - **Une même lecture n'est faite qu'une fois pendant un contrôle de droits** (étape 3) : `sameReadsOnce` (`src/lib/sql.ts`) enveloppe la connexion le temps de la vérification des notifications et rend le résultat déjà obtenu pour un `SELECT` identique (même texte, mêmes valeurs). Il ne vit que le temps d'un appel, ne garde que des lectures et laisse passer toute écriture : rien n'est partagé entre deux personnes ni deux demandes. Choisi plutôt que de réécrire chaque règle de droits en version « par lot », qui aurait dupliqué les règles de sécurité.
+- **Une entrée de menu ne mène pas à une page qui redirige** (étape 4 bis) : le lien va directement à la page d'arrivée (`landing`), la route de l'entrée reste la même pour le surlignage, les compteurs et la visite guidée. Un test vérifie qu'aucune autre entrée ne mène à une simple redirection.
 - **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
 
 ## 4. Étapes
@@ -126,8 +143,8 @@ Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en ent
 | 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | fusionnée (#236) |
 | 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | fusionnée (#240) |
 | 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | fusionnée (#242) |
-| 4 bis | Autres écrans en cascade : Statistiques, Réglages, Collectes, Déplacements ; un appel par écran ou des appels en parallèle | à faire |
-| 5 | Index sur les colonnes lues à chaque demande (migration 0174) | PR ouverte |
+| 4 bis | Écrans en cascade : Statistiques sans redirection, Réglages en parallèle | PR ouverte |
+| 5 | Index sur les colonnes lues à chaque demande (migration 0174) | fusionnée (#245) |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.

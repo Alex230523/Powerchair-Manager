@@ -368,6 +368,16 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
   return [...groups, admin].filter((g) => g.items.length > 0);
 }
 
+/**
+ * Performance, step 4 bis (09/12/2026, docs/PERFORMANCE.md): a menu entry whose
+ * page only redirects is linked straight to where it lands. The redirect cost
+ * a whole round trip before the screen began to read its data. The entry keeps
+ * its route for the highlight, the counters and the guided tour.
+ */
+const landings: Record<string, string> = { "/statistics": "/statistics/club" };
+export function landing(route: string) {
+  return landings[route] ?? route;
+}
 /** Every page the menu reaches, tabs included (search, tests). */
 export function menuPages(groups: NavGroup[]): NavItem[] {
   return groups.flatMap((g) => g.items.flatMap((i) => i.tabs ?? [i]));
