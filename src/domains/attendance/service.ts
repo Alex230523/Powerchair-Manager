@@ -263,7 +263,7 @@ async function notify(
       locale: u.locale,
       variables: {
         name: u.name,
-        organization: "Powerchair Football Manager",
+        organization: "Parasport Manager",
         url: process.env.BETTER_AUTH_URL + "/" + u.locale + "/attendance",
       },
     });

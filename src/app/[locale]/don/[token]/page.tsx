@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { DonorIdentity } from "@/components/tax-donor";
-export const metadata = { title: "Numéro national · Powerchair Football Manager", referrer: "no-referrer" as const };
+export const metadata = { title: "Numéro national · Parasport Manager", referrer: "no-referrer" as const };
 /** B8, public: the donor gives their national number for the tax receipt. */
 export default async function Page({ params }: { params: Promise<{ locale: string; token: string }> }) {
   const { locale, token } = await params;

@@ -2,7 +2,7 @@
 
 > Brouillon à faire relire par un juriste. Ce texte n'est pas un avis juridique.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 - Votre club décide quelles données sont enregistrées et pourquoi ; l'exploitant les traite pour lui.
 - Les données de santé et celles des mineurs sont réservées à quelques rôles, et chaque consultation est notée.

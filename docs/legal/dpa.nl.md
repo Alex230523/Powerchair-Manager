@@ -6,7 +6,7 @@ Version : 2026-11-02
 
 ## Voorwerp en duur
 
-De club (verwerkingsverantwoordelijke) vertrouwt de exploitant (verwerker) de verwerking toe van de gegevens die nodig zijn voor de dienst Powerchair Football Manager, voor de duur van zijn gebruik van de dienst.
+De club (verwerkingsverantwoordelijke) vertrouwt de exploitant (verwerker) de verwerking toe van de gegevens die nodig zijn voor de dienst Parasport Manager, voor de duur van zijn gebruik van de dienst.
 
 ## Categorieën van gegevens en personen
 

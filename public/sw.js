@@ -1,4 +1,4 @@
-/* Powerchair Football Manager: keeps the application shell available without network.
+/* Parasport Manager: keeps the application shell available without network.
  * Only same-origin GET requests for pages and build assets are cached; API answers
  * (personal data) are never stored by the service worker. */
 const CACHE = "pfm-shell-v1";
@@ -61,7 +61,7 @@ self.addEventListener("push", (event) => {
   }
   const invitation = data.invitation || null;
   event.waitUntil(
-    self.registration.showNotification(data.title || "Powerchair Football Manager", {
+    self.registration.showNotification(data.title || "Parasport Manager", {
       body: data.body || "",
       tag: data.tag || undefined,
       renotify: !!data.urgent,

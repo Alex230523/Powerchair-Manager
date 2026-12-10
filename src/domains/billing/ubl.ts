@@ -15,7 +15,7 @@ export type UblInvoice = { number: string; issued_on: string; due_on: string; la
 const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 const money = (cents: number) => (cents / 100).toFixed(2);
 export function seller(env: Env = process.env) {
-  return { name: env.PFM_SELLER_NAME ?? "Powerchair Football Manager", vat: env.PFM_SELLER_VAT ?? "", address: env.PFM_SELLER_ADDRESS ?? "", city: env.PFM_SELLER_CITY ?? "", postal: env.PFM_SELLER_POSTAL ?? "", country: env.PFM_SELLER_COUNTRY ?? "BE", iban: env.PFM_SELLER_IBAN ?? "", email: env.PFM_SELLER_EMAIL ?? "" };
+  return { name: env.PFM_SELLER_NAME ?? "Parasport Manager", vat: env.PFM_SELLER_VAT ?? "", address: env.PFM_SELLER_ADDRESS ?? "", city: env.PFM_SELLER_CITY ?? "", postal: env.PFM_SELLER_POSTAL ?? "", country: env.PFM_SELLER_COUNTRY ?? "BE", iban: env.PFM_SELLER_IBAN ?? "", email: env.PFM_SELLER_EMAIL ?? "" };
 }
 export function vatRate(env: Env = process.env) {
   const r = Number(env.PFM_VAT_RATE ?? "21");

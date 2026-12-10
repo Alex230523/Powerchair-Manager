@@ -236,7 +236,7 @@ export async function pushExecute(db: Pool, p: Principal, cmd: PushCommand, send
       const locale = ((await db.query("SELECT locale FROM person WHERE user_id=$1", [p.userId])).rows[0]?.locale ?? "fr") as Locale;
       let sent = 0;
       for (const d of devices) {
-        const status = await sender.send(d, { title: "Powerchair Football Manager", body: pushCopy[locale].messages.test, url: `/${locale}/settings/notifications`, tag: "pfm-test" }).catch(() => 0);
+        const status = await sender.send(d, { title: "Parasport Manager", body: pushCopy[locale].messages.test, url: `/${locale}/settings/notifications`, tag: "pfm-test" }).catch(() => 0);
         if (status >= 200 && status < 300) sent++;
         else if (status === 404 || status === 410) await db.query("DELETE FROM push_subscription WHERE id=$1", [d.id]);
       }

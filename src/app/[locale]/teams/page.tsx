@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Teams } from "@/components/teams";
-export const metadata = { title: "Mes équipes · Powerchair Football Manager" };
+export const metadata = { title: "Mes équipes · Parasport Manager" };
 export default async function Page({
   params,
 }: {

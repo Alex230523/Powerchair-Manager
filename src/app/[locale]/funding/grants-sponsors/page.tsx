@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Grants } from "@/components/grants";
 import { Partners } from "@/components/funding-pages";
-export const metadata = { title: "Subsides & sponsors · Powerchair Football Manager" };
+export const metadata = { title: "Subsides & sponsors · Parasport Manager" };
 const uuid = /^[0-9a-f-]{36}$/i;
 /**
  * A2: grants and sponsors in one page, two views; the view is in the

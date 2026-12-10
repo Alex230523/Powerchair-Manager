@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { DesignGallery } from "@/components/design-gallery";
-export const metadata = { title: "Design · Powerchair Football Manager" };
+export const metadata = { title: "Design · Parasport Manager" };
 /**
  * Internal gallery of the shared components, in every state and both themes.
  * Development only (the end-to-end suite opens it on a production build with PFM_DESIGN_PAGE=true).

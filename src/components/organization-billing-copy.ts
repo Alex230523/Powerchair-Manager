@@ -24,7 +24,7 @@ type Copy = {
 };
 const fr: Copy = {
   title: "Abonnement à la plateforme",
-  intro: "Ce que votre organisation paie pour utiliser Powerchair Football Manager, et vos factures. Les paiements sont confirmés par l'exploitant de la plateforme.",
+  intro: "Ce que votre organisation paie pour utiliser Parasport Manager, et vos factures. Les paiements sont confirmés par l'exploitant de la plateforme.",
   plan: "Formule",
   noPlan: "Aucun abonnement enregistré pour votre organisation.",
   periods: { month: "par mois", year: "par an" },
@@ -45,7 +45,7 @@ const fr: Copy = {
 };
 const nl: Copy = {
   title: "Abonnement op het platform",
-  intro: "Wat uw organisatie betaalt om Powerchair Football Manager te gebruiken, en uw facturen. De betalingen worden bevestigd door de beheerder van het platform.",
+  intro: "Wat uw organisatie betaalt om Parasport Manager te gebruiken, en uw facturen. De betalingen worden bevestigd door de beheerder van het platform.",
   plan: "Formule",
   noPlan: "Geen abonnement geregistreerd voor uw organisatie.",
   periods: { month: "per maand", year: "per jaar" },
@@ -66,7 +66,7 @@ const nl: Copy = {
 };
 const en: Copy = {
   title: "Platform subscription",
-  intro: "What your organisation pays to use Powerchair Football Manager, and your invoices. Payments are confirmed by the platform's operator.",
+  intro: "What your organisation pays to use Parasport Manager, and your invoices. Payments are confirmed by the platform's operator.",
   plan: "Plan",
   noPlan: "No subscription recorded for your organisation.",
   periods: { month: "per month", year: "per year" },

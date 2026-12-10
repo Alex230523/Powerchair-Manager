@@ -6,7 +6,7 @@ Version : 2026-11-02
 
 ## Subject and duration
 
-The club (controller) entrusts the operator (processor) with processing the data needed for the Powerchair Football Manager service, for as long as it uses the service.
+The club (controller) entrusts the operator (processor) with processing the data needed for the Parasport Manager service, for as long as it uses the service.
 
 ## Categories of data and people
 

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Calendar } from "@/components/calendar";
-export const metadata = { title: "Calendrier · Powerchair Football Manager" };
+export const metadata = { title: "Calendrier · Parasport Manager" };
 export default async function Page({
   params,
   searchParams,

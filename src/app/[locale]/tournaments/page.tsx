@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Tournaments } from "@/components/tournaments";
-export const metadata = { title: "Tournois · Powerchair Football Manager" };
+export const metadata = { title: "Tournois · Parasport Manager" };
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ year?: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

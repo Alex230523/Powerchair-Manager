@@ -2,11 +2,11 @@
 
 > Ontwerp, na te lezen door een jurist. Deze tekst is geen juridisch advies.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 ## Wie levert wat
 
-Powerchair Football Manager is een onlinedienst voor het beheer van clubs en federaties voor powerchair football. De exploitant levert de toepassing, de hosting en de ondersteuning.
+Parasport Manager is een onlinedienst voor het beheer van clubs en federaties voor aangepaste sport (G-sport). De exploitant levert de toepassing, de hosting en de ondersteuning.
 
 Elke club blijft verantwoordelijk voor de gegevens die hij invoert en voor het gebruik dat zijn leden ervan maken.
 

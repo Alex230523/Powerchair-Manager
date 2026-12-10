@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { FinanceReport } from "@/components/finance-report";
 export const metadata = {
-  title: "Rapport financier · Powerchair Football Manager",
+  title: "Rapport financier · Parasport Manager",
 };
 export default async function Page({
   params,

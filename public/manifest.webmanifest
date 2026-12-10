@@ -1,7 +1,7 @@
 {
-  "name": "Powerchair Football Manager",
-  "short_name": "PCM",
-  "description": "Gestion des clubs et fédérations de Powerchair Football.",
+  "name": "Parasport Manager",
+  "short_name": "Parasport",
+  "description": "Gestion des clubs et fédérations de handisport.",
   "id": "/fr",
   "start_url": "/fr",
   "scope": "/",

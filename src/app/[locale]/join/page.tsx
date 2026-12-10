@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { isLocale } from "@/lib/locale";
 import { Join } from "@/components/join";
-export const metadata = { title: "Rejoindre la plateforme · Powerchair Football Manager" };
+export const metadata = { title: "Rejoindre la plateforme · Parasport Manager" };
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

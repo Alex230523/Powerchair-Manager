@@ -10,7 +10,7 @@ const valid = (id: string) => /^[0-9a-f-]{36}$/.test(id);
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, id } = await params;
   const x = isLocale(locale) && valid(id) ? await publicTournament(getDb(), id).catch(() => null) : null;
-  if (!x) return { title: "Powerchair Football Manager", robots: { index: false } };
+  if (!x) return { title: "Parasport Manager", robots: { index: false } };
   return { title: `${x.name} ${x.year}`, description: `${x.name} ${x.year} · ${x.owner}`, openGraph: { title: `${x.name} ${x.year}`, description: x.owner, type: "website", url: `/${locale}/t/${id}` } };
 }
 /** B6, public: a tournament's calendar, validated results and standings. */

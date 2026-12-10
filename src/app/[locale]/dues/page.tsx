@@ -22,6 +22,6 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   return {
-    title: `${locale === "fr" ? "Cotisations" : locale === "nl" ? "Bijdragen" : "Dues"} · Powerchair Football Manager`,
+    title: `${locale === "fr" ? "Cotisations" : locale === "nl" ? "Bijdragen" : "Dues"} · Parasport Manager`,
   };
 }
