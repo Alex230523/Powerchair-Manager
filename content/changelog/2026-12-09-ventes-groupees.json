@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "roles": [
+    "president"
+  ],
+  "link": "/funding/sales",
+  "image": null,
+  "fr": {
+    "title": "Ventes groupées",
+    "text": "Gaufres, calendriers, tombola : confiez le stock aux équipes, notez les retours et voyez le reste dû. Chaque versement entre au livre."
+  },
+  "nl": {
+    "title": "Groepsverkopen",
+    "text": "Wafels, kalenders, tombola: vertrouw de voorraad toe aan de ploegen, noteer de teruggaven en zie wat nog openstaat. Elke storting komt in het boek."
+  },
+  "en": {
+    "title": "Group sales",
+    "text": "Waffles, calendars, raffle: hand the stock to the teams, record the returns and see what is still owed. Each payment goes into the book."
+  }
+}
