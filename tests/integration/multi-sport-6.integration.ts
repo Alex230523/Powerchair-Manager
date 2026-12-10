@@ -48,7 +48,7 @@ afterAll(async () => {
 
 it("shows the sport, free to change while nothing was played, then locked", async () => {
   const v = await clubSportView(db, president);
-  expect(v).toMatchObject({ sport: "powerchair_football", canEdit: true, locked: null, choices: ["powerchair_football"], offered: [], options: [] });
+  expect(v).toMatchObject({ sport: "powerchair_football", canEdit: true, locked: null, choices: ["powerchair_football", "powerchair_hockey"], offered: [], options: [] });
   expect((await clubSportView(db, coach)).canEdit).toBe(false);
   expect((await clubSportView(db, presidentB)).locked).toBe("federation");
   await db.query("INSERT INTO tournament(organization_id,name,year,format) VALUES($1,'Coupe',2026,'league')", [club]);
