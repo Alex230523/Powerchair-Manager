@@ -118,4 +118,10 @@ Par ordre d'intérêt pour le club. Alex choisit lesquelles on fait et dans quel
 
 ## 6. Décisions
 
-À compléter au fil des réponses d'Alex.
+- **10/12/2026** : Alex choisit de commencer par l'étape 1 (fiche d'événement plus claire). Les autres étapes attendent son choix, une à la fois.
+- **Étape 1, faite** (même PR que ce document) :
+  - L'heure de rendez-vous est rangée en **minutes avant le début** (`calendar_event.meet_minutes_before`, migration 0177, de 5 à 240, vide = pas de rendez-vous), pas en heure fixe : un événement déplacé ou une semaine recopiée garde son écart. Le formulaire propose 10, 15, 20, 30, 45 min, 1 h, 1 h 30 et 2 h.
+  - Elle s'affiche en vert en tête des faits de la fiche, sur la ligne de la liste (« Rendez-vous à 17:45 ») et dans l'abonnement iCal (`DESCRIPTION`), car un agenda de téléphone ne montre que l'heure de début. Une modification envoyée sans ce champ le garde ; la vider l'enlève.
+  - La fiche commence par trois grands chiffres : présents, en attente de réponse (sans réponse ou incertains), absents. La ligne détaillée avec « Relancer » reste dans Invitations.
+  - Le lien « Voir sur la carte » (OpenStreetMap) est sur la fiche, à côté de l'adresse ; il n'était que dans le formulaire.
+  - Les tâches de l'événement s'affichent sur sa fiche (`GET /api/tasks?event=`), avec la même règle que le tableau des tâches : ceux qui planifient les voient toutes, les autres seulement celles qui leur sont confiées. Ceux qui planifient en ajoutent une en deux champs (titre, personnes invitées), rangée dans la catégorie « Événements » et datée du jour de l'événement.

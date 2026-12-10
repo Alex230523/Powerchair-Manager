@@ -1028,6 +1028,10 @@ export async function calendarExecute(
             )
           ).rows[0] as Event;
           if (typed.eventTypeId !== undefined) await s.c.query("UPDATE calendar_event SET event_type_id=$2 WHERE id=$1", [e.id, typed.eventTypeId]);
+          if (input.meetMinutesBefore !== undefined) {
+            await s.c.query("UPDATE calendar_event SET meet_minutes_before=$2 WHERE id=$1", [e.id, input.meetMinutesBefore]);
+            e.meet_minutes_before = input.meetMinutesBefore;
+          }
           await links(s, e.id, item);
           await afterLinks(s, e, plan, plan?.deadline ? instants[0].start.getTime() - Date.parse(plan.deadline) : null, i === 0 ? input.tripId : undefined, input.exercises);
           await capacity(s, e);
@@ -1275,6 +1279,10 @@ export async function calendarExecute(
             )
           ).rows[0] as Event;
           if (typed.eventTypeId !== undefined) await s.c.query("UPDATE calendar_event SET event_type_id=$2 WHERE id=$1", [e.id, typed.eventTypeId]);
+          if (input.meetMinutesBefore !== undefined) {
+            await s.c.query("UPDATE calendar_event SET meet_minutes_before=$2 WHERE id=$1", [e.id, input.meetMinutesBefore]);
+            e.meet_minutes_before = input.meetMinutesBefore;
+          }
           await links(s, e.id, item);
           await afterLinks(s, e, plan, plan?.deadline ? time.start.getTime() - Date.parse(plan.deadline) : null, old.id === anchor.id ? input.tripId : undefined, input.exercises);
           await capacity(s, e);
@@ -1400,6 +1408,11 @@ async function copyWeek(
           ],
         )
       ).rows[0] as Event;
+      // Sport Easy, step 1: the copied week keeps its meeting times.
+      if (e.meet_minutes_before != null) {
+        await s.c.query("UPDATE calendar_event SET meet_minutes_before=$2 WHERE id=$1", [copy.id, e.meet_minutes_before]);
+        copy.meet_minutes_before = e.meet_minutes_before;
+      }
       await links(s, copy.id, item);
       await capacity(s, copy);
       await changeLog(s, copy, null, "created");

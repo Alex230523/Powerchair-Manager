@@ -28,6 +28,8 @@ export type Event = {
   version: number;
   updated_at: Date;
   interval_days?: number;
+  /** Sport Easy, step 1: the meeting time, in minutes before the start. */
+  meet_minutes_before?: number | null;
 };
 export const today = () =>
   new Intl.DateTimeFormat("en-CA", {
