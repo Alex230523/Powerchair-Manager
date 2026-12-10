@@ -123,6 +123,35 @@ Sept index sur des colonnes que l'accueil, la cloche, Présences et le menu lise
 
 Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en entier aussi vite : aucun écart mesurable. L'effet apparaît avec la taille d'un vrai club après quelques saisons (historique des présences, invitations), où chacune de ces lectures parcourait toute la table. Aucune donnée ne change ; un index s'ajoute sans bloquer les écritures plus que le temps de sa construction, très court à cette taille.
 
+### Étape 6 : lire l'écran dès le survol du lien
+
+Après les étapes 1 à 5, un écran du menu passe encore par deux allers-retours en série : la page elle-même (le composant serveur, 75 à 130 ms après le clic sur le banc), puis seulement ensuite ses lectures `/api/*` (encore 50 à 170 ms). Entre le moment où la souris se pose sur une entrée et le clic, il s'écoule en général 100 à 300 ms pendant lesquelles rien ne part.
+
+Ce que fait l'étape 6 (`IntentLink`, `src/components/intent-link.tsx` ; `warmScreen`, `src/lib/shared-fetch.ts`) :
+
+- **La page** : quand la souris reste 60 ms sur une entrée du menu, un onglet de section ou la barre du bas (ou qu'un doigt la touche, ou que le clavier l'atteint), Next précharge la page entière (`prefetch`).
+- **Les données** : chaque écran retient les adresses qu'il a lues dans les 2 secondes suivant le clic qui l'a ouvert (adresses seulement, jamais les réponses ; dans l'onglet, `sessionStorage`, 8 adresses au plus par écran). À la prochaine intention d'y aller, ces mêmes lectures partent tout de suite ; l'écran, quand il les demande, reçoit la réponse déjà en route au lieu d'en envoyer une seconde.
+
+Garde-fous :
+
+- une réponse anticipée ne sert **qu'une fois**, et seulement dans les **4 secondes** : au-delà, l'écran relit lui-même ;
+- **toute modification** faite dans l'application, et tout changement de profil, efface les réponses anticipées (même signal que le cache du menu) : un écran n'affiche jamais une donnée plus ancienne que celle qu'il aurait lue ;
+- les lectures du menu (priorité basse), la connexion, les nouvelles et les signalements ne sont jamais anticipés ;
+- **la déconnexion efface** ce qui a été appris, pour la personne suivante sur le même onglet ;
+- la page préchargée par Next peut avoir jusqu'à 5 minutes, ce qui est sans effet ici : les pages sont minces et toutes les données passent par les lectures `/api/*`, elles-mêmes fraîches.
+
+Écrans du menu (président, 27 écrans, médiane et 90e centile des passages 2 à 4 ; le premier passage sert à apprendre) :
+
+| Survol avant le clic | Médiane | 90e centile |
+| --- | ---: | ---: |
+| aucun (clavier, lien direct) | 150 ms | 250 ms |
+| 100 ms | **43 ms** | 133 ms |
+| 250 ms | **21 ms** | 29 ms |
+
+Ce qui ne gagne rien : la **première** visite d'un écran dans l'onglet (rien n'est encore appris), un téléphone sans survol (le toucher ne laisse que quelques dizaines de millisecondes d'avance), et Présences (~210 ms), dont les lectures sont longues en elles-mêmes.
+
+Coût : une souris qui s'arrête sur une entrée sans cliquer fait faire à l'écran les lectures d'une visite (deux à quatre appels `/api/*` en moyenne) et le rendu de sa page. Le seuil de 60 ms écarte une souris qui ne fait que traverser le menu ; on pourra le porter à 100 ms si la charge du serveur le demande.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -133,6 +162,7 @@ Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en ent
 - **Le jour d'un événement pour compter les coachs présents** se lit à l'heure de Bruxelles dans la base (`starts_at::date`), comme le reste du calendrier ; avant, il dépendait du fuseau du serveur.
 - **Une même lecture n'est faite qu'une fois pendant un contrôle de droits** (étape 3) : `sameReadsOnce` (`src/lib/sql.ts`) enveloppe la connexion le temps de la vérification des notifications et rend le résultat déjà obtenu pour un `SELECT` identique (même texte, mêmes valeurs). Il ne vit que le temps d'un appel, ne garde que des lectures et laisse passer toute écriture : rien n'est partagé entre deux personnes ni deux demandes. Choisi plutôt que de réécrire chaque règle de droits en version « par lot », qui aurait dupliqué les règles de sécurité.
 - **Une entrée de menu ne mène pas à une page qui redirige** (étape 4 bis) : le lien va directement à la page d'arrivée (`landing`), la route de l'entrée reste la même pour le surlignage, les compteurs et la visite guidée. Un test vérifie qu'aucune autre entrée ne mène à une simple redirection.
+- **L'écran se lit dès que la personne montre l'intention de l'ouvrir** (étape 6) : souris posée 60 ms, doigt, clavier. Les réponses anticipées servent une fois, dans les 4 secondes, et toute modification les efface ; seules les adresses sont retenues, jamais les données, et la déconnexion les oublie.
 - **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
 
 ## 4. Étapes
@@ -143,9 +173,9 @@ Sur la démo, ces tables tiennent en quelques pages et PostgreSQL les lit en ent
 | 2 | Compteurs du menu sans l'accueil complet (route légère) ; accueil sans requêtes répétées par événement ; profils de la personne lus sans tout l'annuaire | fusionnée (#236) |
 | 3 | Cloche (`/api/notifications?brief=1`) : les droits ne sont relus qu'une fois par appel | fusionnée (#240) |
 | 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | fusionnée (#242) |
-| 4 bis | Écrans en cascade : Statistiques sans redirection, Réglages en parallèle | PR ouverte |
+| 4 bis | Écrans en cascade : Statistiques sans redirection, Réglages en parallèle | fusionnée (#247) |
 | 5 | Index sur les colonnes lues à chaque demande (migration 0174) | fusionnée (#245) |
-| 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | à étudier après 2–4 |
+| 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | PR ouverte |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
 
