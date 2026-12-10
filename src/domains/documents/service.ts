@@ -16,7 +16,8 @@ import {
   type Principal,
 } from "../access/service";
 import { ageOn } from "../people/schema";
-import { seal, unseal } from "../notifications/crypto";
+import { openText, seal, sealText, unseal } from "../notifications/crypto";
+import { healthTextAad } from "../notifications/health-text";
 import { publish } from "../notifications/queue";
 import { authorizationSigned } from "../authorizations/service";
 import {
@@ -302,7 +303,7 @@ export async function documentView(db: Pool, p: Principal, raw: { season?: strin
             'SELECT v.id,v.sequence,v.filename,v.media_type,v.uploaded_at,v.verdict,v.expires_on::text AS expires_on,v.template_id,v.registration_attachment_id,u.name AS uploader,r.name AS reviewer FROM document_version v JOIN "user" u ON u.id=v.uploaded_by LEFT JOIN "user" r ON r.id=v.reviewed_by WHERE v.document_id=$1 AND ($2 OR v.id=$3) ORDER BY sequence DESC',
             [d.id, !foreign, d.current_version_id],
           )
-        ).rows,
+        ).rows.map((v) => ({ ...v, filename: openFilename(v.filename, v.id) })),
         history: foreign
           ? []
           : (
@@ -397,6 +398,13 @@ export async function documentView(db: Pool, p: Principal, raw: { season?: strin
     };
   });
 }
+/**
+ * Chiffrement, étape 3b : le nom du fichier déposé d'un document sensible est
+ * chiffré (il dit souvent la pathologie) ; le titre du document, lui, reste
+ * lisible (le type : « Certificat d'aptitude »).
+ */
+const sealedFilename = (sensitive: boolean, name: string, versionId: string) => (sensitive ? sealText(name, healthTextAad.documentFilename(versionId)) : name);
+const openFilename = (name: string, versionId: string) => openText(name, healthTextAad.documentFilename(versionId));
 async function addVersion(
   s: Scope,
   d: Doc,
@@ -428,7 +436,7 @@ async function addVersion(
       versionId,
       d.id,
       sequence,
-      file.name.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120),
+      sealedFilename(d.sensitive, file.name.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120), versionId),
       file.type,
       // B2: the store chosen by STORAGE_DRIVER (PostgreSQL by default) keeps the sealed content.
       await storageAdapter().put("document:" + versionId, seal({ data: file.bytes.toString("base64") }, "document:" + versionId)),
@@ -568,10 +576,18 @@ export async function documentExecute(
             ).rows[0].id,
           };
         if (input.sensitive || input.category === "fitness")
-          await s.c.query(
-            "UPDATE club_document SET sensitive=true,version=version+1 WHERE rule_id=$1 AND NOT sensitive",
-            [input.id],
-          );
+        {
+          const now = (
+            await s.c.query(
+              "UPDATE club_document SET sensitive=true,version=version+1 WHERE rule_id=$1 AND NOT sensitive RETURNING id",
+              [input.id],
+            )
+          ).rows.map((r) => r.id as string);
+          // Devenus sensibles : leurs noms de fichiers se chiffrent tout de suite, sans attendre key:rekey.
+          if (now.length)
+            for (const v of (await s.c.query("SELECT id,filename FROM document_version WHERE document_id=ANY($1::uuid[]) AND left(filename,5)<>'pfm2.'", [now])).rows as { id: string; filename: string }[])
+              await s.c.query("UPDATE document_version SET filename=$2 WHERE id=$1", [v.id, sealedFilename(true, v.filename, v.id)]);
+        }
         await audit(
           s.c,
           s.a.organization_id,
@@ -909,7 +925,7 @@ export async function documentDownload(
         await storageAdapter().get("document:" + versionId, f.content_ciphertext),
         "document:" + versionId,
       );
-      return { bytes: Buffer.from(body.data, "base64"), filename: f.filename };
+      return { bytes: Buffer.from(body.data, "base64"), filename: openFilename(f.filename, versionId) };
     },
     org,
   );
@@ -1019,7 +1035,7 @@ export async function documentSign(
         s,
         d,
         {
-          name: source.filename.replace(/\.txt$/i, "") + "-signe.txt",
+          name: openFilename(source.filename, source.id).replace(/\.txt$/i, "") + "-signe.txt",
           type: "text/plain",
           bytes: Buffer.from(signed, "utf8"),
         },

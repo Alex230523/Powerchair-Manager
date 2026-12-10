@@ -199,6 +199,8 @@ it("lets an unverified player upload and download only their own requested file"
   expect((await row(id)).status).toBe("uploaded");
   const f = await documentDownload(db, player, await fileId(id), org);
   expect(f.bytes.toString()).toContain("fixture");
+  // Un document qui n'est pas sensible garde son nom de fichier en clair.
+  expect((await db.query("SELECT filename FROM document_version WHERE document_id=$1", [id])).rows[0].filename).toBe("proof.pdf");
   const content = (
     await db.query(
       "SELECT content_ciphertext FROM document_version WHERE document_id=$1",
@@ -387,6 +389,11 @@ it("requires explicit staff sensitive authorization and MFA for fitness document
   await expect(upload(id, admin)).rejects.toMatchObject({ code: "NOT_FOUND" });
   // The player's own document, without a second factor (removed).
   await upload(id, player);
+  // Chiffrement, étape 3b : le nom du fichier déposé d'un document sensible est chiffré en base, lu en clair au téléchargement.
+  const v = (await db.query("SELECT id,filename FROM document_version WHERE document_id=$1", [id])).rows[0];
+  expect(v.filename.startsWith("pfm2.")).toBe(true);
+  expect(v.filename).not.toContain("proof");
+  expect((await documentDownload(db, player, v.id, org)).filename).toBe("proof.pdf");
 });
 it("expires a document once and opens a persistent renewal task", async () => {
   const id = await request();
