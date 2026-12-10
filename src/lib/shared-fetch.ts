@@ -46,7 +46,84 @@ export function peekShared(url: string, maxAge: number): Promise<Response> | nul
 /** Forgets one read, or all of them. */
 export function dropShared(url?: string) {
   if (url) cache.delete(url);
-  else cache.clear();
+  else {
+    cache.clear();
+    warmed.clear();
+  }
+}
+
+/**
+ * Performance, step 6 (10/12/2026, docs/PERFORMANCE.md): a screen's data read
+ * while the pointer rests on its menu entry. Each screen lists the reads it
+ * made in the first moments of its last visit (`learnt`, kept for the tab);
+ * when the person shows the intent to open it again, the same reads leave at
+ * once (`warmScreen`), and the screen, when it asks, takes the answer already
+ * under way instead of asking again. An answer is taken once, within a few
+ * seconds, and every change made in the application drops them all: a screen
+ * never shows older data than it would have read itself.
+ */
+const warmed = new Map<string, Entry>();
+const warmAge = 4000;
+const learnWindow = 2000;
+let learnt: Map<string, string[]> | null = null;
+let opening: { path: string; at: number; fresh: boolean } | null = null;
+let send: typeof fetch | null = null;
+function learntReads() {
+  if (learnt) return learnt;
+  learnt = new Map();
+  try {
+    for (const [k, v] of JSON.parse(sessionStorage.getItem("pfm-screen-reads") ?? "[]") as [string, string[]][]) learnt.set(k, v);
+  } catch {
+    // An unreadable note only means no warm reads.
+  }
+  return learnt;
+}
+/** The person clicked a menu entry: the reads of the coming screen are noted again. */
+export function screenOpening(path: string) {
+  opening = { path, at: Date.now(), fresh: true };
+}
+/** The person shows the intent to open this screen: its last reads leave now. */
+export function warmScreen(path: string) {
+  if (typeof window === "undefined" || !send) return;
+  for (const url of learntReads().get(path) ?? []) {
+    const hit = warmed.get(url);
+    if (hit && Date.now() - hit.at < warmAge) continue;
+    const response = send(url, { cache: "no-store" });
+    warmed.set(url, { at: Date.now(), response });
+    response.catch(() => warmed.delete(url));
+  }
+}
+/** Sign-out: the next person on this tab starts with nothing learnt. */
+export function forgetScreenReads() {
+  learnt = new Map();
+  warmed.clear();
+  opening = null;
+  try {
+    sessionStorage.removeItem("pfm-screen-reads");
+  } catch {
+    // Nothing to forget.
+  }
+}
+function note(url: URL) {
+  if (!opening || Date.now() - opening.at > learnWindow || window.location.pathname !== opening.path) return;
+  const reads = learntReads();
+  const list = opening.fresh ? [] : (reads.get(opening.path) ?? []);
+  opening.fresh = false;
+  const key = url.pathname + url.search;
+  if (!list.includes(key) && list.length < 8) list.push(key);
+  reads.set(opening.path, list);
+  try {
+    sessionStorage.setItem("pfm-screen-reads", JSON.stringify([...reads].slice(-60)));
+  } catch {
+    // Storage full or refused: the note lives in memory only.
+  }
+}
+function takeWarm(url: URL) {
+  const key = url.pathname + url.search;
+  const hit = warmed.get(key);
+  if (!hit) return null;
+  warmed.delete(key);
+  return Date.now() - hit.at < warmAge ? hit.response : null;
 }
 
 /** The path of an API URL, without its query: two reads of the same view share it. */
@@ -62,7 +139,17 @@ export function installChangeSignal() {
   if (installed || typeof window === "undefined") return;
   installed = true;
   const original = window.fetch.bind(window);
+  send = original;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    // Step 6: a screen's own read (GET, same origin, not a background read of the menu).
+    if (typeof input === "string" && input.startsWith("/api/") && (init?.method ?? "GET").toUpperCase() === "GET" && init?.priority !== "low") {
+      const url = new URL(input, window.location.href);
+      if (!quiet.test(url.pathname)) {
+        note(url);
+        const warm = takeWarm(url);
+        if (warm) return warm;
+      }
+    }
     const response = await original(input, init);
     try {
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();

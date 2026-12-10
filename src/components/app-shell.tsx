@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FirstSteps, PageTourButton } from "./first-steps";
 import { DemoSwitch } from "./demo-switch";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { dropShared, installChangeSignal, peekShared, sharedFetch } from "@/lib/shared-fetch";
+import { dropShared, forgetScreenReads, installChangeSignal, peekShared, sharedFetch } from "@/lib/shared-fetch";
 import { labels } from "@/domains/access/policy";
 import type { Locale } from "@/lib/locale";
 import { authClient } from "@/lib/auth-client";
@@ -24,6 +24,7 @@ export { menuGroups, type Workspace };
 import { Badge } from "./ui";
 import { SpacesMenu } from "./spaces-menu";
 import { LinkPending } from "./link-pending";
+import { IntentLink } from "./intent-link";
 import { settingsEntries, visibleCategories } from "./settings-nav";
 import { settingsHubCopy } from "./settings-hub-copy";
 
@@ -480,7 +481,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
       fresh = news?.badges.includes(route);
     // 20: « Nouveau » is a description, not part of the entry's name.
     return (
-      <Link key={route} href={`/${locale}${landing(route)}`} aria-current={currentEntry(entry)} aria-describedby={fresh ? "nav-new-description" : undefined} data-tour={tourName(route)}>
+      <IntentLink key={route} href={`/${locale}${landing(route)}`} aria-current={currentEntry(entry)} aria-describedby={fresh ? "nav-new-description" : undefined} data-tour={tourName(route)}>
         <span className="nav-icon">
           <Icon name={icon} />
         </span>
@@ -499,7 +500,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             <span className="sr-only"> · {t.pendingCount.replace("{n}", String(todo.count))}</span>
           </>
         )}
-      </Link>
+      </IntentLink>
     );
   }
   async function change(id: string) {
@@ -523,6 +524,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
   }
   async function signOut() {
     setBusy(true);
+    forgetScreenReads();
     try {
       await authClient.signOut();
     } finally {
@@ -863,10 +865,10 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
               <ul>
                 {section.tabs.map((tab) => (
                   <li key={tab.route}>
-                    <Link href={`/${locale}${tab.route}`} aria-current={path === `/${locale}${tab.route}` ? "page" : undefined} data-tour={`tab-${tourName(tab.route)}`}>
+                    <IntentLink href={`/${locale}${tab.route}`} aria-current={path === `/${locale}${tab.route}` ? "page" : undefined} data-tour={`tab-${tourName(tab.route)}`}>
                       <Icon name={tab.icon} size={16} /> {t[tab.label]}
                       <LinkPending />
-                    </Link>
+                    </IntentLink>
                   </li>
                 ))}
               </ul>
@@ -883,7 +885,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
             {bottom.map((i) => {
               const todo = badgeOf(i.route);
               return (
-                <Link key={i.route} href={`/${locale}${landing(i.route)}`} aria-current={current(i.route)} data-tour={tourName(i.route)}>
+                <IntentLink key={i.route} href={`/${locale}${landing(i.route)}`} aria-current={current(i.route)} data-tour={tourName(i.route)}>
                   <span className="bottom-icon">
                     <Icon name={i.icon} size={22} />
                     {todo && todo.count > 0 && (
@@ -895,7 +897,7 @@ export function AppShell({ locale, signedIn = true, children }: { locale: Locale
                   <span className="bottom-label">{t[i.label]}</span>
                   <LinkPending />
                   {todo && todo.count > 0 && <span className="sr-only"> · {t.pendingCount.replace("{n}", String(todo.count))}</span>}
-                </Link>
+                </IntentLink>
               );
             })}
             <button type="button" aria-expanded={drawer} onClick={() => setDrawer(true)}>
