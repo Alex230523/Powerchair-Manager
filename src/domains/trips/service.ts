@@ -14,7 +14,8 @@ import { ownProfiles } from "../calendar/access";
 import { accountIn, notice, presidentsOf } from "../notifications/notice";
 import { cancelForTrip, requestForTrip, tripAuthorizations } from "../authorizations/service";
 import { logSensitiveAccess } from "../club/governance";
-import { seal, unseal } from "../notifications/crypto";
+import { seal, sealText, openText, unseal } from "../notifications/crypto";
+import { healthTextAad, openSupport } from "../notifications/health-text";
 import { brusselsToday } from "../people/service";
 import {
   countdown,
@@ -432,7 +433,7 @@ export async function tripDetail(db: Pool, p: Principal, id: string) {
         "SELECT profile_id,support_needs,safety_notes,emergency_contact FROM player_support_profile WHERE organization_id=$1 AND profile_id=ANY($2::uuid[])",
         [x.org, travelling],
       )
-    ).rows;
+    ).rows.map((r) => ({ ...r, ...openSupport(r.profile_id, r) }));
     const instructions = (
       await x.c.query(
         "SELECT id,profile_id,moment,time,ciphertext FROM care_instruction WHERE organization_id=$1 AND active AND profile_id=ANY($2::uuid[])",
@@ -454,7 +455,7 @@ export async function tripDetail(db: Pool, p: Principal, id: string) {
         'SELECT d.instruction_id,d.day::text AS day,d.done_at,d.note,u.name AS done_by FROM trip_care_done d JOIN "user" u ON u.id=d.done_by WHERE d.trip_id=$1',
         [id],
       )
-    ).rows;
+    ).rows.map((r) => ({ ...r, note: openText(r.note, healthTextAad.careDone(id, r.instruction_id, r.day)) }));
     return {
       ...base,
       participants: participantsAll,
@@ -953,7 +954,7 @@ export async function tripExecute(
           if (input.done)
             await x.c.query(
               "INSERT INTO trip_care_done(trip_id,instruction_id,day,done_by,note) VALUES($1,$2,$3,$4,$5) ON CONFLICT(trip_id,instruction_id,day) DO UPDATE SET done_at=now(),done_by=EXCLUDED.done_by,note=EXCLUDED.note",
-              [input.tripId, input.instructionId, input.day, x.userId, input.note],
+              [input.tripId, input.instructionId, input.day, x.userId, sealText(input.note, healthTextAad.careDone(input.tripId, input.instructionId, input.day))],
             );
           else
             await x.c.query(

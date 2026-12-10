@@ -17,7 +17,8 @@ import { blockingOf, type OverviewBlocks } from "./overview";
 import { docAccess, type Doc } from "../documents/access";
 import { chairsFor } from "../equipment/service";
 import { playerMatchStats } from "../competitions/service";
-import { seal, unseal } from "../notifications/crypto";
+import { openText, seal, unseal } from "../notifications/crypto";
+import { healthTextAad, openSupport, sealSupport } from "../notifications/health-text";
 import { currentRecord } from "../classification/registry";
 import { organizationSport } from "../sports/service";
 import { matchSpeedOf, profileClassificationsOf, sportOf } from "../sports/catalogue";
@@ -196,6 +197,7 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
       classification_status: "unverified",
       classification_note: "",
     };
+    sport.classification_note = openText(sport.classification_note, healthTextAad.classificationNote(id));
     // International, step 3 (06/11/2026): the person's identity code and the registry record that applies.
     const identity = (await c.query("SELECT pe.identity_code,pe.id AS person_id FROM club_person cp JOIN person pe ON pe.id=cp.person_id WHERE cp.id=$1 AND cp.organization_id=$2", [id, org])).rows[0] as { identity_code: string; person_id: string } | undefined;
     const clubSport = await organizationSport(c, org);
@@ -342,8 +344,7 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
       registry: registry ? { classification: registry.classification, federation: registry.federation, decided_on: registry.decided_on, valid_until: registry.valid_until, international: registry.international } : null,
       support: can.viewSupport
         ? {
-            support_needs: supportRow?.support_needs ?? "",
-            safety_notes: supportRow?.safety_notes ?? "",
+            ...openSupport(id, supportRow),
             emergency_contact: supportRow?.emergency_contact ?? "",
           }
         : null,
@@ -417,11 +418,12 @@ export async function playerProfileExecute(
             );
     } else if (input.action === "support") {
       if (!can.editSupport) throw forbidden();
+      const sealedSupport = sealSupport(input.id, input.supportNeeds, input.safetyNotes);
       const values = [
         input.id,
         org,
-        input.supportNeeds,
-        input.safetyNotes,
+        sealedSupport.supportNeeds,
+        sealedSupport.safetyNotes,
         input.emergencyContact,
         p.userId,
       ];

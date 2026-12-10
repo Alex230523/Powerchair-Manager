@@ -3,10 +3,12 @@ import {
   dataKeys,
   requireDataKey,
   reseal,
+  sealText,
   unseal,
   type DataKey,
 } from "./crypto";
 import { nationalHash } from "../tax/identity";
+import { healthTextAad } from "./health-text";
 
 /**
  * Les colonnes écrites par `seal()`, avec de quoi refaire leurs données
@@ -90,6 +92,22 @@ export const SEALED_COLUMNS = [
   },
 ] as const;
 
+/**
+ * Étape 3 : les textes libres de santé chiffrés dans leur propre colonne
+ * (`sealText`). Le vide y reste vide, et un texte d'avant l'étape 3 y est
+ * encore en clair jusqu'au passage de `key:rekey`, qui le chiffre. `key` :
+ * les colonnes qui désignent la ligne ; `aad` refait ses données associées
+ * à partir de leurs valeurs (les mêmes fonctions que l'application).
+ */
+export const SEALED_TEXT_COLUMNS: readonly { table: string; column: string; key: readonly string[]; aad: (k: string[]) => string }[] = [
+  { table: "player_support_profile", column: "support_needs", key: ["profile_id"], aad: ([id]) => healthTextAad.supportNeeds(id) },
+  { table: "player_support_profile", column: "safety_notes", key: ["profile_id"], aad: ([id]) => healthTextAad.safetyNotes(id) },
+  { table: "trip_care_done", column: "note", key: ["trip_id", "instruction_id", "day"], aad: ([t, i, d]) => healthTextAad.careDone(t, i, d) },
+  { table: "player_sport_profile", column: "classification_note", key: ["profile_id"], aad: ([id]) => healthTextAad.classificationNote(id) },
+  { table: "classification_record", column: "note", key: ["id"], aad: ([id]) => healthTextAad.classificationRecord(id) },
+  { table: "classification_session_player", column: "comment", key: ["id"], aad: ([id]) => healthTextAad.sessionComment(id) },
+];
+
 type Query = (
   sql: string,
 ) => Promise<{ rows: { fingerprint: string; n: string | number }[] }>;
@@ -102,6 +120,15 @@ export async function sealedCounts(query: Query) {
     const { rows } = await query(
       `SELECT CASE WHEN left("${column}", 5) = 'pfm2.' THEN split_part(left("${column}", 40), '.', 2) ELSE 'legacy' END AS fingerprint, count(*) AS n
          FROM "${table}" WHERE "${column}" IS NOT NULL GROUP BY 1`,
+    );
+    for (const r of rows)
+      counts.set(r.fingerprint, (counts.get(r.fingerprint) ?? 0) + Number(r.n));
+  }
+  for (const { table, column } of SEALED_TEXT_COLUMNS) {
+    // `clear` : un texte d'avant l'étape 3, que `key:rekey` chiffrera.
+    const { rows } = await query(
+      `SELECT CASE WHEN left("${column}", 5) = 'pfm2.' THEN split_part(left("${column}", 40), '.', 2) ELSE 'clear' END AS fingerprint, count(*) AS n
+         FROM "${table}" WHERE "${column}" <> '' GROUP BY 1`,
     );
     for (const r of rows)
       counts.set(r.fingerprint, (counts.get(r.fingerprint) ?? 0) + Number(r.n));
@@ -128,7 +155,7 @@ export async function checkDataKeys(
 ): Promise<DataKeyReport> {
   const counts = await sealedCounts(query);
   const known = new Set(
-    [keys.current?.fingerprint, keys.previous?.fingerprint, "legacy"].filter(
+    [keys.current?.fingerprint, keys.previous?.fingerprint, "legacy", "clear"].filter(
       Boolean,
     ),
   );
@@ -196,6 +223,42 @@ export async function rekey(
         await client.query("COMMIT");
         if (rows.length < batch) break;
         after = String(rows[rows.length - 1].id);
+      } catch (e) {
+        await client.query("ROLLBACK");
+        throw e;
+      }
+    }
+  }
+  for (const c of SEALED_TEXT_COLUMNS) {
+    const rowKey = `concat_ws('|', ${c.key.map((k) => `"${k}"::text`).join(", ")})`;
+    let after = "";
+    for (;;) {
+      await client.query("BEGIN");
+      try {
+        // Identifiants tirés de SEALED_TEXT_COLUMNS ; seules les valeurs passent en paramètres.
+        const { rows } = await client.query(
+          `SELECT ${rowKey} AS row_key, "${c.column}" AS value FROM "${c.table}"
+            WHERE "${c.column}" <> '' AND left("${c.column}", $1) <> $2 AND ${rowKey} > $3
+            ORDER BY ${rowKey} LIMIT $4 FOR UPDATE SKIP LOCKED`,
+          [current.length, current, after, batch],
+        );
+        for (const r of rows as { row_key: string; value: string }[]) {
+          const aad = c.aad(r.row_key.split("|"));
+          let next: string | null;
+          try {
+            next = r.value.startsWith("pfm2.") ? reseal(r.value, aad, key) : sealText(r.value, aad, key);
+          } catch {
+            report.failed.push(`${c.table}.${c.column}:${r.row_key}`);
+            continue;
+          }
+          if (!next) continue;
+          await client.query(`UPDATE "${c.table}" SET "${c.column}"=$1 WHERE ${rowKey}=$2 AND "${c.column}"=$3`, [next, r.row_key, r.value]);
+          const label = `${c.table}.${c.column}`;
+          report.resealed[label] = (report.resealed[label] ?? 0) + 1;
+        }
+        await client.query("COMMIT");
+        if (rows.length < batch) break;
+        after = String(rows[rows.length - 1].row_key);
       } catch (e) {
         await client.query("ROLLBACK");
         throw e;

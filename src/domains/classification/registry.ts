@@ -6,6 +6,9 @@ import { account, active, audit, AccessError, type Principal } from "../access/s
 import { brusselsToday } from "../people/service";
 import { DEFAULT_SPORT, isClassOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
+import { randomUUID } from "node:crypto";
+import { openText, sealText } from "../notifications/crypto";
+import { healthTextAad } from "../notifications/health-text";
 
 /**
  * International, step 3 (06/11/2026): the registry of classifications. A
@@ -37,15 +40,17 @@ export type RegistryCommand = z.infer<typeof registryCommand>;
 export type Record_ = { id: string; person_id: string; classification: string; sport: string; decided_on: string; valid_until: string | null; federation: string; federation_id: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; note: string; created_at: string };
 const recordSql = `SELECT r.id,r.person_id,r.classification,r.sport,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
   FROM classification_record r JOIN organization o ON o.id=r.federation_id`;
+/** La note d'une décision est chiffrée (étape 3 du chiffrement) : on la rend en clair à la lecture. */
+const openRecord = <T extends { id: string; note: string }>(r: T): T => ({ ...r, note: openText(r.note, healthTextAad.classificationRecord(r.id)) });
 
 /** The record that applies to a person today in a sport: the latest decided, still valid. */
 export async function currentRecord(c: PoolClient, personId: string, today = brusselsToday(), sport: string = DEFAULT_SPORT): Promise<Record_ | null> {
   const r = (await c.query(`${recordSql} WHERE r.person_id=$1 AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) AND r.sport=$3 ORDER BY r.decided_on DESC,r.created_at DESC LIMIT 1`, [personId, today, sport])).rows[0];
-  return (r as Record_) ?? null;
+  return r ? openRecord(r as Record_) : null;
 }
 /** Every record of a person, latest first. */
 export async function recordsOf(c: PoolClient, personId: string): Promise<Record_[]> {
-  return (await c.query(`${recordSql} WHERE r.person_id=$1 ORDER BY r.decided_on DESC,r.created_at DESC`, [personId])).rows as Record_[];
+  return (await c.query(`${recordSql} WHERE r.person_id=$1 ORDER BY r.decided_on DESC,r.created_at DESC`, [personId])).rows.map((r) => openRecord(r as Record_));
 }
 
 /** Write a record, in the sport of the federation that classified, and make the person's club sheets in this federation follow it. */
@@ -54,12 +59,12 @@ export async function writeRecord(
   by: string,
   r: { personId: string; classification: string; decidedOn: string; validUntil: string | null; federationId: string; classifier: string; international: boolean; source: "session" | "manual" | "dossier"; sessionId?: string | null; note: string },
 ) {
-  const id = (
-    await c.query(
-      "INSERT INTO classification_record(person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,(SELECT sport FROM organization WHERE id=$5)) RETURNING id",
-      [r.personId, r.classification, r.decidedOn, r.validUntil, r.federationId, r.classifier, r.international, r.source, r.sessionId ?? null, r.note, by],
-    )
-  ).rows[0].id as string;
+  // L'identifiant est tiré ici : la note chiffrée est liée à sa ligne.
+  const id = randomUUID();
+  await c.query(
+    "INSERT INTO classification_record(id,person_id,classification,decided_on,valid_until,federation_id,classifier,international,source,session_id,note,created_by,sport) VALUES($12,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,(SELECT sport FROM organization WHERE id=$5))",
+    [r.personId, r.classification, r.decidedOn, r.validUntil, r.federationId, r.classifier, r.international, r.source, r.sessionId ?? null, sealText(r.note, healthTextAad.classificationRecord(id)), by, id],
+  );
   await followRecord(c, by, r.personId, r.federationId);
   return id;
 }
@@ -138,7 +143,7 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
               WHERE r.person_id=ANY($1::uuid[]) AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) AND r.sport=$3 ORDER BY r.person_id,r.decided_on DESC,r.created_at DESC`,
             [ids, today, await organizationSport(s.c, s.fed)],
           )
-        ).rows as Record_[])
+        ).rows.map((r) => openRecord(r as Record_)))
       : [];
     const byPerson = new Map(currents.map((r) => [r.person_id, r]));
     const soon = new Date(today + "T12:00:00Z");
@@ -153,7 +158,7 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
           WHERE r.federation_id=$1 OR r.person_id=ANY($2::uuid[]) ORDER BY r.decided_on DESC,r.created_at DESC LIMIT 300`,
         [s.fed, ids],
       )
-    ).rows as (Record_ & { full_name: string; identity_code: string })[];
+    ).rows.map((r) => openRecord(r as Record_ & { full_name: string; identity_code: string }));
     return {
       organization_id: s.fed,
       canManage: s.manage,

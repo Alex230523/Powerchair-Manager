@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { openSupport } from "../notifications/health-text";
 import { mfaSatisfied } from "../../lib/security-policy";
 import { audit, AccessError, type Principal } from "../access/service";
 import {
@@ -142,8 +143,7 @@ export async function privacyExport(db: Pool, p: Principal, profileId: string) {
         )[0] ?? null,
       support: support
         ? {
-            support_needs: support.support_needs,
-            safety_notes: support.safety_notes,
+            ...openSupport(profileId, support),
             emergency_contact: support.emergency_contact,
             confidential:
               support.confidential_ciphertext && sensitive

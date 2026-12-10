@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { openSupport } from "../notifications/health-text";
 import { z } from "zod";
 import { AccessError, active, audit, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
@@ -102,7 +103,7 @@ export async function myChecks(db: Pool, p: Principal) {
         contacts: { email: (file?.email as string | null) ?? "", phone: (file?.phone as string) ?? "" },
         emergency: (file?.emergency_contact as string | null) ?? "",
         // The person himself, or the minor's legal representative: those may read and change the care notes.
-        care: { needs: (file?.support_needs as string | null) ?? "", safety: (file?.safety_notes as string | null) ?? "" },
+        care: (({ support_needs, safety_notes }) => ({ needs: support_needs, safety: safety_notes }))(openSupport(person.id, file)),
         consent: !!file?.public_name_consent,
         expiring,
       });
