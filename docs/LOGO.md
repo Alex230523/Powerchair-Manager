@@ -42,6 +42,6 @@ Refaire les fichiers : `pip install fonttools brotli`, puis `python3 docs/logo/s
 
 ## Ce qui attend le renommage (étape 9 du chantier multisport)
 
-- Le nom affiché dans l'appli, le manifeste (`name`, `short_name`), les titres de page et la barre latérale disent encore « Powerchair Manager ».
-- L'en-tête des mails (`src/domains/communication/schema.ts`) porte encore l'orange de l'ancien logo ; il prendra le logo avec le nom.
+- Fait le 10/12/2026 (`docs/evolutions/2026-12-10-multi-sport-9-nom-textes.md`) : le nom affiché dans l'appli, le manifeste (`name`, `short_name`), les titres de page et la barre latérale disent « Parasport Manager » ; l'en-tête des mails (`src/domains/communication/schema.ts`) a quitté l'orange pour l'encre neutre.
+- Reste : une image du logo dans l'en-tête des mails, avec l'expéditeur et le domaine.
 - `theme_color` du manifeste suit la base neutre de la refonte (#176), pas le logo.

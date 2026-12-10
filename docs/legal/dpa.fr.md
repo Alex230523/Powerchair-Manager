@@ -6,7 +6,7 @@ Version : 2026-11-02
 
 ## Objet et durée
 
-Le club (responsable du traitement) confie à l'exploitant (sous-traitant) le traitement des données nécessaires au service Powerchair Football Manager, pour la durée de son utilisation du service.
+Le club (responsable du traitement) confie à l'exploitant (sous-traitant) le traitement des données nécessaires au service Parasport Manager, pour la durée de son utilisation du service.
 
 ## Catégories de données et de personnes
 

@@ -185,6 +185,26 @@ export async function myTaskCount(db: Pool, p: Principal) {
   });
 }
 
+/**
+ * Sport Easy, step 1: the tasks of one event, for its sheet in the calendar.
+ * The same rule as the board: the planners see them all, the others the ones
+ * given to them.
+ */
+export async function eventTasks(db: Pool, p: Principal, eventId: string) {
+  return scope(db, p, false, async (s) => {
+    const rows = (await s.c.query(`${select} WHERE t.organization_id=$1 AND t.event_id=$2 ORDER BY t.status='done',t.due_on NULLS LAST,t.title LIMIT 100`, [s.org, eventId])).rows as TaskRow[];
+    const crew = await assigneesOf(s.c, s.org, rows.map((t) => t.id));
+    for (const t of rows) t.assignees = crew.get(t.id) ?? [];
+    return {
+      organization_id: s.org,
+      canCreate: !s.federation && s.manage,
+      tasks: rows
+        .filter((t) => visible(s, t))
+        .map((t) => ({ id: t.id, title: t.title, status: t.status, due_on: t.due_on, mine: mine(s, t), people: t.assignees.map((a) => a.name).filter(Boolean) })),
+    };
+  });
+}
+
 export async function tasksView(db: Pool, p: Principal) {
   return scope(db, p, false, async (s) => {
     // The application's own tasks are brought up to date first (idempotent).

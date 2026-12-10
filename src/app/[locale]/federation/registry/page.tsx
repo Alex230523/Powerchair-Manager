@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { ClassificationRegistry } from "@/components/classification-registry";
 export const metadata = {
-  title: "Registre des classifications · Powerchair Football Manager",
+  title: "Registre des classifications · Parasport Manager",
 };
 export default async function Page({
   params,

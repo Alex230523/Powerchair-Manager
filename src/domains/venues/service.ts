@@ -368,7 +368,7 @@ async function tellClub(c: Db, club: string, name: string, approved: boolean, re
       eventKey: `venue_decision:${club}:${name}:${approved}:${Date.now()}`,
       locale,
       inApp: true,
-      variables: { name: u.name, organization: "Powerchair Football Manager", url: `${process.env.BETTER_AUTH_URL ?? ""}/${locale}/venues`, title: words[locale], due: "" },
+      variables: { name: u.name, organization: "Parasport Manager", url: `${process.env.BETTER_AUTH_URL ?? ""}/${locale}/venues`, title: words[locale], due: "" },
     });
   }
 }

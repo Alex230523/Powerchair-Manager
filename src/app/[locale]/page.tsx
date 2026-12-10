@@ -3,9 +3,9 @@ import { Home } from "@/components/home";
 import { homeCopy } from "@/components/home-copy";
 import { isLocale } from "@/lib/locale";
 export const metadata = {
-  title: "Powerchair Football Manager",
+  title: "Parasport Manager",
   description:
-    "Gestion des clubs de Powerchair Football : joueurs, inscriptions, documents, calendrier, présences et cotisations.",
+    "Gestion des clubs de handisport : joueurs, inscriptions, documents, calendrier, présences et cotisations.",
 };
 export default async function Page({
   params,
@@ -26,7 +26,7 @@ export default async function Page({
         </p>
       )}
       <Home locale={locale} />
-      <footer className="app-footer">Powerchair Football Manager</footer>
+      <footer className="app-footer">Parasport Manager</footer>
     </>
   );
 }

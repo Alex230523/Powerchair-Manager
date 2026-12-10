@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { AnnualAccounts } from "@/components/annual-accounts";
-export const metadata = { title: "Comptes annuels · Powerchair Football Manager" };
+export const metadata = { title: "Comptes annuels · Parasport Manager" };
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ year?: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { myTaskCount, tasksExecute, tasksView, tasksYear } from "@/domains/tasks/service";
+import { eventTasks, myTaskCount, tasksExecute, tasksView, tasksYear } from "@/domains/tasks/service";
 import { yearPdfCopy } from "@/domains/tasks/year-copy";
 import { todoCopy } from "@/components/todo-copy";
 import { pdfDocument, type PdfLine } from "@/lib/pdf";
@@ -13,6 +13,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const p = await principal(request);
+    // Sport Easy, step 1: `?event=<id>`, the tasks of one event for its sheet.
+    const event = new URL(request.url).searchParams.get("event");
+    if (event) return Response.json(await eventTasks(getDb(), p, z.uuid().parse(event)), { headers: noStore });
     if (new URL(request.url).searchParams.get("count") === "mine") return Response.json(await myTaskCount(getDb(), p), { headers: noStore });
     // 2 (6): « Année », the next twelve months; `?year=pdf&locale=` the page for the board.
     const year = new URL(request.url).searchParams.get("year");

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { MatchJourney } from "@/components/match-journey";
-export const metadata = { title: "Fiche de match · Powerchair Football Manager" };
+export const metadata = { title: "Fiche de match · Parasport Manager" };
 /** A5: one match, before / match day / after. */
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;

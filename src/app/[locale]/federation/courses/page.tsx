@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Courses } from "@/components/courses";
 export const metadata = {
-  title: "Formations des coachs · Powerchair Football Manager",
+  title: "Formations des coachs · Parasport Manager",
 };
 export default async function Page({
   params,

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { RefereeSpace } from "@/components/referees";
 export const metadata = {
-  title: "Espace arbitre · Powerchair Football Manager",
+  title: "Espace arbitre · Parasport Manager",
 };
 export default async function Page({
   params,

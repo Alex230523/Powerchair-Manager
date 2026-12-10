@@ -157,6 +157,8 @@ test("calendar venue, recurring exceptions, cancellation, views and revoked priv
     // Wave 16 (E1): responsible, visibility and attachments live in « Avancé ».
     await editor.locator("summary", { hasText: "Avancé" }).click();
     await editor.getByRole("combobox", { name: "Visibilité", exact: true }).selectOption("team");
+    // Sport Easy, step 1: the meeting time, a quarter of an hour before the start.
+    await editor.getByLabel("Heure de rendez-vous", { exact: true }).selectOption("15");
     await editor.getByRole("combobox", { name: "Récurrence", exact: true }).selectOption("7");
     await editor
       .getByLabel("Nombre d’occurrences (maximum 52)", { exact: true })
@@ -167,6 +169,24 @@ test("calendar venue, recurring exceptions, cancellation, views and revoked priv
     await expect(
       page.getByRole("button", { name: scheduled }),
     ).toHaveCount(3);
+    expect((await db.query("SELECT array_agg(DISTINCT meet_minutes_before) AS m FROM calendar_event WHERE organization_id=$1", [org])).rows[0].m).toEqual([15]);
+    // Sport Easy, step 1: the list says when to be there; the sheet shows the answers first,
+    // the meeting time, the map and the tasks of the event.
+    await expect(page.locator(".planner-list").getByText("Rendez-vous à 17:45").first()).toBeVisible();
+    await page.getByRole("button", { name: scheduled }).first().click();
+    const firstSheet = page.locator("#event-details");
+    await expect(firstSheet.locator(".sheet-meet dd")).toHaveText("17:45");
+    await expect(firstSheet.getByRole("link", { name: "Voir sur la carte", exact: true })).toHaveAttribute("href", /openstreetmap\.org\/search\?query=Rue/);
+    const tasks = firstSheet.locator("section", { has: page.getByRole("heading", { name: "Tâches", exact: true }) });
+    await tasks.getByLabel("Tâche", { exact: true }).fill("Apporter les ballons");
+    await tasks.getByLabel("Calendar Player", { exact: true }).check();
+    await tasks.getByRole("button", { name: "Ajouter la tâche", exact: true }).click();
+    await expect(tasks.getByText("Apporter les ballons", { exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await db.query("SELECT count(*)::int AS n FROM task t JOIN task_assignee a ON a.task_id=t.id WHERE t.organization_id=$1 AND t.event_id IS NOT NULL AND a.profile_id=$2", [org, profile])).rows[0].n)
+      .toBe(1);
+    await accessible(page);
+    await page.keyboard.press("Escape");
     const records = (
       await db.query(
         "SELECT id FROM calendar_event WHERE organization_id=$1 ORDER BY ordinal",

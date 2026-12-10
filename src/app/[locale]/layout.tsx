@@ -12,14 +12,14 @@ import { sessionAppearance, sessionShell, themeColor } from "@/lib/appearance";
 import { accentCss } from "@/lib/accent";
 import { scriptNonce } from "@/lib/nonce";
 export const metadata: Metadata = {
-  title: "Powerchair Football Manager",
-  applicationName: "Powerchair Football Manager",
+  title: "Parasport Manager",
+  applicationName: "Parasport Manager",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, title: "PFM", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Parasport", statusBarStyle: "default" },
 };
 /** The browser's bar follows the club's colour (design overhaul, step 3); dark keeps the dark background. */
 export async function generateViewport(): Promise<Viewport> {

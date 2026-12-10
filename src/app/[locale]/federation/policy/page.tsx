@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { FederationPolicy } from "@/components/federation-policy";
 export const metadata = {
-  title: "Règlement · Powerchair Football Manager",
+  title: "Règlement · Parasport Manager",
 };
 export default async function Page({
   params,

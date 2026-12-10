@@ -291,11 +291,11 @@ export const builtin: Record<Kind, Record<"fr" | "nl" | "en", Template>> = {
     },
     fr: {
       subject: "Vérification / Verificatie · PFM",
-      body: "Bonjour {name},\nVérifiez votre adresse pour accéder à Powerchair Football Manager.\n{url}\nSi vous n’avez pas demandé cet accès, ignorez ce message.",
+      body: "Bonjour {name},\nVérifiez votre adresse pour accéder à Parasport Manager.\n{url}\nSi vous n’avez pas demandé cet accès, ignorez ce message.",
     },
     nl: {
       subject: "Verificatie · PFM",
-      body: "Hallo {name},\nVerifieer uw adres voor Powerchair Football Manager.\n{url}\nNegeer dit bericht als u geen toegang hebt aangevraagd.",
+      body: "Hallo {name},\nVerifieer uw adres voor Parasport Manager.\n{url}\nNegeer dit bericht als u geen toegang hebt aangevraagd.",
     },
   },
   // Hub, step 5: the platform deactivated or reactivated the account; the text says which, and why.
@@ -321,15 +321,15 @@ export const builtin: Record<Kind, Record<"fr" | "nl" | "en", Template>> = {
   invitation: {
     en: {
       subject: "Invitation · {organization}",
-      body: "Hello {name},\n{organization} invites you to Powerchair Manager as {role}{team}.\nCreate your account: {url}\nThe link is valid for seven days.",
+      body: "Hello {name},\n{organization} invites you to Parasport Manager as {role}{team}.\nCreate your account: {url}\nThe link is valid for seven days.",
     },
     fr: {
       subject: "Invitation · {organization}",
-      body: "Bonjour {name},\n{organization} vous invite sur Powerchair Manager comme {role}{team}.\nCréer mon compte : {url}\nLe lien est valable sept jours.",
+      body: "Bonjour {name},\n{organization} vous invite sur Parasport Manager comme {role}{team}.\nCréer mon compte : {url}\nLe lien est valable sept jours.",
     },
     nl: {
       subject: "Uitnodiging · {organization}",
-      body: "Hallo {name},\n{organization} nodigt u uit op Powerchair Manager als {role}{team}.\nMijn account aanmaken: {url}\nDe link is zeven dagen geldig.",
+      body: "Hallo {name},\n{organization} nodigt u uit op Parasport Manager als {role}{team}.\nMijn account aanmaken: {url}\nDe link is zeven dagen geldig.",
     },
   },
   access_changed: {

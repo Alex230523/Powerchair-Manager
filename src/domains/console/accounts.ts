@@ -108,14 +108,14 @@ export async function accountCard(db: Pool, p: Principal, id: string) {
 
 const statusText = {
   deactivate: {
-    fr: (r: string) => `Votre compte Powerchair Manager a été désactivé par l'équipe de la plateforme. Raison : ${r}. Si c'est une erreur, répondez à ce message.`,
-    nl: (r: string) => `Uw Powerchair Manager-account werd gedeactiveerd door het platformteam. Reden: ${r}. Is dit een vergissing, antwoord dan op dit bericht.`,
-    en: (r: string) => `Your Powerchair Manager account was deactivated by the platform team. Reason: ${r}. If this is a mistake, reply to this message.`,
+    fr: (r: string) => `Votre compte Parasport Manager a été désactivé par l'équipe de la plateforme. Raison : ${r}. Si c'est une erreur, répondez à ce message.`,
+    nl: (r: string) => `Uw Parasport Manager-account werd gedeactiveerd door het platformteam. Reden: ${r}. Is dit een vergissing, antwoord dan op dit bericht.`,
+    en: (r: string) => `Your Parasport Manager account was deactivated by the platform team. Reason: ${r}. If this is a mistake, reply to this message.`,
   },
   reactivate: {
-    fr: (r: string) => `Votre compte Powerchair Manager est de nouveau actif. Raison : ${r}. Vous pouvez vous reconnecter.`,
-    nl: (r: string) => `Uw Powerchair Manager-account is opnieuw actief. Reden: ${r}. U kunt zich opnieuw aanmelden.`,
-    en: (r: string) => `Your Powerchair Manager account is active again. Reason: ${r}. You can sign in again.`,
+    fr: (r: string) => `Votre compte Parasport Manager est de nouveau actif. Raison : ${r}. Vous pouvez vous reconnecter.`,
+    nl: (r: string) => `Uw Parasport Manager-account is opnieuw actief. Reden: ${r}. U kunt zich opnieuw aanmelden.`,
+    en: (r: string) => `Your Parasport Manager account is active again. Reason: ${r}. You can sign in again.`,
   },
 };
 

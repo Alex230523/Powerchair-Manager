@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/lib/locale";
+import { isLocale, type Locale } from "@/lib/locale";
+import { sportName } from "@/domains/sports/catalogue";
 import { getDb } from "@/lib/db";
 import { publicClub } from "@/domains/integrations/public";
 import { PublicClub } from "@/components/public-club";
@@ -11,10 +12,10 @@ const valid = (slug: string) => /^[a-z0-9]([a-z0-9-]{1,58}[a-z0-9])$/.test(slug)
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, slug } = await params;
   const club = isLocale(locale) && valid(slug) ? await publicClub(getDb(), slug).catch(() => null) : null;
-  if (!club) return { title: "Powerchair Football Manager", robots: { index: false } };
+  if (!club) return { title: "Parasport Manager", robots: { index: false } };
   const description = (club.intro || club.name).slice(0, 200);
   return {
-    title: `${club.name} · Powerchair Football`,
+    title: `${club.name} · ${sportName(club.sport, locale as Locale)}`,
     description,
     alternates: { languages: { fr: `/fr/c/${slug}`, nl: `/nl/c/${slug}`, en: `/en/c/${slug}` } },
     openGraph: { title: club.name, description, type: "website", url: `/${locale}/c/${slug}`, ...(club.logo ? { images: [{ url: `/api/public/club/${slug}` }] } : {}) },

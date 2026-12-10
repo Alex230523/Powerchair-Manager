@@ -1,8 +1,8 @@
-# Powerchair Football Manager
+# Parasport Manager
 
 [![CI](https://github.com/Alex230523/Powerchair-Manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Alex230523/Powerchair-Manager/actions/workflows/ci.yml)
 
-Plateforme de gestion du Powerchair Football (football en fauteuil électrique) pour les clubs puis les fédérations : joueurs et familles, inscriptions, documents, calendrier, présences, cotisations, communication du club et statistiques. Chaque club reste autonome, chaque personne ne voit que ce que son rôle autorise. Interface en français, néerlandais et anglais.
+Plateforme de gestion des clubs et fédérations de handisport (powerchair football et hockey en fauteuil électrique pour l'instant ; anciennement Powerchair Football Manager) : joueurs et familles, inscriptions, documents, calendrier, présences, cotisations, communication du club et statistiques. Chaque club reste autonome, chaque personne ne voit que ce que son rôle autorise. Interface en français, néerlandais et anglais.
 
 Le cahier des charges complet se trouve dans [docs/cahier-des-charges](docs/cahier-des-charges/Powerchair_Football_Manager_v2.pdf).
 

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Settings } from "@/components/settings";
 import { isSettingsCategory } from "@/components/settings-nav";
-export const metadata = { title: "Réglages · Powerchair Football Manager" };
+export const metadata = { title: "Réglages · Parasport Manager" };
 /** One settings category (wave 15): the panels of the former single page, grouped. */
 export default async function Page({
   params,

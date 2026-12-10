@@ -12,6 +12,8 @@ import {
 import { localAt, shiftLocal } from "../../src/domains/calendar/time";
 import { processOne } from "../../src/domains/notifications/worker";
 import { dashboardView } from "../../src/domains/dashboard/service";
+import { eventTasks, tasksExecute } from "../../src/domains/tasks/service";
+import { taskCommand } from "../../src/domains/tasks/schema";
 const schema = "calendar_" + randomUUID().replaceAll("-", ""),
   root = new Pool({ connectionString: process.env.DATABASE_URL }),
   db = new Pool({
@@ -740,4 +742,37 @@ it("C9: offers players and parents to subscribe until they have a link", async (
   expect((await dashboardView(db, player)).start).toEqual({ calendarSubscribed: true });
   await run(player, { action: "revokeFeed", id: f.id });
   expect((await dashboardView(db, player)).start).toEqual({ calendarSubscribed: false });
+});
+
+// Sport Easy, step 1 (docs/SPORT-EASY.md): the meeting time and the tasks of an event.
+it("keeps the meeting time in minutes before the start, through updates, copies and the feed", async () => {
+  const id = await create({ meetMinutesBefore: 15 });
+  expect((await row(id)).meet_minutes_before).toBe(15);
+  const shown = (await calendarView(db, player, range)).events.find((e) => e.id === id);
+  expect(shown?.meet_minutes_before).toBe(15);
+  // An edit without the field (an older screen) keeps it; null removes it.
+  await update(id, { title: "Entraînement déplacé" });
+  expect((await row(id)).meet_minutes_before).toBe(15);
+  const f = await feed();
+  expect(await calendarFeed(db, f.token)).toMatch(/DESCRIPTION:Rendez-vous à 17:45/);
+  await update(id, { meetMinutesBefore: null });
+  expect((await row(id)).meet_minutes_before).toBeNull();
+  expect(await calendarFeed(db, f.token)).not.toContain("Rendez-vous");
+  expect(() => commandSchema.parse({ action: "create", ...values(), meetMinutesBefore: 500, intervalDays: 0, occurrences: 1, requestId: randomUUID() })).toThrow();
+});
+it("shows the tasks of an event to the planners and to the people given one", async () => {
+  const id = await create();
+  const created = await tasksExecute(
+    db,
+    admin,
+    taskCommand.parse({ action: "create", category: "events", title: "Apporter les ballons", eventId: id, dueOn: start }),
+    org,
+  );
+  const mine = await eventTasks(db, admin, id);
+  expect(mine.canCreate).toBe(true);
+  expect(mine.tasks.map((t) => t.id)).toEqual(created.ids);
+  // A player sees only the tasks given to him, and cannot add one from the sheet.
+  const theirs = await eventTasks(db, player, id);
+  expect(theirs.canCreate).toBe(false);
+  expect(theirs.tasks).toHaveLength(0);
 });

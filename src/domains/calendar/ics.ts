@@ -33,7 +33,15 @@ export type IcsEvent = {
   version: number;
   status: string;
   location: string;
+  /** Sport Easy, step 1: the meeting time, in minutes before the start. */
+  meet_minutes_before?: number | null;
 };
+/** « Rendez-vous à 10:45 », in Brussels time: a calendar app shows DTSTART only. */
+export function meetLine(e: Pick<IcsEvent, "starts_at" | "meet_minutes_before">) {
+  if (!e.meet_minutes_before) return null;
+  const at = new Date(e.starts_at.getTime() - e.meet_minutes_before * 60000);
+  return "Rendez-vous à " + new Intl.DateTimeFormat("fr-BE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Brussels" }).format(at).replace(" h ", ":");
+}
 const stamp = (date: Date) =>
   date
     .toISOString()
@@ -43,7 +51,7 @@ export function calendarIcs(events: IcsEvent[], baseUrl: string, days: { uid: st
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Powerchair Football Manager//Calendar//FR",
+    "PRODID:-//Parasport Manager//Calendar//FR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];
@@ -59,6 +67,7 @@ export function calendarIcs(events: IcsEvent[], baseUrl: string, days: { uid: st
       "STATUS:" + (e.status === "cancelled" ? "CANCELLED" : "CONFIRMED"),
       "SUMMARY:" + escapeIcs(e.title),
       "LOCATION:" + escapeIcs(e.location),
+      ...(meetLine(e) ? ["DESCRIPTION:" + escapeIcs(meetLine(e)!)] : []),
       "URL:" + baseUrl + "/fr/calendar",
       "END:VEVENT",
     );

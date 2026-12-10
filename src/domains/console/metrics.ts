@@ -156,7 +156,7 @@ export async function alertTick(db: Pool, env: Record<string, string | undefined
     const mine = items.filter((i) => o.rules.includes(i.rule));
     if (!mine.length) continue;
     const lines = mine.map((i) => `- ${ruleLabels[i.rule]} : ${i.count}${i.detail ? ` (${i.detail})` : ""}`);
-    const text = `Powerchair Football Manager, console : à faire aujourd'hui.\n\n${lines.join("\n")}\n\nOuvrir la console : ${env.BETTER_AUTH_URL ?? ""}/fr/console`;
+    const text = `Parasport Manager, console : à faire aujourd'hui.\n\n${lines.join("\n")}\n\nOuvrir la console : ${env.BETTER_AUTH_URL ?? ""}/fr/console`;
     const id = (await db.query("INSERT INTO job_run(job) VALUES('alert') RETURNING id")).rows[0].id as string;
     try {
       await transport.send(id, { email: o.email, url: env.BETTER_AUTH_URL ?? "", subject: `Console : ${mine.reduce((s, i) => s + i.count, 0)} point(s) à voir aujourd'hui`, text, html: `<pre>${text.replace(/[<>&]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[ch]!)}</pre>` });
@@ -232,7 +232,7 @@ export function reportLines(s: ReportSummary): PdfLine[] {
   };
   const lines: PdfLine[] = [
     { text: `Rapport d'exploitation · ${monthLabel(s.month)}`, size: 20, bold: true, gap: 6 },
-    { text: "Powerchair Football Manager · console de la plateforme", size: 10, gap: 14 },
+    { text: "Parasport Manager · console de la plateforme", size: 10, gap: 14 },
     { text: "Clients", size: 14, bold: true, gap: 4 },
     { text: `Clubs : ${v("clubs")}${delta("clubs")}` },
     { text: `Fédérations : ${v("federations")}${delta("federations")}` },
@@ -269,7 +269,7 @@ export async function monthlyReportTick(db: Pool) {
 }
 export async function generateReport(db: Pool, month: string) {
   const summary = await reportSummary(db, month);
-  const pdf = pdfDocument(reportLines(summary), `Rapport ${monthLabel(month)}`, { footer: [{ text: `Powerchair Football Manager · rapport d'exploitation · ${monthLabel(month)}`, size: 8 }] });
+  const pdf = pdfDocument(reportLines(summary), `Rapport ${monthLabel(month)}`, { footer: [{ text: `Parasport Manager · rapport d'exploitation · ${monthLabel(month)}`, size: 8 }] });
   const id = (await db.query("INSERT INTO platform_report(month,summary,pdf) VALUES($1,$2,$3) ON CONFLICT (month) DO UPDATE SET summary=EXCLUDED.summary,pdf=EXCLUDED.pdf,generated_at=now() RETURNING id", [month, JSON.stringify(summary), Buffer.from(pdf)])).rows[0].id as string;
   return { id, summary };
 }

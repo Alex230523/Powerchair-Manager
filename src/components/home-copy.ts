@@ -71,7 +71,7 @@ type HomeCopy = {
 };
 export const homeCopy: Record<Locale, HomeCopy> = {
   fr: {
-    eyebrow: "Powerchair Football",
+    eyebrow: "Parasport Manager",
     title: "Le club au complet, sur un seul terrain.",
     intro:
       "Joueurs, familles, inscriptions, documents, calendrier, présences et cotisations : chaque club reste autonome, chaque personne ne voit que ce qui la concerne.",
@@ -268,7 +268,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
   },
   nl: {
-    eyebrow: "Powerchair Football",
+    eyebrow: "Parasport Manager",
     title: "De hele club, op één terrein.",
     intro:
       "Spelers, gezinnen, inschrijvingen, documenten, kalender, aanwezigheid en bijdragen: elke club blijft zelfstandig, iedereen ziet alleen wat hem aangaat.",
@@ -464,7 +464,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
   },
   en: {
-    eyebrow: "Powerchair Football",
+    eyebrow: "Parasport Manager",
     title: "Your whole club, on one pitch.",
     intro:
       "Players, families, registrations, documents, calendar, attendance and dues: every club stays independent and everyone sees only what concerns them.",

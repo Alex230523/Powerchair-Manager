@@ -197,7 +197,7 @@ export function printablePage(
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>${escape(organization)} · ${escape(t.title)}</title>` +
     "<style>body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;margin:24px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;color:#555}" +
     "table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #d6d6d6;padding:4px 6px;text-align:left;vertical-align:top}" +
-    "th{background:#fff1e8;border-bottom:2px solid #fa6f1d}tr:nth-child(even) td{background:#fafafa}button{margin:0 0 16px;padding:8px 14px;border:0;border-radius:6px;background:#fa6f1d;color:#fff;font-weight:600;cursor:pointer}" +
+    "th{background:#f0f1f3;border-bottom:2px solid #16181b}tr:nth-child(even) td{background:#fafafa}button{margin:0 0 16px;padding:8px 14px;border:0;border-radius:6px;background:#16181b;color:#fff;font-weight:600;cursor:pointer}" +
     "@media print{button{display:none}body{margin:0}}</style></head><body>" +
     `<h1>${escape(organization)} · ${escape(t.title)}</h1><p>${escape(t.on.replace("{d}", today))} · ${escape(t.count.replace("{n}", String(rows.length)))}</p>` +
     `<button type="button" onclick="${printHandler}">${escape(t.print)}</button>` +

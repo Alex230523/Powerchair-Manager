@@ -35,8 +35,8 @@ describe("double authentication of the hub", () => {
     for (const c of codes) expect(c).toMatch(/^[A-HJKMNP-Z2-9]{5}-[A-HJKMNP-Z2-9]{5}$/);
     expect(new Set(codes).size).toBe(50);
     expect(normalizeBackupCode(" abcde-fghjk ")).toBe("ABCDEFGHJK");
-    expect(totpUri(secret, "alex@example.test", "Powerchair Manager")).toBe(
-      "otpauth://totp/Powerchair%20Manager:alex%40example.test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Powerchair+Manager&algorithm=SHA1&digits=6&period=30",
+    expect(totpUri(secret, "alex@example.test", "Parasport Manager")).toBe(
+      "otpauth://totp/Parasport%20Manager:alex%40example.test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Parasport+Manager&algorithm=SHA1&digits=6&period=30",
     );
   });
   it("closes every page of the hub until the code, except for the keys of the MCP server and the assistant", () => {
