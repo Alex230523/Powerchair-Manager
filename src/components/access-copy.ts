@@ -244,9 +244,9 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     en: "This year your actual costs are reimbursed: the flat allowance is only possible if the treasurer switches you to it.",
   },
   LEGAL_VALUE_MISSING: {
-    fr: "Le montant légal de cette date n'est pas encore connu de PCM : déposez la note plus tard ou en frais réels.",
-    nl: "Het wettelijke bedrag voor deze datum is nog niet gekend in PCM: dien de nota later in of als werkelijke kosten.",
-    en: "PCM does not know the legal amount for this date yet: submit the claim later or as actual costs.",
+    fr: "Le montant légal de cette date n'est pas encore connu de Parasport Manager : déposez la note plus tard ou en frais réels.",
+    nl: "Het wettelijke bedrag voor deze datum is nog niet gekend in Parasport Manager: dien de nota later in of als werkelijke kosten.",
+    en: "Parasport Manager does not know the legal amount for this date yet: submit the claim later or as actual costs.",
   },
   VOLUNTEER_CAP: {
     fr: "Cette note dépasserait le plafond annuel du forfait : au-delà, toute la somme deviendrait une rémunération imposable.",

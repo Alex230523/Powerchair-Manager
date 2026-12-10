@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { ChairPage } from "@/components/chair-sheet";
-export const metadata = { title: "Fiche fauteuil · Powerchair Football Manager" };
+export const metadata = { title: "Fiche fauteuil · Parasport Manager" };
 export default async function Page({
   params,
 }: {

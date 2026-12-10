@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { ChairModelPage } from "@/components/knowledge";
-export const metadata = { title: "Catalogue des fauteuils · Powerchair Football Manager" };
+export const metadata = { title: "Catalogue des fauteuils · Parasport Manager" };
 /** G4: a chair model's sheet (photos, maker, suppliers, price, features). */
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;

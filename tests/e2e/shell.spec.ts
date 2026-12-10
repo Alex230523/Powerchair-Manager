@@ -48,7 +48,7 @@ test("sidebar, account menu, search, bell and mobile drawer", async ({ page }) =
     await page.goto("/fr");
     await expect(page.getByRole("heading", { name: /^Bonjour/ })).toBeVisible();
     const sidebar = page.getByRole("complementary", { name: "Menu principal" });
-    await expect(sidebar.locator(".brand-name")).toHaveText("Powerchair Manager");
+    await expect(sidebar.locator(".brand-name")).toHaveText("Parasport Manager");
     await expect(sidebar.locator(".brand-org")).toHaveText("Shell club");
     // Wide screen: the drawer buttons stay hidden.
     await expect(page.getByRole("button", { name: "Ouvrir le menu", exact: true })).toBeHidden();

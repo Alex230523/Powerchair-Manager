@@ -20,11 +20,11 @@ export async function watchdog(db: Pool, env: Env) {
     ...late.map((j) => `- ${j.job}: dernière exécution réussie ${j.lastOk ?? "jamais"} (attendue toutes les ${j.every} min)`),
     ...(overdue ? [`- ${overdue} email(s) en attente depuis plus de 30 minutes`] : []),
   ];
-  const text = `Powerchair Manager : une tâche de fond est en retard.\n\n${lines.join("\n")}\n\nVoir docs/PRODUCTION.md, « En cas d'incident ».`;
+  const text = `Parasport Manager : une tâche de fond est en retard.\n\n${lines.join("\n")}\n\nVoir docs/PRODUCTION.md, « En cas d'incident ».`;
   const transport = createTransport(env, env.MAIL_ALLOW_EXTERNAL === "true");
   const id = (await db.query("INSERT INTO job_run(job) VALUES('alert') RETURNING id")).rows[0].id as string;
   try {
-    await transport.send(id, { email: to, url: env.BETTER_AUTH_URL ?? "", subject: "Powerchair Manager : tâche de fond en retard", text, html: `<pre>${text.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]!)}</pre>` });
+    await transport.send(id, { email: to, url: env.BETTER_AUTH_URL ?? "", subject: "Parasport Manager : tâche de fond en retard", text, html: `<pre>${text.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]!)}</pre>` });
     await db.query("UPDATE job_run SET finished_at=now(),ok=true,summary=$2 WHERE id=$1", [id, JSON.stringify({ late: late.length, overdue })]);
     return { late: late.length, overdue, alerted: 1 };
   } catch (e) {

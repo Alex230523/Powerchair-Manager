@@ -236,7 +236,7 @@ export function renderNewsletter(
     } else if (b.type === "button") {
       text.push(`${b.label} : ${b.url}`);
       html.push(
-        `<p style="margin:16px 0"><a href="${escapeHtml(b.url)}" style="background:#fa6f1d;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">${escapeHtml(b.label)}</a></p>`,
+        `<p style="margin:16px 0"><a href="${escapeHtml(b.url)}" style="background:#16181b;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">${escapeHtml(b.label)}</a></p>`,
       );
     } else if (b.type === "events") {
       const chosen = b.eventIds
@@ -266,8 +266,8 @@ export function renderNewsletter(
   const message = text.join("\n\n");
   const page =
     '<!doctype html><html><body style="margin:0;background:#f6f6f6;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">' +
-    '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:24px 28px;border-top:4px solid #fa6f1d">' +
-    `<p style="margin:0 0 16px;font-weight:700;color:#fa6f1d">${escapeHtml(options.organization)}</p>` +
+    '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:24px 28px;border-top:4px solid #16181b">' +
+    `<p style="margin:0 0 16px;font-weight:700;color:#16181b">${escapeHtml(options.organization)}</p>` +
     html.join("") +
     `<p style="margin:28px 0 0;font-size:12px;color:#666666">${escapeHtml(footer[options.locale])} <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#666666">${escapeHtml(options.unsubscribeUrl)}</a></p>` +
     "</div></body></html>";

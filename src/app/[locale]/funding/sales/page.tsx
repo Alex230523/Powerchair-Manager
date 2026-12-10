@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { GroupSales } from "@/components/group-sales";
 export const metadata = {
-  title: "Ventes groupées · Finances · Powerchair Football Manager",
+  title: "Ventes groupées · Finances · Parasport Manager",
 };
 export default async function Page({
   params,

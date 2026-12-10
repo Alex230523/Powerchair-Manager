@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { TripsPage } from "@/components/trips";
-export const metadata = { title: "Déplacements · Powerchair Football Manager" };
+export const metadata = { title: "Déplacements · Parasport Manager" };
 export default async function Page({
   params,
 }: {

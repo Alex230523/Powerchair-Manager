@@ -45,7 +45,7 @@ import {
  * (lost phone), never their own; the last owner who lost everything uses
  * `npm run hub:reset-factor` on the server.
  */
-export const issuer = "Powerchair Manager";
+export const issuer = "Parasport Manager";
 export const maxFailures = 5;
 export const lockMinutes = 15;
 

@@ -43,9 +43,9 @@ export async function deletionView(db: Pool, p: Principal) {
 }
 
 const mails = {
-  fr: (due: string) => ({ subject: "Suppression de votre compte demandée", text: `Bonjour,\n\nLa suppression de votre compte Powerchair Football Manager est prévue le ${due}. D'ici là, vous pouvez l'annuler dans Réglages, Mon compte.\n\nSi vous n'avez rien demandé, connectez-vous, annulez-la et changez votre mot de passe.` }),
-  nl: (due: string) => ({ subject: "Verwijdering van uw account gevraagd", text: `Hallo,\n\nDe verwijdering van uw Powerchair Football Manager-account is gepland op ${due}. Tot dan kunt u ze annuleren in Instellingen, Mijn account.\n\nHeeft u niets gevraagd? Meld u aan, annuleer ze en wijzig uw wachtwoord.` }),
-  en: (due: string) => ({ subject: "Deletion of your account requested", text: `Hello,\n\nThe deletion of your Powerchair Football Manager account is planned on ${due}. Until then, you can cancel it in Settings, My account.\n\nIf you did not ask for anything, sign in, cancel it and change your password.` }),
+  fr: (due: string) => ({ subject: "Suppression de votre compte demandée", text: `Bonjour,\n\nLa suppression de votre compte Parasport Manager est prévue le ${due}. D'ici là, vous pouvez l'annuler dans Réglages, Mon compte.\n\nSi vous n'avez rien demandé, connectez-vous, annulez-la et changez votre mot de passe.` }),
+  nl: (due: string) => ({ subject: "Verwijdering van uw account gevraagd", text: `Hallo,\n\nDe verwijdering van uw Parasport Manager-account is gepland op ${due}. Tot dan kunt u ze annuleren in Instellingen, Mijn account.\n\nHeeft u niets gevraagd? Meld u aan, annuleer ze en wijzig uw wachtwoord.` }),
+  en: (due: string) => ({ subject: "Deletion of your account requested", text: `Hello,\n\nThe deletion of your Parasport Manager account is planned on ${due}. Until then, you can cancel it in Settings, My account.\n\nIf you did not ask for anything, sign in, cancel it and change your password.` }),
 };
 
 export async function deletionExecute(db: Pool, p: Principal, raw: unknown, env: Env = process.env, transport?: Transport) {

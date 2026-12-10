@@ -58,9 +58,9 @@ const base = (env: Env) => (env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
 export const mails = {
   confirm: (l: Locale, club: string, url: string) =>
     ({
-      fr: { subject: "Confirmez la demande de votre club", text: `Bonjour,\n\nVous avez demandé à ouvrir « ${club} » sur Powerchair Football Manager, sans fédération. Confirmez votre adresse pour envoyer la demande à l'équipe de la plateforme (lien valable 7 jours) :\n${url}\n\nSi vous n'avez rien demandé, ignorez ce message.` },
-      nl: { subject: "Bevestig de aanvraag van uw club", text: `Hallo,\n\nU vroeg om « ${club} » te openen op Powerchair Football Manager, zonder federatie. Bevestig uw adres om de aanvraag naar het team van het platform te sturen (link 7 dagen geldig):\n${url}\n\nHeeft u niets gevraagd? Negeer dan dit bericht.` },
-      en: { subject: "Confirm your club's request", text: `Hello,\n\nYou asked to open "${club}" on Powerchair Football Manager, without a federation. Confirm your address to send the request to the platform's team (link valid for 7 days):\n${url}\n\nIf you did not ask for anything, ignore this message.` },
+      fr: { subject: "Confirmez la demande de votre club", text: `Bonjour,\n\nVous avez demandé à ouvrir « ${club} » sur Parasport Manager, sans fédération. Confirmez votre adresse pour envoyer la demande à l'équipe de la plateforme (lien valable 7 jours) :\n${url}\n\nSi vous n'avez rien demandé, ignorez ce message.` },
+      nl: { subject: "Bevestig de aanvraag van uw club", text: `Hallo,\n\nU vroeg om « ${club} » te openen op Parasport Manager, zonder federatie. Bevestig uw adres om de aanvraag naar het team van het platform te sturen (link 7 dagen geldig):\n${url}\n\nHeeft u niets gevraagd? Negeer dan dit bericht.` },
+      en: { subject: "Confirm your club's request", text: `Hello,\n\nYou asked to open "${club}" on Parasport Manager, without a federation. Confirm your address to send the request to the platform's team (link valid for 7 days):\n${url}\n\nIf you did not ask for anything, ignore this message.` },
     })[l],
   refused: (l: Locale, club: string, reason: string) =>
     ({

@@ -10,7 +10,7 @@ export function createAuth(pool: Pool, mailPool: Pool = pool) {
   const baseURL = process.env.BETTER_AUTH_URL;
   if (!baseURL) throw new Error("BETTER_AUTH_URL required");
   return betterAuth({
-    appName: "Powerchair Football Manager",
+    appName: "Parasport Manager",
     baseURL,
     secret,
     database: pool,

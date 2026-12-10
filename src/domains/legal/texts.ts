@@ -11,7 +11,7 @@ type Lang = "fr" | "nl" | "en";
 export type LegalText = { title: string; summary?: string[]; sections: { heading: string; body: string[] }[] };
 /** The version of the processing agreement: a new date asks every club to accept again. */
 export const DPA_VERSION = "2026-11-02";
-export const LEGAL_UPDATED = "2026-11-07";
+export const LEGAL_UPDATED = "2026-12-10";
 /** The hosting and the sub-processors, as declared publicly. */
 export const subprocessors = [
   { name: { fr: "Hébergement de l'application", nl: "Hosting van de toepassing", en: "Application hosting" }, role: { fr: "Serveurs qui font tourner le service", nl: "Servers waarop de dienst draait", en: "Servers running the service" }, region: "UE" },
@@ -35,7 +35,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     fr: {
       title: "Conditions d'utilisation du service",
       sections: [
-        { heading: "Qui fournit quoi", body: ["Powerchair Football Manager est un service en ligne de gestion pour les clubs et les fédérations de powerchair football. L'exploitant du service fournit l'application, son hébergement et son assistance.", "Chaque club reste responsable des données qu'il y enregistre et de l'usage qu'en font ses membres."] },
+        { heading: "Qui fournit quoi", body: ["Parasport Manager est un service en ligne de gestion pour les clubs et les fédérations de handisport. L'exploitant du service fournit l'application, son hébergement et son assistance.", "Chaque club reste responsable des données qu'il y enregistre et de l'usage qu'en font ses membres."] },
         { heading: "Accès", body: ["Le club ouvre l'accès à ses membres par invitation. Chaque personne garde son compte personnel et ne voit que ce que ses rôles lui permettent.", "Le club veille à ce que les rôles donnés correspondent aux besoins réels."] },
         { heading: "Disponibilité", body: ["L'exploitant fait de son mieux pour que le service reste disponible et sauvegardé, sans garantie de disponibilité permanente. Les interruptions prévues sont annoncées à l'avance quand c'est possible."] },
         { heading: "Responsabilités", body: ["L'exploitant répond des fautes dans l'exploitation du service. Il ne répond pas des contenus saisis par les clubs ni des décisions prises à partir de ces contenus.", "Le club répond du respect des règles qui s'appliquent à ses activités (assurances, règlements sportifs, protection des mineurs)."] },
@@ -46,7 +46,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     nl: {
       title: "Gebruiksvoorwaarden van de dienst",
       sections: [
-        { heading: "Wie levert wat", body: ["Powerchair Football Manager is een onlinedienst voor het beheer van clubs en federaties voor powerchair football. De exploitant levert de toepassing, de hosting en de ondersteuning.", "Elke club blijft verantwoordelijk voor de gegevens die hij invoert en voor het gebruik dat zijn leden ervan maken."] },
+        { heading: "Wie levert wat", body: ["Parasport Manager is een onlinedienst voor het beheer van clubs en federaties voor aangepaste sport (G-sport). De exploitant levert de toepassing, de hosting en de ondersteuning.", "Elke club blijft verantwoordelijk voor de gegevens die hij invoert en voor het gebruik dat zijn leden ervan maken."] },
         { heading: "Toegang", body: ["De club geeft zijn leden toegang via een uitnodiging. Iedereen houdt zijn persoonlijke account en ziet enkel wat zijn rollen toelaten.", "De club zorgt ervoor dat de toegekende rollen overeenstemmen met de werkelijke noden."] },
         { heading: "Beschikbaarheid", body: ["De exploitant doet zijn best om de dienst beschikbaar en geback-upt te houden, zonder garantie op permanente beschikbaarheid. Geplande onderbrekingen worden indien mogelijk vooraf aangekondigd."] },
         { heading: "Verantwoordelijkheden", body: ["De exploitant is aansprakelijk voor fouten in de exploitatie van de dienst. Hij is niet aansprakelijk voor de inhoud die clubs invoeren, noch voor beslissingen op basis van die inhoud.", "De club staat in voor de naleving van de regels die gelden voor zijn activiteiten (verzekeringen, sportreglementen, bescherming van minderjarigen)."] },
@@ -57,7 +57,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     en: {
       title: "Terms of use of the service",
       sections: [
-        { heading: "Who provides what", body: ["Powerchair Football Manager is an online management service for powerchair football clubs and federations. The operator provides the application, its hosting and its support.", "Each club remains responsible for the data it records and for the way its members use it."] },
+        { heading: "Who provides what", body: ["Parasport Manager is an online management service for parasport clubs and federations. The operator provides the application, its hosting and its support.", "Each club remains responsible for the data it records and for the way its members use it."] },
         { heading: "Access", body: ["The club opens access to its members by invitation. Everyone keeps a personal account and only sees what their roles allow.", "The club makes sure the roles it gives match real needs."] },
         { heading: "Availability", body: ["The operator does its best to keep the service available and backed up, without any guarantee of permanent availability. Planned interruptions are announced in advance when possible."] },
         { heading: "Responsibilities", body: ["The operator is liable for faults in running the service. It is not liable for the contents entered by the clubs nor for decisions taken from them.", "The club is responsible for following the rules that apply to its activities (insurance, sports regulations, protection of minors)."] },
@@ -123,7 +123,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     fr: {
       title: "Contrat de sous-traitance (article 28 du RGPD)",
       sections: [
-        { heading: "Objet et durée", body: ["Le club (responsable du traitement) confie à l'exploitant (sous-traitant) le traitement des données nécessaires au service Powerchair Football Manager, pour la durée de son utilisation du service."] },
+        { heading: "Objet et durée", body: ["Le club (responsable du traitement) confie à l'exploitant (sous-traitant) le traitement des données nécessaires au service Parasport Manager, pour la durée de son utilisation du service."] },
         { heading: "Catégories de données et de personnes", body: ["Membres, joueurs, parents, coachs, bénévoles, arbitres et contacts du club. Données d'identité, de contact, sportives, administratives et financières ; données de santé des joueurs (classification, consignes) et données de mineurs, catégories particulières traitées avec des mesures renforcées."] },
         { heading: "Instructions", body: ["L'exploitant ne traite les données que sur instruction documentée du club, c'est à dire par les fonctions du service et les réglages du club. Il informe le club si une instruction lui semble contraire à la réglementation."] },
         { heading: "Confidentialité et sécurité", body: ["Les personnes autorisées à traiter les données sont tenues à la confidentialité. Mesures : accès par rôle, chiffrement des fichiers et des messages en attente, journalisation des accès aux données de santé, sauvegardes, hébergement dans l'Union européenne."] },
@@ -137,7 +137,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     nl: {
       title: "Verwerkersovereenkomst (artikel 28 AVG)",
       sections: [
-        { heading: "Voorwerp en duur", body: ["De club (verwerkingsverantwoordelijke) vertrouwt de exploitant (verwerker) de verwerking toe van de gegevens die nodig zijn voor de dienst Powerchair Football Manager, voor de duur van zijn gebruik van de dienst."] },
+        { heading: "Voorwerp en duur", body: ["De club (verwerkingsverantwoordelijke) vertrouwt de exploitant (verwerker) de verwerking toe van de gegevens die nodig zijn voor de dienst Parasport Manager, voor de duur van zijn gebruik van de dienst."] },
         { heading: "Categorieën van gegevens en personen", body: ["Leden, spelers, ouders, coaches, vrijwilligers, scheidsrechters en contactpersonen van de club. Identiteits-, contact-, sport-, administratieve en financiële gegevens; gezondheidsgegevens van spelers (classificatie, instructies) en gegevens van minderjarigen, bijzondere categorieën die met versterkte maatregelen worden verwerkt."] },
         { heading: "Instructies", body: ["De exploitant verwerkt de gegevens enkel op gedocumenteerde instructie van de club, namelijk via de functies van de dienst en de instellingen van de club. Hij verwittigt de club als een instructie hem in strijd lijkt met de regelgeving."] },
         { heading: "Vertrouwelijkheid en veiligheid", body: ["De personen die de gegevens mogen verwerken, zijn tot geheimhouding verplicht. Maatregelen: toegang per rol, versleuteling van bestanden en wachtende berichten, logboek van de toegang tot gezondheidsgegevens, back-ups, hosting in de Europese Unie."] },
@@ -151,7 +151,7 @@ export const legalTexts: Record<LegalDoc, Record<Lang, LegalText>> = {
     en: {
       title: "Data processing agreement (GDPR article 28)",
       sections: [
-        { heading: "Subject and duration", body: ["The club (controller) entrusts the operator (processor) with processing the data needed for the Powerchair Football Manager service, for as long as it uses the service."] },
+        { heading: "Subject and duration", body: ["The club (controller) entrusts the operator (processor) with processing the data needed for the Parasport Manager service, for as long as it uses the service."] },
         { heading: "Categories of data and people", body: ["Members, players, parents, coaches, volunteers, referees and contacts of the club. Identity, contact, sports, administrative and financial data; players' health data (classification, instructions) and data about minors, special categories processed with reinforced measures."] },
         { heading: "Instructions", body: ["The operator processes the data only on the club's documented instructions, that is through the features of the service and the club's settings. It tells the club when an instruction seems to break the rules."] },
         { heading: "Confidentiality and security", body: ["The people allowed to process the data are bound to confidentiality. Measures: access by role, encryption of files and of queued messages, a log of access to health data, backups, hosting in the European Union."] },

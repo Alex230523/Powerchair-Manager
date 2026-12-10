@@ -235,7 +235,7 @@ async function tournamentTables(c: Db, t: { id: string; format: string; rules: u
 }
 
 export async function publicClub(db: Pool, slug: string) {
-  const o = (await db.query("SELECT id,name,city,public_blocks,public_intro,public_ics_token,EXISTS(SELECT 1 FROM organization_logo l WHERE l.organization_id=organization.id) AS logo FROM organization WHERE public_slug=$1 AND public_enabled AND kind='club'", [slug])).rows[0];
+  const o = (await db.query("SELECT id,name,city,sport,public_blocks,public_intro,public_ics_token,EXISTS(SELECT 1 FROM organization_logo l WHERE l.organization_id=organization.id) AS logo FROM organization WHERE public_slug=$1 AND public_enabled AND kind='club'", [slug])).rows[0];
   if (!o) return null;
   const org = o.id as string,
     blocks = new Set(o.public_blocks as string[]),
@@ -288,6 +288,7 @@ export async function publicClub(db: Pool, slug: string) {
     : [];
   return {
     name: o.name as string,
+    sport: o.sport as string,
     city: (o.city as string | null) ?? "",
     intro: blocks.has("identity") ? (o.public_intro as string) : "",
     logo: !!o.logo,
@@ -343,7 +344,7 @@ export async function publicIcs(db: Pool, token: string, baseUrl: string) {
   const o = (await db.query("SELECT id,name,public_slug,public_enabled FROM organization WHERE public_ics_token=$1", [token])).rows[0];
   if (!o) return null;
   const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Powerchair Football Manager//Public//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + escapeIcs(o.name)];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Parasport Manager//Public//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + escapeIcs(o.name)];
   const matches = (
     await db.query(
       "SELECT m.id,m.version,t.name AS team,m.opponent,m.home,m.starts_at,m.venue,m.status,m.created_at FROM match m JOIN team t ON t.id=m.team_id AND t.organization_id=m.organization_id WHERE m.organization_id=$1 AND m.starts_at>now()-interval '60 days' ORDER BY m.starts_at LIMIT 500",

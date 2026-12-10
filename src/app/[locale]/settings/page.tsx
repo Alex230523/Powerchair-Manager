@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Settings } from "@/components/settings";
-export const metadata = { title: "Réglages · Powerchair Football Manager" };
+export const metadata = { title: "Réglages · Parasport Manager" };
 export default async function Page({
   params,
 }: {

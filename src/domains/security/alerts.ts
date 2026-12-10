@@ -44,7 +44,7 @@ export async function securityTick(db: Pool, env: Record<string, string | undefi
     alerts++;
     logEvent("warn", "security.alert", { rule: rule.key, events: total });
     const lines = events.map((e) => `- ${e.kind} : ${e.n} (${e.sources} source(s)), depuis ${new Date(e.first).toISOString()}`);
-    const text = `Powerchair Football Manager : alerte de sécurité.\n\n${rule.fr}, ${total} en ${rule.minutes} minutes.\n${lines.join("\n")}\n\nLe journal de sécurité est dans la console, onglet Supervision : ${env.BETTER_AUTH_URL ?? ""}/fr/console`;
+    const text = `Parasport Manager : alerte de sécurité.\n\n${rule.fr}, ${total} en ${rule.minutes} minutes.\n${lines.join("\n")}\n\nLe journal de sécurité est dans la console, onglet Supervision : ${env.BETTER_AUTH_URL ?? ""}/fr/console`;
     for (const email of to) {
       const id = (await db.query("INSERT INTO job_run(job) VALUES('alert') RETURNING id")).rows[0].id as string;
       try {

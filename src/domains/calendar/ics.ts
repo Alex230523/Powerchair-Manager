@@ -43,7 +43,7 @@ export function calendarIcs(events: IcsEvent[], baseUrl: string, days: { uid: st
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Powerchair Football Manager//Calendar//FR",
+    "PRODID:-//Parasport Manager//Calendar//FR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];

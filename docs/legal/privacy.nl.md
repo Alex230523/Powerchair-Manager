@@ -2,7 +2,7 @@
 
 > Ontwerp, na te lezen door een jurist. Deze tekst is geen juridisch advies.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 - Uw club beslist welke gegevens worden bewaard en waarom; de exploitant verwerkt ze voor hem.
 - Gezondheidsgegevens en gegevens van minderjarigen zijn voorbehouden aan enkele rollen, en elke raadpleging wordt genoteerd.

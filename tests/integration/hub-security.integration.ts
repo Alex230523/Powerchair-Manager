@@ -60,7 +60,7 @@ it("keeps the hub closed until the code, in this session only, and keeps the sec
   const again = (await run(owner, { action: "start" })) as { secret: string; uri: string };
   // The same key on a reload: the phone that scanned it keeps giving good codes.
   expect(((await run(owner, { action: "start" })) as { secret: string }).secret).toBe(again.secret);
-  expect(again.uri).toMatch(/^otpauth:\/\/totp\/Powerchair%20Manager:.+\?secret=[A-Z2-7]+&issuer=Powerchair\+Manager/);
+  expect(again.uri).toMatch(/^otpauth:\/\/totp\/Parasport%20Manager:.+\?secret=[A-Z2-7]+&issuer=Parasport\+Manager/);
   const stored = (await db.query("SELECT secret_sealed FROM operator_second_factor WHERE user_id=$1", [owner.userId])).rows[0].secret_sealed as string;
   expect(stored).not.toContain(again.secret);
   expect(await run(owner, { action: "confirm", code: "000000" === totpCode(again.secret, new Date()) ? "111111" : "000000" })).toEqual({ ok: false, reason: "CODE_WRONG" });

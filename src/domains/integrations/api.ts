@@ -141,7 +141,7 @@ export function openApi(baseUrl: string) {
   });
   return {
     openapi: "3.1.0",
-    info: { title: "Powerchair Football Manager API", version: "1.0.0", description: "Read-only. Authorization: Bearer pfm_<prefix>_<secret>. 60 requests per minute and per key. Only validated results; a minor's name only with the club's recorded consent." },
+    info: { title: "Parasport Manager API", version: "1.0.0", description: "Read-only. Authorization: Bearer pfm_<prefix>_<secret>. 60 requests per minute and per key. Only validated results; a minor's name only with the club's recorded consent." },
     servers: [{ url: `${baseUrl}/api/v1` }],
     components: {
       securitySchemes: { key: { type: "http", scheme: "bearer" } },

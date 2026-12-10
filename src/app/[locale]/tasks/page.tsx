@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Tasks } from "@/components/tasks";
 import { categories, categoryOf, taskKinds, type Category, type TaskKind } from "@/domains/tasks/schema";
-export const metadata = { title: "Tâches · Powerchair Football Manager" };
+export const metadata = { title: "Tâches · Parasport Manager" };
 /**
  * A1: the central to-do. « ?category= » opens one category; « ?kind= » of
  * wave 17 (and « partner » of wave 15) still lands on its category;

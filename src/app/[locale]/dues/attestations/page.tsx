@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Attestations } from "@/components/attestations";
-export const metadata = { title: "Attestations mutuelle · Powerchair Football Manager" };
+export const metadata = { title: "Attestations mutuelle · Parasport Manager" };
 const uuid = /^[0-9a-f-]{36}$/i;
 export default async function Page({
   params,
