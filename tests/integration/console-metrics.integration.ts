@@ -58,10 +58,11 @@ it("snapshots the figures every hour and reads the trends from them", async () =
   expect(m).toMatchObject({ clubs: 2, federations: 0, noPresident: 1, "clubs:BE": 2 });
   expect(await snapshotMetrics(db)).toBeGreaterThan(20);
   // A second snapshot the same day overwrites; the past is made up to see the trends.
+  // Certains jours (le 10/12), J-70 tombe le premier du mois d'avant-hier : même ligne, même valeur, on ne la pose qu'une fois.
   await db.query("INSERT INTO organization(name,kind) VALUES('Club C','club')");
   await snapshotMetrics(db);
   expect((await db.query("SELECT value FROM platform_metric_daily WHERE day=CURRENT_DATE AND key='clubs'")).rows[0].value).toBe("3");
-  await db.query("INSERT INTO platform_metric_daily(day,key,value) VALUES (CURRENT_DATE-31,'clubs',1),(CURRENT_DATE-31,'players',4),(CURRENT_DATE-70,'clubs',1),(date_trunc('month',CURRENT_DATE)-interval '2 months','clubs',1)");
+  await db.query("INSERT INTO platform_metric_daily(day,key,value) VALUES (CURRENT_DATE-31,'clubs',1),(CURRENT_DATE-31,'players',4),(CURRENT_DATE-70,'clubs',1),(date_trunc('month',CURRENT_DATE)-interval '2 months','clubs',1) ON CONFLICT (day,key) DO NOTHING");
   const c = await db.connect();
   try {
     const t = await trends(c, ["clubs", "players", "mrr"]);
