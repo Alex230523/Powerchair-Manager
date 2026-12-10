@@ -46,7 +46,7 @@ test("guided account creation from an invitation, and « Ce n'est pas mon rôle 
     await page.goto(`/fr/welcome/${token}`);
     await expect(page.getByRole("heading", { level: 1, name: "Bienvenue" })).toBeVisible();
     await expect(page.getByText("Bonjour Camille")).toBeVisible();
-    await expect(page.getByText(/Club Bienvenue vous invite sur Powerchair Manager comme/)).toBeVisible();
+    await expect(page.getByText(/Club Bienvenue vous invite sur Parasport Manager comme/)).toBeVisible();
     await expect(page.getByText("Équipe : Lions")).toBeVisible();
     await expect(page.getByText(email)).toBeVisible();
     await axe(page, "welcome");

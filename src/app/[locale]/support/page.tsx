@@ -3,7 +3,7 @@ import { isLocale } from "@/lib/locale";
 import { SupportDesk } from "@/components/support";
 import { ticketCategories } from "@/domains/support/schema";
 export const metadata = {
-  title: "Support · Powerchair Football Manager",
+  title: "Support · Parasport Manager",
 };
 export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ category?: string; subject?: string }> }) {
   const { locale } = await params;

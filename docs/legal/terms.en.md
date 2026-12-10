@@ -2,11 +2,11 @@
 
 > Draft to be reviewed by a lawyer. This text is not legal advice.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 ## Who provides what
 
-Powerchair Football Manager is an online management service for powerchair football clubs and federations. The operator provides the application, its hosting and its support.
+Parasport Manager is an online management service for parasport clubs and federations. The operator provides the application, its hosting and its support.
 
 Each club remains responsible for the data it records and for the way its members use it.
 

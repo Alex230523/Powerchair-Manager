@@ -3,7 +3,7 @@ import { isLocale } from "@/lib/locale";
 import { publicAppearance } from "@/lib/appearance";
 import { ClubPalette } from "@/components/club-palette";
 import { Registrations } from "@/components/registrations";
-export const metadata = { title: "Inscriptions · Powerchair Football Manager" };
+export const metadata = { title: "Inscriptions · Parasport Manager" };
 export default async function Page({
   params,
   searchParams,

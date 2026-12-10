@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Commission } from "@/components/commission";
 export const metadata = {
-  title: "Commission · Powerchair Football Manager",
+  title: "Commission · Parasport Manager",
 };
 export default async function Page({
   params,

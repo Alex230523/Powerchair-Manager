@@ -145,7 +145,7 @@ export async function feedbackTick(db: Pool) {
           resourceId: f.id,
           eventKey: `feedback:${f.id}:fixed`,
           locale,
-          variables: { name: f.name, organization: "Powerchair Football Manager", url: `${process.env.BETTER_AUTH_URL ?? ""}/${locale}/signalements`, title: w.title, message: w.message },
+          variables: { name: f.name, organization: "Parasport Manager", url: `${process.env.BETTER_AUTH_URL ?? ""}/${locale}/signalements`, title: w.title, message: w.message },
         });
         await c.query("UPDATE app_feedback SET fixed_notified_at=now() WHERE id=$1", [f.id]);
       } finally {

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { FederationDiscipline } from "@/components/discipline";
 export const metadata = {
-  title: "Discipline fédérale · Powerchair Football Manager",
+  title: "Discipline fédérale · Parasport Manager",
 };
 export default async function Page({
   params,

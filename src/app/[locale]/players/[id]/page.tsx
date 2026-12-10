@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { PlayerProfile } from "@/components/player-profile";
-export const metadata = { title: "Fiche joueur · Powerchair Football Manager" };
+export const metadata = { title: "Fiche joueur · Parasport Manager" };
 export default async function Page({
   params,
   searchParams,

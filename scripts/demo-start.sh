@@ -14,7 +14,7 @@ trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 
 url=$(grep '^BETTER_AUTH_URL=' .env.local | cut -d= -f2-)
 echo ""
-echo "Powerchair Football Manager : ${url}/fr"
+echo "Parasport Manager : ${url}/fr"
 echo "Comptes de démo : president@demo.pfm, coach@demo.pfm, joueur@demo.pfm, parent@demo.pfm"
 echo "Mot de passe : Demo-Powerchair-2026"
 echo ""

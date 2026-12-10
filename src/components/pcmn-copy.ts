@@ -42,7 +42,7 @@ const fr: Copy = {
   help: "Chaque opération devient deux lignes équilibrées. Les opérations annulées n'y sont pas.",
   mapping: "Comptes utilisés",
   mappingHelp:
-    "PCM propose un compte par catégorie. Votre comptable peut les changer ici.",
+    "Parasport Manager propose un compte par catégorie. Votre comptable peut les changer ici.",
   income: "Recettes",
   expenses: "Dépenses",
   treasury: "Trésorerie",
@@ -80,7 +80,7 @@ const nl: Copy = {
   help: "Elke verrichting wordt twee evenwichtige lijnen. Geannuleerde verrichtingen staan er niet in.",
   mapping: "Gebruikte rekeningen",
   mappingHelp:
-    "PCM stelt per categorie een rekening voor. Uw boekhouder kan ze hier wijzigen.",
+    "Parasport Manager stelt per categorie een rekening voor. Uw boekhouder kan ze hier wijzigen.",
   income: "Ontvangsten",
   expenses: "Uitgaven",
   treasury: "Thesaurie",
@@ -118,7 +118,7 @@ const en: Copy = {
   help: "Each operation becomes two balanced lines. Cancelled operations are left out.",
   mapping: "Accounts used",
   mappingHelp:
-    "PCM proposes one account per category. Your accountant can change them here.",
+    "Parasport Manager proposes one account per category. Your accountant can change them here.",
   income: "Income",
   expenses: "Expenses",
   treasury: "Treasury",

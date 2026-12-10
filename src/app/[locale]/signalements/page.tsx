@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { MyReports } from "@/components/feedback";
 export const metadata = {
-  title: "Mes signalements · Powerchair Football Manager",
+  title: "Mes signalements · Parasport Manager",
 };
 export default async function Page({
   params,

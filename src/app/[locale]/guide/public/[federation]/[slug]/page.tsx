@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { GuidePublicPage } from "@/components/guide";
-export const metadata = { title: "Guide du jeu · Powerchair Football Manager", referrer: "no-referrer" as const };
+export const metadata = { title: "Guide du jeu · Parasport Manager", referrer: "no-referrer" as const };
 /** Public: a chapter the federation opened (discovery days, new parents), without an account. */
 export default async function Page({ params }: { params: Promise<{ locale: string; federation: string; slug: string }> }) {
   const { locale, federation, slug } = await params;

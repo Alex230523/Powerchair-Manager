@@ -297,7 +297,7 @@ export function certificateLines(r: { certificate_number: string; kind: string; 
     { text: `${r.status === "refused" ? "Refusée" : "Traitée"} le ${frDay(r.handled_at.slice(0, 10))} par ${r.handler}`, gap: 8 },
     { text: "Réponse donnée :", bold: true },
     { text: r.response || "(sans texte)", gap: 10 },
-    { text: `Cette attestation certifie que la demande a été ${statusWords[r.status] ?? r.status} dans l'application Powerchair Football Manager, qui en garde la trace dans le journal de l'organisation. Elle est délivrée à la personne et à la présidence.`, size: 9 },
+    { text: `Cette attestation certifie que la demande a été ${statusWords[r.status] ?? r.status} dans l'application Parasport Manager, qui en garde la trace dans le journal de l'organisation. Elle est délivrée à la personne et à la présidence.`, size: 9 },
   ];
 }
 /** The PDF, for the person who asked and for the presidency of the club that answered. */
@@ -323,7 +323,7 @@ export async function dataRequestCertificate(db: Pool, p: Principal, id: string)
       }
     }
     if (!allowed) throw new AccessError("NOT_FOUND", 404);
-    return { number: r.certificate_number, pdf: pdfDocument(certificateLines(r), `Attestation ${r.certificate_number}`, { footer: [{ text: `Powerchair Football Manager · ${r.certificate_number}`, size: 8 }] }) };
+    return { number: r.certificate_number, pdf: pdfDocument(certificateLines(r), `Attestation ${r.certificate_number}`, { footer: [{ text: `Parasport Manager · ${r.certificate_number}`, size: 8 }] }) };
   } finally {
     c.release();
   }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/locale";
 import { Rollover } from "@/components/rollover";
-export const metadata = { title: "Passage de saison · Powerchair Football Manager" };
+export const metadata = { title: "Passage de saison · Parasport Manager" };
 export default async function Page({
   params,
 }: {

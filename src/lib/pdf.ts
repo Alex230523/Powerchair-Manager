@@ -127,7 +127,7 @@ export function pdfDocument(lines: PdfLine[], title: string, options: PdfOptions
   objects.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
   objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
-  objects.push(`<< /Title ${literal(winAnsi(title))} /Producer (Powerchair Football Manager) >>`);
+  objects.push(`<< /Title ${literal(winAnsi(title))} /Producer (Parasport Manager) >>`);
   for (const [i, content] of pages.entries()) {
     objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4.w} ${A4.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobjects} >> /Contents ${7 + i * 2} 0 R >>`);
     objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);

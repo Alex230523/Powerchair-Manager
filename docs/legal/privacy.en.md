@@ -2,7 +2,7 @@
 
 > Draft to be reviewed by a lawyer. This text is not legal advice.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 - Your club decides which data is recorded and why; the operator processes it on the club's behalf.
 - Health data and data about minors are kept for a few roles only, and every look at them is logged.

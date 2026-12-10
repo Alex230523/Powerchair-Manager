@@ -2,11 +2,11 @@
 
 > Brouillon à faire relire par un juriste. Ce texte n'est pas un avis juridique.
 
-Version : 2026-11-02
+Version : 2026-12-10
 
 ## Qui fournit quoi
 
-Powerchair Football Manager est un service en ligne de gestion pour les clubs et les fédérations de powerchair football. L'exploitant du service fournit l'application, son hébergement et son assistance.
+Parasport Manager est un service en ligne de gestion pour les clubs et les fédérations de handisport. L'exploitant du service fournit l'application, son hébergement et son assistance.
 
 Chaque club reste responsable des données qu'il y enregistre et de l'usage qu'en font ses membres.
 
