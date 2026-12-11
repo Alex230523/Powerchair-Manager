@@ -980,3 +980,4 @@ export async function tasksYear(db: Pool, p: Principal) {
     return { organization: org, from: today, to, federation: s.federation, items };
   });
 }
+export { insert as insertTask, setAssignees as setTaskAssignees };

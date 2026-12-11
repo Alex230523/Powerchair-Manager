@@ -201,6 +201,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/sylas/v1/requests` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
 | `/api/sylas/v1/tasks` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
 | `/api/tasks` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
+| `/api/tasks/rotations` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/tax` (+ écriture) | connexion | introuvable | introuvable | introuvable | introuvable | refusé | refusé | refusé | introuvable | refusé |
 | `/api/tax/export` | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/tax/identity` (+ écriture) | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
@@ -306,6 +307,7 @@ Notes :
 - `/api/sylas/v1/metrics` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
 - `/api/sylas/v1/requests` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
 - `/api/sylas/v1/tasks` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
+- `/api/tasks/rotations` : Sport Easy, étape 5 : tâches tournantes, réservées à qui organise
 
 ## Pages
 
