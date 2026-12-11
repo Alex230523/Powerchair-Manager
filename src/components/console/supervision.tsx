@@ -7,6 +7,7 @@ import { formatCents } from "@/domains/dashboard/summary";
 import { formatBytes as bytes } from "@/domains/storage/summary";
 import { consoleCopy } from "../console-copy";
 import { technicalCopy } from "./technical-copy";
+import { DataKeyCard } from "./data-key";
 import { errors } from "../access-copy";
 import { Badge, Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
@@ -42,6 +43,8 @@ export function SupervisionView({ locale, when, day }: { locale: Locale; when: (
         </dl>
         <p className="muted small">{b.howTo}</p>
       </Card>
+      {/* Chiffrement, étape 5 : la clé des données, juste après les sauvegardes qui en dépendent. */}
+      <DataKeyCard locale={locale} data={data.dataKey} when={when} />
       <Card title={s.jobs}>
         <div className="table-scroll" tabIndex={0}>
           <table className="data-table">

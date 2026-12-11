@@ -41,6 +41,7 @@ import { mailBudget } from "./mail-budget";
 import { lineupRevealTick } from "../competitions/lineup-reveal";
 import { watchdog } from "./watchdog";
 import { securityTick } from "../security/alerts";
+import { rekeyTick } from "../notifications/data-key-check";
 
 /**
  * B2: the background tasks, each an idempotent runOnce() the cron route
@@ -170,6 +171,17 @@ export const jobs = {
     every: 5,
     async run(db, env) {
       return securityTick(db, env);
+    },
+  },
+  /**
+   * Chiffrement, étape 5 (docs/CHIFFREMENT-SANTE.md § 4.5) : pendant un changement de clé, rechiffre
+   * ce qui ne l'est pas encore, 45 secondes au plus par passage ; ne fait rien quand tout est à jour.
+   * Le build le fait aussi à chaque déploiement : la tâche finit le travail d'une grosse base.
+   */
+  rekey: {
+    every: 1440,
+    async run(db, env) {
+      return rekeyTick(db, env);
     },
   },
   /** Tells the operator when a task has not run for two cycles. */

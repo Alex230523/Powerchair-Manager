@@ -1,4 +1,4 @@
-import type { ClientBase } from "pg";
+import type { ClientBase, Pool } from "pg";
 import {
   dataKeys,
   requireDataKey,
@@ -179,6 +179,8 @@ export type RekeyReport = {
   resealed: Record<string, number>;
   rehashed: number;
   failed: string[];
+  /** false quand le délai (`deadline`) a arrêté le passage : la relance reprendra où il s'est arrêté. */
+  done: boolean;
 };
 
 /**
@@ -193,12 +195,16 @@ export async function rekey(
   client: ClientBase,
   batch = 200,
   key: DataKey = requireDataKey(),
+  deadline?: number,
 ): Promise<RekeyReport> {
-  const report: RekeyReport = { resealed: {}, rehashed: 0, failed: [] };
+  const report: RekeyReport = { resealed: {}, rehashed: 0, failed: [], done: true };
+  // Étape 5 : la tâche planifiée a un temps limité ; on s'arrête entre deux lots, jamais au milieu d'un lot.
+  const late = () => deadline !== undefined && Date.now() > deadline;
   const current = `pfm2.${key.fingerprint}.`;
   for (const c of SEALED_COLUMNS) {
     let after = "";
     for (;;) {
+      if (late()) return { ...report, done: false };
       await client.query("BEGIN");
       try {
         // Identifiants tirés de SEALED_COLUMNS ; seules les valeurs passent en paramètres.
@@ -241,6 +247,7 @@ export async function rekey(
     const rowKey = `concat_ws('|', ${c.key.map((k) => `"${k}"::text`).join(", ")})`;
     let after = "";
     for (;;) {
+      if (late()) return { ...report, done: false };
       await client.query("BEGIN");
       try {
         // Identifiants tirés de SEALED_TEXT_COLUMNS ; seules les valeurs passent en paramètres.
@@ -307,4 +314,30 @@ async function rehashDonors(client: ClientBase, key: DataKey) {
     n += 1;
   }
   return n;
+}
+
+/**
+ * Étape 5 : la tâche planifiée `rekey`. Sans clé posée, elle ne fait rien
+ * (le serveur refuse déjà de démarrer). Le résumé, écrit dans `job_run`, ne
+ * contient que des nombres : jamais un identifiant de ligne.
+ */
+export async function rekeyTick(
+  db: Pool,
+  env: Record<string, string | undefined> = process.env,
+  seconds = 45,
+): Promise<Record<string, number>> {
+  const { current } = dataKeys(env);
+  if (!current) return { skipped: 1 };
+  const client = await db.connect();
+  try {
+    const report = await rekey(client, 200, current, Date.now() + seconds * 1000);
+    return {
+      resealed: Object.values(report.resealed).reduce((a, n) => a + n, 0),
+      rehashed: report.rehashed,
+      failed: report.failed.length,
+      done: report.done ? 1 : 0,
+    };
+  } finally {
+    client.release();
+  }
 }

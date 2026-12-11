@@ -284,7 +284,16 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    plateforme. Jamais la donnée elle-même.
 5. **Rotation outillée** : `PFM_DATA_KEY_PREVIOUS`, `/api/cron/rekey`, page de la console
    (empreinte, valeurs par clé, dernière rotation), runbook dans `PRODUCTION.md`, test de
-   restauration qui vérifie l'empreinte.
+   restauration qui vérifie l'empreinte. _Ajusté à la réalisation (11/12/2026)_ : la lecture
+   avec `PFM_DATA_KEY_PREVIOUS` et `key:rekey` existaient depuis les étapes 1 et 2. S'ajoutent :
+   la tâche `rekey` (`/api/cron/rekey`, une fois par jour, 45 secondes au plus par
+   passage, reprise au passage suivant ; elle ne fait rien quand tout est à jour), une carte
+   « Clé des données » dans Hub › Santé (empreintes, jamais la clé ; valeurs par clé ; ce
+   qui reste à rechiffrer ; quand retirer l'ancienne clé), un message de `key:check` quand
+   la rotation est finie, la vérification de la clé dans `scripts/restore-check.sh`, et le
+   runbook « Changer la clé des données » (`PRODUCTION.md` § 11). Pas de bouton
+   « rechiffrer maintenant » dans le hub : le build et la tâche suffisent, et un geste de
+   plus dans l'écran serait un geste de plus à protéger.
 6. **Garde-fous permanents** : test qui parcourt la base de démo et échoue si une colonne
    de santé contient du clair, test qui refuse un `WHERE` ou un `ORDER BY` sur une colonne
    chiffrée, retrait de la dérivation depuis `BETTER_AUTH_SECRET`.

@@ -56,6 +56,11 @@ if (command === "new") {
       );
       process.exitCode = 1;
     }
+    // Étape 5 : la rotation est finie quand plus rien n'est sous l'ancienne clé.
+    if (report.previous && !report.counts[report.previous])
+      console.log(
+        "Plus aucune valeur sous l'ancienne clé : la rotation est terminée, retirez PFM_DATA_KEY_PREVIOUS.",
+      );
     if (report.unknown.length) {
       console.error(
         `Cette base contient des valeurs chiffrées avec une clé absente (${report.unknown.join(", ")}). ` +
