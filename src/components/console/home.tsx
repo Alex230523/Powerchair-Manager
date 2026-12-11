@@ -121,7 +121,7 @@ export function HomeView({
         <HomeTile
           locale={locale}
           title={w.payments}
-          href={to("payments", "billing")}
+          href={to("payments", "unpaid")}
           alert={
             alertOn(x.payments.invoicesLate, th.invoicesLate) ||
             alertOn(x.payments.duesLate, th.duesLate)

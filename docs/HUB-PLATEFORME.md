@@ -426,7 +426,7 @@ une entrée dans `docs/evolutions/`.
 | 5  | Support et comptes                       | Écran Comptes (lien de mot de passe, déblocage, désactivation) ; accès de support durci (§4) ; recherche globale. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-5-support-comptes.md`) : lecture seule par défaut, code de moins de 15 minutes, bandeau rouge, santé masquée, résumé à la présidence ; la personne désactivée reçoit un e-mail. |
 | 6  | Accueil                                  | Les six tuiles, « À faire » assignable et reportable, fil d'actualités, seuils d'alerte. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-6-accueil.md`) : chaque tuile mène à son écran, seuils changés par les propriétaires, report de 1 à 90 jours, « Tous les chiffres » replié. |
 | 7  | Technique                                | Journal filtrable et exportable, erreurs récentes, contrôle des mails, état des sauvegardes, interrupteurs de fonction. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-7-technique.md`) : quatre pages sous « Technique », erreurs sans donnée personnelle, renvoi d'un mail seulement s'il a échoué, coupure d'un module avec raison, le club voit la case grisée. |
-| 8  | Argent                                   | Essais, codes de réduction, tarif solidaire, impayés consolidés.                                              |
+| 8  | Argent                                   | Essais, codes de réduction, tarif solidaire, impayés consolidés. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-8-argent.md`) : pages « Impayés » et « Remises et essais », tarif solidaire en pourcentage (100 % = gratuit) avec raison et fin, qui a pris chaque code, essai déplacé avec raison. |
 | 9  | Communication                            | Annonces ciblées, bandeau, publication des nouveautés.                                                        |
 | 10 | Archiver et fusionner                    | Les deux actions destructrices avec leurs garde-fous, en dernier parce qu'elles s'appuient sur le journal, la double authentification et l'export. |
 
@@ -440,6 +440,7 @@ Elles ne bloquent pas l'étape 1 ; elles seront tranchées à l'étape concerné
 - ~~Étape 2 : une fédération peut-elle déjà créer ses clubs elle-même ?~~ Tranché le
   06/12/2026 : oui, c'était déjà le cas ; le hub crée les fédérations et les clubs, un
   club placé dans une fédération reste une demande qu'elle accepte.
-- Étape 8 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?
+- ~~Étape 8 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?~~ Tranché par
+  Alex le 09/12/2026 : un pourcentage de 10 à 100 % (100 % = gratuité), avec une raison et une date de fin.
 - Étape 10 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
   garder l'organisation en lecture seule sans limite ?

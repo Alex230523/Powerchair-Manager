@@ -3,7 +3,7 @@ import { AccessError, active, audit, type Principal } from "../access/service";
 import { brusselsToday } from "../people/service";
 import { notice } from "../notifications/notice";
 import { may, operatorScope, requireAccess } from "../console/service";
-import { billingCommand, discountCode, discountOf, invoiceNumber, monthlyCents, reminderDue, type BillingCommand, type InvoiceState } from "./schema";
+import { billingCommand, discountCode, discountOf, invoiceNumber, monthlyCents, reminderDue, solidarityOf, type BillingCommand, type InvoiceState } from "./schema";
 import { createPaymentLink, mollieMode } from "./mollie";
 export { billingCommand };
 
@@ -109,6 +109,17 @@ export type Discount = { id: string; code: string; percent: number | null; amoun
 const invoiceSql = `SELECT i.id,i.organization_id,o.name AS organization,i.number,i.label,i.period_from::text AS period_from,i.period_to::text AS period_to,i.quantity,i.unit_cents,i.amount_cents,i.issued_on::text AS issued_on,i.due_on::text AS due_on,i.state,i.sent_at,i.paid_on::text AS paid_on,i.reminders,i.last_reminder_at,(i.state='sent' AND i.due_on<CURRENT_DATE) AS late,i.pay_url,i.paid_via,i.discount_cents,i.discount_code
   FROM billing_invoice i JOIN organization o ON o.id=i.organization_id`;
 
+/** The platform's discount codes, the usable ones first (« Remises et essais », and the invoices' page before step 8). */
+export async function discountRows(c: PoolClient) {
+  return (
+    await c.query(
+      `SELECT id,code,percent,amount_cents,cycles,valid_until::text AS valid_until,max_uses,uses,note,active,created_at,
+              (active AND (valid_until IS NULL OR valid_until>=CURRENT_DATE) AND (max_uses IS NULL OR uses<max_uses)) AS usable
+         FROM billing_discount ORDER BY active DESC,created_at DESC LIMIT 200`,
+    )
+  ).rows as Discount[];
+}
+
 export async function billingView(db: Pool, p: Principal, raw: { state?: string; organization?: string; country?: string } = {}) {
   return operatorScope(db, p, async (c, o) => {
     requireAccess(o, "billing");
@@ -137,13 +148,7 @@ export async function billingView(db: Pool, p: Principal, raw: { state?: string;
       plans,
       subscriptions,
       invoices,
-      discounts: (
-        await c.query(
-          `SELECT id,code,percent,amount_cents,cycles,valid_until::text AS valid_until,max_uses,uses,note,active,created_at,
-                  (active AND (valid_until IS NULL OR valid_until>=CURRENT_DATE) AND (max_uses IS NULL OR uses<max_uses)) AS usable
-             FROM billing_discount ORDER BY active DESC,created_at DESC LIMIT 200`,
-        )
-      ).rows as Discount[],
+      discounts: await discountRows(c),
       figures: {
         mrr,
         invoicedMonth: await sum("SELECT COALESCE(sum(amount_cents),0)::int AS n FROM billing_invoice WHERE state IN ('sent','paid') AND issued_on>=date_trunc('month',CURRENT_DATE)"),
@@ -188,7 +193,11 @@ export async function organizationBilling(db: Pool, p: Principal) {
     const invoices = (await c.query(`${invoiceSql} WHERE i.organization_id=$1 AND i.state<>'draft' ORDER BY i.issued_on DESC LIMIT 100`, [a.organization_id])).rows as Invoice[];
     // A club's president may add a code while its subscription runs and has none (never another organisation's).
     const canAddCode = a.role === "club_president" && !!subscription && !subscription.ended_on && subscription.auto_invoice && !subscription.discount_code;
-    return { organization: a.organization_name, subscription: subscription ?? null, invoices, open: invoices.filter((i) => i.state === "sent").reduce((n, i) => n + i.amount_cents, 0), canAddCode };
+    // Hub, step 8: the solidarity rate the platform granted, shown to the presidency (never its reason: it is the team's note).
+    const solidarity = (
+      await c.query("SELECT percent,ends_on::text AS ends_on FROM billing_solidarity WHERE organization_id=$1 AND stopped_at IS NULL AND ends_on>=$2::date", [a.organization_id, brusselsToday()])
+    ).rows[0] as { percent: number; ends_on: string } | undefined;
+    return { organization: a.organization_name, subscription: subscription ?? null, solidarity: solidarity ?? null, invoices, open: invoices.filter((i) => i.state === "sent").reduce((n, i) => n + i.amount_cents, 0), canAddCode };
   } finally {
     c.release();
   }
@@ -207,7 +216,7 @@ export async function clubDiscount(db: Pool, p: Principal, code: string) {
     const sub = (await c.query("SELECT id,discount_id FROM billing_subscription WHERE organization_id=$1 AND ended_on IS NULL AND auto_invoice FOR UPDATE", [a.organization_id])).rows[0] as { id: string; discount_id: string | null } | undefined;
     if (!sub) throw new AccessError("NOT_FOUND", 404);
     if (sub.discount_id) throw new AccessError("DISCOUNT_EXISTS", 409);
-    const d = await claimDiscount(c, code);
+    const d = await claimDiscount(c, code, { organizationId: a.organization_id, subscriptionId: sub.id, usedBy: p.userId, via: "club" });
     await c.query("UPDATE billing_subscription SET discount_id=$2,discount_cycles_left=$3 WHERE id=$1", [sub.id, d.id, d.cycles]);
     await audit(c, a.organization_id, p.userId, "billing.discount", sub.id, { code: d.code });
     await c.query("COMMIT");
@@ -246,7 +255,11 @@ export type ClaimedDiscount = { id: string; code: string; cycles: number | null;
  * same way whether it does not exist, is switched off, past its date or used
  * up: a club cannot tell which, nor guess the codes.
  */
-export async function claimDiscount(c: PoolClient, raw: string): Promise<ClaimedDiscount> {
+export async function claimDiscount(
+  c: PoolClient,
+  raw: string,
+  use: { organizationId: string; subscriptionId: string | null; usedBy: string | null; via: "club" | "hub" | "request" },
+): Promise<ClaimedDiscount> {
   const parsed = discountCode.safeParse(raw);
   if (!parsed.success) throw new AccessError("DISCOUNT_INVALID", 409);
   const d = (
@@ -258,6 +271,8 @@ export async function claimDiscount(c: PoolClient, raw: string): Promise<Claimed
     )
   ).rows[0] as ClaimedDiscount | undefined;
   if (!d) throw new AccessError("DISCOUNT_INVALID", 409);
+  // Hub, step 8: who took it, kept with the code (« avec le nom de qui l'a pris »).
+  await c.query("INSERT INTO billing_discount_use(discount_id,organization_id,subscription_id,used_by,via) VALUES($1,$2,$3,$4,$5)", [d.id, use.organizationId, use.subscriptionId, use.usedBy, use.via]);
   return d;
 }
 
@@ -283,20 +298,26 @@ async function issueInvoice(c: PoolClient, subscriptionId: string, periodFrom: s
   const applies = !!s.discount_code && (s.discount_cycles_left === null || s.discount_cycles_left > 0);
   const off = applies ? discountOf(gross, { percent: s.percent, amount_cents: s.discount_amount }) : 0;
   if (applies && s.discount_cycles_left !== null) await c.query("UPDATE billing_subscription SET discount_cycles_left=discount_cycles_left-1 WHERE id=$1", [s.id]);
+  // Hub, step 8: the solidarity rate running at the period's start, on what the code left.
+  const solidarity = (
+    await c.query("SELECT percent FROM billing_solidarity WHERE organization_id=$1 AND stopped_at IS NULL AND starts_on<=$2::date AND ends_on>=$2::date", [s.organization_id, periodFrom])
+  ).rows[0] as { percent: number } | undefined;
+  const helped = solidarity ? solidarityOf(gross - off, solidarity.percent) : 0;
   const year = Number(today.slice(0, 4));
   const seq = ((await c.query("SELECT count(*)::int AS n FROM billing_invoice WHERE number LIKE $1", [`F-${year}-%`])).rows[0].n as number) + 1;
   const due = new Date(today + "T12:00:00Z");
   due.setUTCDate(due.getUTCDate() + dueDays);
   const number = invoiceNumber(year, seq);
-  const label = `${s.plan} · ${frDay(periodFrom)} au ${frDay(periodTo)}${off ? ` · code ${s.discount_code} : -${euros(off)}` : ""}`;
+  const label = `${s.plan} · ${frDay(periodFrom)} au ${frDay(periodTo)}${off ? ` · code ${s.discount_code} : -${euros(off)}` : ""}${helped ? ` · tarif solidaire ${solidarity?.percent} % : -${euros(helped)}` : ""}`;
+  const total = gross - off - helped;
   const id = (
     await c.query(
-      `INSERT INTO billing_invoice(organization_id,subscription_id,number,label,period_from,period_to,quantity,unit_cents,amount_cents,issued_on,due_on,created_by,discount_cents,discount_code)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
-      [s.organization_id, s.id, number, label, periodFrom, periodTo, quantity, s.amount_cents, gross - off, today, due.toISOString().slice(0, 10), by ?? s.created_by, off, off ? s.discount_code : ""],
+      `INSERT INTO billing_invoice(organization_id,subscription_id,number,label,period_from,period_to,quantity,unit_cents,amount_cents,issued_on,due_on,created_by,discount_cents,discount_code,solidarity_cents)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+      [s.organization_id, s.id, number, label, periodFrom, periodTo, quantity, s.amount_cents, total, today, due.toISOString().slice(0, 10), by ?? s.created_by, off, off ? s.discount_code : "", helped],
     )
   ).rows[0].id as string;
-  return { id, number, organization_id: s.organization_id, organization: s.organization, amount_cents: gross - off, discount_cents: off, due_on: due.toISOString().slice(0, 10), created_by: by ?? s.created_by };
+  return { id, number, organization_id: s.organization_id, organization: s.organization, amount_cents: total, discount_cents: off, solidarity_cents: helped, due_on: due.toISOString().slice(0, 10), created_by: by ?? s.created_by };
 }
 
 /** A draft leaves: a Mollie link when configured, the notice to the presidency. Nothing to pay (a full discount): it is paid at once. */
@@ -368,7 +389,7 @@ export async function billingExecute(db: Pool, p: Principal, command: BillingCom
     if (command.action === "invoice") {
       if (command.periodTo < command.periodFrom) throw new AccessError("INVALID_PERIOD", 409);
       const r = await issueInvoice(c, command.subscriptionId, command.periodFrom, command.periodTo, command.dueDays, o.userId);
-      await log(r.organization_id, "billing.invoice", { id: r.id, number: r.number, amountCents: r.amount_cents, discountCents: r.discount_cents });
+      await log(r.organization_id, "billing.invoice", { id: r.id, number: r.number, amountCents: r.amount_cents, discountCents: r.discount_cents, solidarityCents: r.solidarity_cents });
       return { ok: true as const, id: r.id };
     }
     if (command.action === "discount") {
@@ -383,10 +404,49 @@ export async function billingExecute(db: Pool, p: Principal, command: BillingCom
     if (command.action === "applyDiscount") {
       const sub = (await c.query("SELECT id,organization_id FROM billing_subscription WHERE id=$1 AND ended_on IS NULL FOR UPDATE", [command.subscriptionId])).rows[0] as { id: string; organization_id: string } | undefined;
       if (!sub) throw new AccessError("NOT_FOUND", 404);
-      const d = await claimDiscount(c, command.code);
+      const d = await claimDiscount(c, command.code, { organizationId: sub.organization_id, subscriptionId: sub.id, usedBy: o.userId, via: "hub" });
       await c.query("UPDATE billing_subscription SET discount_id=$2,discount_cycles_left=$3 WHERE id=$1", [sub.id, d.id, d.cycles]);
       await log(sub.organization_id, "billing.discount.apply", { subscriptionId: sub.id, code: d.code });
       await audit(c, sub.organization_id, o.userId, "platform.discount", sub.id, { code: d.code });
+      return { ok: true as const };
+    }
+    if (command.action === "trial") {
+      if (command.endsOn < today) throw new AccessError("INVALID_PERIOD", 409);
+      const sub = (await c.query("SELECT id,organization_id,trial_ends_on::text AS trial_ends_on FROM billing_subscription WHERE id=$1 AND ended_on IS NULL FOR UPDATE", [command.subscriptionId])).rows[0] as
+        | { id: string; organization_id: string; trial_ends_on: string | null }
+        | undefined;
+      if (!sub) throw new AccessError("NOT_FOUND", 404);
+      // Once invoiced, the trial is over: a later date would not give anything back.
+      if ((await c.query("SELECT 1 FROM billing_invoice WHERE subscription_id=$1 AND state<>'cancelled'", [sub.id])).rowCount) throw new AccessError("TRIAL_INVOICED", 409);
+      await c.query("UPDATE billing_subscription SET trial_ends_on=$2 WHERE id=$1", [sub.id, command.endsOn]);
+      await log(sub.organization_id, "billing.trial", { subscriptionId: sub.id, before: sub.trial_ends_on, after: command.endsOn }, command.reason);
+      await audit(c, sub.organization_id, o.userId, "platform.trial", sub.id, { endsOn: command.endsOn });
+      return { ok: true as const };
+    }
+    if (command.action === "solidarity") {
+      if (command.endsOn < command.startsOn || command.endsOn < today) throw new AccessError("INVALID_PERIOD", 409);
+      if (!(await c.query("SELECT 1 FROM organization WHERE id=$1", [command.organizationId])).rowCount) throw new AccessError("NOT_FOUND", 404);
+      // One rate at a time: a new one ends the running one, both stay in the history.
+      await c.query("UPDATE billing_solidarity SET stopped_at=now(),stopped_by=$2 WHERE organization_id=$1 AND stopped_at IS NULL", [command.organizationId, o.userId]);
+      const id = (
+        await c.query("INSERT INTO billing_solidarity(organization_id,percent,reason,starts_on,ends_on,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id", [
+          command.organizationId,
+          command.percent,
+          command.reason,
+          command.startsOn,
+          command.endsOn,
+          o.userId,
+        ])
+      ).rows[0].id as string;
+      await log(command.organizationId, "billing.solidarity", { id, percent: command.percent, startsOn: command.startsOn, endsOn: command.endsOn }, command.reason);
+      await audit(c, command.organizationId, o.userId, "platform.solidarity", id, { percent: command.percent, endsOn: command.endsOn });
+      return { ok: true as const, id };
+    }
+    if (command.action === "solidarityStop") {
+      const r = await c.query("UPDATE billing_solidarity SET stopped_at=now(),stopped_by=$2 WHERE id=$1 AND stopped_at IS NULL RETURNING organization_id", [command.id, o.userId]);
+      if (!r.rowCount) throw new AccessError("NOT_FOUND", 404);
+      await log(r.rows[0].organization_id, "billing.solidarity.stop", { id: command.id }, command.reason);
+      await audit(c, r.rows[0].organization_id, o.userId, "platform.solidarity.stop", command.id);
       return { ok: true as const };
     }
     const inv = await lockInvoice(c, command.id);
@@ -479,7 +539,7 @@ async function autoInvoices(c: PoolClient, today: string) {
     await c.query("INSERT INTO platform_action(operator_id,organization_id,kind,reason,payload) VALUES($1,$2,'billing.auto','',$3)", [
       inv.created_by,
       inv.organization_id,
-      JSON.stringify({ id: inv.id, number: inv.number, amountCents: inv.amount_cents, discountCents: inv.discount_cents, recipients: r.recipients, mollie: r.mollie }),
+      JSON.stringify({ id: inv.id, number: inv.number, amountCents: inv.amount_cents, discountCents: inv.discount_cents, solidarityCents: inv.solidarity_cents, recipients: r.recipients, mollie: r.mollie }),
     ]);
     n++;
   }

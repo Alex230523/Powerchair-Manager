@@ -21,6 +21,8 @@ type Copy = {
   payOnline: string;
   ubl: string;
   paidVia: Record<"manual" | "mollie", string>;
+  /** Hub, step 8. */
+  solidarity: string;
 };
 const fr: Copy = {
   title: "Abonnement à la plateforme",
@@ -42,6 +44,7 @@ const fr: Copy = {
   payOnline: "Payer en ligne",
   ubl: "Facture électronique (UBL)",
   paidVia: { manual: "virement", mollie: "en ligne" },
+  solidarity: "Tarif solidaire : -{n} % sur vos factures jusqu'au {day}.",
 };
 const nl: Copy = {
   title: "Abonnement op het platform",
@@ -63,6 +66,7 @@ const nl: Copy = {
   payOnline: "Online betalen",
   ubl: "Elektronische factuur (UBL)",
   paidVia: { manual: "overschrijving", mollie: "online" },
+  solidarity: "Solidariteitstarief: -{n} % op uw facturen tot {day}.",
 };
 const en: Copy = {
   title: "Platform subscription",
@@ -84,5 +88,6 @@ const en: Copy = {
   payOnline: "Pay online",
   ubl: "Electronic invoice (UBL)",
   paidVia: { manual: "transfer", mollie: "online" },
+  solidarity: "Solidarity rate: -{n} % on your invoices until {day}.",
 };
 export const organizationBillingCopy: Record<Locale, Copy> = { fr, nl, en };
