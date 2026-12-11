@@ -15,6 +15,7 @@ import { PresidencyCard } from "./presidency";
 import { FollowUpCard } from "./exchanges";
 import { OrganizationSportCard } from "./sports";
 import { BorrowCard } from "./borrow";
+import { ArchiveCard } from "./archive";
 
 type Organization = Awaited<ReturnType<typeof consoleOrganization>>;
 
@@ -76,7 +77,8 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
           {x.termination_on && <Badge tone="danger">{`${o.termination} ${day(x.termination_on)}`}</Badge>}
         </p>
         {x.suspended_at && <p className="muted small">{fill(o.suspendedSince, { day: day(x.suspended_at), reason: x.suspended_reason })}</p>}
-        {data.canWrite && (
+        {/* An archived club comes back through its archive card, not through « Réactiver ». */}
+        {data.canWrite && !x.archived_at && (
           <p className="actions">
             {x.suspended_at ? (
               <Button type="button" variant="secondary" disabled={busy} onClick={() => void post({ action: "reinstate", organizationId: id }, o.reinstateDone)}>
@@ -93,6 +95,8 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
       {/* Multi-sport, step 7: the sport, and its change with a reason. */}
       <OrganizationSportCard locale={locale} id={id} onChanged={reload} />
       <BorrowCard locale={locale} id={id} data={data} when={when} reload={reload} />
+      {/* Hub, step 10: archive a club, then erase it after 90 days. */}
+      <ArchiveCard locale={locale} id={id} day={day} onChanged={reload} />
       {/* Series D: the first steps, the probable duplicates, the timeline. */}
       <Card title={o.onboarding} id="console-onboarding">
         <p className="muted small">{fill(o.onboardingDone, { done: data.onboarding.done, total: data.onboarding.total })}</p>

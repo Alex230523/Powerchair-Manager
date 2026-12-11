@@ -171,7 +171,9 @@ async function todos(c: PoolClient): Promise<Todo[]> {
     await rule("terminations", `SELECT o.id,o.name FROM club_termination t JOIN organization o ON o.id=t.organization_id WHERE t.cancelled_at IS NULL AND t.completed_at IS NULL ORDER BY t.effective_on`),
     await rule("apiKeysIdle", `SELECT DISTINCT o.id,o.name FROM api_key k JOIN organization o ON o.id=k.organization_id WHERE k.revoked_at IS NULL AND COALESCE(k.last_used_at,k.created_at)<now()-interval '90 days' ORDER BY o.name`),
     await rule("noDpa", `SELECT o.id,o.name FROM organization o WHERE o.kind='club' AND NOT EXISTS(SELECT 1 FROM club_dpa_acceptance d WHERE d.organization_id=o.id) ORDER BY o.name`),
-    await rule("suspended", "SELECT o.id,o.name FROM organization o WHERE o.suspended_at IS NOT NULL ORDER BY o.suspended_at DESC"),
+    await rule("suspended", "SELECT o.id,o.name FROM organization o WHERE o.suspended_at IS NOT NULL AND o.archived_at IS NULL ORDER BY o.suspended_at DESC"),
+    // Hub, step 10: an archive whose 90 days are over waits for an owner's decision.
+    await rule("archiveDue", "SELECT o.id,o.name FROM hub_archive a JOIN organization o ON o.id=a.organization_id WHERE a.cancelled_at IS NULL AND a.erased_at IS NULL AND a.read_only_until<=(now() AT TIME ZONE 'Europe/Brussels')::date ORDER BY a.read_only_until"),
     await rule("invoicesLate", "SELECT DISTINCT o.id,o.name FROM billing_invoice i JOIN organization o ON o.id=i.organization_id WHERE i.state='sent' AND i.due_on<CURRENT_DATE ORDER BY o.name"),
     ...(await bookTodos(c)),
   ];
@@ -359,7 +361,7 @@ export async function consoleOrganization(db: Pool, p: Principal, id: string) {
     requireAccess(o, "organizations");
     const org = (
       await c.query(
-        `SELECT o.id,o.name,o.kind,o.sport,o.country_code AS country,f.name AS federation,o.created_at,o.disabled_modules,o.province,o.training_format,o.suspended_at,o.suspended_reason,
+        `SELECT o.id,o.name,o.kind,o.sport,o.country_code AS country,f.name AS federation,o.created_at,o.disabled_modules,o.province,o.training_format,o.suspended_at,o.suspended_reason,o.archived_at,
                 (SELECT count(*)::int FROM organization_membership m WHERE m.organization_id=o.id AND m.active) AS members,
                 (SELECT count(*)::int FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'player'=ANY(cp.directory_roles)) AS players,
                 (SELECT count(*)::int FROM club_person cp WHERE cp.organization_id=o.id AND cp.status='active' AND 'coach'=ANY(cp.directory_roles)) AS coaches,
@@ -552,8 +554,10 @@ export async function consoleExecute(db: Pool, p: Principal, command: ConsoleCom
     if (command.action === "suspend" || command.action === "reinstate") {
       // Step 3: read only for the organisation's members, with the reason; written in its own journal too.
       if (!may(o, "organizations", "write")) throw new AccessError("FORBIDDEN");
-      const org = (await c.query("SELECT id,suspended_at FROM organization WHERE id=$1 FOR UPDATE", [command.organizationId])).rows[0] as { id: string; suspended_at: string | null } | undefined;
+      const org = (await c.query("SELECT id,suspended_at,archived_at FROM organization WHERE id=$1 FOR UPDATE", [command.organizationId])).rows[0] as { id: string; suspended_at: string | null; archived_at: string | null } | undefined;
       if (!org) throw new AccessError("NOT_FOUND", 404);
+      // Hub, step 10: an archived club stays read only until its archive is cancelled, not reinstated.
+      if (org.archived_at) throw new AccessError("ORG_ARCHIVED", 409);
       if (command.action === "suspend") {
         if (org.suspended_at) throw new AccessError("ALREADY_SUSPENDED", 409);
         await c.query("UPDATE organization SET suspended_at=now(),suspended_reason=$2 WHERE id=$1", [org.id, command.reason]);

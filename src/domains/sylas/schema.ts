@@ -27,6 +27,7 @@ export const taskRules = {
   inactive60: "low",
   apiKeysIdle: "low",
   suspended: "low",
+  archiveDue: "high",
   // Hub, step 3: the platform's contact book and partners.
   partnersNotice: "high",
   contactsDue: "normal",
@@ -45,6 +46,7 @@ export const taskTitles: Record<TaskRule, string> = {
   inactive60: "Aucune activité depuis 60 jours",
   apiKeysIdle: "Clé d'API inutilisée depuis 90 jours",
   suspended: "Organisation suspendue",
+  archiveDue: "Club archivé depuis 90 jours : effacer ou annuler",
   partnersNotice: "Partenaire à renouveler, préavis atteint",
   contactsDue: "Prochaine action du carnet",
   contactsToErase: "Contact sans nouvelles depuis 3 ans, à effacer",
