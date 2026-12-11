@@ -1,5 +1,6 @@
 import { seasonOptions, teamOptions, type SeasonOption, type TeamOption } from "../scope/service";
 import { limit } from "../../lib/rate-limit";
+import { platformBanner } from "../console/banner";
 import { mfaSatisfied } from "../../lib/security-policy";
 import { createHash, randomBytes } from "node:crypto";
 import { acceptInvitation, liveInvitation, resendInvitation } from "./invite";
@@ -237,6 +238,8 @@ async function readWorkspace(db: Db, p: Principal, brief = false) {
     selected: typeof selected;
     /** Hub, step 5: a support access of the platform, shown as a red banner that cannot be hidden. */
     support: Awaited<ReturnType<typeof supportBanner>>;
+    /** Hub, step 9: the platform's banner (a maintenance, a notice), for everyone or this federation. */
+    banner: Awaited<ReturnType<typeof platformBanner>>;
     preferences: unknown;
     permissions: Permission[];
     members: unknown[];
@@ -268,6 +271,7 @@ async function readWorkspace(db: Db, p: Principal, brief = false) {
     ).rows,
     selected,
     support: selected ? await supportBanner(db, selected.id) : null,
+    banner: await platformBanner(db, selected?.organization_id ?? null),
     preferences: prefs.rows[0],
     permissions: selected ? await supportRights(db, selected.id, permissions(selected.role, selected.grants)) : [],
     members: [],

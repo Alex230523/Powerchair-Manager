@@ -26,6 +26,7 @@ export const allKinds = [
   "auth_verify",
   "auth_reset",
   "account_status",
+  "platform_announcement",
   ...editableKinds,
   ...clubWrittenKinds,
   ...builtKinds,
@@ -304,6 +305,12 @@ export const builtin: Record<Kind, Record<"fr" | "nl" | "en", Template>> = {
     nl: { subject: "Uw account · PFM", body: "Hallo {name},\n{message}\n{url}" },
     en: { subject: "Your account · PFM", body: "Hello {name},\n{message}\n{url}" },
   },
+  // Hub, step 9: an announcement of the platform; the title and the text are the hub's.
+  platform_announcement: {
+    fr: { subject: "{title}", body: "Bonjour {name},\n{message}\n{url}" },
+    nl: { subject: "{title}", body: "Hallo {name},\n{message}\n{url}" },
+    en: { subject: "{title}", body: "Hello {name},\n{message}\n{url}" },
+  },
   auth_reset: {
     en: {
       subject: "Reset your password · PFM",
@@ -426,6 +433,7 @@ const allowed: Record<Kind, string[]> = {
   auth_verify: ["name", "url"],
   auth_reset: ["name", "url"],
   account_status: ["name", "message", "url"],
+  platform_announcement: ["name", "title", "message", "url"],
   invitation: ["name", "organization", "role", "team", "url"],
   access_changed: ["organization", "url"],
   team_assignment: ["organization", "url"],

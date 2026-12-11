@@ -30,6 +30,19 @@ export function allEntries(): NewsEntry[] {
     })
     .sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
 }
+/**
+ * Hub, step 9 (11/12/2026): an entry written from the hub (table hub_release).
+ * Only French is required there: the other languages fall back to it.
+ */
+export type ReleaseTexts = { fr: { title: string; text: string }; nl?: { title: string; text: string }; en?: { title: string; text: string } };
+export function releaseEntry(row: { id: string; day: string; roles: string[]; link: string; texts: ReleaseTexts }): NewsEntry | null {
+  const r = newsEntry.safeParse({ date: row.day, roles: row.roles, link: row.link, image: null, fr: row.texts.fr, nl: row.texts.nl ?? row.texts.fr, en: row.texts.en ?? row.texts.fr });
+  return r.success ? { ...r.data, id: row.id } : null;
+}
+/** The files' entries and the hub's, newest first. */
+export function mergeEntries(files: NewsEntry[], hub: NewsEntry[]) {
+  return [...files, ...hub].sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
+}
 /** The news role of a profile. */
 export function newsRoleOf(kind: string | null | undefined, role: string | null | undefined): NewsRole {
   if (kind === "federation") return "federation";
