@@ -140,6 +140,8 @@ type View = {
   };
   /** 13.3: in the list of every event, the cursor of the next page. */
   next: string | null;
+  /** Sport Easy, step 2: the next page of « Terminés » in the list. */
+  pastNext?: string | null;
   sharedVenues: { id: string; name: string; address: string }[];
   manage: boolean;
   canPlan: boolean;
@@ -228,6 +230,7 @@ export function Calendar({
           location:
             "Choisissez un seul lieu : club, répertoire commun ou saisie libre.",
           more: "Afficher plus",
+          older: "Voir les plus anciens",
           shown: "{n} événements affichés",
         }
       : locale === "en"
@@ -252,6 +255,7 @@ export function Calendar({
             location:
               "Choose one location: club, shared directory or free text.",
             more: "Show more",
+            older: "Show older ones",
             shown: "{n} events shown",
           }
         : {
@@ -274,6 +278,7 @@ export function Calendar({
             location:
               "Kies één locatie: club, gedeeld register of vrije tekst.",
             more: "Meer tonen",
+            older: "Oudere tonen",
             shown: "{n} activiteiten getoond",
           };
   const t = calendarCopy[locale],
@@ -334,20 +339,29 @@ export function Calendar({
       encodeURIComponent(team) +
       "&place=" +
       encodeURIComponent(place);
+  const listed = view === "list" && !eventId;
   const load = useCallback(async () => {
-    const r = await fetch("/api/calendar?" + params, { cache: "no-store" }),
-      b = await r.json();
-    if (!r.ok) throw new Error(b.error);
-    setData(b);
-  }, [params]);
+    // Sport Easy, step 2: the list reads what is to come and what is over
+    // apart, each a page at a time, so the next training is on the first page.
+    const parts = listed ? ["&part=upcoming", "&part=past"] : [""];
+    const [b, past] = await Promise.all(
+      parts.map(async (part) => {
+        const r = await fetch("/api/calendar?" + params + part, { cache: "no-store" }),
+          json = await r.json();
+        if (!r.ok) throw new Error(json.error);
+        return json;
+      }),
+    );
+    setData(past ? { ...b, events: [...b.events, ...past.events], pastNext: past.next } : b);
+  }, [params, listed]);
   /** 13.3: the next page of the list is added under the events already shown. */
-  async function showMore(cursor: string) {
+  async function showMore(cursor: string, part: "upcoming" | "past" = "upcoming") {
     setMoreBusy(true);
     try {
-      const r = await fetch("/api/calendar?" + params + "&after=" + encodeURIComponent(cursor), { cache: "no-store" }),
+      const r = await fetch("/api/calendar?" + params + (listed ? "&part=" + part : "") + "&after=" + encodeURIComponent(cursor), { cache: "no-store" }),
         b = await r.json();
       if (!r.ok) throw new Error(b.error);
-      setData((d) => (d ? { ...d, events: [...d.events, ...b.events], next: b.next } : d));
+      setData((d) => (d ? { ...d, events: [...d.events, ...b.events], ...(part === "past" ? { pastNext: b.next } : { next: b.next }) } : d));
     } catch (e) {
       setError(errorText(e instanceof Error ? e.message : ""));
     } finally {
@@ -801,7 +815,30 @@ export function Calendar({
                   ))}
                 </ul>
               )}
-              {view === "list" && <EventList locale={locale} events={kindsShown} colorBy={colorBy} onSelect={openEvent} emptyText={t.empty} />}
+              {view === "list" && (
+                <EventList
+                  locale={locale}
+                  events={kindsShown}
+                  colorBy={colorBy}
+                  onSelect={openEvent}
+                  emptyText={t.empty}
+                  split={listed}
+                  moreUpcoming={
+                    data.next && (
+                      <Button variant="secondary" disabled={moreBusy} aria-busy={moreBusy} onClick={() => void showMore(data.next as string)}>
+                        {extra.more}
+                      </Button>
+                    )
+                  }
+                  morePast={
+                    data.pastNext && (
+                      <Button variant="secondary" disabled={moreBusy} aria-busy={moreBusy} onClick={() => void showMore(data.pastNext as string, "past")}>
+                        {extra.older}
+                      </Button>
+                    )
+                  }
+                />
+              )}
               {/* Getting started (wave 15, C3): an empty calendar offers its first training. */}
               {data.manage && !kindsShown.length && (
                 <p>
@@ -834,13 +871,13 @@ export function Calendar({
                 </ul>
               )}
               <div className="actions">
-                {data.next && (
+                {data.next && !listed && (
                   <Button variant="secondary" disabled={moreBusy} aria-busy={moreBusy} onClick={() => void showMore(data.next as string)}>
                     {extra.more}
                   </Button>
                 )}
                 <span className="sr-only" role="status" aria-live="polite">
-                  {data.next || data.events.length > 100 ? fillText(extra.shown, { n: String(data.events.length) }) : ""}
+                  {data.next || data.pastNext || data.events.length > 100 ? fillText(extra.shown, { n: String(data.events.length) }) : ""}
                 </span>
               </div>
             </Card>

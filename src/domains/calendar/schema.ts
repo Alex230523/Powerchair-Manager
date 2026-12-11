@@ -172,6 +172,8 @@ export const rangeSchema = z
   .object({
     all: z.enum(["true", "false"]).optional(),
     after: cursorSchema,
+    /** Sport Easy, step 2: with all=true, what is still to come (in order) or what is over (latest first). */
+    part: z.enum(["upcoming", "past"]).optional(),
     from: z.iso.date(),
     to: z.iso.date(),
     team: z.union([id, z.literal("")]).default(""),
