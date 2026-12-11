@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { openText, sealText } from "../notifications/crypto";
 import { healthTextAad } from "../notifications/health-text";
 import { fedCan } from "../access/policy";
-import { account, active, audit, AccessError, type Principal } from "../access/service";
+import { account, active, audit, AccessError, healthMasked, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
 import { mfaSatisfied } from "../../lib/security-policy";
 import { brusselsToday } from "../people/service";
@@ -50,6 +50,8 @@ type Ctx = {
   referee: boolean;
   /** A club officer who registers the club's players. */
   club: boolean;
+  /** Chiffrement, étape 4 : un accès de support du hub ; les commentaires du classificateur restent masqués. */
+  masked: boolean;
 };
 
 async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Ctx) => Promise<T>, expected?: string) {
@@ -76,6 +78,7 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Ctx) => 
       manage: mfa && federation && fedCan(a.role, a.grants, "federation.classification"),
       referee: mfa && federation && a.role === "referee",
       club: mfa && a.kind === "club" && (rights.includes("people.manage") || rights.includes("teams.manage")),
+      masked: await healthMasked(c, a.id),
     });
     await c.query("COMMIT");
     return out;
@@ -196,7 +199,7 @@ const lineSql = `SELECT l.id,l.session_id,l.organization_id AS club_id,o.name AS
   FROM classification_session_player l JOIN club_person cp ON cp.id=l.profile_id AND cp.organization_id=l.organization_id
   JOIN organization o ON o.id=l.organization_id LEFT JOIN player_sport_profile sp ON sp.profile_id=l.profile_id`;
 /** Le commentaire du classificateur est chiffré (étape 3 du chiffrement) : en clair à la lecture. */
-const openLine = <T extends { id: string; comment: string }>(l: T): T => ({ ...l, comment: openText(l.comment, healthTextAad.sessionComment(l.id)) });
+const openLine = <T extends { id: string; comment: string }>(l: T, masked = false): T => ({ ...l, comment: masked ? "" : openText(l.comment, healthTextAad.sessionComment(l.id)) });
 
 async function details(c: PoolClient, sessions: Session[], lines: Line[], today: string, sport: string) {
   const ids = sessions.map((s) => s.id);
@@ -244,7 +247,7 @@ export async function classificationView(db: Pool, p: Principal) {
           [s.fed, s.manage ? null : s.userId],
         )
       ).rows as Session[];
-      const lines = (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) ORDER BY lower(o.name),lower(cp.full_name)`, [sessions.map((x) => x.id)])).rows.map((l) => openLine(l as Line));
+      const lines = (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) ORDER BY lower(o.name),lower(cp.full_name)`, [sessions.map((x) => x.id)])).rows.map((l) => openLine(l as Line, s.masked));
       const out = { ...empty, mode: s.manage ? ("federation" as const) : ("classifier" as const), sessions: await details(s.c, sessions, lines, today, s.sport) };
       if (!s.manage) return out;
       const clubs = (await s.c.query("SELECT id,name FROM organization WHERE federation_id=$1 AND kind='club' ORDER BY lower(name)", [s.fed])).rows;
@@ -276,7 +279,7 @@ export async function classificationView(db: Pool, p: Principal) {
       )
     ).rows as Session[];
     const lines = (
-      (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) AND l.organization_id=$2 ORDER BY lower(cp.full_name)`, [sessions.map((x) => x.id), s.org])).rows.map((l) => openLine(l as Line))
+      (await s.c.query(`${lineSql} WHERE l.session_id=ANY($1::uuid[]) AND l.organization_id=$2 ORDER BY lower(cp.full_name)`, [sessions.map((x) => x.id), s.org])).rows.map((l) => openLine(l as Line, s.masked))
     ).map((l) => (l.status === "published" ? l : { ...l, present: null, decision: null, comment: "" }));
     const eligible = s.club
       ? (

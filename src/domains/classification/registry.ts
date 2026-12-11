@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import { escapeLike } from "../../lib/sql";
 import { z } from "zod";
 import { fedCan } from "../access/policy";
-import { account, active, audit, AccessError, type Principal } from "../access/service";
+import { account, active, audit, AccessError, healthMasked, type Principal } from "../access/service";
 import { brusselsToday } from "../people/service";
 import { DEFAULT_SPORT, isClassOf } from "../sports/catalogue";
 import { organizationSport } from "../sports/service";
@@ -41,7 +41,7 @@ export type Record_ = { id: string; person_id: string; classification: string; s
 const recordSql = `SELECT r.id,r.person_id,r.classification,r.sport,r.decided_on::text AS decided_on,r.valid_until::text AS valid_until,o.name AS federation,r.federation_id,r.classifier,r.international,r.source,r.note,r.created_at
   FROM classification_record r JOIN organization o ON o.id=r.federation_id`;
 /** La note d'une décision est chiffrée (étape 3 du chiffrement) : on la rend en clair à la lecture. */
-const openRecord = <T extends { id: string; note: string }>(r: T): T => ({ ...r, note: openText(r.note, healthTextAad.classificationRecord(r.id)) });
+const openRecord = <T extends { id: string; note: string }>(r: T, masked = false): T => ({ ...r, note: masked ? "" : openText(r.note, healthTextAad.classificationRecord(r.id)) });
 
 /** The record that applies to a person today in a sport: the latest decided, still valid. */
 export async function currentRecord(c: PoolClient, personId: string, today = brusselsToday(), sport: string = DEFAULT_SPORT): Promise<Record_ | null> {
@@ -84,7 +84,7 @@ export async function followRecord(c: PoolClient, by: string, personId: string, 
   return sheets.length;
 }
 
-type Scope = { c: PoolClient; fed: string; userId: string; manage: boolean };
+type Scope = { c: PoolClient; fed: string; userId: string; manage: boolean; masked: boolean };
 async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Scope) => Promise<T>, expected?: string) {
   const c = await db.connect();
   try {
@@ -100,7 +100,8 @@ async function scope<T>(db: Pool, p: Principal, write: boolean, fn: (s: Scope) =
     if (!reads) throw new AccessError("FORBIDDEN");
     if (write && !manage) throw new AccessError("FORBIDDEN");
     await account(c, p);
-    const out = await fn({ c, fed: a.organization_id, userId: p.userId, manage });
+    // Chiffrement, étape 4 : un accès de support du hub ne lit pas les notes des décisions.
+    const out = await fn({ c, fed: a.organization_id, userId: p.userId, manage, masked: await healthMasked(c, a.id) });
     await c.query("COMMIT");
     return out;
   } catch (e) {
@@ -143,7 +144,7 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
               WHERE r.person_id=ANY($1::uuid[]) AND r.decided_on<=$2 AND (r.valid_until IS NULL OR r.valid_until>=$2) AND r.sport=$3 ORDER BY r.person_id,r.decided_on DESC,r.created_at DESC`,
             [ids, today, await organizationSport(s.c, s.fed)],
           )
-        ).rows.map((r) => openRecord(r as Record_)))
+        ).rows.map((r) => openRecord(r as Record_, s.masked)))
       : [];
     const byPerson = new Map(currents.map((r) => [r.person_id, r]));
     const soon = new Date(today + "T12:00:00Z");
@@ -158,7 +159,7 @@ export async function registryView(db: Pool, p: Principal, q = ""): Promise<Regi
           WHERE r.federation_id=$1 OR r.person_id=ANY($2::uuid[]) ORDER BY r.decided_on DESC,r.created_at DESC LIMIT 300`,
         [s.fed, ids],
       )
-    ).rows.map((r) => openRecord(r as Record_ & { full_name: string; identity_code: string }));
+    ).rows.map((r) => openRecord(r as Record_ & { full_name: string; identity_code: string }, s.masked));
     return {
       organization_id: s.fed,
       canManage: s.manage,

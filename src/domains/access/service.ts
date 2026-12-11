@@ -176,6 +176,13 @@ export async function supportRights<T extends string>(db: Db, mandateId: string,
   if (!(await supportAccess(db, mandateId))) return rights;
   return rights.filter((r) => !(supportMasked as readonly string[]).includes(r));
 }
+/**
+ * Chiffrement, étape 4 (docs/CHIFFREMENT-SANTE.md § 4.7) : pendant un accès de support, les
+ * textes de santé ne sont pas déchiffrés du tout, même là où le rôle de présidence les
+ * montrerait (besoins d'accompagnement, consignes de soin, notes de classification). La
+ * tentative laisse une ligne `support_masked` au journal des accès santé.
+ */
+export const healthMasked = supportAccess;
 /** The support access the session is in, for the red banner of the application. */
 export async function supportBanner(db: Db, mandateId: string) {
   return (

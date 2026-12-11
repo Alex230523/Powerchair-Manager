@@ -74,16 +74,19 @@ function rightsFor(s: PeopleScope, all: Records, v: Visibility, id: string) {
         a.starts_on <= day &&
         (!a.ends_on || a.ends_on >= day),
     );
+  // Chiffrement, étape 4 : pendant un accès de support du hub, aucune donnée de santé (ni lue, ni écrite).
+  const masked = s.supportAccess && !own && !relation;
   return {
     profile,
     own,
     guardian: !!relation,
     coachOf,
+    masked,
     details: v.details.has(id),
-    viewSupport: v.details.has(id) || coachOf,
-    editSupport: peopleManage || selfAdult || guardianEdit,
-    viewConfidential: own || !!relation || (sensitive && v.full),
-    editConfidential: selfAdult || guardianEdit || (sensitive && peopleManage),
+    viewSupport: !masked && (v.details.has(id) || coachOf),
+    editSupport: !masked && (peopleManage || selfAdult || guardianEdit),
+    viewConfidential: !masked && (own || !!relation || (sensitive && v.full)),
+    editConfidential: !masked && (selfAdult || guardianEdit || (sensitive && peopleManage)),
     editSport:
       (mfa &&
         (s.rights.includes("teams.manage") ||
@@ -197,7 +200,8 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
       classification_status: "unverified",
       classification_note: "",
     };
-    sport.classification_note = openText(sport.classification_note, healthTextAad.classificationNote(id));
+    const hiddenNote = can.masked && !!sport.classification_note;
+    sport.classification_note = can.masked ? "" : openText(sport.classification_note, healthTextAad.classificationNote(id));
     // International, step 3 (06/11/2026): the person's identity code and the registry record that applies.
     const identity = (await c.query("SELECT pe.identity_code,pe.id AS person_id FROM club_person cp JOIN person pe ON pe.id=cp.person_id WHERE cp.id=$1 AND cp.organization_id=$2", [id, org])).rows[0] as { identity_code: string; person_id: string } | undefined;
     const clubSport = await organizationSport(c, org);
@@ -213,6 +217,12 @@ export async function playerProfileView(db: Pool, p: Principal, id: string) {
         ? unseal<Confidential>(supportRow.confidential_ciphertext, aad(id))
         : { impairment: "", medical_notes: "" }
       : null;
+    // Chiffrement, étape 4 : le staff qui lit les besoins d'accompagnement d'un autre laisse une ligne ;
+    // pendant un accès de support, ce qui a été masqué en laisse une aussi.
+    if (can.viewSupport && !can.own && !can.guardian && (supportRow?.support_needs || supportRow?.safety_notes))
+      await logSensitiveAccess(c, org, s.p.userId, id, "player_support");
+    if (can.masked && (hiddenNote || supportRow?.support_needs || supportRow?.safety_notes || supportRow?.confidential_ciphertext))
+      await logSensitiveAccess(c, org, s.p.userId, id, "support_masked");
     // Staff reading someone else's health data leaves a line in the journal.
     if (
       can.viewConfidential &&

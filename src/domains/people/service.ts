@@ -10,6 +10,7 @@ import {
   active,
   audit,
   requirePermission,
+  supportAccess,
   AccessError,
   type Principal,
 } from "../access/service";
@@ -60,6 +61,8 @@ type Scope = {
   user: User;
   context: Context;
   rights: Permission[];
+  /** Chiffrement, étape 4 : un accès de support du hub ; la santé reste masquée. */
+  supportAccess: boolean;
 };
 type Profile = {
   directory_roles: string[];
@@ -294,6 +297,7 @@ async function transaction<T>(
       user,
       context,
       rights: permissions(context.role, context.grants),
+      supportAccess: await supportAccess(client, context.id),
     });
     await client.query("COMMIT");
     return result;

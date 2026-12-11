@@ -9,6 +9,7 @@ import {
   active,
   audit,
   AccessError,
+  healthMasked,
   type Principal,
 } from "../access/service";
 import {
@@ -144,7 +145,7 @@ export async function clubLicensesView(db: Pool, p: Principal, raw: { season?: s
       )
     )
       .rows.filter((r) => !members || members.has(r.id))
-      .map((r) => ({ ...r, classification_note: openText(r.classification_note, healthTextAad.classificationNote(r.id)) }));
+      .map((r) => ({ ...r, classification_note: s.supportAccess ? "" : openText(r.classification_note, healthTextAad.classificationNote(r.id)) }));
     const manage =
       mfaSatisfied(!!s.user.twoFactorEnabled) &&
       (s.rights.includes("people.manage") || s.rights.includes("teams.manage"));
@@ -267,7 +268,7 @@ async function federationScope<T>(
   db: Pool,
   p: Principal,
   write: boolean,
-  fn: (c: PoolClient, fed: string, manage: boolean) => Promise<T>,
+  fn: (c: PoolClient, fed: string, manage: boolean, masked: boolean) => Promise<T>,
   expected?: string,
 ) {
   const c = await db.connect();
@@ -288,7 +289,8 @@ async function federationScope<T>(
       throw new AccessError("FORBIDDEN");
     const manage = mfaSatisfied(!!user.twoFactorEnabled) && fedCan(a.role, a.grants, "federation.licences");
     if (write && !manage) throw new AccessError("FORBIDDEN");
-    const out = await fn(c, a.organization_id, manage);
+    // Chiffrement, étape 4 : un accès de support du hub ne lit pas les notes de classification.
+    const out = await fn(c, a.organization_id, manage, await healthMasked(c, a.id));
     await c.query("COMMIT");
     return out;
   } catch (e) {
@@ -301,7 +303,7 @@ async function federationScope<T>(
 
 /** Licences, classifications to check and transfers between affiliated clubs. */
 export async function federationLicensesView(db: Pool, p: Principal) {
-  return federationScope(db, p, false, async (c, fed, manage) => {
+  return federationScope(db, p, false, async (c, fed, manage, masked) => {
     // Only what the federation needs: name, birth year, club; never contacts or health data.
     const licenses = (
       await c.query(
@@ -319,7 +321,7 @@ export async function federationLicensesView(db: Pool, p: Principal) {
           ORDER BY (sp.classification_status='requested') DESC,o.name,cp.full_name LIMIT 1000`,
         [fed],
       )
-    ).rows.map((r) => ({ ...r, note: openText(r.note, healthTextAad.classificationNote(r.profile_id)) }));
+    ).rows.map((r) => ({ ...r, note: masked ? "" : openText(r.note, healthTextAad.classificationNote(r.profile_id)) }));
     const transfers = (
       await c.query(
         `SELECT t.id,cp.full_name,src.name AS from_club,dst.name AS to_club,(t.expires_at-interval '7 days') AS created_at,t.accepted_at,t.revoked_at,t.expires_at,
