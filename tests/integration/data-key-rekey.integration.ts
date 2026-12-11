@@ -11,6 +11,7 @@ import {
 import {
   checkDataKeys,
   rekey,
+  rekeyTick,
 } from "../../src/domains/notifications/data-key-check";
 import { nationalHash } from "../../src/domains/tax/identity";
 
@@ -96,6 +97,18 @@ it("repère la clé absente avant toute écriture", async () => {
   expect(report.counts.legacy).toBe(1);
 });
 
+it("s'arrête entre deux lots quand le délai est passé, sans rien écrire à moitié (étape 5)", async () => {
+  const before = await row(ids.previous);
+  const client = await db.connect();
+  try {
+    const report = await rekey(client, 1, parseDataKey(newKey), Date.now() - 1);
+    expect(report).toEqual({ resealed: {}, rehashed: 0, failed: [], done: false });
+  } finally {
+    client.release();
+  }
+  expect(await row(ids.previous)).toEqual(before);
+});
+
 it("rechiffre l'ancien format et l'ancienne clé, sans toucher au contenu, et recalcule les empreintes", async () => {
   const before = await row(ids.current);
   const client = await db.connect();
@@ -142,4 +155,9 @@ it("ne refait rien à la relance, et l'ancienne clé n'est plus nécessaire", as
       "tax-donor:" + ids.previous,
     ),
   ).toBe("90010100123");
+});
+
+it("la tâche planifiée ne rend que des nombres, et ne fait rien sans clé (étape 5)", async () => {
+  expect(await rekeyTick(db, { PFM_DATA_KEY: newKey })).toEqual({ resealed: 0, rehashed: 0, failed: 1, done: 1 });
+  expect(await rekeyTick(db, {})).toEqual({ skipped: 1 });
 });

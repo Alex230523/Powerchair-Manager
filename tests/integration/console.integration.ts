@@ -118,6 +118,9 @@ it("reads counts and states, never a player's personal data, and journals the no
   expect(sup.jobs.length).toBeGreaterThan(3);
   expect(Array.isArray(sup.migrations)).toBe(true);
   expect(sup.feedback).toEqual([]);
+  // Chiffrement, étape 5 : la clé des données, par son empreinte seulement.
+  expect(sup.dataKey).toMatchObject({ unknown: [], lastRekey: null });
+  expect(JSON.stringify(sup.dataKey)).not.toContain(process.env.PFM_DATA_KEY ?? "jamais");
   // Revoking: never oneself; a revoked operator is out.
   await expect(consoleExecute(db, owner, { action: "revokeOperator", userId: owner.userId })).rejects.toMatchObject({ code: "SELF_REVOKE" });
   await consoleExecute(db, owner, { action: "revokeOperator", userId: reader.userId });

@@ -22,6 +22,7 @@ import { bookTodos, clientFollowUp } from "./contacts";
 import { endBorrow, expireBorrows, openBorrow, revokeBorrows } from "./borrow";
 import { homeExtras } from "./home";
 import { backupState } from "./technical";
+import { checkDataKeys } from "../notifications/data-key-check";
 import { accessOf, atLeast, type AccessLevel, type AccessOverride, type HubAccess, type HubPage } from "./hub-access";
 export { consoleCommand, operatorRoles, type ConsoleCommand, type OperatorRole };
 
@@ -470,7 +471,9 @@ export async function consoleSupervision(db: Pool, p: Principal) {
     const security = await securityJournal(c);
     // Hub, step 7: the last backup and the last restore check (scripts/backup.sh, restore-check.sh).
     const backups = await backupState(c);
-    return { jobs, mails, storage, migrations: applied, feedback, dataRequests, security, backups };
+    // Chiffrement, étape 5 : la clé des données, ses empreintes (jamais la clé) et ce qui reste à rechiffrer.
+    const dataKey = await dataKeyState(c);
+    return { jobs, mails, storage, migrations: applied, feedback, dataRequests, security, backups, dataKey };
   });
 }
 
@@ -643,4 +646,29 @@ export async function consoleCountryExecute(db: Pool, p: Principal, command: { c
     await c.query("INSERT INTO platform_action(operator_id,kind,payload) VALUES($1,$2,$3)", [o.userId, r.rows[0].created ? "country.add" : "country.edit", JSON.stringify(command)]);
     return { ok: true as const, created: r.rows[0].created as boolean };
   });
+}
+
+/**
+ * Chiffrement, étape 5 (docs/CHIFFREMENT-SANTE.md § 4.5) : l'état de la clé
+ * pour la page Santé du hub. Les empreintes seulement, et des comptes : ni
+ * la clé, ni une valeur. `rotation` dit ce qui reste sous l'ancienne clé ;
+ * à zéro, l'ancienne clé peut être retirée de l'hébergeur.
+ */
+async function dataKeyState(c: PoolClient) {
+  const report = await checkDataKeys((sql) => c.query(sql));
+  const last = (await c.query("SELECT finished_at,ok,summary FROM job_run WHERE job='rekey' AND finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 1")).rows[0] as
+    | { finished_at: string; ok: boolean; summary: Record<string, number> | null }
+    | undefined;
+  const pending = Object.entries(report.counts)
+    .filter(([k]) => k !== report.current)
+    .reduce((a, [, n]) => a + n, 0);
+  return {
+    current: report.current,
+    previous: report.previous,
+    counts: report.counts,
+    unknown: report.unknown,
+    pending,
+    previousLeft: report.previous ? (report.counts[report.previous] ?? 0) : null,
+    lastRekey: last ? { finishedAt: last.finished_at, ok: last.ok, resealed: last.summary?.resealed ?? 0, done: last.summary?.done !== 0 } : null,
+  };
 }

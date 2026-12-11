@@ -2,6 +2,7 @@
 # B2: restores an encrypted copy into a THROWAWAY database and checks it.
 #   BACKUP_PASSPHRASE=... RESTORE_URL=postgresql://.../pfm_restore [SOURCE_URL=...] scripts/restore-check.sh <file>
 # With SOURCE_URL, the row counts of the main tables must match the source.
+# With PFM_DATA_KEY, the copy must be readable with that key (docs/CHIFFREMENT-SANTE.md, step 5).
 # Never point RESTORE_URL at the production database: the restore runs with --clean.
 # Hub, step 7: with RECORD_URL (the application's database), the result is written
 # to backup_run and shown in Hub › Santé.
@@ -29,6 +30,13 @@ for t in $tables; do
     echo "$t $restored"
   fi
 done
+# Chiffrement, étape 5 : la copie restaurée doit se lire avec la clé des données posée
+# (empreintes comparées par key:check). Une sauvegarde lisible sans sa clé ne sert à rien.
+if [ -n "${PFM_DATA_KEY:-}" ]; then
+  if DATABASE_URL="$RESTORE_URL" npx tsx scripts/data-key.ts check; then echo "ok data key"; else echo "MISMATCH data key: the restored copy has values sealed with a key that is not set" >&2; status=1; fi
+else
+  echo "PFM_DATA_KEY not set: the data key of the copy was not checked" >&2
+fi
 trap - ERR
 if [ "$status" -eq 0 ]; then record true; else record false; fi
 exit $status

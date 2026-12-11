@@ -27,7 +27,7 @@ describe("missing logging and alerting", () => {
     }
     // Checked every five minutes by the scheduler.
     expect(jobs.security.every).toBe(5);
-    expect(read("docs/production/scheduler.yml")).toContain("for task in mail attendance security reminders documents watchdog; do");
+    expect(read("docs/production/scheduler.yml")).toContain("for task in mail attendance security reminders documents rekey watchdog; do");
   });
 
   it("copies each event to the host's logs as one JSON line, without a person's data, and never breaks the request", async () => {

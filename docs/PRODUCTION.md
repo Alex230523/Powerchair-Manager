@@ -89,6 +89,7 @@ Les anciens processus permanents (`scripts/mail-worker.ts`, `documents-worker.ts
 | `documents` | `/api/cron/documents` | 60 min | Documents expirés |
 | `watchdog` | `/api/cron/watchdog` | 60 min | Alerte si une tâche n'a pas tourné depuis deux cycles |
 | `platform` | `/api/cron/platform` | 60 min | Console : relevé des chiffres du jour, alerte quotidienne des opérateurs, rapport mensuel |
+| `rekey` | `/api/cron/rekey` | 1 jour | Pendant un changement de clé des données, rechiffre ce qui ne l'est pas encore (45 s au plus par passage) ; sinon ne fait rien |
 
 - Appel : `POST` (ou `GET`, ce que fait Vercel Cron) avec l'en-tête `Authorization: Bearer <CRON_SECRET>`. Sans `CRON_SECRET`, les routes répondent 503.
 - Un verrou PostgreSQL (`pg_try_advisory_lock`) empêche deux exécutions simultanées ; la seconde répond `locked`. Chaque exécution est écrite dans `job_run` (nom, durée, compteurs, code d'erreur), sans donnée personnelle.
@@ -151,7 +152,14 @@ Les anciens processus permanents (`scripts/mail-worker.ts`, `documents-worker.ts
 3. **Emails qui ne partent plus** : plafond du jour atteint (normal, ils partent demain), identifiants SMTP expirés (`error_code` dans `mail_job`), domaine désauthentifié chez le fournisseur.
 4. **Données perdues ou abîmées** : arrêter les écritures si possible, restaurer dans une base neuve (historique Neon de 6 heures, ou dernière sauvegarde), comparer, basculer.
 5. **Fuite suspectée** (données de santé de mineurs) : changer `BETTER_AUTH_SECRET` (toutes les sessions tombent), `CRON_SECRET` et les mots de passe de la base. Avant de changer `BETTER_AUTH_SECRET`, vérifier que `npm run key:check` ne compte plus aucune valeur `legacy` (sinon lancer `npm run key:rekey` d'abord) : celles-là dépendent encore de lui. Si c'est `PFM_DATA_KEY` qui a pu fuiter, ne jamais la remplacer d'un coup : nouvelle clé dans `PFM_DATA_KEY`, ancienne dans `PFM_DATA_KEY_PREVIOUS`, puis rechiffrement (rotation, `CHIFFREMENT-SANTE.md` § 4.5) ; documenter ; si des données personnelles sont touchées, notifier l'Autorité de protection des données dans les 72 heures (RGPD, article 33) et prévenir les familles concernées.
-6. Noter chaque incident (date, cause, durée, action) dans `docs/` pour la suite.
+6. **Changer la clé des données** (`PFM_DATA_KEY`, seulement après un incident : décision d'Alex n° 4, `CHIFFREMENT-SANTE.md` § 6) :
+   1. `npm run key:new` sur un poste sûr. Noter l'empreinte affichée, et ranger la nouvelle clé avec la copie de secours (président seul).
+   2. Chez l'hébergeur (Production, et Preview si la même base sert), mettre l'**ancienne** clé dans `PFM_DATA_KEY_PREVIOUS` et la **nouvelle** dans `PFM_DATA_KEY`. Ne jamais retirer l'ancienne à ce moment : sans elle, les valeurs pas encore rechiffrées seraient perdues.
+   3. Redéployer. Le build lance `key:check` puis `key:rekey`. La tâche `rekey` termine le travail si la base est grosse (`/api/cron/rekey`, à relancer à la main si besoin).
+   4. Suivre **Hub › Santé › Clé des données** (ou `npm run key:check`) : la clé en service porte la nouvelle empreinte, et le nombre de valeurs sous l'ancienne descend à zéro.
+   5. À zéro, retirer `PFM_DATA_KEY_PREVIOUS` chez l'hébergeur, redéployer, puis détruire l'ancienne clé partout où elle était rangée.
+   6. Faire un test de restauration avec la nouvelle clé (`PFM_DATA_KEY=… scripts/restore-check.sh`) : il échoue si la copie contient des valeurs d'une clé absente. Les sauvegardes d'avant la rotation se lisent encore avec l'ancienne clé : la garder hors ligne tant qu'elles existent.
+7. Noter chaque incident (date, cause, durée, action) dans `docs/` pour la suite.
 
 ## Sources
 
