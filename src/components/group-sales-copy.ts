@@ -62,6 +62,11 @@ export const groupSalesCopy = {
     cancelledTag: "Annulé",
     returnLine: "{date} · {returned} rendues · {paid} versé ({method})",
     perUnit: "{price} l'unité",
+    teamTitle: "Ventes groupées de l'équipe",
+    teamIntro:
+      "Ce que l'équipe a reçu, rendu et versé. La trésorerie note les retours.",
+    teamOwed: "Reste à verser : {amount}",
+    teamLine: "{given} confiées · {returned} rendues · {paid} versé",
   },
   nl: {
     title: "Groepsverkopen",
@@ -125,6 +130,11 @@ export const groupSalesCopy = {
     cancelledTag: "Geannuleerd",
     returnLine: "{date} · {returned} teruggegeven · {paid} gestort ({method})",
     perUnit: "{price} per stuk",
+    teamTitle: "Groepsverkopen van de ploeg",
+    teamIntro:
+      "Wat de ploeg ontving, teruggaf en stortte. De penningmeester noteert de teruggaven.",
+    teamOwed: "Nog te storten: {amount}",
+    teamLine: "{given} toevertrouwd · {returned} teruggegeven · {paid} gestort",
   },
   en: {
     title: "Group sales",
@@ -188,5 +198,10 @@ export const groupSalesCopy = {
     cancelledTag: "Cancelled",
     returnLine: "{date} · {returned} returned · {paid} paid ({method})",
     perUnit: "{price} per unit",
+    teamTitle: "The team's group sales",
+    teamIntro:
+      "What the team received, returned and paid. The treasury records the returns.",
+    teamOwed: "Still to pay: {amount}",
+    teamLine: "{given} handed out · {returned} returned · {paid} paid",
   },
 } as const;

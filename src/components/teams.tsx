@@ -11,6 +11,7 @@ import { undoToast } from "./toast";
 import { toastCopy } from "./toast-copy";
 import { useScope, scopedHref } from "./use-scope";
 import { teamsCopy } from "./teams-copy";
+import { TeamSales } from "./team-sales";
 import { TeamBoard } from "./team-board";
 import { teamBoardCopy } from "./team-board-copy";
 import { kindLabels } from "./calendar-copy";
@@ -336,6 +337,8 @@ export function TeamSheet({ locale, id }: { locale: Locale; id: string }) {
           <TeamBoard locale={locale} data={data} />
           {/* 5: the team's matches, the same line as on the Matches page. */}
           <TeamMatches locale={locale} teamIds={[team.id]} />
+          {/* Finances ASBL 7 : la part des ventes groupées, pour les entraîneurs de l'équipe. */}
+          <TeamSales locale={locale} teamId={team.id} />
         </div>
       )}
       {tab === "roster" && (
