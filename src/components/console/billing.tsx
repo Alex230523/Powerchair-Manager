@@ -9,7 +9,6 @@ import { consoleCopy } from "../console-copy";
 import { errors } from "../access-copy";
 import { Badge, Button, Card } from "../ui";
 import { useData, usePost } from "../use-api";
-import { DiscountsCard } from "../console-independent";
 import { independentCopy } from "../independent-copy";
 import { fill, Tile, nextDay } from "./shared";
 
@@ -148,7 +147,6 @@ export function BillingView({ locale, day, open }: { locale: Locale; day: (iso: 
           <p className="muted">{b.subscriptionsNone}</p>
         )}
       </Card>
-      <DiscountsCard locale={locale} discounts={data.discounts} canBill={data.canBill} busy={busy} post={post} day={day} />
       <Card title={b.invoices}>
         <div className="toolbar-filters">
           <label>

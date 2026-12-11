@@ -17,6 +17,8 @@ export type HubEntry =
   | "accounts"
   | "privacy"
   | "billing"
+  | "unpaid"
+  | "discounts"
   | "announcements"
   | "banner"
   | "releases"
@@ -42,6 +44,8 @@ export const entryPage: Partial<Record<HubEntry, HubPage>> = {
   tickets: "support",
   accounts: "accounts",
   billing: "billing",
+  unpaid: "billing",
+  discounts: "billing",
   health: "supervision",
   journal: "journal",
   errors: "errors",
@@ -65,7 +69,15 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
     ],
   },
   { id: "support", items: [{ id: "tickets", href: "/console/support" }, { id: "accounts", href: "/console/accounts" }, { id: "privacy" }] },
-  { id: "money", items: [{ id: "billing", href: "/console/billing" }] },
+  // Hub, step 8: the late invoices and the reductions get their own pages, with the invoices' rights.
+  {
+    id: "money",
+    items: [
+      { id: "billing", href: "/console/billing" },
+      { id: "unpaid", href: "/console/unpaid" },
+      { id: "discounts", href: "/console/discounts" },
+    ],
+  },
   { id: "communication", items: [{ id: "announcements" }, { id: "banner" }, { id: "releases" }] },
   // Hub, step 7: the journal gets its own entry; the managers and their rights move to their own group (five entries at most).
   {
