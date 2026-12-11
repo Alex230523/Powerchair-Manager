@@ -365,6 +365,9 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
   },
   /* 05/11/2026 (revue): codes that reached the screen as they were. */
   ORG_SUSPENDED: { fr: "Votre organisation est en lecture seule, suspendue par la plateforme. Le bandeau en haut de page en donne la raison.", nl: "Uw organisatie is alleen-lezen, geschorst door het platform. De banner bovenaan geeft de reden.", en: "Your organisation is read only, suspended by the platform. The banner at the top gives the reason." },
+  /* Sport Easy, step 6: the book of opponents and the competitions. */
+  RECORD_NAME_TAKEN: { fr: "Ce nom existe déjà dans la liste. Fusionnez les deux fiches plutôt que de renommer.", nl: "Deze naam staat al in de lijst. Voeg de twee fiches samen in plaats van te hernoemen.", en: "This name is already in the list. Merge the two records instead of renaming." },
+  SAME_RECORD: { fr: "Choisissez une autre fiche que celle-ci.", nl: "Kies een andere fiche dan deze.", en: "Choose another record than this one." },
   TOURNAMENT_MATCH: { fr: "Ce match vient d'un tournoi : la date, le lieu et le résultat se changent dans le tournoi, et reviennent ici.", nl: "Deze wedstrijd komt uit een tornooi: datum, plaats en resultaat wijzigt u in het tornooi; ze komen hier terug.", en: "This match comes from a tournament: the date, venue and result are changed in the tournament, and come back here." },
   ASSISTANT_OFF: { fr: "L'assistant n'est pas configuré sur ce serveur (clé ANTHROPIC_API_KEY absente).", nl: "De assistent is niet geconfigureerd op deze server (ANTHROPIC_API_KEY ontbreekt).", en: "The assistant is not configured on this server (ANTHROPIC_API_KEY missing)." },
   ASSISTANT_DOWN: { fr: "L'assistant ne répond pas pour l'instant. Réessayez dans un moment.", nl: "De assistent antwoordt momenteel niet. Probeer straks opnieuw.", en: "The assistant is not answering right now. Try again in a moment." },

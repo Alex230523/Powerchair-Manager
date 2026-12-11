@@ -1,4 +1,5 @@
 import { rounds } from "../trips/rounds";
+import { linkMatch } from "./registry";
 import { transportReady } from "../trips/transport";
 import type { Pool, PoolClient } from "pg";
 import { mfaSatisfied } from "../../lib/security-policy";
@@ -122,6 +123,7 @@ export async function friendlyExecute(db: Pool, p: Principal, command: FriendlyC
           [org, command.teamId, opponent.slice(0, 120), command.home, startsAt, venue, event, command.message, p.userId, command.placeId, other?.id ?? null],
         )
       ).rows[0].id as string;
+      await linkMatch(c, id);
       if (other) {
         const invitation = (
           await c.query("INSERT INTO match_invitation(match_id,organization_id,invited_organization_id,invited_team_id,message,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id", [
@@ -213,6 +215,7 @@ async function accept(c: PoolClient, s: PeopleScope, invitationId: string, answe
       [inv.invited_organization_id, inv.invited_team_id, opponent.slice(0, 120), !theirs.home, theirs.starts_at, theirs.venue, event, s.p.userId, theirs.team_id, theirs.id],
     )
   ).rows[0].id as string;
+  await linkMatch(c, mine);
   await c.query("UPDATE match SET linked_match_id=$2,version=version+1 WHERE id=$1", [theirs.id, mine]);
   await c.query("UPDATE match_invitation SET status='accepted',answer=$2,answered_by=$3,answered_at=now() WHERE id=$1", [inv.id, answer, s.p.userId]);
   if (inv.organization_id !== inv.invited_organization_id) await tell(c, inv.organization_id, theirs.id, `${theirs.team} · ${team}`, "accepted");

@@ -10,6 +10,7 @@ import { kindLabels } from "./calendar-copy";
 import { plannerCopy } from "./calendar-planner-copy";
 import { Badge } from "./ui";
 import { Icon } from "./icons";
+import { matchBookCopy } from "./match-book-copy";
 import { matchRowCopy } from "./match-row-copy";
 import { cssVars } from "./css-vars";
 
@@ -36,7 +37,7 @@ export type BoardEvent = {
   /** Sport Easy, step 1: the meeting time, in minutes before the start. */
   meet_minutes_before?: number | null;
   /** Sport Easy, step 2: the match this event carries (its competition, its score once played). */
-  match?: { kind: string; competition: string; home: boolean; status: string; our_score: number | null; their_score: number | null } | null;
+  match?: { kind: string; competition: string; matchday?: number | null; home: boolean; status: string; our_score: number | null; their_score: number | null } | null;
 };
 export type ColorBy = "team" | "kind";
 
@@ -342,6 +343,7 @@ function Days({ locale, events, colorBy, onSelect, prefix, latestFirst }: { loca
                   {[
                     kindName(locale, e),
                     e.match ? e.match.competition || matchRowCopy[locale].contexts[e.match.kind] : null,
+                    e.match?.matchday ? matchBookCopy[locale].matchdayShort.replace("{n}", String(e.match.matchday)) : null,
                     e.team_name,
                     e.place_name,
                     e.meet_minutes_before && e.status !== "cancelled" ? eventSheetCopy[locale].meetAt(time(new Date(Date.parse(e.starts_at) - e.meet_minutes_before * 60000).toISOString())) : null,

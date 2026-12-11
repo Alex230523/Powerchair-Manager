@@ -1,4 +1,5 @@
 "use client";
+import { matchBookCopy } from "./match-book-copy";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
@@ -514,7 +515,7 @@ function DisciplineCard({ locale, register }: { locale: Locale; register: Regist
   );
 }
 
-type Competitions = Spanned & { kinds: (Record_ & { name: "league" | "cup" | "tournament" | "friendly" })[] };
+type Competitions = Spanned & { kinds: (Record_ & { name: "league" | "cup" | "tournament" | "friendly" })[]; named?: (Record_ & { name: string })[] };
 function CompetitionCard({ locale, register }: { locale: Locale; register: Register }) {
   const t = statisticsCopy[locale],
     g = t.game,
@@ -529,6 +530,7 @@ function CompetitionCard({ locale, register }: { locale: Locale; register: Regis
         ? [
             [c.choose, h.played, h.won, h.drawn, h.lost, h.goalsFor, h.goalsAgainst, h.difference],
             ...data.kinds.map((k) => [c.kinds[k.name], k.played, k.won, k.drawn, k.lost, k.goalsFor, k.goalsAgainst, signed(k.difference)]),
+            ...(data.named ?? []).map((k) => [k.name, k.played, k.won, k.drawn, k.lost, k.goalsFor, k.goalsAgainst, signed(k.difference)]),
           ]
         : [],
     [data, c, h],
@@ -575,6 +577,35 @@ function CompetitionCard({ locale, register }: { locale: Locale; register: Regis
             </div>
           </dl>
         ))}
+      {/* Sport Easy, step 6: the record of each competition of the club's list. */}
+      {!!data?.named?.length && (
+        <div className="data-table table-scroll sticky-first" role="region" aria-label={matchBookCopy[locale].competitions} tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{matchBookCopy[locale].competitions}</th>
+                {[h.played, h.won, h.drawn, h.lost, h.goalsFor, h.goalsAgainst, h.difference].map((x) => (
+                  <th key={x} scope="col" className="num">
+                    {x}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.named.map((k) => (
+                <tr key={k.name}>
+                  <th scope="row">{k.name}</th>
+                  {[k.played, k.won, k.drawn, k.lost, k.goalsFor, k.goalsAgainst, signed(k.difference)].map((x, i) => (
+                    <td key={i} className="num">
+                      {x}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </ChartCard>
   );
 }

@@ -10,6 +10,7 @@ import {
   refereeView,
   refereeExecute,
 } from "../../src/domains/competitions/service";
+import { registryExecute, registryView } from "../../src/domains/competitions/registry";
 import { playerProfileView } from "../../src/domains/player-profile/service";
 import { refereeingExecute, refereeingView } from "../../src/domains/referees/service";
 
@@ -365,4 +366,39 @@ it("lets the federation designate a referee who accepts and reports the official
     [referee.userId],
   );
   expect(notified.rows[0].n).toBeGreaterThan(0);
+});
+
+it("Sport Easy, step 6: files opponents and competitions once, renames and merges them", async () => {
+  const a = await matchExecute(db, president, fixture({ opponent: "  fc   Book  ", competition: "Coupe du Livre", kind: "cup", matchday: 3 }), club);
+  await matchExecute(db, president, fixture({ opponent: "FC BOOK", competition: "coupe du livre", startsAt: ago(3) + "T14:00" }), club);
+  await matchExecute(db, president, fixture({ opponent: "Book United", competition: "" }), club);
+  const rows = (await db.query("SELECT opponent,opponent_id,competition,competition_id,matchday FROM match WHERE id=$1", [a.id])).rows[0];
+  expect(rows).toMatchObject({ opponent: "fc Book", competition: "Coupe du Livre", matchday: 3 });
+  let book = await registryView(db, president);
+  const fc = book.opponents.find((o) => o.name === "fc Book")!;
+  expect(book.opponents.filter((o) => /book/i.test(o.name)).map((o) => o.name).sort()).toEqual(["Book United", "fc Book"]);
+  expect(fc.id).toBe(rows.opponent_id);
+  // The second spelling found the first record; a competition keeps the type it was filed with.
+  const cup = book.competitions.find((k) => k.name === "Coupe du Livre")!;
+  expect(cup).toMatchObject({ kind: "cup", matches: 2 });
+  // A rename follows every match; a name already in the list is refused.
+  await registryExecute(db, president, { action: "opponent", id: fc.id, name: "FC Book", city: "Liège", contactName: "Ana", contactEmail: "ana@example.test", contactPhone: "", notes: "" }, club);
+  expect((await db.query("SELECT DISTINCT opponent FROM match WHERE opponent_id=$1", [fc.id])).rows).toEqual([{ opponent: "FC Book" }]);
+  const united = book.opponents.find((o) => o.name === "Book United")!;
+  await expect(
+    registryExecute(db, president, { action: "opponent", id: united.id, name: "fc book", city: "", contactName: "", contactEmail: "", contactPhone: "", notes: "" }, club),
+  ).rejects.toMatchObject({ code: "RECORD_NAME_TAKEN" });
+  // Merging moves the matches and removes the duplicate.
+  await registryExecute(db, president, { action: "merge", target: "opponent", from: united.id, into: fc.id }, club);
+  book = await registryView(db, president);
+  expect(book.opponents.find((o) => o.id === united.id)).toBeUndefined();
+  expect((await db.query("SELECT count(*)::int AS n FROM match WHERE opponent_id=$1", [fc.id])).rows[0].n).toBe(3);
+  expect((await db.query("SELECT count(*)::int AS n FROM match WHERE opponent='Book United'")).rows[0].n).toBe(0);
+  // Archived, it comes back with the next match that names it.
+  await registryExecute(db, president, { action: "archive", target: "opponent", id: fc.id, archived: true }, club);
+  expect((await matchesView(db, president)).book.opponents).not.toContain("FC Book");
+  await matchExecute(db, president, fixture({ opponent: "fc book" }), club);
+  expect((await matchesView(db, president)).book.opponents).toContain("FC Book");
+  // Another club cannot touch this book.
+  await expect(registryExecute(db, president, { action: "archive", target: "opponent", id: fc.id, archived: true }, federation)).rejects.toMatchObject({ code: "CONTEXT_CHANGED" });
 });
