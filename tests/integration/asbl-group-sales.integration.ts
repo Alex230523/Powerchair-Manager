@@ -356,3 +356,22 @@ it("montre à l'entraîneur la part de son équipe, et à personne d'autre", asy
     )!.parts[0].quantity,
   ).toBe(5);
 });
+
+it("rend sa connexion au pool sans transaction ouverte, même quand il ne montre rien", async () => {
+  const one = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: `-c search_path=${schema},public`,
+    max: 1,
+  });
+  try {
+    expect((await teamSalesView(one, coach, team)).sales).toEqual([]);
+    // Dans une transaction laissée ouverte, now() resterait figé au début de celle-ci.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(
+      (await one.query("SELECT now() = statement_timestamp() AS fresh")).rows[0]
+        .fresh,
+    ).toBe(true);
+  } finally {
+    await one.end();
+  }
+});

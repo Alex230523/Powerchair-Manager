@@ -486,51 +486,60 @@ export async function groupSalesExecute(
 export async function teamSalesView(db: Pool, p: Principal, teamId: string) {
   const c = await db.connect();
   try {
-    await c.query("BEGIN READ ONLY");
-    await c.query("SET LOCAL TIME ZONE 'Europe/Brussels'");
-    const a = await active(c, p);
-    const user = await account(c, p);
-    const none = { sales: [] as TeamSale[] };
-    if (a.kind !== "club" || !mfaSatisfied(!!user.twoFactorEnabled)) return none;
-    if (!(await c.query("SELECT 1 FROM team WHERE id=$1 AND organization_id=$2", [teamId, a.organization_id])).rowCount) return none;
-    const allowed =
-      moneyRights(a).read ||
-      (
-        await c.query(
-          `SELECT 1 FROM team_membership m JOIN club_person cp ON cp.id=m.profile_id JOIN person pe ON pe.id=cp.person_id
-            WHERE m.organization_id=$1 AND m.team_id=$2 AND pe.user_id=$3 AND m.role IN ('coach','assistant') AND NOT m.cancelled AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE)
-           UNION SELECT 1 FROM role_assignment WHERE id=$4 AND team_id=$2`,
-          [a.organization_id, teamId, p.userId, a.id],
-        )
-      ).rowCount;
-    if (!allowed) return none;
-    const sales = (await load(c, a.organization_id))
-      .map((s) => ({
-        id: s.id,
-        name: s.name,
-        item_label: s.item_label,
-        unit_price_cents: s.unit_price_cents,
-        closed: !!s.closed_at,
-        parts: s.allocations
-          .filter((x) => x.team_id === teamId)
-          .map((x) => ({
-            id: x.id,
-            quantity: x.quantity,
-            balance: x.balance,
-            returns: x.returns
-              .filter((r) => !r.cancelled_at)
-              .map((r) => ({ id: r.id, occurred_on: r.occurred_on, returned_quantity: r.returned_quantity, paid_cents: r.paid_cents, method: r.method })),
-          })),
-      }))
-      .filter((s) => s.parts.length > 0);
-    await c.query("COMMIT");
-    return { sales };
-  } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
+    // Pas « READ ONLY » : active() peut écrire (choix du profil actif).
+    await c.query("BEGIN");
+    try {
+      const out = await teamSales(c, p, teamId);
+      await c.query("COMMIT");
+      return out;
+    } catch (e) {
+      await c.query("ROLLBACK");
+      throw e;
+    }
   } finally {
+    // Toujours rendu au pool sans transaction ouverte : une lecture seule
+    // laissée ouverte casserait la requête suivante de ce client.
     c.release();
   }
+}
+async function teamSales(c: PoolClient, p: Principal, teamId: string): Promise<{ sales: TeamSale[] }> {
+  const none = { sales: [] as TeamSale[] };
+  await c.query("SET LOCAL TIME ZONE 'Europe/Brussels'");
+  const a = await active(c, p);
+  const user = await account(c, p);
+  if (a.kind !== "club" || !mfaSatisfied(!!user.twoFactorEnabled)) return none;
+  if (!(await c.query("SELECT 1 FROM team WHERE id=$1 AND organization_id=$2", [teamId, a.organization_id])).rowCount) return none;
+  const allowed =
+    moneyRights(a).read ||
+    (
+      await c.query(
+        `SELECT 1 FROM team_membership m JOIN club_person cp ON cp.id=m.profile_id JOIN person pe ON pe.id=cp.person_id
+          WHERE m.organization_id=$1 AND m.team_id=$2 AND pe.user_id=$3 AND m.role IN ('coach','assistant') AND NOT m.cancelled AND (m.ends_on IS NULL OR m.ends_on>=CURRENT_DATE)
+         UNION SELECT 1 FROM role_assignment WHERE id=$4 AND team_id=$2`,
+        [a.organization_id, teamId, p.userId, a.id],
+      )
+    ).rowCount;
+  if (!allowed) return none;
+  const sales = (await load(c, a.organization_id))
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      item_label: s.item_label,
+      unit_price_cents: s.unit_price_cents,
+      closed: !!s.closed_at,
+      parts: s.allocations
+        .filter((x) => x.team_id === teamId)
+        .map((x) => ({
+          id: x.id,
+          quantity: x.quantity,
+          balance: x.balance,
+          returns: x.returns
+            .filter((r) => !r.cancelled_at)
+            .map((r) => ({ id: r.id, occurred_on: r.occurred_on, returned_quantity: r.returned_quantity, paid_cents: r.paid_cents, method: r.method })),
+        })),
+    }))
+    .filter((s) => s.parts.length > 0);
+  return { sales };
 }
 type TeamSale = {
   id: string;
