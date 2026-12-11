@@ -50,6 +50,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console/journal` | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/technical` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/archive` (+ écriture) | connexion | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
+| `/api/console/merge` (+ écriture) | connexion | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/console/communication` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/alerts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/reports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
@@ -254,6 +255,7 @@ Notes :
 - `/api/console/journal` : Journal du hub (étape 7) : actions des gestionnaires et événements de sécurité, filtrés, export en tableau journalisé ; jamais le détail d'un événement
 - `/api/console/technical` : Erreurs et mails, interrupteurs de fonction (hub, étape 7) : erreurs sans donnée personnelle, mail renvoyé seulement s'il a échoué, coupure d'un module avec raison
 - `/api/console/archive` : Archiver un club (hub, étape 10) : propriétaires seuls, export prêt et nom retapé, lecture seule 90 jours, effacement confirmé ensuite
+- `/api/console/merge` : Fusionner deux clubs (hub, étape 10b) : propriétaires seuls, même sport, aperçu chiffré, exports des deux prêts, accord daté des deux présidences, nom retapé ; le club absorbé est archivé
 - `/api/console/communication` : Annonces, bandeau et nouveautés (hub, étape 9) : destinataires comptés avant l'envoi, journal sans les personnes, nouveautés au même format que content/changelog
 - `/api/console/alerts` : Alerte quotidienne d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/reports` : Rapports mensuels de la console (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club

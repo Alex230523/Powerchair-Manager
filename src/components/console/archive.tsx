@@ -52,9 +52,11 @@ export function ArchiveCard({ locale, id, day, onChanged }: { locale: Locale; id
           {data.erasable && <p className="muted">{t.due}</p>}
           {data.canAct && (
             <p className="actions">
-              <Button type="button" variant="secondary" disabled={busy} onClick={() => show("cancel")}>
-                {t.cancel}
-              </Button>
+              {!data.merged && (
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => show("cancel")}>
+                  {t.cancel}
+                </Button>
+              )}
               {data.erasable && (
                 <Button type="button" variant="danger" disabled={busy} onClick={() => show("erase")}>
                   {t.erase}
