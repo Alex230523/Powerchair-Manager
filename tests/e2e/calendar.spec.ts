@@ -173,6 +173,8 @@ test("calendar venue, recurring exceptions, cancellation, views and revoked priv
     // Sport Easy, step 1: the list says when to be there; the sheet shows the answers first,
     // the meeting time, the map and the tasks of the event.
     await expect(page.locator(".planner-list").getByText("Rendez-vous à 17:45").first()).toBeVisible();
+    // Sport Easy, step 2: the list opens on « À venir ».
+    await expect(page.getByRole("heading", { name: /^À venir/ })).toBeVisible();
     await page.getByRole("button", { name: scheduled }).first().click();
     const firstSheet = page.locator("#event-details");
     await expect(firstSheet.locator(".sheet-meet dd")).toHaveText("17:45");
@@ -377,6 +379,20 @@ test("calendar venue, recurring exceptions, cancellation, views and revoked priv
         })
       ).status(),
     ).toBe(403);
+    // Sport Easy, step 2: an event already over goes to « Terminés », with its
+    // competition and, the match played, its result.
+    const over = (await db.query("SELECT id,team_id FROM calendar_event WHERE organization_id=$1 AND status<>'cancelled' ORDER BY starts_at LIMIT 1", [org])).rows[0];
+    await db.query("UPDATE calendar_event SET starts_at=starts_at-interval '60 days',ends_at=ends_at-interval '60 days' WHERE id=$1", [over.id]);
+    await db.query(
+      "INSERT INTO match(organization_id,team_id,opponent,kind,competition,starts_at,calendar_event_id,status,our_score,their_score,created_by) SELECT $1,$2,'Rival','league','Coupe test',starts_at,id,'played',3,1,$3 FROM calendar_event WHERE id=$4",
+      [org, team, admin.id, over.id],
+    );
+    await page.goto("/fr/calendar");
+    await page.getByRole("group", { name: "Vue", exact: true }).getByRole("button", { name: "Liste", exact: true }).click();
+    const done = page.locator(".planner-block", { has: page.getByRole("heading", { name: /^Terminés/ }) });
+    await expect(done.getByText("Victoire 3-1", { exact: true })).toBeVisible();
+    await expect(done.getByText(/Coupe test/)).toBeVisible();
+    await accessible(page);
   } finally {
     await anon.close();
     await playerContext.close();
