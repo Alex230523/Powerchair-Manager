@@ -21,9 +21,9 @@ Sur la fiche d'un club (`/console/organizations/<id>`), une carte « Archiver le
 - L'**effacement** est la fermeture d'un club (`closeClub`, celle de la résiliation) : tout part sauf la comptabilité que la loi garde ; les personnes qu'elle nomme sont anonymisées. L'export est vidé aussi. Un certificat (ce qui a été effacé, gardé, anonymisé) reste dans `hub_archive`.
 - **Journal** (`platform_action`) : `archive.export`, `archive`, `archive.cancel`, `archive.erase`, avec la raison, jamais une donnée de personne. Audit du club : `platform.archive`, `platform.archive_cancelled`.
 
-## Décision en attente
+## Décision d'Alex (11/12/2026)
 
-Après 90 jours : effacer tout seul, proposer puis confirmer, ou garder en lecture seule sans limite ? Question posée à Alex le 11/12/2026. La PR suit la piste recommandée (proposer, un propriétaire confirme) ; un autre choix changera seulement l'étape 5.
+Après 90 jours : le hub propose l'effacement dans « À faire », un propriétaire confirme. Rien ne s'efface tout seul.
 
 ## Base de données
 

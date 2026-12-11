@@ -8,7 +8,7 @@ Cinquième et dernière étape validée de `docs/SPORT-EASY.md`.
 - **Journée** : un match de championnat porte sa journée, affichée « J5 » sur la ligne du match et dans le calendrier.
 - **Statistiques** : bilan par compétition dans la carte « Compétitions ».
 
-Migration : `0181_opponents_competitions.sql` (tables `club_opponent`, `club_competition`, colonnes `match.opponent_id`, `competition_id`, `matchday`, reprise des noms existants).
+Migration : `0182_opponents_competitions.sql` (tables `club_opponent`, `club_competition`, colonnes `match.opponent_id`, `competition_id`, `matchday`, reprise des noms existants).
 
 Fichiers : `src/domains/competitions/registry.ts`, `service.ts`, `schema.ts`, `friendly.ts`, `src/domains/tournaments/service.ts`, `src/domains/statistics/game.ts`, `src/domains/calendar/service.ts`, `src/app/api/matches/registry/route.ts`, `src/components/match-book.tsx`, `match-book-copy.ts`, `matches.tsx`, `match-cards.tsx`, `calendar-board.tsx`, `statistics-game.tsx`, `access-copy.ts`.
 
