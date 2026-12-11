@@ -22,6 +22,9 @@ import { SupervisionView } from "./supervision";
 import { JournalView } from "./journal";
 import { ErrorsView } from "./errors";
 import { SwitchesView } from "./switches";
+import { AnnouncementsView } from "./communication";
+import { BannerView } from "./banner";
+import { ReleasesView } from "./releases";
 import { CountriesView } from "./countries";
 import { OperatorsView } from "./operators";
 import { AssistantView } from "./assistant";
@@ -59,7 +62,7 @@ export function HubHomePage({ locale }: { locale: Locale }) {
   );
 }
 
-export type HubSection = "organizations" | "requests" | "countries" | "support" | "billing" | "unpaid" | "discounts" | "supervision" | "journal" | "errors" | "switches" | "operators" | "assistant";
+export type HubSection = "organizations" | "requests" | "countries" | "support" | "billing" | "unpaid" | "discounts" | "supervision" | "journal" | "errors" | "switches" | "announcements" | "banner" | "releases" | "operators" | "assistant";
 
 /** Every other page of the hub: the frame and the view the console already had. */
 export function HubSectionPage({ locale, section, ticket = null }: { locale: Locale; section: HubSection; ticket?: string | null }) {
@@ -78,6 +81,9 @@ export function HubSectionPage({ locale, section, ticket = null }: { locale: Loc
       {section === "journal" && <JournalView locale={locale} when={when} />}
       {section === "errors" && <ErrorsView locale={locale} when={when} />}
       {section === "switches" && <SwitchesView locale={locale} when={when} />}
+      {section === "announcements" && <AnnouncementsView locale={locale} when={when} />}
+      {section === "banner" && <BannerView locale={locale} when={when} />}
+      {section === "releases" && <ReleasesView locale={locale} day={day} />}
       {section === "operators" && <OperatorsView locale={locale} day={day} />}
       {section === "assistant" && <AssistantView locale={locale} />}
     </HubFrame>

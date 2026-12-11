@@ -25,6 +25,7 @@ export const hubPages = [
   "journal",
   "errors",
   "switches",
+  "communication",
   "operators",
   "security",
   "assistant",
@@ -56,6 +57,8 @@ export const pageBounds: Record<HubPage, [AccessLevel, AccessLevel]> = {
   journal: ["none", "read"],
   errors: ["none", "write"],
   switches: ["none", "write"],
+  // Hub, step 9: announcements, banner and « Nouveautés ».
+  communication: ["none", "write"],
   operators: ["none", "read"],
   security: ["read", "read"],
   assistant: ["none", "read"],
@@ -85,6 +88,8 @@ export const defaultAccess: Record<LimitedRole, HubAccess> = {
     accounts: "write",
     // Hub, step 7: « je n'ai pas reçu le mail » arrives at the support desk, which sends it again.
     errors: "write",
+    // Hub, step 9: the support desk tells the clubs (a maintenance, a change); finance and read only read.
+    communication: "write",
   }),
   finance: withBounds({
     ...all("read"),

@@ -513,6 +513,21 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Kies een dag tussen morgen en binnen 90 dagen.",
     en: englishErrors["SNOOZE_RANGE"] ?? "Action unavailable.",
   },
+  NO_RECIPIENTS: {
+    fr: "Personne ne correspond à ces destinataires : l'annonce n'est pas envoyée.",
+    nl: "Niemand past bij deze ontvangers: de aankondiging wordt niet verstuurd.",
+    en: englishErrors["NO_RECIPIENTS"] ?? "Action unavailable.",
+  },
+  RECIPIENTS_CHANGED: {
+    fr: "Le nombre de destinataires a changé depuis l'aperçu. Vérifiez-le à nouveau avant d'envoyer.",
+    nl: "Het aantal ontvangers is veranderd sinds het voorbeeld. Controleer het opnieuw voor u verstuurt.",
+    en: englishErrors["RECIPIENTS_CHANGED"] ?? "Action unavailable.",
+  },
+  PERIOD_PAST: {
+    fr: "La fin est déjà passée : choisissez une fin plus tard.",
+    nl: "Het einde is al voorbij: kies een later einde.",
+    en: englishErrors["PERIOD_PAST"] ?? "Action unavailable.",
+  },
   TRIAL_INVOICED: {
     fr: "Cet abonnement est déjà facturé : l'essai est terminé et sa fin ne change plus.",
     nl: "Dit abonnement is al gefactureerd: de proefperiode is voorbij en het einde verandert niet meer.",

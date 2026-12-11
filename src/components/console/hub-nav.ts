@@ -50,6 +50,9 @@ export const entryPage: Partial<Record<HubEntry, HubPage>> = {
   journal: "journal",
   errors: "errors",
   switches: "switches",
+  announcements: "communication",
+  banner: "communication",
+  releases: "communication",
   operators: "operators",
   security: "security",
   assistant: "assistant",
@@ -78,7 +81,15 @@ export const hubGroups: { id: HubGroup; items: HubItem[] }[] = [
       { id: "discounts", href: "/console/discounts" },
     ],
   },
-  { id: "communication", items: [{ id: "announcements" }, { id: "banner" }, { id: "releases" }] },
+  // Hub, step 9: announcements, banner and « Nouveautés », with the rights of the page « communication ».
+  {
+    id: "communication",
+    items: [
+      { id: "announcements", href: "/console/announcements" },
+      { id: "banner", href: "/console/banner" },
+      { id: "releases", href: "/console/releases" },
+    ],
+  },
   // Hub, step 7: the journal gets its own entry; the managers and their rights move to their own group (five entries at most).
   {
     id: "technical",

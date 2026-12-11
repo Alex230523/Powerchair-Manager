@@ -1,7 +1,13 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { account, active, type Principal } from "../access/service";
-import { allEntries, badgeRoutes, concerns, entriesOfRoute, newsRoleOf, popupEntry } from "./schema";
+import { allEntries, badgeRoutes, concerns, entriesOfRoute, mergeEntries, newsRoleOf, popupEntry, releaseEntry, type NewsEntry, type ReleaseTexts } from "./schema";
+
+/** Hub, step 9: the published entries written from the hub join the files'. */
+async function entries(c: PoolClient) {
+  const rows = (await c.query("SELECT id,to_char(day,'YYYY-MM-DD') AS day,roles,link,texts FROM hub_release WHERE published_at IS NOT NULL AND withdrawn_at IS NULL")).rows as { id: string; day: string; roles: string[]; link: string; texts: ReleaseTexts }[];
+  return mergeEntries(allEntries(), rows.map(releaseEntry).filter((e): e is NewsEntry => !!e));
+}
 
 /** 20: the « Nouveautés » of a person: filtered by the role of the profile in use, read or not, the menu's badges and the one window. */
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
@@ -21,14 +27,14 @@ export async function newsView(db: Pool, p: Principal, all = false, day = today(
     const r = newsRoleOf(kind, role);
     const read = new Set((await c.query("SELECT entry_id FROM user_news_read WHERE user_id=$1", [p.userId])).rows.map((x) => x.entry_id as string));
     const off = !!(await c.query("SELECT popup_off FROM user_news_setting WHERE user_id=$1", [p.userId])).rows[0]?.popup_off;
-    const entries = allEntries();
+    const list = await entries(c);
     return {
       role: r,
       today: day,
       popupOff: off,
-      entries: entries.filter((e) => all || concerns(e, r)).map((e) => ({ ...e, read: read.has(e.id) })),
-      badges: badgeRoutes(entries, r, read, day),
-      popup: popupEntry(entries, r, read, day, off),
+      entries: list.filter((e) => all || concerns(e, r)).map((e) => ({ ...e, read: read.has(e.id) })),
+      badges: badgeRoutes(list, r, read, day),
+      popup: popupEntry(list, r, read, day, off),
     };
   } finally {
     c.release();
@@ -46,7 +52,8 @@ export async function newsExecute(db: Pool, p: Principal, raw: z.input<typeof ne
   try {
     await account(c, p);
     if (cmd.action === "read" || cmd.action === "seen") {
-      const known = new Set(allEntries().map((e) => e.id));
+      const list = await entries(c);
+      const known = new Set(list.map((e) => e.id));
       let ids: string[];
       if (cmd.action === "read") ids = cmd.ids.filter((id) => known.has(id));
       else {
@@ -59,7 +66,7 @@ export async function newsExecute(db: Pool, p: Principal, raw: z.input<typeof ne
         } catch {
           /* No profile chosen yet. */
         }
-        ids = entriesOfRoute(allEntries(), newsRoleOf(kind, role), cmd.route);
+        ids = entriesOfRoute(list, newsRoleOf(kind, role), cmd.route);
       }
       if (ids.length) await c.query("INSERT INTO user_news_read(user_id,entry_id) SELECT $1,unnest($2::text[]) ON CONFLICT DO NOTHING", [p.userId, ids]);
       return { read: ids.length };

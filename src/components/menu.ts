@@ -1,3 +1,4 @@
+import type { PlatformBanner } from "../domains/console/banner";
 import { moduleOfPath } from "../domains/access/rights";
 import type { Role } from "../domains/access/policy";
 import type { Locale } from "../lib/locale";
@@ -41,6 +42,8 @@ export type Workspace = {
   operator?: boolean;
   /** Hub, step 5 (09/12/2026): a support access of the platform is open in this context. */
   support?: { id: string; expires_at: string; write: boolean; organization: string } | null;
+  /** Hub, step 9 (11/12/2026): the platform's banner (a maintenance, a notice) for this organisation. */
+  banner?: PlatformBanner | null;
 };
 export type NavItem = {
   route: string;

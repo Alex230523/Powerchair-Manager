@@ -49,6 +49,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/console/home` (+ écriture) | · | · | · | · | · | · | · | · | · | · |
 | `/api/console/journal` | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/technical` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
+| `/api/console/communication` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/alerts` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/reports` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/console/assistant` (+ écriture) | connexion | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
@@ -250,6 +251,7 @@ Notes :
 - `/api/console/home` : Accueil du hub (étape 6) : confier ou reporter une ligne « À faire », seuils d'alerte (propriétaires) ; réservé aux gestionnaires
 - `/api/console/journal` : Journal du hub (étape 7) : actions des gestionnaires et événements de sécurité, filtrés, export en tableau journalisé ; jamais le détail d'un événement
 - `/api/console/technical` : Erreurs et mails, interrupteurs de fonction (hub, étape 7) : erreurs sans donnée personnelle, mail renvoyé seulement s'il a échoué, coupure d'un module avec raison
+- `/api/console/communication` : Annonces, bandeau et nouveautés (hub, étape 9) : destinataires comptés avant l'envoi, journal sans les personnes, nouveautés au même format que content/changelog
 - `/api/console/alerts` : Alerte quotidienne d'un opérateur (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/reports` : Rapports mensuels de la console (06/11/2026) ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
 - `/api/console/assistant` : Assistant de la console (06/11/2026) : opérateurs seulement, écritures sur confirmation ; réservée aux comptes de platform_operator ou PFM_OPERATOR_EMAILS, jamais à un mandat de club
@@ -361,6 +363,9 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/console/supervision` |  |  |  |  |  |  |  |  |  |   |
 | `/console/unpaid` |  |  |  |  |  |  |  |  |  |   |
 | `/console/discounts` |  |  |  |  |  |  |  |  |  |   |
+| `/console/announcements` |  |  |  |  |  |  |  |  |  |   |
+| `/console/banner` |  |  |  |  |  |  |  |  |  |   |
+| `/console/releases` |  |  |  |  |  |  |  |  |  |   |
 | `/console/journal` |  |  |  |  |  |  |  |  |  |   |
 | `/console/errors` |  |  |  |  |  |  |  |  |  |   |
 | `/console/switches` |  |  |  |  |  |  |  |  |  |   |
