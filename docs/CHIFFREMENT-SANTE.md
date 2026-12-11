@@ -274,8 +274,14 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    lignes s'ajoutent au journal des accès santé (migration 0179) : `player_support` (le
    staff lit les besoins d'accompagnement d'un autre), `health_export` (export RGPD qui
    contient de la santé) et `support_masked` (de la santé a été masquée pendant un accès
-   de support). **4b** : « qui a consulté mon dossier » pour le joueur majeur et son
-   représentant légal.
+   de support). **4b** (11/12/2026) : « qui a consulté mon dossier » dans Réglages › Mes
+   données, et dans le fichier « Mes données ». Le joueur majeur voit qui a lu sa santé ;
+   le représentant légal voit les lectures du dossier qu'il représente, avec les mêmes
+   règles que la fiche (un représentant vérifié seulement tant que la personne est
+   mineure, une aide déléguée jusqu'à sa date de fin). Un mineur ne voit pas la carte ;
+   devenu majeur, il voit son propre historique. Ses propres lectures n'y figurent pas.
+   Chaque ligne dit qui, quoi, quand et dans quel club, et signale l'équipe de la
+   plateforme. Jamais la donnée elle-même.
 5. **Rotation outillée** : `PFM_DATA_KEY_PREVIOUS`, `/api/cron/rekey`, page de la console
    (empreinte, valeurs par clé, dernière rotation), runbook dans `PRODUCTION.md`, test de
    restauration qui vérifie l'empreinte.
