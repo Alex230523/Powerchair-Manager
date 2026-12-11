@@ -6,6 +6,7 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import {
   groupSalesExecute,
   groupSalesView,
+  teamSalesView,
 } from "../../src/domains/group-sales/service";
 
 /**
@@ -287,4 +288,90 @@ it("ne touche plus à une vente clôturée ni à une période close", async () =
   // Une vente sans versement se supprime.
   const empty = (await run(president, { ...saleCmd, name: "Essai" })).id;
   await run(president, { action: "delete", id: empty });
+});
+
+it("montre à l'entraîneur la part de son équipe, et à personne d'autre", async () => {
+  const season = (
+    await db.query("SELECT season_id FROM team WHERE id=$1", [team])
+  ).rows[0].season_id;
+  const otherTeam = (
+    await db.query(
+      "INSERT INTO team(organization_id,season_id,name) VALUES($1,$2,'Équipe B') RETURNING id",
+      [club, season],
+    )
+  ).rows[0].id;
+  const ownCoach = await actor(club, "coach");
+  const profile = (
+    await db.query(
+      "INSERT INTO club_person(organization_id,person_id,full_name) SELECT $1,id,'Coach A' FROM person WHERE user_id=$2 RETURNING id",
+      [club, ownCoach.userId],
+    )
+  ).rows[0].id;
+  await db.query(
+    "INSERT INTO team_membership(organization_id,team_id,profile_id,role,starts_on) VALUES($1,$2,$3,'coach',CURRENT_DATE-10)",
+    [club, team, profile],
+  );
+  const sale = (await run(president, { ...saleCmd, name: "Calendriers 2027" }))
+    .id;
+  const mine = (
+    await run(president, {
+      action: "allocate",
+      saleId: sale,
+      teamId: team,
+      personId: null,
+      quantity: 10,
+    })
+  ).id;
+  await run(president, {
+    action: "allocate",
+    saleId: sale,
+    teamId: otherTeam,
+    personId: null,
+    quantity: 5,
+  });
+  await run(president, {
+    action: "return",
+    allocationId: mine,
+    returnedQuantity: 1,
+    paidCents: 2100,
+    method: "cash",
+    occurredOn: today,
+    note: "Note interne",
+  });
+
+  const seen = (await teamSalesView(db, ownCoach, team)).sales.find(
+    (s) => s.id === sale,
+  )!;
+  expect(seen.parts).toHaveLength(1);
+  // (10 − 1) × 7 € − 21 € = 42 €
+  expect(seen.parts[0].balance.owedCents).toBe(4200);
+  // Ni coût, ni bénéfice, ni remarque, ni auteur du retour.
+  expect(JSON.stringify(seen)).not.toMatch(/Note interne|cost|profit|by_name/);
+  expect((await teamSalesView(db, ownCoach, otherTeam)).sales).toEqual([]);
+  expect((await teamSalesView(db, coach, team)).sales).toEqual([]);
+  expect((await teamSalesView(db, presidentB, team)).sales).toEqual([]);
+  expect(
+    (await teamSalesView(db, president, otherTeam)).sales.find(
+      (s) => s.id === sale,
+    )!.parts[0].quantity,
+  ).toBe(5);
+});
+
+it("rend sa connexion au pool sans transaction ouverte, même quand il ne montre rien", async () => {
+  const one = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: `-c search_path=${schema},public`,
+    max: 1,
+  });
+  try {
+    expect((await teamSalesView(one, coach, team)).sales).toEqual([]);
+    // Dans une transaction laissée ouverte, now() resterait figé au début de celle-ci.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(
+      (await one.query("SELECT now() = statement_timestamp() AS fresh")).rows[0]
+        .fresh,
+    ).toBe(true);
+  } finally {
+    await one.end();
+  }
 });

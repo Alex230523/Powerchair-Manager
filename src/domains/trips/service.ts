@@ -7,6 +7,7 @@ import {
   active,
   audit,
   supportRights,
+  healthMasked,
   type Principal,
 } from "../access/service";
 import { permissions, type Permission } from "../access/policy";
@@ -48,6 +49,8 @@ type Ctx = {
   own: Set<string>;
   manage: boolean;
   readAll: boolean;
+  /** Chiffrement, étape 4 : un accès de support du hub ; besoins et soins des voyageurs masqués. */
+  masked: boolean;
 };
 async function scope<T>(
   db: Pool,
@@ -94,6 +97,7 @@ async function scope<T>(
       own,
       manage,
       readAll,
+      masked: await healthMasked(c, a.id),
     });
     await c.query("COMMIT");
     return out;
@@ -425,9 +429,19 @@ export async function tripDetail(db: Pool, p: Principal, id: string) {
         ).rows
       : [];
     // Support needs and care instructions: travelling staff and readers of the directory.
-    const travelling = participantsAll
-      .filter((r) => r.status !== "declined")
-      .map((r) => r.profile_id);
+    const travelling = x.masked
+      ? []
+      : participantsAll.filter((r) => r.status !== "declined").map((r) => r.profile_id);
+    if (
+      x.masked &&
+      (
+        await x.c.query(
+          "SELECT 1 FROM trip_participant tp WHERE tp.trip_id=$1 AND tp.status<>'declined' AND (EXISTS(SELECT 1 FROM player_support_profile sp WHERE sp.profile_id=tp.profile_id AND (sp.support_needs<>'' OR sp.safety_notes<>'')) OR EXISTS(SELECT 1 FROM care_instruction ci WHERE ci.profile_id=tp.profile_id AND ci.active)) LIMIT 1",
+          [id],
+        )
+      ).rowCount
+    )
+      await logSensitiveAccess(x.c, x.org, x.userId, null, "support_masked", id);
     const support = (
       await x.c.query(
         "SELECT profile_id,support_needs,safety_notes,emergency_contact FROM player_support_profile WHERE organization_id=$1 AND profile_id=ANY($2::uuid[])",
@@ -455,7 +469,7 @@ export async function tripDetail(db: Pool, p: Principal, id: string) {
         'SELECT d.instruction_id,d.day::text AS day,d.done_at,d.note,u.name AS done_by FROM trip_care_done d JOIN "user" u ON u.id=d.done_by WHERE d.trip_id=$1',
         [id],
       )
-    ).rows.map((r) => ({ ...r, note: openText(r.note, healthTextAad.careDone(id, r.instruction_id, r.day)) }));
+    ).rows.map((r) => ({ ...r, note: x.masked ? "" : openText(r.note, healthTextAad.careDone(id, r.instruction_id, r.day)) }));
     return {
       ...base,
       participants: participantsAll,
@@ -941,6 +955,7 @@ export async function tripExecute(
           return { id: input.tripId };
         }
         case "care": {
+          if (x.masked) throw new AccessError("SUPPORT_LIMITED");
           const t = await tripRow(x, input.tripId);
           if (!x.manage && !(await travellingStaff(x, input.tripId)))
             throw new AccessError("FORBIDDEN");

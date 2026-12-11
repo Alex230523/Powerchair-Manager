@@ -513,6 +513,11 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Kies een dag tussen morgen en binnen 90 dagen.",
     en: englishErrors["SNOOZE_RANGE"] ?? "Action unavailable.",
   },
+  TRIAL_INVOICED: {
+    fr: "Cet abonnement est déjà facturé : l'essai est terminé et sa fin ne change plus.",
+    nl: "Dit abonnement is al gefactureerd: de proefperiode is voorbij en het einde verandert niet meer.",
+    en: englishErrors["TRIAL_INVOICED"] ?? "Action unavailable.",
+  },
   MAIL_NOT_FAILED: {
     fr: "Ce mail n'a pas échoué avec certitude : il est peut-être déjà arrivé. Il n'est pas renvoyé.",
     nl: "Deze mail is niet zeker mislukt: hij is misschien al aangekomen. Hij wordt niet opnieuw verstuurd.",

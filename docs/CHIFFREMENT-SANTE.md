@@ -263,7 +263,19 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    gros fichiers montre ce titre à la place d'un nom chiffré.
 4. **Journal et accès** : nouveaux champs au journal, « qui a consulté mon dossier » pour
    le joueur et sa famille, ligne d'export, refus de déchiffrer pendant un accès de
-   support (aligné sur l'étape 4 du hub).
+   support (aligné sur l'étape 4 du hub). _Ajusté à la réalisation (11/12/2026)_ :
+   découpée en **4a** et **4b**. **4a** : pendant un accès de support du hub, la fiche du
+   joueur, les déplacements (soins, besoins), l'export RGPD et les notes de classification
+   (club, fédération, registre) ne rendent plus aucune donnée de santé, et refusent de
+   l'écrire. Le refus vit dans les droits calculés côté serveur (`healthMasked`,
+   `src/domains/access/service.ts`), pas dans la couche de chiffrement : une même requête
+   peut servir un ayant droit et un accès de support, et c'est le contexte qui décide. Le
+   contact d'urgence reste visible (il n'est pas chiffré, décision n° 1). Trois sortes de
+   lignes s'ajoutent au journal des accès santé (migration 0179) : `player_support` (le
+   staff lit les besoins d'accompagnement d'un autre), `health_export` (export RGPD qui
+   contient de la santé) et `support_masked` (de la santé a été masquée pendant un accès
+   de support). **4b** : « qui a consulté mon dossier » pour le joueur majeur et son
+   représentant légal.
 5. **Rotation outillée** : `PFM_DATA_KEY_PREVIOUS`, `/api/cron/rekey`, page de la console
    (empreinte, valeurs par clé, dernière rotation), runbook dans `PRODUCTION.md`, test de
    restauration qui vérifie l'empreinte.

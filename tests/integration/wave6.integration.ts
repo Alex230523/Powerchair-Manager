@@ -258,8 +258,12 @@ it("writes a line each time staff read someone's health data", async () => {
   // A coach without the health grant sees nothing and leaves no line.
   expect((await playerProfileView(db, coach, lea)).confidential).toBeNull();
   const journal = await journalView(db, president, { kind: "health" });
-  expect(journal.rows.map((r) => [r.kind, r.subject])).toEqual([
+  // Chiffrement, étape 4 : lire les besoins d'accompagnement d'un autre laisse aussi sa ligne
+  // (la présidente, puis le coach, qui en a besoin sur le terrain).
+  expect(journal.rows.map((r) => [r.kind, r.subject]).sort()).toEqual([
     ["player_health", "Léa Dupont"],
+    ["player_support", "Léa Dupont"],
+    ["player_support", "Léa Dupont"],
   ]);
   await expect(
     journalView(db, auditor, { kind: "health" }),

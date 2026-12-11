@@ -65,10 +65,12 @@ test("vente groupée : stock confié, retour noté, recette au livre", async ({
         [org],
       )
     ).rows[0].id;
-    await db.query(
-      "INSERT INTO team(organization_id,season_id,name) VALUES($1,$2,'Les Tigres U15')",
-      [org, season],
-    );
+    const team = (
+      await db.query(
+        "INSERT INTO team(organization_id,season_id,name) VALUES($1,$2,'Les Tigres U15') RETURNING id",
+        [org, season],
+      )
+    ).rows[0].id;
 
     await page.goto("/fr");
     await page.locator(".profile-menu > summary").click();
@@ -127,6 +129,15 @@ test("vente groupée : stock confié, retour noté, recette au livre", async ({
     expect(entry).toEqual([
       { amount_cents: 10000, method: "cash", direction: "in" },
     ]);
+
+    // La fiche de l'équipe montre sa part, en lecture seule (demande d'Alex du 11/12).
+    await page.goto(`/fr/teams/${team}`);
+    const share = page.locator("#team-sales");
+    await expect(share).toContainText("Gaufres de Noël");
+    await expect(share).toContainText("Reste à verser : 26,00");
+    await expect(share.getByRole("button")).toHaveCount(0);
+    await axe(page, "part de l'équipe");
+    await page.goto("/fr/funding/sales");
     await card.getByRole("button", { name: "Annuler ce retour" }).click();
     await expect(page.getByRole("status")).toHaveText(
       "Retour annulé, et sa recette aussi.",

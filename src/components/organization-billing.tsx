@@ -55,6 +55,7 @@ export function OrganizationBilling({ locale, embedded = false }: { locale: Loca
                 })}
               </p>
             )}
+            {data.solidarity && <p>{fill(t.solidarity, { n: data.solidarity.percent, day: day(data.solidarity.ends_on) })}</p>}
             {data.open > 0 && <p className="finance-treasury"><span className="stat-value">{fill(t.open, { amount: money(data.open) })}</span></p>}
             <p className="muted small">{t.howToPay}</p>
           </Card>

@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { openSupport } from "../notifications/health-text";
+import { logSensitiveAccess } from "../club/governance";
 import { mfaSatisfied } from "../../lib/security-policy";
 import { audit, AccessError, type Principal } from "../access/service";
 import {
@@ -141,7 +142,10 @@ export async function privacyExport(db: Pool, p: Principal, profileId: string) {
             "SELECT classification,classification_valid_until::text,control,sport_notes FROM player_sport_profile WHERE profile_id=$1 AND organization_id=$2",
           )
         )[0] ?? null,
-      support: support
+      // Chiffrement, étape 4 : pendant un accès de support du hub, la santé ne sort pas.
+      support: support && s.supportAccess
+        ? { masked: true, emergency_contact: support.emergency_contact }
+        : support
         ? {
             ...openSupport(profileId, support),
             emergency_contact: support.emergency_contact,
@@ -180,6 +184,9 @@ export async function privacyExport(db: Pool, p: Principal, profileId: string) {
     };
     await log(c, org, p.userId, "export", profileId);
     await audit(c, org, p.userId, "privacy.export", profileId);
+    // Chiffrement, étape 4 : un export qui contient de la santé laisse sa ligne au journal des accès santé.
+    if (support && (support.support_needs || support.safety_notes || support.confidential_ciphertext))
+      await logSensitiveAccess(c, org, p.userId, profileId, s.supportAccess ? "support_masked" : "health_export", "privacy-export");
     return data;
   });
 }

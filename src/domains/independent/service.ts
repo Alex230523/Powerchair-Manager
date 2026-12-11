@@ -226,7 +226,8 @@ export async function clubRequestExecute(db: Pool, p: Principal, command: ClubRe
     if (r.discount_code) {
       await c.query("SAVEPOINT discount");
       try {
-        const d = await claimDiscount(c, r.discount_code);
+        // The code typed by the future president, who has no account yet: the request is the trace.
+        const d = await claimDiscount(c, r.discount_code, { organizationId: club, subscriptionId: subscription, usedBy: null, via: "request" });
         await c.query("UPDATE billing_subscription SET discount_id=$2,discount_cycles_left=$3 WHERE id=$1", [subscription, d.id, d.cycles]);
         await c.query("RELEASE SAVEPOINT discount");
         discount = "applied";

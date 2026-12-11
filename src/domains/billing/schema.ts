@@ -43,10 +43,36 @@ export const billingCommand = z.discriminatedUnion("action", [
   }).refine((d) => (d.percent === null) !== (d.amountCents === null), { message: "percent or amount", path: ["percent"] }),
   /** A code given to a club by hand: its next invoices are lowered. */
   z.object({ action: z.literal("applyDiscount"), subscriptionId: id, code: discountCode }),
+  /** Hub, step 8: a trial set or moved, before the first invoice, with its reason. */
+  z.object({ action: z.literal("trial"), subscriptionId: id, endsOn: z.iso.date(), reason: z.string().trim().min(5).max(500) }),
+  /** Hub, step 8: the solidarity rate of an organisation (replaces the running one), with its reason and its end. */
+  z.object({
+    action: z.literal("solidarity"),
+    organizationId: id,
+    percent: z.number().int().min(10).max(100),
+    startsOn: z.iso.date(),
+    endsOn: z.iso.date(),
+    reason: z.string().trim().min(5).max(500),
+  }),
+  z.object({ action: z.literal("solidarityStop"), id, reason: z.string().trim().min(5).max(500) }),
 ]);
 /** What a code takes off an amount: never more than the amount itself. */
 export const discountOf = (amountCents: number, d: { percent: number | null; amount_cents: number | null }) =>
   Math.min(amountCents, d.percent !== null ? Math.round((amountCents * d.percent) / 100) : (d.amount_cents ?? 0));
+/** Hub, step 8: the solidarity rate, a percentage of what is left to pay (100 % = nothing to pay). */
+export const solidarityOf = (amountCents: number, percent: number) => Math.min(amountCents, Math.round((amountCents * percent) / 100));
+/** Hub, step 8: days between the due date and today (0 when not late). */
+export const daysLate = (dueOn: string, today: string) => Math.max(0, Math.floor((Date.parse(today + "T12:00:00Z") - Date.parse(dueOn + "T12:00:00Z")) / 86400000));
+/** The age of an unpaid invoice, in three columns: up to 30 days, 31 to 60, more. */
+export const ageBucket = (days: number): "d30" | "d60" | "older" => (days <= 30 ? "d30" : days <= 60 ? "d60" : "older");
+/** The day the next reminder step falls due, or null when the three were sent. */
+export function nextReminderOn(dueOn: string, reminders: number) {
+  const step = reminderDays[reminders];
+  if (step === undefined) return null;
+  const d = new Date(dueOn + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + step);
+  return d.toISOString().slice(0, 10);
+}
 export type BillingCommand = z.infer<typeof billingCommand>;
 
 /** Invoice numbers: year and a sequence of the platform. */

@@ -82,7 +82,7 @@ test("a club asks to open without a federation, the owner makes a code and accep
     await unlockHub(db, user);
     await owner.setViewportSize({ width: 390, height: 844 });
     await owner.goto("/fr/console");
-    await owner.goto("/fr/console/billing");
+    await owner.goto("/fr/console/discounts");
     await owner.getByRole("button", { name: "Nouveau code" }).click();
     const dialog = owner.getByRole("dialog");
     // The label carries the « required » star (hidden from the accessible name).
