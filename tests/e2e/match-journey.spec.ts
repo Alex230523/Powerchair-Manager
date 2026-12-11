@@ -96,6 +96,14 @@ test("a match from the call-up to the result", async ({ page }) => {
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
     expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
     await axe(page, "after");
+    // Sport Easy, step 4: the match played, the vote opens and the coach marks the line-up.
+    await expect(page.getByRole("heading", { name: "Homme du match", exact: true })).toBeVisible();
+    const marks = page.locator("#match-marks");
+    await marks.getByLabel("Note de Ana Peeters", { exact: true }).selectOption("8");
+    await marks.getByRole("button", { name: "Enregistrer les notes", exact: true }).click();
+    await expect(page.getByText("Notes enregistrées.")).toBeVisible();
+    expect((await db.query("SELECT rating FROM match_player WHERE match_id=$1", [match])).rows.map((r) => r.rating)).toEqual([8]);
+    await axe(page, "man of the match");
   } finally {
     await db.end();
   }

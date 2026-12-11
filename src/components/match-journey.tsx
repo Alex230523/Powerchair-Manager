@@ -17,6 +17,7 @@ import { publicLiveCopy } from "./public-live-copy";
 import { ReportReview } from "./refereeing";
 import { useData } from "./use-api";
 import { MatchTactics } from "./match-tactics";
+import { MatchVote } from "./match-vote";
 
 /**
  * A5: one match sheet, three steps. « Avant »: the invitation and its answers,
@@ -127,13 +128,13 @@ export function MatchJourney({ locale, id }: { locale: Locale; id: string }) {
           </div>
         </>
       ) : (
-        <MemberView t={t} data={data} />
+        <MemberView t={t} data={data} locale={locale} />
       )}
     </main>
   );
 }
 
-function MemberView({ t, data }: { t: JourneyCopy; data: Member }) {
+function MemberView({ t, data, locale }: { t: JourneyCopy; data: Member; locale: Locale }) {
   return (
     <div className="journey-member">
       <Card title={t.yourCallUp}>
@@ -169,6 +170,7 @@ function MemberView({ t, data }: { t: JourneyCopy; data: Member }) {
           </p>
         </Card>
       )}
+      <MatchVote locale={locale} matchId={data.match.id} />
     </div>
   );
 }
@@ -665,6 +667,7 @@ function AfterStep({ ctx }: { ctx: Ctx }) {
         )}
         <ReportReview locale={locale} matchId={data.match.id} />
       </Card>
+      <MatchVote key={data.match.status} locale={locale} matchId={data.match.id} />
     </div>
   );
 }

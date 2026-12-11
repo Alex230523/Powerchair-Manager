@@ -14,6 +14,7 @@ import {
   type Outcome,
   type PlayedMatch,
 } from "./game-math";
+import { MVP_JOIN } from "./game";
 
 /**
  * Sport Easy, step 3 (docs/SPORT-EASY.md): « Mes statistiques ». A player sees
@@ -51,9 +52,11 @@ export async function myStatistics(db: Pool, p: Principal, seasonId?: string) {
           await c.query(
             `SELECT mp.profile_id,cp.full_name,t.name AS team,mp.starter,mp.minutes,mp.goals,mp.assists,mp.yellow_cards,mp.red_card,
                     x.id AS match_id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,x.our_score AS our,x.their_score AS their,
-                    x.opponent,x.kind,x.home,x.competition
+                    x.opponent,x.kind,x.home,x.competition,mp.rating,
+                    (x.starts_at + interval '3 days' <= now() AND v.got > 0 AND v.got = v.top) AS mvp
                FROM match_player mp JOIN match x ON x.id=mp.match_id AND x.organization_id=mp.organization_id JOIN team t ON t.id=x.team_id
                JOIN club_person cp ON cp.id=mp.profile_id AND cp.organization_id=mp.organization_id
+               ${MVP_JOIN}
               WHERE mp.organization_id=$1 AND mp.profile_id=ANY($2::uuid[]) AND x.status='played' AND x.score_status<>'proposed'
                 AND x.starts_at>=$3::date AND x.starts_at<$4::date+1
               ORDER BY x.starts_at,x.id`,
@@ -77,6 +80,8 @@ export async function myStatistics(db: Pool, p: Principal, seasonId?: string) {
           kind: string;
           home: boolean;
           competition: string;
+          rating: number | null;
+          mvp: boolean;
         }[])
       : [];
     const names = new Map(
@@ -123,6 +128,9 @@ export async function myStatistics(db: Pool, p: Principal, seasonId?: string) {
               goals: r.goals,
               assists: r.assists,
               minutes: r.minutes,
+              // Sport Easy, step 4: his own mark and whether he was elected.
+              rating: r.rating,
+              mvp: r.mvp,
             })),
         };
       }),

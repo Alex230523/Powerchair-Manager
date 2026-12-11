@@ -90,7 +90,7 @@ test("statistics, Game tab: record, form, goals, scorers, minutes, competitions"
     // 5 bis. Sport Easy, step 3: one table of the players, pills to sort it, every short heading explained under it.
     const table = page.locator("#stats-table");
     const anaRow = table.getByRole("row").filter({ hasText: "Ana Martin" });
-    await expect(anaRow.locator("td")).toHaveText(["1", "1", "0", "0", "2", "1", "40", "0", "0", "V"]);
+    await expect(anaRow.locator("td")).toHaveText(["1", "1", "0", "0", "2", "1", "40", "0", "0", "0", "–", "–", "–", "V"]);
     await expect(table.locator(".column-legend")).toContainText("matchs joués");
     await expect(table.locator(".column-legend")).toContainText("cinq derniers matchs");
     await table.getByRole("group", { name: "Trier par" }).getByRole("button", { name: "Buts", exact: true }).click();

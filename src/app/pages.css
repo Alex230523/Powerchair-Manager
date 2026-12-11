@@ -937,3 +937,15 @@ a:has(> .link-pending) {
 .planner-answers > [data-answer="none"] {
   color: var(--muted);
 }
+
+/* Sport Easy, step 4: the coach's marks, one line per player. */
+.match-marks {
+  display: grid;
+  gap: var(--space-2);
+}
+.match-marks label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}

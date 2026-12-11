@@ -6,6 +6,7 @@ import { execute, type Principal } from "../../src/domains/access/service";
 import { gameStatistics } from "../../src/domains/statistics/game";
 import { matchesView } from "../../src/domains/competitions/service";
 import { myStatistics } from "../../src/domains/statistics/mine";
+import { matchVoteExecute, matchVoteView } from "../../src/domains/competitions/match-vote";
 
 /** Wave 16 (S2): the « Jeu » tab, two clubs, a coach limited to his team, only played matches. */
 const schema = "w16game_" + randomUUID().replaceAll("-", ""),
@@ -230,4 +231,33 @@ it("shows a player his own season only, by competition, and nothing to someone w
   expect(mine.people[0].recent.map((m) => m.goals)).toEqual([1, 2]);
   const other = await actor(clubA, "player");
   expect((await myStatistics(db, other)).people).toEqual([]);
+});
+
+// Sport Easy, step 4 (docs/SPORT-EASY.md): the man of the match and the coach's marks.
+it("lets each player of the line-up vote once for a teammate, and the coach mark them", async () => {
+  const player = await actor(clubA, "player");
+  await db.query("UPDATE club_person SET person_id=(SELECT id FROM person WHERE user_id=$1) WHERE id=$2", [player.userId, ana]);
+  await db.query("INSERT INTO team_membership(organization_id,team_id,profile_id,role,starts_on) VALUES($1,$2,$3,'player',CURRENT_DATE-10) ON CONFLICT DO NOTHING", [clubA, lions, ana]);
+  const cleo = await person(clubA, "Cléo");
+  const m = await match(clubA, lions, 1, 2, 1, { opponent: "Liège" });
+  for (const p of [ana, ben, cleo]) await line(clubA, m, p, { minutes: 40 });
+  // Ana votes for Ben; never for herself, never in Ben's name.
+  await expect(matchVoteExecute(db, player, { action: "vote", matchId: m, voterId: ana, votedId: ana })).rejects.toThrow("INVALID_VOTE");
+  await expect(matchVoteExecute(db, player, { action: "vote", matchId: m, voterId: ben, votedId: cleo })).rejects.toThrow("FORBIDDEN");
+  await matchVoteExecute(db, player, { action: "vote", matchId: m, voterId: ana, votedId: cleo });
+  await matchVoteExecute(db, player, { action: "vote", matchId: m, voterId: ana, votedId: ben });
+  const open = await matchVoteView(db, player, m);
+  expect(open).toMatchObject({ played: true, open: true, results: null, cast: 1, voters: [{ profile_id: ana, voted: ben }] });
+  // The staff see the tally at once, and mark; a player cannot mark.
+  expect((await matchVoteView(db, president, m)).results).toEqual([{ profile_id: ben, full_name: "Ben", votes: 1 }]);
+  await expect(matchVoteExecute(db, player, { action: "rate", matchId: m, ratings: [{ profileId: ana, rating: 10 }] })).rejects.toThrow("FORBIDDEN");
+  await matchVoteExecute(db, coach, { action: "rate", matchId: m, ratings: [{ profileId: ana, rating: 8 }, { profileId: ben, rating: 6 }] });
+  expect((await matchVoteView(db, player, m)).ratings).toEqual([{ profile_id: ana, full_name: "Ana", rating: 8 }]);
+  // Three days later the vote is closed: the result is shown to all and counted.
+  await db.query("UPDATE match SET starts_at=now()-interval '4 days' WHERE id=$1", [m]);
+  await expect(matchVoteExecute(db, player, { action: "vote", matchId: m, voterId: ana, votedId: cleo })).rejects.toThrow("VOTE_CLOSED");
+  expect(await matchVoteView(db, player, m)).toMatchObject({ open: false, mvp: [ben] });
+  const table = ((await gameStatistics(db, president, "players", {})) as { table: { name: string; mvp: number; ratingAvg: number | null }[] }).table;
+  expect(table.find((x) => x.name === "Ben")).toMatchObject({ mvp: 1, ratingAvg: 6 });
+  expect((await myStatistics(db, player)).people[0].line).toMatchObject({ mvp: 0, ratingAvg: 8 });
 });
