@@ -17,6 +17,7 @@ import {
   type PeopleScope,
 } from "../people/service";
 import { publish } from "../notifications/queue";
+import { resolveCompetition, resolveOpponent } from "./registry";
 import {
   clubCommand,
   refereeCommand,
@@ -133,7 +134,7 @@ export async function matchesView(db: Pool, p: Principal) {
     const can = manageable(s, v.visibleTeams);
     const matches = (
       await c.query(
-        `SELECT m.id,m.team_id,t.name AS team,t.color AS team_color,m.opponent,m.home,m.kind,m.competition,m.starts_at,
+        `SELECT m.id,m.team_id,t.name AS team,t.color AS team_color,m.opponent,m.home,m.kind,m.competition,m.matchday,m.starts_at,
                 to_char(m.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS local_start,
                 m.venue,m.calendar_event_id,m.status,m.our_score,m.their_score,m.notes,m.version,
                 m.place_id,m.linked_match_id,m.score_status,(m.score_proposed_by=$1) AS score_ours,m.tournament_match_id,
@@ -195,6 +196,13 @@ export async function matchesView(db: Pool, p: Principal) {
     const details = await upcomingDetails(c, org, matches);
     const friendly = await friendlyContext(c, org);
     const planner = mfaSatisfied(!!s.user.twoFactorEnabled) && (s.context.role === "club_president" || s.rights.includes("calendar.manage"));
+    // Sport Easy, step 6: the names the match form offers.
+    const book = can.size
+      ? {
+          opponents: (await c.query("SELECT name FROM club_opponent WHERE organization_id=$1 AND NOT archived ORDER BY lower(name)", [org])).rows.map((r) => r.name as string),
+          competitions: (await c.query("SELECT name,kind FROM club_competition WHERE organization_id=$1 AND NOT archived ORDER BY lower(name)", [org])).rows as { name: string; kind: string }[],
+        }
+      : { opponents: [] as string[], competitions: [] as { name: string; kind: string }[] };
     return {
       organization_id: org,
       today: day,
@@ -206,6 +214,7 @@ export async function matchesView(db: Pool, p: Principal) {
       invitations: planner ? friendly.invitations : [],
       opponents: can.size ? friendly.opponents : [],
       places: can.size ? friendly.places : [],
+      book,
       can: { answer: planner, friendly: can.size > 0 },
     };
   });
@@ -290,6 +299,10 @@ export async function matchExecute(
       if (!can.has(command.teamId)) throw new AccessError("FORBIDDEN");
       await checkEvent(command.teamId, command.calendarEventId);
       const startsAt = await localTime(c, command.startsAt);
+      // Sport Easy, step 6: the opponent and the competition are records of the club, found or filed by name.
+      const opponent = await resolveOpponent(c, org, command.opponent),
+        competition = await resolveCompetition(c, org, command.competition, command.kind);
+      command = { ...command, opponent: opponent.name, competition: competition?.name ?? "" };
       if (command.action === "create") {
         // A5: a match without an event gets one at once, and with it the call-up of the team (deadline the day before).
         let eventId = command.calendarEventId;
@@ -299,7 +312,7 @@ export async function matchExecute(
         }
         target = (
           await c.query(
-            "INSERT INTO match(organization_id,team_id,opponent,home,kind,competition,starts_at,venue,calendar_event_id,notes,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
+            "INSERT INTO match(organization_id,team_id,opponent,home,kind,competition,starts_at,venue,calendar_event_id,notes,created_by,opponent_id,competition_id,matchday) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id",
             [
               org,
               command.teamId,
@@ -312,6 +325,9 @@ export async function matchExecute(
               eventId,
               command.notes,
               p.userId,
+              opponent.id,
+              competition?.id ?? null,
+              command.matchday ?? null,
             ],
           )
         ).rows[0].id;
@@ -321,7 +337,7 @@ export async function matchExecute(
         if (current.version !== command.version)
           throw new AccessError("STALE_VERSION", 409);
         await c.query(
-          "UPDATE match SET team_id=$3,opponent=$4,home=$5,kind=$6,competition=$7,starts_at=$8,venue=$9,calendar_event_id=$10,notes=$11,status=$12,our_score=NULL,their_score=NULL,version=version+1 WHERE id=$1 AND organization_id=$2",
+          "UPDATE match SET team_id=$3,opponent=$4,home=$5,kind=$6,competition=$7,starts_at=$8,venue=$9,calendar_event_id=$10,notes=$11,status=$12,opponent_id=$13,competition_id=$14,matchday=$15,our_score=NULL,their_score=NULL,version=version+1 WHERE id=$1 AND organization_id=$2",
           [
             command.id,
             org,
@@ -335,6 +351,9 @@ export async function matchExecute(
             command.calendarEventId,
             command.notes,
             command.status,
+            opponent.id,
+            competition?.id ?? null,
+            command.matchday ?? null,
           ],
         );
         target = command.id;

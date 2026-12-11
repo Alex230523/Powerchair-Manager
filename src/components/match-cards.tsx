@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import type { Locale } from "@/lib/locale";
+import { matchBookCopy } from "./match-book-copy";
 import type { matchesView } from "@/domains/competitions/service";
 import { matchRowCopy, fill } from "./match-row-copy";
 import { MatchRow, type RowMatch } from "./match-row";
@@ -30,7 +31,7 @@ export function rowOf(locale: Locale, m: Match): RowMatch {
     theirs: m.their_score,
     status: m.status,
     unconfirmed: m.score_status === "proposed",
-    context: m.kind === "tournament" ? { kind: "tournament", name: m.competition || matchRowCopy[locale].contexts.tournament } : { kind: m.kind as "friendly" | "league" | "cup", name: m.competition || undefined },
+    context: m.kind === "tournament" ? { kind: "tournament", name: m.competition || matchRowCopy[locale].contexts.tournament } : { kind: m.kind as "friendly" | "league" | "cup", name: [m.competition, m.matchday ? matchBookCopy[locale].matchdayShort.replace("{n}", String(m.matchday)) : ""].filter(Boolean).join(" · ") || undefined },
     venue: m.venue,
     href: `/${locale}/matches/${m.id}`,
   };

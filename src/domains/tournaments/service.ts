@@ -1,4 +1,5 @@
 import { organizationSport } from "../sports/service";
+import { linkMatch } from "../competitions/registry";
 import { designateFromTournament } from "../referees/mirror";
 import { recordCards, suspensionsFor, type Card } from "../discipline/service";
 import { emitWebhook } from "../integrations/webhooks";
@@ -754,14 +755,16 @@ export async function mirrorTournament(c: PoolClient, tournamentId: string) {
           WHERE tournament_match_id=$1 AND organization_id=$2 AND (status<>'played' OR $10='played') RETURNING id`,
         [m.id, me.organization_id, me.team_id, opponent, side === "home", kind, t.name.slice(0, 120), m.starts_at, m.venue.slice(0, 200), status, ours, theirs],
       );
+      for (const row of r.rows) await linkMatch(c, row.id);
       if (!r.rowCount && !(await c.query("SELECT 1 FROM match WHERE tournament_match_id=$1 AND organization_id=$2", [m.id, me.organization_id])).rowCount) {
         const by = (await c.query("SELECT created_by FROM tournament WHERE id=$1", [t.id])).rows[0]?.created_by as string | null;
         const creator = by ?? ((await c.query("SELECT user_id FROM role_assignment WHERE organization_id=$1 AND role='club_president' AND revoked_at IS NULL LIMIT 1", [me.organization_id])).rows[0]?.user_id as string | undefined);
         if (!creator) continue;
-        await c.query(
-          "INSERT INTO match(organization_id,team_id,opponent,home,kind,competition,starts_at,venue,status,our_score,their_score,created_by,tournament_match_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+        const added = await c.query(
+          "INSERT INTO match(organization_id,team_id,opponent,home,kind,competition,starts_at,venue,status,our_score,their_score,created_by,tournament_match_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
           [me.organization_id, me.team_id, opponent, side === "home", kind, t.name.slice(0, 120), m.starts_at, m.venue.slice(0, 200), status, ours, theirs, creator, m.id],
         );
+        await linkMatch(c, added.rows[0].id);
       }
       written++;
     }

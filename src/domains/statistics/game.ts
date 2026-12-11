@@ -26,13 +26,13 @@ export const MVP_JOIN = `CROSS JOIN LATERAL (SELECT (SELECT count(*)::int FROM m
 async function played(c: Db, x: StatisticsContext, from: string, to: string) {
   return (
     await c.query(
-      `SELECT x.id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,t.name AS team,t.color,x.opponent,x.kind,x.our_score AS our,x.their_score AS their
+      `SELECT x.id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,t.name AS team,t.color,x.opponent,x.kind,x.competition,x.our_score AS our,x.their_score AS their
          FROM match x JOIN team t ON t.id=x.team_id
         WHERE x.organization_id=$1 AND x.status='played' AND x.score_status<>'proposed' AND x.starts_at>=$2::date AND x.starts_at<$3::date+1 AND ($4::text[] IS NULL OR t.name=ANY($4))
         ORDER BY x.starts_at,x.id`,
       [x.org, from, to, x.teamNames],
     )
-  ).rows as (PlayedMatch & { color: string | null })[];
+  ).rows as (PlayedMatch & { color: string | null; competition: string })[];
 }
 const spanOf = (span: ReturnType<typeof periodOf>) => ({ period: span.period, from: span.from, to: span.to, names: span.seasons.map((s) => s.name) });
 /** Team colours by name, the latest season's. */
@@ -79,7 +79,12 @@ export async function gameStatistics(db: Pool, p: Principal, chart: string, q: C
         const span = periodOf(x, "competitions", q.period, "season");
         const rows = await played(c, x, span.from, span.to);
         const by = recordsBy(rows, (m) => m.kind);
-        return { ...spanOf(span), kinds: competitionKinds.map((k) => by.find((r) => r.name === k) ?? { name: k, ...record([]) }) };
+        // Sport Easy, step 6: and the record of each competition of the club's list, by its name.
+        const named = recordsBy(
+          rows.filter((r) => r.competition),
+          (m) => (m as (typeof rows)[number]).competition,
+        );
+        return { ...spanOf(span), kinds: competitionKinds.map((k) => by.find((r) => r.name === k) ?? { name: k, ...record([]) }), named };
       }
       case "opponents": {
         const span = periodOf(x, "opponents", q.period, "season");

@@ -22,6 +22,8 @@ import { bricksCopy } from "./bricks-copy";
 import { exportCopy } from "./export-copy";
 import { MatchRow } from "./match-row";
 import { TeamCard, rowOf } from "./match-cards";
+import { MatchBook } from "./match-book";
+import { matchBookCopy } from "./match-book-copy";
 
 type View = Awaited<ReturnType<typeof matchesView>>;
 type Match = View["matches"][number];
@@ -31,6 +33,7 @@ type Detail = Awaited<ReturnType<typeof matchDetail>>;
 export function Matches({ locale }: { locale: Locale }) {
   const t = matchesCopy[locale];
   const lc = matchLineCopy[locale];
+  const bc = matchBookCopy[locale];
   const { team, setTeam } = useScopedTeam();
   const [competition, setCompetition] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -120,6 +123,7 @@ export function Matches({ locale }: { locale: Locale }) {
       home: v("home") === "home",
       kind: v("kind"),
       competition: v("competition"),
+      matchday: v("matchday") ? Number(v("matchday")) : null,
       startsAt: v("startsAt"),
       venue: v("venue"),
       calendarEventId: v("event") || null,
@@ -382,10 +386,17 @@ export function Matches({ locale }: { locale: Locale }) {
                   required
                   minLength={2}
                   maxLength={120}
+                  list="m-opponents"
+                  aria-describedby="m-book-hint"
                   defaultValue={current?.opponent}
                 />
               </label>
             </div>
+            <datalist id="m-opponents">
+              {view.book.opponents.map((x) => (
+                <option key={x} value={x} />
+              ))}
+            </datalist>
             <div className="form-pair">
               <label htmlFor="m-home">
                 {t.where}
@@ -413,15 +424,49 @@ export function Matches({ locale }: { locale: Locale }) {
                 </select>
               </label>
             </div>
-            <label htmlFor="m-competition">
-              {t.competition}
-              <input
-                id="m-competition"
-                name="competition"
-                maxLength={120}
-                defaultValue={current?.competition}
-              />
-            </label>
+            <div className="form-pair">
+              <label htmlFor="m-competition">
+                {t.competition}
+                <input
+                  id="m-competition"
+                  name="competition"
+                  maxLength={120}
+                  list="m-competitions"
+                  aria-describedby="m-book-hint"
+                  defaultValue={current?.competition}
+                  onChange={(e) => {
+                    // A known competition brings its type with it.
+                    const known = view.book.competitions.find((x) => x.name.toLowerCase() === e.target.value.trim().toLowerCase());
+                    const kind = e.target.form?.elements.namedItem("kind");
+                    if (known && kind instanceof HTMLSelectElement) kind.value = known.kind;
+                  }}
+                />
+              </label>
+              <label htmlFor="m-matchday">
+                {bc.matchday}
+                <input
+                  id="m-matchday"
+                  name="matchday"
+                  type="number"
+                  min={1}
+                  max={99}
+                  inputMode="numeric"
+                  aria-describedby="m-matchday-hint"
+                  defaultValue={current?.matchday ?? ""}
+                />
+                <span id="m-matchday-hint" className="muted small">
+                  {bc.matchdayHint}
+                </span>
+              </label>
+            </div>
+            <datalist id="m-competitions">
+              {view.book.competitions.map((x) => (
+                <option key={x.name} value={x.name} />
+              ))}
+            </datalist>
+            <p id="m-book-hint" className="muted small">
+              {bc.bookHint}
+            </p>
             <div className="form-pair">
               <label htmlFor="m-start">
                 {t.date}
@@ -717,6 +762,7 @@ export function Matches({ locale }: { locale: Locale }) {
           )}
         </Modal>
       )}
+      {manageable.length > 0 && <MatchBook locale={locale} stamp={view} onChanged={() => void load().catch(() => undefined)} />}
     </main>
   );
 }

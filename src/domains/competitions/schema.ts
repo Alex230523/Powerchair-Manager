@@ -18,6 +18,8 @@ const matchFields = {
   home: z.boolean(),
   kind: z.enum(matchKinds),
   competition: text(120),
+  /** Sport Easy, step 6: the matchday of a championship (J5). */
+  matchday: z.number().int().min(1).max(99).nullable().optional(),
   startsAt: localDateTime,
   venue: text(200),
   calendarEventId: id.nullable(),

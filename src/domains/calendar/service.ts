@@ -509,7 +509,7 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
     const matches = new Map(
       (
         await s.c.query(
-          "SELECT DISTINCT ON (calendar_event_id) calendar_event_id,kind,competition,home,status,our_score,their_score FROM match WHERE organization_id=$1 AND calendar_event_id=ANY($2::uuid[]) AND status<>'cancelled' ORDER BY calendar_event_id,created_at",
+          "SELECT DISTINCT ON (calendar_event_id) calendar_event_id,kind,competition,matchday,home,status,our_score,their_score FROM match WHERE organization_id=$1 AND calendar_event_id=ANY($2::uuid[]) AND status<>'cancelled' ORDER BY calendar_event_id,created_at",
           [s.a.organization_id, shown.map((e) => e.id)],
         )
       ).rows.map((m) => [
@@ -517,6 +517,7 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
         {
           kind: m.kind as string,
           competition: m.competition as string,
+          matchday: m.matchday as number | null,
           home: m.home as boolean,
           status: m.status as string,
           our_score: m.our_score as number | null,

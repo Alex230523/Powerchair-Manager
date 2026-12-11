@@ -146,6 +146,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/matches` (+ écriture) | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
 | `/api/matches/journey` (+ écriture) | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/matches/journey/sheet` | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
+| `/api/matches/registry` (+ écriture) | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | refusé | refusé |
 | `/api/matches/vote` (+ écriture) | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/matches/journey/tactic` | connexion | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/national` (+ écriture) | connexion | refusé | refusé | refusé | refusé | oui | refusé | oui | refusé | oui |
@@ -292,6 +293,7 @@ Notes :
 - `/api/keys` : Clés et badges d'un coach ou d'un membre du staff (H10)
 - `/api/mcp/org` : Connecteur MCP d'un club (06/11/2026, série E) : jeton Bearer pfmorg_ de la présidence seulement, jamais la session, lecture seule ; GET n'a pas de flux à offrir
 - `/api/mcp` : Serveur MCP de la console (06/11/2026) : jeton Bearer d'opérateur seulement, jamais la session ; GET n'a pas de flux à offrir
+- `/api/matches/registry` : Sport Easy, étape 6 : carnet des adversaires et compétitions, pour qui gère les matchs
 - `/api/matches/vote` : Sport Easy, étape 4 : homme du match et notes du coach
 - `/api/news` : Nouveautés (point 20) : chaque compte, filtrées sur le rôle du profil utilisé ; lu ou non lu et fenêtre désactivable par compte
 - `/api/offboarding` : Fin de coach : le départ d'un coach (?profile=), pour qui gère les membres et pour le coach lui-même ; attestation PDF
