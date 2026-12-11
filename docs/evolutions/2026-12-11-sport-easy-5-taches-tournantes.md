@@ -7,7 +7,7 @@ Quatrième étape réalisée de `docs/SPORT-EASY.md`.
 - **Équité** : le tour va à qui l'a eu le moins souvent, puis le moins récemment ; une personne absente est sautée.
 - **Qui a fait quoi** : par modèle, un tableau des tours reçus, faits et du dernier tour de chacun (les présences « par tâche » de Sport Easy).
 
-Migration : `0179_task_rotation.sql` (table `task_rotation`).
+Migration : `0180_task_rotation.sql` (table `task_rotation`).
 
 Fichiers : `src/domains/tasks/rotation.ts`, `rotation-kinds.ts`, `service.ts`, `src/app/api/tasks/rotations/route.ts`, `src/components/task-rotations.tsx`, `task-rotations-copy.ts`, `tasks.tsx`.
 
