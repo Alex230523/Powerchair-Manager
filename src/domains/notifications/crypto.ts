@@ -15,15 +15,14 @@ import {
  * `PFM_DATA_KEY` (32 octets en base64), et chaque valeur dit avec quelle clé
  * elle a été écrite (son empreinte), ce qui rend la rotation possible.
  *
- * Deux formats se lisent :
- * - `pfm2.<empreinte>.<iv>.<signature>.<données>` : le seul qui s'écrit ;
- * - `<iv>.<signature>.<données>` : l'ancien, avec la clé dérivée de
- *   `BETTER_AUTH_SECRET`. Il reste lisible pour une base ou une sauvegarde
- *   d'avant l'étape 2 ; `npm run key:rekey` le rechiffre.
+ * Un seul format s'écrit et se lit : `pfm2.<empreinte>.<iv>.<signature>.<données>`.
  *
- * Étape 2 : sans `PFM_DATA_KEY`, plus rien ne s'écrit (sauf dans les tests
- * unitaires, qui n'ont pas de base) : une écriture avec l'ancienne clé
- * redeviendrait dépendante du secret des sessions.
+ * Étape 6 : l'ancien format (`<iv>.<signature>.<données>`, clé dérivée de
+ * `BETTER_AUTH_SECRET`) ne se lit plus dans l'application. Seul
+ * `npm run key:rekey` (lancé à chaque build) sait encore le convertir, pour une
+ * base ou une sauvegarde d'avant l'étape 2 ; `key:check` le compte `legacy`.
+ * Sans `PFM_DATA_KEY`, rien ne s'écrit ; les tests unitaires, qui n'ont ni base
+ * ni clé, chiffrent avec une clé jetable propre au processus.
  */
 
 const FORMAT = "pfm2";
@@ -69,12 +68,23 @@ export function requireDataKey(
   return current;
 }
 
+/** Ancien format : seulement pour `key:rekey` (étape 6), jamais pour une lecture de l'application. */
 function legacyKey() {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("MAIL_KEY_MISSING");
   return createHash("sha256")
     .update("pfm-mail-v1:" + secret)
     .digest();
+}
+
+let ephemeral: DataKey | null = null;
+/** La clé jetable des tests unitaires : tirée une fois par processus, jamais écrite nulle part. */
+function testKey() {
+  if (!ephemeral) {
+    const key = randomBytes(32);
+    ephemeral = { key, fingerprint: dataKeyFingerprint(key) };
+  }
+  return ephemeral;
 }
 
 function encryptBytes(key: Buffer, plain: Buffer, aad: string) {
@@ -95,14 +105,21 @@ function decryptBytes(key: Buffer, parts: string[], aad: string) {
   return Buffer.concat([decipher.update(content), decipher.final()]);
 }
 
-/** Le contenu en clair d'une valeur, dans l'un ou l'autre format. */
-function open(value: string, aad: string) {
+/**
+ * Le contenu en clair d'une valeur. L'ancien format est refusé
+ * (`SEALED_LEGACY_RETIRED`), sauf pour le rechiffrement (`legacy`).
+ */
+function open(value: string, aad: string, legacy = false) {
   const parts = value.split(".");
-  if (parts.length === 3) return decryptBytes(legacyKey(), parts, aad);
+  if (parts.length === 3) {
+    if (!legacy) throw new Error("SEALED_LEGACY_RETIRED");
+    return decryptBytes(legacyKey(), parts, aad);
+  }
   if (parts.length !== 5 || parts[0] !== FORMAT)
     throw new Error("SEALED_FORMAT_UNKNOWN");
   const { current, previous } = dataKeys();
-  const key = [current, previous].find((k) => k?.fingerprint === parts[1]);
+  const test = process.env.NODE_ENV === "test" && ephemeral ? ephemeral : null;
+  const key = [current, previous, test].find((k) => k?.fingerprint === parts[1]);
   // Une valeur écrite avec une clé qu'on n'a pas : on le dit, plutôt qu'un échec de signature anonyme.
   if (!key) throw new Error("DATA_KEY_UNKNOWN");
   return decryptBytes(key.key, parts.slice(2), aad);
@@ -120,12 +137,11 @@ export function seal(value: unknown, aad: string) {
   const { current } = dataKeys();
   if (current) return close(current, plain, aad);
   // Les tests unitaires n'ont ni base ni clé ; partout ailleurs la clé est obligatoire.
-  if (process.env.NODE_ENV === "test")
-    return encryptBytes(legacyKey(), plain, aad);
+  if (process.env.NODE_ENV === "test") return close(testKey(), plain, aad);
   throw new Error("DATA_KEY_MISSING");
 }
 
-/** Déchiffre une valeur écrite par `seal`, dans l'un ou l'autre format. */
+/** Déchiffre une valeur écrite par `seal`. */
 export function unseal<T>(value: string, aad: string): T {
   return JSON.parse(open(value, aad).toString("utf8")) as T;
 }
@@ -140,7 +156,8 @@ export function reseal(
   key: DataKey = requireDataKey(),
 ) {
   if (sealedFingerprint(value) === key.fingerprint) return null;
-  return close(key, open(value, aad), aad);
+  // Le seul chemin qui lit encore l'ancien format : c'est lui qui l'efface.
+  return close(key, open(value, aad, true), aad);
 }
 
 /** Empreinte d'une valeur chiffrée au format actuel, `legacy` pour l'ancien. */

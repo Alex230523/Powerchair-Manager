@@ -74,6 +74,9 @@ jobs:
         run: scripts/ci-annotate.sh "Integration tests" npm run test:integration
       - name: Demo data
         run: npm run demo:seed && npm run demo:seed
+      # Chiffrement, étape 6 : la démo passe par les vrais chemins d'écriture ; aucune colonne de santé ne reste en clair.
+      - name: Health data sealed after the demo
+        run: npm run key:check -- --strict
       - name: Backup and restore on a throwaway database (B2)
         run: |
           sudo apt-get install -y -qq postgresql-common >/dev/null

@@ -308,7 +308,8 @@ async function rehashDonors(client: ClientBase, key: DataKey) {
     }
     if (hash === r.national_hash) continue;
     await client.query(
-      "UPDATE tax_donor SET national_hash=$1 WHERE id=$2 AND national_sealed=$3",
+      // Comparaison voulue avec la valeur relue juste avant (tests/sealed-columns-sql.test.ts) : pas une recherche par contenu.
+      "UPDATE tax_donor SET national_hash=$1 WHERE id=$2 AND national_sealed=$3 /* valeur chiffrée relue */",
       [hash, r.id, r.national_sealed],
     );
     n += 1;
