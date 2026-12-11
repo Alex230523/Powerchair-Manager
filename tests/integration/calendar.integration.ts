@@ -14,6 +14,7 @@ import { processOne } from "../../src/domains/notifications/worker";
 import { dashboardView } from "../../src/domains/dashboard/service";
 import { eventTasks, tasksExecute } from "../../src/domains/tasks/service";
 import { taskCommand } from "../../src/domains/tasks/schema";
+import { rotationCommand, rotationsExecute, rotationsView } from "../../src/domains/tasks/rotation";
 const schema = "calendar_" + randomUUID().replaceAll("-", ""),
   root = new Pool({ connectionString: process.env.DATABASE_URL }),
   db = new Pool({
@@ -800,4 +801,30 @@ it("lists what is to come in order and what is over latest first", async () => {
   expect(past.indexOf(old)).toBeGreaterThanOrEqual(0);
   expect(past.indexOf(old)).toBeLessThan(past.indexOf(older));
   expect(past).not.toContain(soon);
+});
+// Sport Easy, step 5 (docs/SPORT-EASY.md): a rotating task gives each coming event of the team its task, in turn.
+it("gives the turns of a rotating task to each one in turn, once per event", async () => {
+  const lea = await profile("Léa Tour"),
+    max = await profile("Max Tour");
+  const events = [];
+  for (const h of ["T07:00", "T09:00", "T11:00"]) events.push(await create({ localStart: start + h, localEnd: start + h.replace(/\d\d:/, (x) => String(Number(x.slice(0, 2)) + 1).padStart(2, "0") + ":"), placeId: null }));
+  // A player does not plan the rotations.
+  await expect(rotationsView(db, player)).rejects.toThrow("FORBIDDEN");
+  const saved = await rotationsExecute(db, admin, rotationCommand.parse({ action: "save", teamId: teamA, title: "Goûter", members: [lea, max] }), org);
+  expect(saved.created).toBeGreaterThanOrEqual(3);
+  const given = (
+    await db.query(
+      "SELECT t.event_id,t.category,a.profile_id FROM task t JOIN task_assignee a ON a.task_id=t.id WHERE t.source_key LIKE $1 AND t.event_id=ANY($2::uuid[]) ORDER BY t.due_on,(SELECT starts_at FROM calendar_event e WHERE e.id=t.event_id)",
+      [`rotation:${saved.id}:%`, events],
+    )
+  ).rows;
+  expect(given.map((g) => g.category)).toEqual(["events", "events", "events"]);
+  // Two people, three events: one each, then the first again.
+  expect(new Set(given.slice(0, 2).map((g) => g.profile_id))).toEqual(new Set([lea, max]));
+  // Giving out again creates nothing new for the same events.
+  expect((await rotationsExecute(db, admin, rotationCommand.parse({ action: "distribute", id: saved.id }), org)).created).toBe(0);
+  const view = await rotationsView(db, admin);
+  const r = view.rotations.find((x) => x.id === saved.id)!;
+  expect(r.members.map((m) => m.turns).reduce((a, b) => a + b, 0)).toBe(saved.created);
+  expect(r.next.length).toBeGreaterThan(0);
 });

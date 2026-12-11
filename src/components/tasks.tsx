@@ -1,4 +1,5 @@
 "use client";
+import { TaskRotations } from "./task-rotations";
 import { emptyStart } from "./empty-start-copy";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -254,6 +255,7 @@ export function Tasks({
       embedded={embedded}
       title={t.title}
       intro={t.intro}
+      after={data.can.manage && !data.federation ? <TaskRotations locale={locale} /> : null}
       // Navigation, step 4: « Nouvelle tâche » alone; the year, its view and the ready-made lists in « Plus d'actions ».
       more={
         anyAdd && data.can.manage
@@ -1316,12 +1318,30 @@ function YearModel({ locale, data, busy, send, close }: { locale: Locale; data: 
   );
 }
 
-function Wrapper({ embedded, title, intro, actions, more, children }: { embedded: boolean; title: string; intro?: string; actions?: ReactNode; more?: { label: string; items: MoreItem[] }; children: ReactNode }) {
+function Wrapper({
+  embedded,
+  title,
+  intro,
+  actions,
+  more,
+  after,
+  children,
+}: {
+  embedded: boolean;
+  title: string;
+  intro?: string;
+  actions?: ReactNode;
+  more?: { label: string; items: MoreItem[] };
+  /** Sport Easy, step 5: the rotating tasks, under the list (planners only). */
+  after?: ReactNode;
+  children: ReactNode;
+}) {
   if (embedded) return <div className="tasks-embedded">{children}</div>;
   return (
     <main id="main" className="access tasks-page">
       <PageHeader title={title} subtitle={intro} actions={actions} more={more} />
       <Card title={title}>{children}</Card>
+      {after}
     </main>
   );
 }
