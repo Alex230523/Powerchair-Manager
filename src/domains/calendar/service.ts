@@ -465,7 +465,9 @@ async function attendanceRows(s: Scope, e: Event) {
 }
 export async function calendarView(db: Pool, p: Principal, range: Range) {
   const listed = range.all === "true",
-    after = listed ? decodeCursor(range.after, 2) : null;
+    after = listed ? decodeCursor(range.after, 2) : null,
+    // Sport Easy, step 2: the list opens on what is to come, and pages back through what is over.
+    past = listed && range.part === "past";
   return scope(db, p, async (s) => {
     const rows = (
       await s.c.query(
@@ -473,7 +475,9 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
           // 13.3: a period (month, week, day) comes whole; the list of every
           // event comes a page at a time, after the cursor of the last one shown.
           " WHERE e.organization_id=$1 AND ($6::boolean OR (e.starts_at<$3::date AND e.ends_at>$2::date)) AND ($4::uuid IS NULL OR e.team_id=$4) AND ($5::uuid IS NULL OR e.place_id=$5)" +
-          " AND ($7::timestamptz IS NULL OR (e.starts_at,e.id)>($7::timestamptz,$8::uuid)) ORDER BY e.starts_at,e.id" +
+          (past
+            ? " AND e.ends_at<=now() AND ($7::timestamptz IS NULL OR (e.starts_at,e.id)<($7::timestamptz,$8::uuid)) ORDER BY e.starts_at DESC,e.id DESC"
+            : (listed && range.part === "upcoming" ? " AND e.ends_at>now()" : "") + " AND ($7::timestamptz IS NULL OR (e.starts_at,e.id)>($7::timestamptz,$8::uuid)) ORDER BY e.starts_at,e.id") +
           (listed ? ` LIMIT ${PAGE_SIZE + 1}` : ""),
         [
           s.a.organization_id,
@@ -500,6 +504,26 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
     const events = [];
     const own = await ownProfiles(s.c, s.a);
     const shown = listed ? rows.slice(0, PAGE_SIZE) : rows;
+    // Sport Easy, step 2: the match an event carries, read once for the whole
+    // period, so the list shows its competition and, once played, its score.
+    const matches = new Map(
+      (
+        await s.c.query(
+          "SELECT DISTINCT ON (calendar_event_id) calendar_event_id,kind,competition,home,status,our_score,their_score FROM match WHERE organization_id=$1 AND calendar_event_id=ANY($2::uuid[]) AND status<>'cancelled' ORDER BY calendar_event_id,created_at",
+          [s.a.organization_id, shown.map((e) => e.id)],
+        )
+      ).rows.map((m) => [
+        m.calendar_event_id as string,
+        {
+          kind: m.kind as string,
+          competition: m.competition as string,
+          home: m.home as boolean,
+          status: m.status as string,
+          our_score: m.our_score as number | null,
+          their_score: m.their_score as number | null,
+        },
+      ]),
+    );
     for (const e of shown) {
       if (!(await canRead(s.c, s.a, e))) continue;
       const staff = manager(s.a) || (await coachTeam(s.c, s.a, e.team_id));
@@ -519,6 +543,7 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
       }
       events.push({
         ...e,
+        match: matches.get(e.id) ?? null,
         canEdit: await canWrite(s.c, s.a, e),
         participants: (await audience(s.c, e))
           .filter((p) => staff || own.has(p.id))

@@ -1,5 +1,5 @@
 "use client";
-import type { KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { localAt, shiftLocal } from "@/domains/calendar/time";
 import { eventSheetCopy } from "./event-sheet-copy";
 import { answerCounts, hourBounds, isAllDay, layoutDay, spokenTime } from "@/domains/calendar/planner";
@@ -9,6 +9,8 @@ import { DeadlineChip } from "./money-layer";
 import { kindLabels } from "./calendar-copy";
 import { plannerCopy } from "./calendar-planner-copy";
 import { Badge } from "./ui";
+import { Icon } from "./icons";
+import { matchRowCopy } from "./match-row-copy";
 import { cssVars } from "./css-vars";
 
 export type BoardEvent = {
@@ -33,6 +35,8 @@ export type BoardEvent = {
   bookingMissing?: boolean;
   /** Sport Easy, step 1: the meeting time, in minutes before the start. */
   meet_minutes_before?: number | null;
+  /** Sport Easy, step 2: the match this event carries (its competition, its score once played). */
+  match?: { kind: string; competition: string; home: boolean; status: string; our_score: number | null; their_score: number | null } | null;
 };
 export type ColorBy = "team" | "kind";
 
@@ -281,57 +285,134 @@ export function WeekGrid({
 }
 
 /* ---------- List: grouped by day ---------- */
+/** Sport Easy, step 2: the outcome of a played match, as a badge on its line. */
+function matchResult(locale: Locale, m: NonNullable<BoardEvent["match"]>) {
+  if (m.status !== "played" || m.our_score == null || m.their_score == null) return null;
+  const t = plannerCopy[locale];
+  const score = `${m.our_score}-${m.their_score}`;
+  const [tone, text] = m.our_score > m.their_score ? (["success", t.won] as const) : m.our_score < m.their_score ? (["danger", t.lost] as const) : (["neutral", t.drawn] as const);
+  return <Badge tone={tone}>{fill(text, { score })}</Badge>;
+}
+/** Present, absent and without answer: three figures with an icon, the sentence for a screen reader. */
+function Answers({ locale, e }: { locale: Locale; e: BoardEvent }) {
+  const t = plannerCopy[locale];
+  const a = answerCounts(e.attendance ?? []);
+  if (!a.total) return <span className="muted small">{t.noAnswers}</span>;
+  return (
+    <span className="planner-answers small">
+      <span className="sr-only">{fill(t.answers, a)}</span>
+      <span aria-hidden="true" data-answer="yes" title={t.yes}>
+        <Icon name="check" size={14} />
+        {a.yes}
+      </span>
+      <span aria-hidden="true" data-answer="no" title={t.no}>
+        <Icon name="close" size={14} />
+        {a.no}
+      </span>
+      <span aria-hidden="true" data-answer="none" title={t.none}>
+        <Icon name="help" size={14} />
+        {a.none}
+      </span>
+    </span>
+  );
+}
+function Days({ locale, events, colorBy, onSelect, prefix, latestFirst }: { locale: Locale; events: BoardEvent[]; colorBy: ColorBy; onSelect: (id: string) => void; prefix: string; latestFirst?: boolean }) {
+  const t = plannerCopy[locale];
+  const Day = prefix ? "h4" : "h3";
+  const order = (a: string, b: string) => (latestFirst ? b.localeCompare(a) : a.localeCompare(b));
+  const days = [...new Set(events.map(dayOf))].sort(order);
+  return days.map((d) => (
+    <section key={d} aria-labelledby={`${prefix}day-${d}`}>
+      <Day id={`${prefix}day-${d}`} className="planner-list-day">
+        {dayName(locale, d)}
+      </Day>
+      <ul>
+        {events
+          .filter((e) => dayOf(e) === d)
+          .sort((a, b) => order(a.starts_at, b.starts_at))
+          .map((e) => (
+            <li key={e.id} className="planner-row" data-status={e.status}>
+              <span className="planner-row-time">{isAllDay(local(e)) ? t.allDay : `${time(e.starts_at)}-${time(e.ends_at)}`}</span>
+              <span className="planner-dot" {...colorAttrs(e, colorBy)} aria-hidden="true" />
+              <span className="planner-row-main">
+                <button type="button" className="text-button name-link planner-row-title" data-event="" aria-label={eventName(locale, e)} onClick={() => onSelect(e.id)}>
+                  {e.title}
+                </button>
+                <span className="muted small">
+                  {[
+                    kindName(locale, e),
+                    e.match ? e.match.competition || matchRowCopy[locale].contexts[e.match.kind] : null,
+                    e.team_name,
+                    e.place_name,
+                    e.meet_minutes_before && e.status !== "cancelled" ? eventSheetCopy[locale].meetAt(time(new Date(Date.parse(e.starts_at) - e.meet_minutes_before * 60000).toISOString())) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <span className="planner-row-status">
+                {e.match && matchResult(locale, e.match)}
+                {e.status === "cancelled" ? <Badge tone="neutral">{t.cancelledBadge}</Badge> : <Answers locale={locale} e={e} />}
+                {e.bookingMissing && <Badge tone="warning">{t.bookingMissing}</Badge>}
+              </span>
+            </li>
+          ))}
+      </ul>
+    </section>
+  ));
+}
+/**
+ * The list view. With `split` (Sport Easy, step 2), what is still to come
+ * first, in order, then what is over, the latest first: the next training is
+ * never under last month's.
+ */
 export function EventList({
   locale,
   events,
   colorBy,
   onSelect,
   emptyText,
+  split,
+  moreUpcoming,
+  morePast,
 }: {
   locale: Locale;
   events: BoardEvent[];
   colorBy: ColorBy;
   onSelect: (id: string) => void;
   emptyText: string;
+  split?: boolean;
+  /** The « Afficher plus » of each block, when the server has another page. */
+  moreUpcoming?: ReactNode;
+  morePast?: ReactNode;
 }) {
   const t = plannerCopy[locale];
-  const days = [...new Set(events.map(dayOf))].sort();
+  const [now] = useState(() => Date.now());
   if (!events.length) return <p className="muted">{emptyText}</p>;
+  if (!split)
+    return (
+      <div className="planner-list" onKeyDown={arrows}>
+        <Days locale={locale} events={events} colorBy={colorBy} onSelect={onSelect} prefix="" />
+      </div>
+    );
+  const upcoming = events.filter((e) => Date.parse(e.ends_at) > now);
+  const past = events.filter((e) => Date.parse(e.ends_at) <= now);
+  const block = (id: string, title: string, list: BoardEvent[], more: ReactNode, latestFirst?: boolean) =>
+    (list.length > 0 || !!more) && (
+      <section className="planner-block" aria-labelledby={`list-${id}`}>
+        <h3 id={`list-${id}`} className="planner-block-title">
+          {title} <span className="muted">({list.length})</span>
+        </h3>
+        <div className="planner-list">
+          <Days locale={locale} events={list} colorBy={colorBy} onSelect={onSelect} prefix={`${id}-`} latestFirst={latestFirst} />
+        </div>
+        {more && <div className="actions">{more}</div>}
+      </section>
+    );
   return (
-    <div className="planner-list" onKeyDown={arrows}>
-      {days.map((d) => (
-        <section key={d} aria-labelledby={`day-${d}`}>
-          <h3 id={`day-${d}`} className="planner-list-day">{dayName(locale, d)}</h3>
-          <ul>
-            {events
-              .filter((e) => dayOf(e) === d)
-              .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-              .map((e) => {
-                const a = answerCounts(e.attendance ?? []);
-                return (
-                  <li key={e.id} className="planner-row" data-status={e.status}>
-                    <span className="planner-row-time">{isAllDay(local(e)) ? t.allDay : `${time(e.starts_at)}-${time(e.ends_at)}`}</span>
-                    <span className="planner-dot" {...colorAttrs(e, colorBy)} aria-hidden="true" />
-                    <span className="planner-row-main">
-                      <button type="button" className="text-button name-link planner-row-title" data-event="" aria-label={eventName(locale, e)} onClick={() => onSelect(e.id)}>
-                        {e.title}
-                      </button>
-                      <span className="muted small">
-                        {[kindName(locale, e), e.team_name, e.place_name, e.meet_minutes_before && e.status !== "cancelled" ? eventSheetCopy[locale].meetAt(time(new Date(Date.parse(e.starts_at) - e.meet_minutes_before * 60000).toISOString())) : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </span>
-                    <span className="planner-row-status">
-                      {e.status === "cancelled" ? <Badge tone="neutral">{t.cancelledBadge}</Badge> : <span className="muted small">{a.total ? fill(t.answers, a) : t.noAnswers}</span>}
-                      {e.bookingMissing && <Badge tone="warning">{t.bookingMissing}</Badge>}
-                    </span>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
+    <div className="planner-blocks" onKeyDown={arrows}>
+      {block("upcoming", t.upcoming, upcoming, moreUpcoming)}
+      {block("past", t.past, past, morePast, true)}
     </div>
   );
 }

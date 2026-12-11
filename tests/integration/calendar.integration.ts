@@ -776,3 +776,28 @@ it("shows the tasks of an event to the planners and to the people given one", as
   expect(theirs.canCreate).toBe(false);
   expect(theirs.tasks).toHaveLength(0);
 });
+it("gives the list the competition and the score of the match an event carries", async () => {
+  const id = await create();
+  await db.query(
+    "INSERT INTO match(organization_id,team_id,opponent,kind,competition,starts_at,calendar_event_id,status,our_score,their_score,created_by) SELECT $1,$2,'Rival','league','Championnat de Belgique',starts_at,id,'played',3,1,$3 FROM calendar_event WHERE id=$4",
+    [org, teamA, admin.userId, id],
+  );
+  const shown = (await calendarView(db, player, range)).events.find((e) => e.id === id);
+  expect(shown?.match).toMatchObject({ kind: "league", competition: "Championnat de Belgique", status: "played", our_score: 3, their_score: 1 });
+  // An event without a match says so, rather than inherit another's.
+  const plain = await create({ localStart: start + "T10:00", localEnd: start + "T11:00" });
+  expect((await calendarView(db, player, range)).events.find((e) => e.id === plain)?.match).toBeNull();
+});
+it("lists what is to come in order and what is over latest first", async () => {
+  const soon = await create({ localStart: start + "T08:00", localEnd: start + "T09:00", placeId: null });
+  const old = await create({ localStart: start + "T06:00", localEnd: start + "T07:00", placeId: null });
+  const older = await create({ localStart: start + "T04:00", localEnd: start + "T05:00", placeId: null });
+  await db.query("UPDATE calendar_event SET starts_at=starts_at-interval '30 days',ends_at=ends_at-interval '30 days' WHERE id=ANY($1::uuid[])", [[old, older]]);
+  const upcoming = (await calendarView(db, admin, { ...range, all: "true", part: "upcoming" })).events.map((e) => e.id);
+  const past = (await calendarView(db, admin, { ...range, all: "true", part: "past" })).events.map((e) => e.id);
+  expect(upcoming).toContain(soon);
+  expect(upcoming).not.toContain(old);
+  expect(past.indexOf(old)).toBeGreaterThanOrEqual(0);
+  expect(past.indexOf(old)).toBeLessThan(past.indexOf(older));
+  expect(past).not.toContain(soon);
+});
