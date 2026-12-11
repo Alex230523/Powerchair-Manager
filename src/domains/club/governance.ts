@@ -339,7 +339,10 @@ export async function logSensitiveAccess(
     | "trip_care"
     | "incident_health"
     | "incident_care"
-    | "national_care",
+    | "national_care"
+    | "player_support"
+    | "health_export"
+    | "support_masked",
   resourceId: string | null = null,
 ) {
   await c.query(
