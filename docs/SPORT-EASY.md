@@ -104,7 +104,7 @@ Ces règles s'ajoutent à `docs/NAVIGATION.md` et `docs/DESIGN.md` au fil des é
 
 ## 5. Étapes proposées
 
-Par ordre d'intérêt pour le club. Alex choisit lesquelles on fait et dans quel ordre ; rien n'est codé avant.
+Par ordre d'intérêt pour le club. Le 10/12/2026, Alex a validé les étapes 1 à 6 ; l'ordre de réalisation est décrit au §6.
 
 | Étape | Contenu                                                                                                                                                                                                                                          | Taille  |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
@@ -125,3 +125,9 @@ Par ordre d'intérêt pour le club. Alex choisit lesquelles on fait et dans quel
   - La fiche commence par trois grands chiffres : présents, en attente de réponse (sans réponse ou incertains), absents. La ligne détaillée avec « Relancer » reste dans Invitations.
   - Le lien « Voir sur la carte » (OpenStreetMap) est sur la fiche, à côté de l'adresse ; il n'était que dans le formulaire.
   - Les tâches de l'événement s'affichent sur sa fiche (`GET /api/tasks?event=`), avec la même règle que le tableau des tâches : ceux qui planifient les voient toutes, les autres seulement celles qui leur sont confiées. Ceux qui planifient en ajoutent une en deux champs (titre, personnes invitées), rangée dans la catégorie « Événements » et datée du jour de l'événement.
+- **10/12/2026, après la fusion de l'étape 1** : Alex valide tout le reste (rendez-vous, homme du match et notes, présences par tâche, tâches tournantes bâties sur les tâches existantes pour que tout reste centralisé, V/N/D et forme par joueur, adversaires et compétitions enregistrés, statistiques visibles par le joueur) et les quatre idées de forme (légende sous chaque tableau, calendrier « À venir » / « Terminés », filtres en pastilles, colonne des noms figée). Il laisse l'ordre à Claude, une PR par étape. Ordre retenu : 3, 2, 4, 5, 6. L'étape 7 (discussion d'un événement) n'est pas faite tant qu'Alex ne la demande pas.
+- **Étape 3, faite** :
+  - Le tableau des joueurs (Statistiques, en tête de page) réunit joués, victoires, nuls, défaites, buts, passes, minutes, cartons et la forme sur les cinq derniers matchs (pastilles V, N, D, de la plus ancienne à la plus récente). Une victoire se compte au score du match, que le joueur ait marqué ou non ; un match dont le score n'est que proposé ne compte pas.
+  - Le classement se choisit par des pastilles (Tous, Buts, Passes, Minutes, Cartons) au lieu d'un menu déroulant ; « Cartons » ne garde que les joueurs qui en ont reçu et le dit quand il n'y en a aucun.
+  - Les en-têtes sont des sigles (`abbr` avec le mot entier pour le lecteur d'écran) expliqués dans une légende sous le tableau. La colonne des noms reste fixe quand le tableau défile sur téléphone (`.data-table.sticky-first`).
+  - « Mes statistiques » (`/statistics/mine`, menu « Mon espace ») montre au joueur ses propres chiffres, et au parent ceux de ses enfants suivis : bilan, forme, chiffres par compétition, cinq derniers matchs. Rien d'un autre joueur n'y apparaît. La page suit le module « Statistiques » du club ; elle n'existe pas pour une fédération.

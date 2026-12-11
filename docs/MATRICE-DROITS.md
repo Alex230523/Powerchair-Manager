@@ -192,6 +192,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/statistics/awards/[id]/photo` | connexion | introuvable | introuvable | introuvable | introuvable | refusé | refusé | refusé | introuvable | refusé |
 | `/api/statistics/club` | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/statistics/game` | connexion | oui | oui | refusé | refusé | refusé | refusé | refusé | oui | refusé |
+| `/api/statistics/mine` | connexion | oui | oui | oui | oui | refusé | refusé | refusé | oui | refusé |
 | `/api/statistics/impact` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/statistics/report` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/sylas/v1/info` | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion | connexion |
@@ -297,6 +298,7 @@ Notes :
 - `/api/season-check` : Vérification de début de saison : ce que la personne connectée doit relire ; ?view=club pour le suivi du club (point 8)
 - `/api/seasons/plan` : Préparer la saison suivante : l'assistant annuel, réservé à la présidence du club (point 16)
 - `/api/staff-roles` : Rôles de staff : lecture par les membres du club, modification et attribution avec mandates.manage
+- `/api/statistics/mine` : Sport Easy, étape 3 : « Mes statistiques », les chiffres du joueur ou des enfants du parent, jamais ceux d'un autre
 - `/api/statistics/impact` : Rapport d'impact d'une période : chiffres, PDF, Excel, ajustements, réglages (H13)
 - `/api/sylas/v1/info` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
 - `/api/sylas/v1/metrics` : Contrat SYLAS v1.0 (02/12/2026) : clé Bearer de SYLAS seulement, jamais la session
@@ -444,6 +446,7 @@ Une page se charge pour toute personne connectée ; ce qu'elle montre dépend de
 | `/statistics` |  |  |  |  |  |  |  |  |  |   |
 | `/statistics/club` |  |  |  |  |  |  |  |  |  |   |
 | `/statistics/game` |  |  |  |  |  |  |  |  |  |   |
+| `/statistics/mine` |  |  |  |  |  |  |  |  |  |   |
 | `/statistics/impact` |  |  |  |  |  |  |  |  |  |   |
 | `/statistics/report` |  |  |  |  |  |  |  |  |  |   |
 | `/t/[id]` |  |  |  |  |  |  |  |  |  |   |

@@ -1,7 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { AccessError, type Principal } from "../access/service";
 import { periodOf, statisticsContext, type ClubQuery, type StatisticsContext } from "./club";
-import { leaders, playerLines, record, recordsBy, type PlayedMatch } from "./game-math";
+import { leaders, playerLines, playerTable, record, recordsBy, type PlayedMatch } from "./game-math";
 
 /**
  * The « Jeu » tab of the statistics (wave 16, S2), from the matches entered
@@ -85,7 +85,8 @@ export async function gameStatistics(db: Pool, p: Principal, chart: string, q: C
         const span = periodOf(x, "players", q.period, "season");
         const rows = (
           await c.query(
-            `SELECT mp.profile_id,cp.full_name,t.name AS team,mp.starter,mp.minutes,mp.goals,mp.assists,mp.yellow_cards,mp.red_card
+            `SELECT mp.profile_id,cp.full_name,t.name AS team,mp.starter,mp.minutes,mp.goals,mp.assists,mp.yellow_cards,mp.red_card,
+                    x.id AS match_id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,x.our_score AS our,x.their_score AS their
                FROM match_player mp JOIN match x ON x.id=mp.match_id AND x.organization_id=mp.organization_id JOIN team t ON t.id=x.team_id JOIN club_person cp ON cp.id=mp.profile_id
               WHERE mp.organization_id=$1 AND x.status='played' AND x.score_status<>'proposed' AND x.starts_at>=$2::date AND x.starts_at<$3::date+1 AND ($4::text[] IS NULL OR t.name=ANY($4))`,
             [x.org, span.from, span.to, x.teamNames],
@@ -103,6 +104,8 @@ export async function gameStatistics(db: Pool, p: Principal, chart: string, q: C
         }
         return {
           ...spanOf(span),
+          // Sport Easy, step 3: one table, every player who played, with his results and form.
+          table: playerTable(lines),
           scorers: leaders(lines, "goals"),
           assisters: leaders(lines, "assists"),
           minutes: lines.filter((l) => l.minutes > 0 || l.starts > 0).sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name)),

@@ -115,6 +115,8 @@ export function menuGroups(state: Workspace | null): NavGroup[] {
               ...item("/family", "family", "home", role === "guardian"),
               ...item("/players", "myFile", "players"),
               ...item("/calendar", "calendar", "calendar"),
+              // Sport Easy, step 3: a player's own figures, a parent's children's.
+              ...item("/statistics/mine", "myStats", "chart"),
               // 22: the tasks given to them (A1 sends reminders that lead here).
               ...item("/tasks", "tasks", "clipboardList"),
             ],

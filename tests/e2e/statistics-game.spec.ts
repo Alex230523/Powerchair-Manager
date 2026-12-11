@@ -87,6 +87,27 @@ test("statistics, Game tab: record, form, goals, scorers, minutes, competitions"
     await competitions.getByRole("group", { name: "Compétition" }).getByRole("button", { name: "Tournoi" }).click();
     await expect(competitions).toContainText("Aucun match de ce type sur cette période.");
 
+    // 5 bis. Sport Easy, step 3: one table of the players, pills to sort it, every short heading explained under it.
+    const table = page.locator("#stats-table");
+    const anaRow = table.getByRole("row").filter({ hasText: "Ana Martin" });
+    await expect(anaRow.locator("td")).toHaveText(["1", "1", "0", "0", "2", "1", "40", "0", "0", "V"]);
+    await expect(table.locator(".column-legend")).toContainText("matchs joués");
+    await expect(table.locator(".column-legend")).toContainText("cinq derniers matchs");
+    await table.getByRole("group", { name: "Trier par" }).getByRole("button", { name: "Buts", exact: true }).click();
+    await expect(table.getByRole("group", { name: "Trier par" }).getByRole("button", { name: "Buts", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await table.getByRole("group", { name: "Trier par" }).getByRole("button", { name: "Cartons", exact: true }).click();
+    await expect(table).toContainText("Aucun carton sur la période.");
+    await table.getByRole("group", { name: "Trier par" }).getByRole("button", { name: "Tous", exact: true }).click();
+    expect(await anaRow.locator("th").evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
+
+    // 5 ter. « Mes statistiques »: the president's account plays as Ana, and sees his own season.
+    await db.query("UPDATE club_person SET person_id=(SELECT id FROM person WHERE user_id=$1) WHERE id=$2", [user, ana]);
+    await page.goto("/fr/statistics/mine");
+    await expect(page.getByRole("heading", { level: 1, name: "Mes statistiques" })).toBeVisible();
+    await expect(page.locator(".stat-card").filter({ hasText: "victoires" })).toContainText("1");
+    await expect(page.getByRole("region", { name: "Par compétition" }).getByRole("row").filter({ hasText: "Championnat" })).toBeVisible();
+    await axe(page, "my statistics");
+
     // 6. The team of the top bar: only the Lions.
     await page.goto(`/fr/statistics/game?season=${season}&team=${lions}`);
     await expect(page.locator(".page-subtitle")).toHaveText("Saison 2026-27 · Lions");
