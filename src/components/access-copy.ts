@@ -531,6 +531,41 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Het einde is al voorbij: kies een later einde.",
     en: englishErrors["PERIOD_PAST"] ?? "Action unavailable.",
   },
+  ARCHIVE_CLUB_ONLY: {
+    fr: "Seul un club peut être archivé ici. Une fédération porte ses clubs : elle aura sa propre façon de faire.",
+    nl: "Alleen een club kan hier gearchiveerd worden. Een federatie draagt haar clubs: zij krijgt een eigen werkwijze.",
+    en: englishErrors["ARCHIVE_CLUB_ONLY"] ?? "Action unavailable.",
+  },
+  ARCHIVE_DEMO: {
+    fr: "La démonstration ne s'archive pas.",
+    nl: "De demo wordt niet gearchiveerd.",
+    en: englishErrors["ARCHIVE_DEMO"] ?? "Action unavailable.",
+  },
+  ORG_ARCHIVED: {
+    fr: "Ce club est archivé : annulez l'archivage pour le rouvrir.",
+    nl: "Deze club is gearchiveerd: annuleer de archivering om hem te heropenen.",
+    en: englishErrors["ORG_ARCHIVED"] ?? "Action unavailable.",
+  },
+  ALREADY_ARCHIVED: {
+    fr: "Ce club est déjà archivé.",
+    nl: "Deze club is al gearchiveerd.",
+    en: englishErrors["ALREADY_ARCHIVED"] ?? "Action unavailable.",
+  },
+  NAME_MISMATCH: {
+    fr: "Le nom tapé ne correspond pas au nom de l'organisation.",
+    nl: "De getypte naam komt niet overeen met de naam van de organisatie.",
+    en: englishErrors["NAME_MISMATCH"] ?? "Action unavailable.",
+  },
+  EXPORT_NOT_READY: {
+    fr: "Préparez d'abord l'export complet du club et attendez qu'il soit prêt (il reste valable 7 jours).",
+    nl: "Bereid eerst de volledige export van de club voor en wacht tot hij klaar is (hij blijft 7 dagen geldig).",
+    en: englishErrors["EXPORT_NOT_READY"] ?? "Action unavailable.",
+  },
+  ARCHIVE_RUNNING: {
+    fr: "Les 90 jours de lecture seule ne sont pas finis : l'effacement attend leur fin.",
+    nl: "De 90 dagen alleen-lezen zijn niet voorbij: het wissen wacht tot het einde.",
+    en: englishErrors["ARCHIVE_RUNNING"] ?? "Action unavailable.",
+  },
   TRIAL_INVOICED: {
     fr: "Cet abonnement est déjà facturé : l'essai est terminé et sa fin ne change plus.",
     nl: "Dit abonnement is al gefactureerd: de proefperiode is voorbij en het einde verandert niet meer.",

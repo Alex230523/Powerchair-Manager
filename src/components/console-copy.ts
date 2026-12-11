@@ -68,7 +68,7 @@ type Copy = {
   month: string;
   todo: string;
   todoNone: string;
-  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "invoicesLate" | "contactsDue" | "partnersNotice" | "contactsToErase", string>;
+  todoKeys: Record<"noPresident" | "inactive60" | "seasonEnding" | "dataRequestsLate" | "terminations" | "apiKeysIdle" | "noDpa" | "suspended" | "archiveDue" | "invoicesLate" | "contactsDue" | "partnersNotice" | "contactsToErase", string>;
   more: string;
   recentActions: string;
   recentNone: string;
@@ -554,6 +554,7 @@ const fr: Copy = {
     contactsDue: "Prochaines actions du carnet à faire",
     partnersNotice: "Partenaires à renouveler (préavis atteint)",
     contactsToErase: "Contacts sans nouvelles depuis 3 ans, à effacer",
+    archiveDue: "Clubs archivés depuis 90 jours : effacer ou annuler l'archivage",
   },
   more: "et {n} de plus",
   recentActions: "Dernières interventions",
@@ -1051,6 +1052,7 @@ const nl: Copy = {
     contactsDue: "Volgende acties uit het adresboek",
     partnersNotice: "Partners te vernieuwen (opzeg bereikt)",
     contactsToErase: "Contacten zonder nieuws sinds 3 jaar, te wissen",
+    archiveDue: "Clubs die 90 dagen gearchiveerd zijn: wissen of de archivering annuleren",
   },
   more: "en {n} meer",
   recentActions: "Laatste tussenkomsten",
@@ -1548,6 +1550,7 @@ const en: Copy = {
     contactsDue: "Next actions of the contact book due",
     partnersNotice: "Partners to renew (notice reached)",
     contactsToErase: "Contacts without news for 3 years, to erase",
+    archiveDue: "Clubs archived for 90 days: erase or cancel the archive",
   },
   more: "and {n} more",
   recentActions: "Latest interventions",

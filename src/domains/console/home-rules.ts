@@ -41,6 +41,7 @@ export const todoRuleKeys = [
   "apiKeysIdle",
   "noDpa",
   "suspended",
+  "archiveDue",
   "invoicesLate",
   "contactsDue",
   "partnersNotice",

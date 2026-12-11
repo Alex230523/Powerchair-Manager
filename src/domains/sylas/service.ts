@@ -121,7 +121,9 @@ const ruleSql: Record<TaskRule, string> = {
     AND NOT EXISTS(SELECT 1 FROM audit_log a WHERE a.organization_id=o.id AND a.created_at>now()-interval '60 days')`,
   apiKeysIdle: `SELECT DISTINCT o.id,o.name,NULL::text AS due_on FROM api_key k JOIN organization o ON o.id=k.organization_id
     WHERE k.revoked_at IS NULL AND COALESCE(k.last_used_at,k.created_at)<now()-interval '90 days'`,
-  suspended: "SELECT o.id,o.name,NULL::text AS due_on FROM organization o WHERE o.suspended_at IS NOT NULL",
+  suspended: "SELECT o.id,o.name,NULL::text AS due_on FROM organization o WHERE o.suspended_at IS NOT NULL AND o.archived_at IS NULL",
+  archiveDue: `SELECT o.id,o.name,a.read_only_until::text AS due_on FROM hub_archive a JOIN organization o ON o.id=a.organization_id
+    WHERE a.cancelled_at IS NULL AND a.erased_at IS NULL AND a.read_only_until<=(now() AT TIME ZONE 'Europe/Brussels')::date`,
   // Hub, step 3: the id is the card's or the partner's; a person is never named to SYLAS.
   partnersNotice: `SELECT p.id,p.name,p.contract_until::text AS due_on FROM hub_partner p
     WHERE p.ended_on IS NULL AND p.contract_until IS NOT NULL AND p.contract_until-p.notice_days<=(now() AT TIME ZONE 'Europe/Brussels')::date`,

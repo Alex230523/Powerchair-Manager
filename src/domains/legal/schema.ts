@@ -39,6 +39,9 @@ export const keptTables = [
   "venue_invoice",
   "club_termination",
   "club_dpa_acceptance",
+  // Hub, step 10: the platform's own record of the archive and of its managers' actions.
+  "hub_archive",
+  "platform_action",
 ];
 export const careCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("acceptDpa"), version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
