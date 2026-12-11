@@ -55,6 +55,7 @@ import { AccountPanels } from "./account-settings";
 import { ClubIdentity } from "./club-identity";
 import { ClubSport } from "./club-sport";
 import { Privacy } from "./privacy";
+import { HealthAccess } from "./health-access";
 import { People } from "./people";
 import { SeasonCheckPanel } from "./season-check";
 import { AuthorizationSettings } from "./authorization-settings";
@@ -484,6 +485,8 @@ export function Settings({ locale, category, remindersKind }: { locale: Locale; 
               </p>
             </Card>
           )}
+          {/* Chiffrement, étape 4b : qui a consulté mon dossier (joueur majeur, représentant légal). */}
+          {shown && category === "data" && <HealthAccess locale={locale} />}
           {/* 21: a request about one's data, sent to the club that holds it. */}
           {shown && category === "data" && <MyDataRequests locale={locale} />}
           {shown && category === "journals" && ws?.selected?.kind === "club" && (own.has("audit.read") || own.has("mandates.manage")) && <Privacy locale={locale} embedded />}

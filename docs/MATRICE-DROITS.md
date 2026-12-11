@@ -167,6 +167,7 @@ Lecture (GET) : « oui » accès, « connexion » il faut se connecter, « refus
 | `/api/privacy` (+ écriture) | connexion | oui | refusé | refusé | refusé | refusé | refusé | refusé | oui | refusé |
 | `/api/privacy/export` | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/privacy/mine` | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
+| `/api/privacy/mine/health` | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/privacy/requests` (+ écriture) | connexion | oui | oui | oui | oui | oui | oui | oui | oui | oui |
 | `/api/progress` (+ écriture) | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide | invalide |
 | `/api/public/live/[token]` | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable | introuvable |
@@ -294,6 +295,7 @@ Notes :
 - `/api/onboarding` : Parcours d'accueil : ses propres parcours ; modèles et suivi pour qui gère les membres
 - `/api/player-profile/overview` : Vue d'ensemble d'une fiche (point 40) : chaque bloc selon le droit du lecteur ; jamais d'argent ni de santé pour un coach ; un parent voit celle de son enfant sans les notes du club ; 404 hors de l'organisation
 - `/api/privacy/mine` : « Mes données » : ce que la plateforme garde sur la personne connectée (point 12)
+- `/api/privacy/mine/health` : « Qui a consulté mon dossier » : lectures de la santé de la personne connectée ou de qui elle représente (chiffrement, étape 4b)
 - `/api/refereeing` : Arbitrage (points 25 et 36 à 39) : bureau de la fédération (compétence arbitrage : désignations, niveaux, barème, formations, notes de frais, export CSV, récapitulatif PDF) ; bureau de l'arbitre (réponses, itinéraires, rapport, notes de frais, formations) ; ?report= relecture du rapport par le club dans les 48 heures
 - `/api/join/club` : Club sans fédération (12/11/2026) : la demande publique, confirmée par e-mail ; même réponse quelle que soit l'adresse
 - `/api/join/club/confirm` : Club sans fédération (12/11/2026) : le lien de confirmation de la demande

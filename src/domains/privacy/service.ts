@@ -497,6 +497,8 @@ export async function myDataExport(db: Pool, p: Principal) {
       profiles,
       representations,
       mandates,
+      // Chiffrement, étape 4b : qui a lu ma santé (ou celle de la personne que je représente).
+      healthAccess: (await myHealthAccess(db, p)).rows.map((r) => ({ when: r.created_at, club: r.club, person: r.person, kind: r.kind, by: r.actor, platform: r.platform })),
     };
   } catch (e) {
     await c.query("ROLLBACK").catch(() => undefined);
@@ -504,4 +506,44 @@ export async function myDataExport(db: Pool, p: Principal) {
   } finally {
     c.release();
   }
+}
+
+/**
+ * Chiffrement, étape 4b (docs/CHIFFREMENT-SANTE.md § 4.7) : « qui a consulté
+ * mon dossier ». Le joueur majeur voit les lectures de sa santé, et le
+ * représentant légal celles de la personne qu'il représente, avec les mêmes
+ * règles de représentation que la fiche (un représentant vérifié seulement
+ * tant que la personne est mineure). Ses propres lectures n'y figurent pas.
+ * Jamais la donnée elle-même : qui, quoi, quand, dans quel club.
+ */
+export async function myHealthAccess(db: Pool, p: Principal) {
+  const files = `WITH me AS (SELECT id FROM person WHERE user_id=$1),
+            files AS (
+              SELECT cp.id,cp.full_name,true AS own FROM club_person cp
+               WHERE cp.person_id=(SELECT id FROM me) AND cp.birth_date IS NOT NULL AND cp.birth_date<=CURRENT_DATE-interval '18 years'
+              UNION
+              SELECT s.id,s.full_name,false FROM guardian_relationship g
+                JOIN club_person mine ON mine.id=g.guardian_profile_id AND mine.person_id=(SELECT id FROM me)
+                JOIN club_person s ON s.id=g.subject_profile_id
+               WHERE g.revoked_at IS NULL AND g.kind<>'declared' AND g.can_view
+                 AND g.starts_on<=CURRENT_DATE AND (g.ends_on IS NULL OR g.ends_on>=CURRENT_DATE)
+                 AND s.birth_date IS NOT NULL AND (g.kind<>'legal_verified' OR s.birth_date>CURRENT_DATE-interval '18 years'))`;
+  const count = (await db.query(`${files} SELECT count(DISTINCT id)::int AS n FROM files`, [p.userId])).rows[0].n as number;
+  const rows = count
+    ? ((
+        await db.query(
+          `${files}
+       SELECT l.id,l.kind,l.created_at,o.name AS club,f.full_name AS person,f.own,u.name AS actor,
+              EXISTS (SELECT 1 FROM platform_operator po WHERE po.user_id=l.actor_id) AS platform
+         FROM sensitive_access_log l
+         JOIN (SELECT id,bool_or(own) AS own,min(full_name) AS full_name FROM files GROUP BY id) f ON f.id=l.profile_id
+         JOIN organization o ON o.id=l.organization_id
+         JOIN "user" u ON u.id=l.actor_id
+        WHERE l.actor_id<>$1
+        ORDER BY l.created_at DESC,l.id DESC LIMIT 200`,
+          [p.userId],
+        )
+      ).rows as { id: string; kind: string; created_at: string; club: string; person: string; own: boolean; actor: string; platform: boolean }[])
+    : [];
+  return { files: count, rows };
 }
