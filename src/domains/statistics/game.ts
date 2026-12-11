@@ -16,6 +16,12 @@ export const gameCharts = ["summary", "teams", "goals", "players", "competitions
 export type GameChart = (typeof gameCharts)[number];
 export const competitionKinds = ["league", "cup", "tournament", "friendly"] as const;
 type Db = Pool | PoolClient;
+/**
+ * Sport Easy, step 4: the votes a player got in a match, and the most any
+ * player got (« the man of the match » shares the top, once the vote closed).
+ */
+export const MVP_JOIN = `CROSS JOIN LATERAL (SELECT (SELECT count(*)::int FROM match_vote v1 WHERE v1.match_id=mp.match_id AND v1.voted_profile_id=mp.profile_id) AS got,
+                        (SELECT COALESCE(max(n),0) FROM (SELECT count(*)::int AS n FROM match_vote v2 WHERE v2.match_id=mp.match_id GROUP BY v2.voted_profile_id) z) AS top) v`;
 
 async function played(c: Db, x: StatisticsContext, from: string, to: string) {
   return (
@@ -86,8 +92,10 @@ export async function gameStatistics(db: Pool, p: Principal, chart: string, q: C
         const rows = (
           await c.query(
             `SELECT mp.profile_id,cp.full_name,t.name AS team,mp.starter,mp.minutes,mp.goals,mp.assists,mp.yellow_cards,mp.red_card,
-                    x.id AS match_id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,x.our_score AS our,x.their_score AS their
+                    x.id AS match_id,to_char(x.starts_at AT TIME ZONE 'Europe/Brussels','YYYY-MM-DD"T"HH24:MI') AS starts_at,x.our_score AS our,x.their_score AS their,mp.rating,
+                    (x.starts_at + interval '3 days' <= now() AND v.got > 0 AND v.got = v.top) AS mvp
                FROM match_player mp JOIN match x ON x.id=mp.match_id AND x.organization_id=mp.organization_id JOIN team t ON t.id=x.team_id JOIN club_person cp ON cp.id=mp.profile_id
+               ${MVP_JOIN}
               WHERE mp.organization_id=$1 AND x.status='played' AND x.score_status<>'proposed' AND x.starts_at>=$2::date AND x.starts_at<$3::date+1 AND ($4::text[] IS NULL OR t.name=ANY($4))`,
             [x.org, span.from, span.to, x.teamNames],
           )

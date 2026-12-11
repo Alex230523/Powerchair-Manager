@@ -37,7 +37,7 @@ describe("players", () => {
   });
   it("adds up a player's lines across teams", () => {
     const lines = playerLines([row("a", "Lions", { starter: true, minutes: 40, goals: 2, yellow_cards: 1 }), row("a", "Aigles", { minutes: 10, red_card: true }), row("b", "Lions", { assists: 1 })]);
-    expect(lines[0]).toEqual({ profile: "a", name: "A", team: "Aigles, Lions", matches: 2, starts: 1, minutes: 50, goals: 2, assists: 0, yellow: 1, red: 1, won: 0, drawn: 0, lost: 0, form: [] });
+    expect(lines[0]).toEqual({ profile: "a", name: "A", team: "Aigles, Lions", matches: 2, starts: 1, minutes: 50, goals: 2, assists: 0, yellow: 1, red: 1, won: 0, drawn: 0, lost: 0, form: [], mvp: 0, ratingAvg: null, ratingMax: null, ratingMin: null });
   });
   it("ranks the top ten, ties by name, nobody at zero, with a two-decimal average", () => {
     const lines = playerLines([row("c", "L", { goals: 2 }), row("b", "L", { goals: 2 }), row("b", "L", { goals: 0 }), row("a", "L", {}), row("d", "L", { goals: 1 })]);

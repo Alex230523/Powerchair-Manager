@@ -137,3 +137,8 @@ Par ordre d'intérêt pour le club. Le 10/12/2026, Alex a validé les étapes 1 
   - Les réponses s'affichent en trois chiffres avec une icône (présents, absents, sans réponse) ; la phrase entière reste lue par le lecteur d'écran.
   - La « journée » d'un championnat n'est pas affichée : PCM ne la range pas encore. Elle viendra avec l'étape 6 (compétitions enregistrées) si elle y trouve sa place.
   - La fenêtre « Événements du jour » du mois reste une liste simple, sans les deux blocs.
+- **Étape 4, faite** :
+  - **Homme du match** : chaque joueur aligné sur un match joué vote pour un coéquipier du même match, jamais pour lui-même ; un parent vote pour son enfant aligné. Le vote est ouvert du moment où le match est joué jusqu'à trois jours après le coup d'envoi, et se change jusque-là (`match_vote`, migration 0178). La fenêtre se lit sur le match : aucune colonne à tenir à jour, aucune tâche planifiée.
+  - Le staff voit le décompte tout de suite ; les joueurs le voient à la clôture. L'élu est celui qui a le plus de voix (les ex æquo partagent le titre, il faut au moins une voix). Le journal note qu'un vote a eu lieu, jamais pour qui.
+  - **Notes du coach** : de 1 à 10 par joueur aligné (`match_player.rating`), posées par ceux qui gèrent l'équipe, dans l'étape « Après » du match. Un joueur (ou son parent) ne voit que sa propre note, sur le match et dans « Mes statistiques » ; les notes des autres restent au staff.
+  - **Tableau des joueurs** : quatre colonnes de plus (HM : fois élu homme du match, vote clos seulement ; Note, N+, N- : moyenne, meilleure et moins bonne note) et une pastille « Homme du match » pour trier. « Mes statistiques » montre le nombre d'élections, la note moyenne et, sur chaque match récent, la note et le titre.

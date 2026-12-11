@@ -26,8 +26,13 @@ export type TableLine = {
   yellow: number;
   red: number;
   form: Outcome[];
+  /** Sport Easy, step 4. */
+  mvp: number;
+  ratingAvg: number | null;
+  ratingMax: number | null;
+  ratingMin: number | null;
 };
-type Sort = "all" | "goals" | "assists" | "minutes" | "cards";
+type Sort = "all" | "goals" | "assists" | "minutes" | "cards" | "mvp";
 const fill = (s: string, v: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
 
@@ -114,7 +119,14 @@ const sorters: Record<Sort, (a: TableLine, b: TableLine) => number> = {
   assists: (a, b) => b.assists - a.assists || b.goals - a.goals,
   minutes: (a, b) => b.minutes - a.minutes || b.matches - a.matches,
   cards: (a, b) => b.red - a.red || b.yellow - a.yellow,
+  mvp: (a, b) => b.mvp - a.mvp || (b.ratingAvg ?? 0) - (a.ratingAvg ?? 0),
 };
+/** A figure of a line; a mark not given reads as a dash. */
+function cell(l: TableLine, k: Exclude<(typeof tableColumns)[number], "form">, locale: Locale) {
+  const v = l[k];
+  if (v == null) return "–";
+  return typeof v === "number" && !Number.isInteger(v) ? v.toLocaleString(locale === "en" ? "en-GB" : `${locale}-BE`) : v;
+}
 
 export function PlayerStatsTable({
   locale,
@@ -129,7 +141,7 @@ export function PlayerStatsTable({
   const [sort, setSort] = useState<Sort>("all");
   const shown = useMemo(() => {
     const list =
-      sort === "cards" ? lines.filter((l) => l.yellow || l.red) : lines;
+      sort === "cards" ? lines.filter((l) => l.yellow || l.red) : sort === "mvp" ? lines.filter((l) => l.mvp) : lines;
     return [...list].sort(
       (a, b) => sorters[sort](a, b) || a.name.localeCompare(b.name),
     );
@@ -147,7 +159,7 @@ export function PlayerStatsTable({
         onChange={setSort}
       />
       {!shown.length ? (
-        <p className="muted">{c.noCards}</p>
+        <p className="muted">{sort === "mvp" ? c.noMvp : c.noCards}</p>
       ) : (
         <div
           className="data-table table-scroll sticky-first"
@@ -183,18 +195,17 @@ export function PlayerStatsTable({
                     )}
                     {l.team && <span className="muted small"> · {l.team}</span>}
                   </th>
-                  <td className="num">{l.matches}</td>
-                  <td className="num">{l.won}</td>
-                  <td className="num">{l.drawn}</td>
-                  <td className="num">{l.lost}</td>
-                  <td className="num">{l.goals}</td>
-                  <td className="num">{l.assists}</td>
-                  <td className="num">{l.minutes}</td>
-                  <td className="num">{l.yellow}</td>
-                  <td className="num">{l.red}</td>
-                  <td>
-                    <FormPills locale={locale} form={l.form} />
-                  </td>
+                  {tableColumns.map((k) =>
+                    k === "form" ? (
+                      <td key={k}>
+                        <FormPills locale={locale} form={l.form} />
+                      </td>
+                    ) : (
+                      <td key={k} className="num">
+                        {cell(l, k, locale)}
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>

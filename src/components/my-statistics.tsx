@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/locale";
 import type { myStatistics } from "@/domains/statistics/mine";
 import { errors } from "./access-copy";
 import { useData } from "./use-api";
-import { Card, EmptyState, KpiCard, PageHeader } from "./ui";
+import { Badge, Card, EmptyState, KpiCard, PageHeader } from "./ui";
 import { playerStatsCopy } from "./player-stats-copy";
 import { ColumnLegend, FilterPills, FormPills } from "./player-stats-table";
 
@@ -120,7 +120,13 @@ export function MyStatistics({ locale }: { locale: Locale }) {
                   <strong>{c.short.form}</strong> :{" "}
                   <FormPills locale={locale} form={l.form} /> · {l.minutes}{" "}
                   {c.short.minutes.toLowerCase()} · {c.short.yellow} {l.yellow}{" "}
-                  · {c.short.red} {l.red}
+                  · {c.short.red} {l.red} · {c.short.mvp} {l.mvp}
+                  {l.ratingAvg != null && (
+                    <>
+                      {" "}
+                      · {c.short.ratingAvg} {l.ratingAvg.toLocaleString(locale === "en" ? "en-GB" : `${locale}-BE`)}
+                    </>
+                  )}
                 </p>
                 <h3>{c.byCompetition}</h3>
                 <div
@@ -169,6 +175,8 @@ export function MyStatistics({ locale }: { locale: Locale }) {
                     "minutes",
                     "yellow",
                     "red",
+                    "mvp",
+                    "ratingAvg",
                     "form",
                   ]}
                 />
@@ -187,7 +195,9 @@ export function MyStatistics({ locale }: { locale: Locale }) {
                         {m.competition ? ` · ${m.competition}` : ""} ·{" "}
                         {m.minutes} min
                         {m.goals ? ` · ${c.goalsOf(m.goals)}` : ""}
+                        {m.rating != null ? ` · ${c.markOf(m.rating)}` : ""}
                       </span>
+                      {m.mvp && <Badge tone="success">{c.filters.mvp}</Badge>}
                     </li>
                   ))}
                 </ul>
