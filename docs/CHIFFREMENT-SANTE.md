@@ -256,7 +256,11 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    `key:check` le compte comme `clear`. La migration 0176 élargit seulement la borne de
    longueur en base : la limite de saisie reste la même dans l'application. Comme la
    production n'était pas en service, aucune donnée réelle n'avait à attendre une double
-   écriture.
+   écriture. **3b** (10/12/2026) : le nom du fichier déposé (`document_version.filename`)
+   d'un document sensible est chiffré, y compris quand une règle devient sensible après
+   coup. Le titre du document (`club_document.name`) reste lisible : c'est le type
+   (« Certificat d'aptitude »), et les listes le trient et le cherchent. Le relevé des plus
+   gros fichiers montre ce titre à la place d'un nom chiffré.
 4. **Journal et accès** : nouveaux champs au journal, « qui a consulté mon dossier » pour
    le joueur et sa famille, ligne d'export, refus de déchiffrer pendant un accès de
    support (aligné sur l'étape 4 du hub).

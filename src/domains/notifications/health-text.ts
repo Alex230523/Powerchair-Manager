@@ -14,6 +14,8 @@ export const healthTextAad = {
   classificationNote: (profileId: string) => "classification-note:" + profileId,
   classificationRecord: (recordId: string) => "classification-record:" + recordId,
   sessionComment: (lineId: string) => "classification-comment:" + lineId,
+  // Étape 3b : le nom du fichier déposé d'un document sensible (« certificat_epilepsie_Lucas.pdf »).
+  documentFilename: (versionId: string) => "document-filename:" + versionId,
 };
 
 /** Les deux textes du profil d'accompagnement, chiffrés pour l'écriture. */

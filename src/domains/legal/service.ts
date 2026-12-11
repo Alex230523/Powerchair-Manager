@@ -5,7 +5,8 @@ import { zip } from "../../lib/xlsx";
 import { AccessError, account, active, audit, type Principal } from "../access/service";
 import { permissions } from "../access/policy";
 import { publish } from "../notifications/queue";
-import { unseal } from "../notifications/crypto";
+import { openText, unseal } from "../notifications/crypto";
+import { healthTextAad } from "../notifications/health-text";
 import { storageAdapter } from "../../lib/storage-adapter";
 import { brusselsToday } from "../people/service";
 import { DPA_VERSION, dpaPlain, subprocessors } from "./texts";
@@ -200,7 +201,7 @@ export async function buildExport(c: PoolClient, org: string) {
   for (const v of versions) {
     try {
       const body = unseal<{ data: string }>(await storageAdapter().get("document:" + v.id, v.content_ciphertext), "document:" + v.id);
-      entries.push({ name: `files/documents/${v.document_id}-${v.sequence}-${String(v.filename).replace(/[^\p{L}\p{N}._-]/gu, "_")}`, data: Buffer.from(body.data, "base64") });
+      entries.push({ name: `files/documents/${v.document_id}-${v.sequence}-${openText(v.filename, healthTextAad.documentFilename(v.id)).replace(/[^\p{L}\p{N}._-]/gu, "_")}`, data: Buffer.from(body.data, "base64") });
     } catch {
       /* A version the key cannot open is listed in the manifest only. */
     }

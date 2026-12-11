@@ -74,10 +74,15 @@ export async function largestFiles(db: Db, org: string) {
       [org],
     )
   ).rows as { category: string; id: string; name: string; bytes: string; created_at: Date; origin: string; ref: string }[];
+  // Chiffrement, étape 3b : un nom de fichier chiffré (document sensible) n'est pas déchiffré ici ; on montre le titre du document à la place.
+  const sealed = rows.filter((r) => r.origin === "document" && r.name.startsWith("pfm2.")).map((r) => r.ref);
+  const titles = new Map(
+    sealed.length ? ((await db.query("SELECT id,name FROM club_document WHERE id=ANY($1::uuid[]) AND organization_id=$2", [sealed, org])).rows as { id: string; name: string }[]).map((d) => [d.id, d.name]) : [],
+  );
   return rows.map((r) => ({
     id: `${r.origin}:${r.id}`,
     category: r.category,
-    name: r.name,
+    name: r.origin === "document" && r.name.startsWith("pfm2.") ? (titles.get(r.ref) ?? "") : r.name,
     bytes: Number(r.bytes),
     createdAt: r.created_at,
     href: originHref(r.origin, r.ref),

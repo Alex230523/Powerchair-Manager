@@ -99,13 +99,21 @@ export const SEALED_COLUMNS = [
  * les colonnes qui désignent la ligne ; `aad` refait ses données associées
  * à partir de leurs valeurs (les mêmes fonctions que l'application).
  */
-export const SEALED_TEXT_COLUMNS: readonly { table: string; column: string; key: readonly string[]; aad: (k: string[]) => string }[] = [
+export const SEALED_TEXT_COLUMNS: readonly { table: string; column: string; key: readonly string[]; aad: (k: string[]) => string; where?: string }[] = [
   { table: "player_support_profile", column: "support_needs", key: ["profile_id"], aad: ([id]) => healthTextAad.supportNeeds(id) },
   { table: "player_support_profile", column: "safety_notes", key: ["profile_id"], aad: ([id]) => healthTextAad.safetyNotes(id) },
   { table: "trip_care_done", column: "note", key: ["trip_id", "instruction_id", "day"], aad: ([t, i, d]) => healthTextAad.careDone(t, i, d) },
   { table: "player_sport_profile", column: "classification_note", key: ["profile_id"], aad: ([id]) => healthTextAad.classificationNote(id) },
   { table: "classification_record", column: "note", key: ["id"], aad: ([id]) => healthTextAad.classificationRecord(id) },
   { table: "classification_session_player", column: "comment", key: ["id"], aad: ([id]) => healthTextAad.sessionComment(id) },
+  // Étape 3b : seulement les fichiers des documents sensibles ; les autres noms restent en clair.
+  {
+    table: "document_version",
+    column: "filename",
+    key: ["id"],
+    aad: ([id]) => healthTextAad.documentFilename(id),
+    where: `(left("filename", 5) = 'pfm2.' OR "document_id" IN (SELECT id FROM club_document WHERE sensitive))`,
+  },
 ];
 
 type Query = (
@@ -124,11 +132,11 @@ export async function sealedCounts(query: Query) {
     for (const r of rows)
       counts.set(r.fingerprint, (counts.get(r.fingerprint) ?? 0) + Number(r.n));
   }
-  for (const { table, column } of SEALED_TEXT_COLUMNS) {
+  for (const { table, column, where } of SEALED_TEXT_COLUMNS) {
     // `clear` : un texte d'avant l'étape 3, que `key:rekey` chiffrera.
     const { rows } = await query(
       `SELECT CASE WHEN left("${column}", 5) = 'pfm2.' THEN split_part(left("${column}", 40), '.', 2) ELSE 'clear' END AS fingerprint, count(*) AS n
-         FROM "${table}" WHERE "${column}" <> '' GROUP BY 1`,
+         FROM "${table}" WHERE "${column}" <> ''${where ? " AND " + where : ""} GROUP BY 1`,
     );
     for (const r of rows)
       counts.set(r.fingerprint, (counts.get(r.fingerprint) ?? 0) + Number(r.n));
@@ -238,7 +246,7 @@ export async function rekey(
         // Identifiants tirés de SEALED_TEXT_COLUMNS ; seules les valeurs passent en paramètres.
         const { rows } = await client.query(
           `SELECT ${rowKey} AS row_key, "${c.column}" AS value FROM "${c.table}"
-            WHERE "${c.column}" <> '' AND left("${c.column}", $1) <> $2 AND ${rowKey} > $3
+            WHERE "${c.column}" <> '' AND left("${c.column}", $1) <> $2 AND ${rowKey} > $3${c.where ? " AND " + c.where : ""}
             ORDER BY ${rowKey} LIMIT $4 FOR UPDATE SKIP LOCKED`,
           [current.length, current, after, batch],
         );
