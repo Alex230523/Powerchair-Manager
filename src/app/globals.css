@@ -13975,3 +13975,6 @@ main :is(.toolbar-filters, .directory-filters) label:not(.check) {
 .group-sale-table {
   margin-block-end: var(--space-3);
 }
+.group-sale-team > li + li {
+  margin-block-start: var(--space-3);
+}
