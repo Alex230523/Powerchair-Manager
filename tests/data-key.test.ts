@@ -9,6 +9,7 @@ import {
   unseal,
 } from "../src/domains/notifications/crypto";
 import { checkDataKeys } from "../src/domains/notifications/data-key-check";
+import { legacySeal } from "./support/legacy-seal";
 
 // Clés de test seulement : elles ne protègent rien.
 const KEY_A = Buffer.alloc(32, 1).toString("base64");
@@ -52,12 +53,16 @@ describe("clé des données sensibles (docs/CHIFFREMENT-SANTE.md, étape 1)", ()
     expect(unseal(value, "care:1")).toBe("note");
   });
 
-  it("lit encore l'ancien format, et l'écrit tant que la clé n'est pas posée", () => {
-    env({ PFM_DATA_KEY: undefined, BETTER_AUTH_SECRET: "a".repeat(40) });
-    const legacy = seal("ancien", "x");
+  it("ne lit plus l'ancien format dans l'application, et ne l'écrit plus jamais (étape 6)", () => {
+    env({ PFM_DATA_KEY: KEY_A, BETTER_AUTH_SECRET: "a".repeat(40) });
+    const legacy = legacySeal("ancien", "x");
     expect(sealedFingerprint(legacy)).toBe("legacy");
-    env({ PFM_DATA_KEY: KEY_A });
-    expect(unseal(legacy, "x")).toBe("ancien");
+    expect(() => unseal(legacy, "x")).toThrow("SEALED_LEGACY_RETIRED");
+    // Sans clé, un test unitaire chiffre avec une clé jetable, au format pfm2.
+    env({ PFM_DATA_KEY: undefined, NODE_ENV: "test" });
+    const sealed = seal("v", "x");
+    expect(sealed.startsWith("pfm2.")).toBe(true);
+    expect(unseal(sealed, "x")).toBe("v");
   });
 
   it("pendant une rotation, lit l'ancienne clé et écrit avec la nouvelle", () => {
@@ -111,9 +116,9 @@ describe("clé des données sensibles (docs/CHIFFREMENT-SANTE.md, étape 1)", ()
   });
 
   it("rechiffre octet pour octet avec la clé d'écriture, et laisse ce qui l'est déjà", () => {
-    env({ PFM_DATA_KEY: undefined, BETTER_AUTH_SECRET: "a".repeat(40), NODE_ENV: "test" });
-    const legacy = seal({ a: "é", b: [1, 2] }, "x");
-    env({ PFM_DATA_KEY: KEY_A });
+    env({ PFM_DATA_KEY: KEY_A, BETTER_AUTH_SECRET: "a".repeat(40), NODE_ENV: "test" });
+    // L'ancien format ne se convertit plus que par ce chemin (key:rekey).
+    const legacy = legacySeal({ a: "é", b: [1, 2] }, "x");
     const next = reseal(legacy, "x")!;
     expect(sealedFingerprint(next)).toBe(parseDataKey(KEY_A).fingerprint);
     expect(unseal(next, "x")).toEqual({ a: "é", b: [1, 2] });

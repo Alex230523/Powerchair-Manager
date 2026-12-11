@@ -14,6 +14,7 @@ import {
   rekeyTick,
 } from "../../src/domains/notifications/data-key-check";
 import { nationalHash } from "../../src/domains/tax/identity";
+import { legacySeal } from "../support/legacy-seal";
 
 /**
  * docs/CHIFFREMENT-SANTE.md, étape 2 : l'ancien format et l'ancienne clé
@@ -43,11 +44,12 @@ async function donor(
   sealWith: string | undefined,
 ) {
   const id = randomUUID();
-  if (sealWith === undefined) delete process.env.PFM_DATA_KEY;
-  else process.env.PFM_DATA_KEY = sealWith;
+  if (sealWith !== undefined) process.env.PFM_DATA_KEY = sealWith;
+  // Étape 6 : l'application n'écrit plus l'ancien format ; le test le fabrique.
+  const sealed = sealWith === undefined ? legacySeal(national, "tax-donor:" + id) : seal(national, "tax-donor:" + id);
   await db.query(
     "INSERT INTO tax_donor(id,organization_id,kind,name,national_sealed,national_hash) VALUES($1,$2,'person',$3,$4,'ancienne-empreinte')",
-    [id, org, name, seal(national, "tax-donor:" + id)],
+    [id, org, name, sealed],
   );
   return id;
 }

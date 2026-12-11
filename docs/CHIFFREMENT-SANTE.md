@@ -296,7 +296,27 @@ annuelle automatique. Le paragraphe « Fuite suspectée » de
    plus dans l'écran serait un geste de plus à protéger.
 6. **Garde-fous permanents** : test qui parcourt la base de démo et échoue si une colonne
    de santé contient du clair, test qui refuse un `WHERE` ou un `ORDER BY` sur une colonne
-   chiffrée, retrait de la dérivation depuis `BETTER_AUTH_SECRET`.
+   chiffrée, retrait de la dérivation depuis `BETTER_AUTH_SECRET`. _Ajusté à la
+   réalisation (11/12/2026)_ :
+   - **Pas de clair après la démo** : la CI lance `npm run key:check -- --strict` après
+     `demo:seed`. La démo passe par les vrais chemins d'écriture de l'application ; s'il
+     reste une valeur en clair ou à l'ancien format dans une colonne de
+     `SEALED_COLUMNS` / `SEALED_TEXT_COLUMNS`, la PR est rouge. Vérifié sur une base
+     neuve : 62 valeurs chiffrées, aucune en clair.
+   - **Pas de filtre ni de tri sur une colonne chiffrée** :
+     `tests/sealed-columns-sql.test.ts` lit les requêtes de `src/` et `scripts/` et refuse
+     une comparaison (`=`, `LIKE`, `IN`…) après `WHERE` ou `ON`, ou un `ORDER BY`,
+     `GROUP BY` ou `DISTINCT ON`, sur une colonne chiffrée. Seuls « vide ou pas »
+     (`IS NULL`, `= ''`, `<> ''`) et les affectations passent. Une seule exception
+     voulue, marquée `/* valeur chiffrée relue */` : la mise à jour optimiste de
+     `key:rekey`, qui compare la valeur à elle-même.
+   - **L'ancien format** : l'application ne le lit plus (`SEALED_LEGACY_RETIRED`) et ne
+     l'écrit plus jamais ; les tests unitaires sans clé chiffrent avec une clé jetable.
+     Seul `key:rekey` (lancé à chaque build) sait encore le convertir : une base de
+     production d'avant l'étape 2 (Neon, branche parente des aperçus) pourrait en
+     contenir, et la retirer tout à fait rendrait ces valeurs illisibles pour toujours.
+     Quand `key:check` en production ne comptera plus aucune valeur `legacy`, la
+     fonction `legacyKey` pourra disparaître dans une petite PR.
 
 ## 6. Décisions d'Alex (06/12/2026)
 

@@ -38,7 +38,7 @@ Quotas vérifiés le 22 octobre 2026 sur les pages officielles (liens en fin de 
 |---|---|---|
 | `DATABASE_URL` | oui | Base PostgreSQL (TLS) |
 | `BETTER_AUTH_URL` | oui | Adresse publique du site, en `https://` (cookies sécurisés) |
-| `BETTER_AUTH_SECRET` | oui | Au moins 32 caractères aléatoires ; secret des sessions seulement. Lit encore une base ou une sauvegarde d'avant `PFM_DATA_KEY`, le temps de `npm run key:rekey` |
+| `BETTER_AUTH_SECRET` | oui | Au moins 32 caractères aléatoires ; secret des sessions seulement. Seul `npm run key:rekey` s'en sert encore, pour convertir une base ou une sauvegarde d'avant `PFM_DATA_KEY` ; l'application ne lit plus l'ancien format |
 | `PFM_DATA_KEY` | oui | Clé des données sensibles (santé, documents, emails en file) : `npm run key:new`. **Copie de secours chez le président seul** (gestionnaire de mots de passe et copie hors ligne, jamais avec `BACKUP_PASSPHRASE`), avec son empreinte. La perdre, c'est perdre ces données. Sans elle, le serveur refuse de démarrer ; au build, `key:check` puis `key:rekey` |
 | `PFM_DATA_KEY_PREVIOUS` | non | Seulement pendant un changement de clé : l'ancienne, en lecture seule |
 | `MAIL_TRANSPORT` | oui | `smtp` en production (`local` écrit les emails dans un dossier) |
