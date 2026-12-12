@@ -428,7 +428,7 @@ une entrée dans `docs/evolutions/`.
 | 7  | Technique                                | Journal filtrable et exportable, erreurs récentes, contrôle des mails, état des sauvegardes, interrupteurs de fonction. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-7-technique.md`) : quatre pages sous « Technique », erreurs sans donnée personnelle, renvoi d'un mail seulement s'il a échoué, coupure d'un module avec raison, le club voit la case grisée. |
 | 8  | Argent                                   | Essais, codes de réduction, tarif solidaire, impayés consolidés. **Livrée le 09/12/2026** (`docs/evolutions/2026-12-09-hub-etape-8-argent.md`) : pages « Impayés » et « Remises et essais », tarif solidaire en pourcentage (100 % = gratuit) avec raison et fin, qui a pris chaque code, essai déplacé avec raison. |
 | 9  | Communication                            | Annonces ciblées, bandeau, publication des nouveautés. **Livrée le 11/12/2026** (`docs/evolutions/2026-12-11-hub-etape-9-communication.md`) : trois pages sous « Communication », destinataires comptés avant l'envoi, une annonce par personne, e-mail au choix ; bandeau pour tous ou pour une fédération et ses clubs, avec début, fin et niveau ; nouveautés écrites en brouillon puis publiées, le français suffit. |
-| 10 | Archiver et fusionner                    | Les deux actions destructrices avec leurs garde-fous, en dernier parce qu'elles s'appuient sur le journal, la double authentification et l'export. **Archiver : en revue le 11/12/2026** (`docs/evolutions/2026-12-11-hub-etape-10-archiver.md`) : carte « Archiver le club » sur la fiche, propriétaires seuls, export prêt et nom retapé, lecture seule 90 jours par la suspension, annulation, effacement proposé dans « À faire » puis confirmé. Clubs seulement ; fusionner suit dans une PR à part (10b). |
+| 10 | Archiver et fusionner                    | Les deux actions destructrices avec leurs garde-fous, en dernier parce qu'elles s'appuient sur le journal, la double authentification et l'export. **Archiver : livré le 11/12/2026 (PR #268)** (`docs/evolutions/2026-12-11-hub-etape-10-archiver.md`) : carte « Archiver le club » sur la fiche, propriétaires seuls, export prêt et nom retapé, lecture seule 90 jours par la suspension, annulation, effacement proposé dans « À faire » puis confirmé. Clubs seulement ; fusionner suit dans une PR à part (10b). |
 
 Chaque page nouvelle reçoit sa visite guidée de première visite et ses infobulles,
 selon les conventions du chantier « Aide intégrée » (attributs `data-tour`).
@@ -442,7 +442,7 @@ Elles ne bloquent pas l'étape 1 ; elles seront tranchées à l'étape concerné
   club placé dans une fédération reste une demande qu'elle accepte.
 - ~~Étape 8 : le tarif solidaire est-il un pourcentage, un montant fixe, ou la gratuité ?~~ Tranché par
   Alex le 09/12/2026 : un pourcentage de 10 à 100 % (100 % = gratuité), avec une raison et une date de fin.
-- Étape 10 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
-  garder l'organisation en lecture seule sans limite ? Posée à Alex le 11/12/2026. En
-  attendant sa réponse, la PR suit la piste recommandée : « À faire » propose l'effacement
-  et un propriétaire le confirme en retapant le nom ; rien ne s'efface tout seul.
+- ~~Étape 10 : après les 90 jours d'archivage, effacer (anonymiser) automatiquement, ou
+  garder l'organisation en lecture seule sans limite ?~~ Tranché par Alex le 11/12/2026 :
+  le hub propose (« À faire »), un propriétaire confirme en retapant le nom ; rien ne
+  s'efface tout seul. C'est ce que fait la PR #268.
