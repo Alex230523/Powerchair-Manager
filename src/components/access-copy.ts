@@ -531,6 +531,31 @@ export const errors: Record<string, { fr: string; nl: string; en: string }> = {
     nl: "Het einde is al voorbij: kies een later einde.",
     en: englishErrors["PERIOD_PAST"] ?? "Action unavailable.",
   },
+  MERGE_SAME: {
+    fr: "Choisissez un autre club : un club ne fusionne pas avec lui-même.",
+    nl: "Kies een andere club: een club fuseert niet met zichzelf.",
+    en: englishErrors["MERGE_SAME"] ?? "Action unavailable.",
+  },
+  MERGE_SPORT: {
+    fr: "Les deux clubs doivent pratiquer le même sport.",
+    nl: "Beide clubs moeten dezelfde sport beoefenen.",
+    en: englishErrors["MERGE_SPORT"] ?? "Action unavailable.",
+  },
+  MERGE_AGREEMENT_DATE: {
+    fr: "La date de l'accord doit tomber dans les 12 derniers mois, au plus tard aujourd'hui.",
+    nl: "De datum van het akkoord moet binnen de laatste 12 maanden liggen, ten laatste vandaag.",
+    en: englishErrors["MERGE_AGREEMENT_DATE"] ?? "Action unavailable.",
+  },
+  MERGE_CHANGED: {
+    fr: "Les membres ont changé depuis l'aperçu. Regardez de nouveau l'aperçu avant de fusionner.",
+    nl: "De leden zijn gewijzigd sinds het overzicht. Bekijk het overzicht opnieuw voor u fuseert.",
+    en: englishErrors["MERGE_CHANGED"] ?? "Action unavailable.",
+  },
+  ARCHIVE_FROM_MERGE: {
+    fr: "Ce club a été fusionné : ses membres vivent dans l'autre club, l'archivage ne s'annule pas.",
+    nl: "Deze club werd gefuseerd: zijn leden zitten in de andere club, de archivering kan niet geannuleerd worden.",
+    en: englishErrors["ARCHIVE_FROM_MERGE"] ?? "Action unavailable.",
+  },
   ARCHIVE_CLUB_ONLY: {
     fr: "Seul un club peut être archivé ici. Une fédération porte ses clubs : elle aura sa propre façon de faire.",
     nl: "Alleen een club kan hier gearchiveerd worden. Een federatie draagt haar clubs: zij krijgt een eigen werkwijze.",
