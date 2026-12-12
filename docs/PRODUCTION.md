@@ -24,7 +24,13 @@ Quotas vérifiés le 22 octobre 2026 sur les pages officielles (liens en fin de 
 1. **Base** : créer un projet Neon en région Francfort ; noter l'adresse de connexion `DATABASE_URL` (avec `sslmode=require`, sans quoi le site refuse de démarrer). Les fonctions de Vercel tournent déjà à Francfort (`vercel.json`). Créer aussi un rôle en lecture seule pour les sauvegardes.
 2. **Migrations** : `DATABASE_URL=… npm run db:migrate` depuis ton poste (elles sont additives et idempotentes).
 3. **Premier président** : `npm run admin:bootstrap` (création) puis `npm run admin:account` (vérification), comme décrit dans `docs/GUIDE-LOCAL.md`. Jamais de comptes de démonstration en production.
-4. **Hébergeur** : dans Vercel, ajouter les variables du § 3 en environnement *Production* uniquement, puis retirer la ligne `ignoreCommand` de `vercel.json` (c'est elle qui saute la production aujourd'hui).
+4. **Hébergeur** : dans Vercel, ajouter les variables du § 3 en environnement *Production* uniquement. **En dernier**, ajouter `PFM_PRODUCTION_READY=oui` (Production seulement) : c'est l'interrupteur. Sans lui, `vercel.json` saute le build de production et `scripts/vercel-build.mjs` le refuse aussi. Puis *Redeploy* du dernier déploiement de `main`. Le build de production :
+   - refuse de partir s'il manque l'une de `DATABASE_URL`, `BETTER_AUTH_URL` (en `https://`), `BETTER_AUTH_SECRET`, `PFM_DATA_KEY`, `CRON_SECRET` (32 caractères au moins), et les nomme toutes d'un coup ;
+   - refuse `PFM_DEMO_PASSWORD`, `PFM_DEMO_SWITCH`, `PFM_LOCAL_MAIL` et `PFM_RATE_LIMIT_SCALE` en Production ;
+   - s'arrête si la base contient une organisation de démonstration (c'est alors la base des aperçus, reliée par erreur) ;
+   - sinon : migrations, contrôle et rechiffrement de la clé (`key:check`, `key:rekey`), puis `next build`. **Jamais** le club de démonstration.
+
+   > **Tant que l'interrupteur est éteint**, l'adresse de production (`powerchair-manager.vercel.app`) continue de servir un ancien déploiement qui n'a pas de base : toutes ses pages de données répondent 503 et `/api/health` dit `unavailable`. Ce n'est pas un build qui échoue, c'est une production jamais allumée (constat du 12/12/2026).
 5. **Domaine** : brancher le domaine du club, attendre le certificat HTTPS, mettre `BETTER_AUTH_URL=https://le-domaine`.
 6. **Emails** : créer le compte Brevo, authentifier le domaine (§ 5), renseigner les variables SMTP, `MAIL_TRANSPORT=smtp`, `MAIL_ALLOW_EXTERNAL=true`, `MAIL_DAILY_LIMIT=300`.
 7. **Tâches de fond** : générer `CRON_SECRET` (`openssl rand -hex 32`), le mettre sur l'hébergeur, puis activer le planificateur (§ 6). Ensuite seulement : `PFM_JOBS_EXPECTED=true`.

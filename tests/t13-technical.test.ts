@@ -10,9 +10,10 @@ describe("one database per preview", () => {
     doc = readFileSync("docs/APERCUS-VERCEL.md", "utf8");
   it("refuses a preview database holding anything but the demo", () => {
     expect(build).toContain("SELECT name FROM organization WHERE NOT is_demo ORDER BY name LIMIT 5");
-    // The check runs after the seed (which marks the demo) and before the build.
+    // The check runs after the seed (which marks the demo) and before the preview's build, the last one
+    // of the script (production builds earlier, without the demo: tests/vercel-preview.test.ts).
     expect(build.indexOf("NOT is_demo")).toBeGreaterThan(build.indexOf("scripts/demo-seed.ts"));
-    expect(build.indexOf("NOT is_demo")).toBeLessThan(build.indexOf('run("npx", ["next", "build"]'));
+    expect(build.indexOf("NOT is_demo")).toBeLessThan(build.lastIndexOf('run("npx", ["next", "build"]'));
     expect(seed.match(/await markDemo\(\);/g)).toHaveLength(2);
     expect(readFileSync("db/migrations/0078_demo_flag.sql", "utf8")).toContain("ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false");
   });

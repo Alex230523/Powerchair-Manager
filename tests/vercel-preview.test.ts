@@ -29,12 +29,22 @@ describe("build and demo accounts", () => {
   const build = readFileSync("scripts/vercel-build.mjs", "utf8"),
     seed = readFileSync("scripts/demo-seed.ts", "utf8"),
     vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
-  it("builds previews only and skips production", () => {
-    expect(build).toContain('env !== "preview"');
+  it("builds previews, and production only once switched on", () => {
+    expect(build).toContain('env === "production" && process.env.PFM_PRODUCTION_READY === "oui"');
+    expect(build).toContain('env !== "preview" && !production');
     // The build must not receive the address computed for the seed, or next.config.ts would not inline it.
     expect(build).toContain('run("npx", ["next", "build"], process.env);');
     expect(vercel.buildCommand).toBe("node scripts/vercel-build.mjs");
     expect(vercel.ignoreCommand).toContain('"$VERCEL_ENV" = "production"');
+    expect(vercel.ignoreCommand).toContain('"$PFM_PRODUCTION_READY" != "oui"');
+  });
+  it("never builds the demo in production, and stops on a preview database", () => {
+    const prod = build.slice(build.indexOf("if (production) {\n  run(\"npx\", [\"next\", \"build\"]"));
+    // The production build ends before the demo seed is ever reached.
+    expect(prod.indexOf("process.exit(0)")).toBeLessThan(prod.indexOf("demo-seed.ts"));
+    expect(build).toContain("WHERE is_demo");
+    for (const name of ["PFM_DEMO_PASSWORD", "PFM_DEMO_SWITCH", "PFM_LOCAL_MAIL"]) expect(build).toContain(`"${name}"`);
+    expect(build).toContain('"BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "PFM_DATA_KEY", "CRON_SECRET"');
   });
   it("requires the project's own demo password online and never prints it", () => {
     expect(build).toContain('"PFM_DEMO_PASSWORD"');
