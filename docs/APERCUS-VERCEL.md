@@ -49,4 +49,4 @@ Solution de repli si ce quota ne suffit pas : garder une base partagée, sans l�
 ## Limites
 
 - Les tâches de fond (envoi des mails, relances, échéances de documents, résumé hebdomadaire) ne tournent pas : Vercel ne garde pas de programme actif en continu.
-- La production n’est pas construite : `vercel.json` l’ignore tant qu’une vraie base de production et ses réglages n’existent pas. Il faudra alors retirer `ignoreCommand` et prévoir une commande de build de production, sans comptes de démo.
+- La production n’est pas construite tant que `PFM_PRODUCTION_READY=oui` n’est pas posée en environnement *Production* : `vercel.json` la saute, et `scripts/vercel-build.mjs` la refuse aussi. Une fois allumée, la même commande la construit sans comptes de démo (`docs/PRODUCTION.md` § 2, étape 4).

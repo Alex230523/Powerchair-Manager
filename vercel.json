@@ -4,5 +4,5 @@
   "regions": ["fra1"],
   "installCommand": "npm ci",
   "buildCommand": "node scripts/vercel-build.mjs",
-  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then echo 'Production is not set up yet: skipped.'; exit 0; else exit 1; fi"
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ] && [ \"$PFM_PRODUCTION_READY\" != \"oui\" ]; then echo 'Production is switched off (PFM_PRODUCTION_READY, docs/PRODUCTION.md): skipped.'; exit 0; else exit 1; fi"
 }
