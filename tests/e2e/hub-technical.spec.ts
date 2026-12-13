@@ -67,7 +67,8 @@ test("an owner reads the journal and the errors, previews a mail and cuts a modu
     await page.getByRole("button", { name: "Vitesse" }).click();
     await page.getByRole("button", { name: "Mesurer maintenant" }).click();
     await expect(page.locator(".hub-speed")).toContainText("Une requête");
-    await expect(page.getByRole("row", { name: /\/api\/console\/technical/ }).first()).toBeVisible();
+    // The slowest 25 addresses of the day: after the whole suite, any of them.
+    await expect(page.getByRole("rowheader", { name: /^\/api\// }).first()).toBeVisible();
     await axe(page, "hub errors");
     expect(await fits(page)).toBe(true);
 
