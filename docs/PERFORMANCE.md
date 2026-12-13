@@ -196,6 +196,18 @@ Lecture : si « une requête » vaut quelques millisecondes et que les pages res
 
 Le nombre de requêtes ne dépend plus du nombre d'événements : un test d'intégration le vérifie (`calendar.integration.ts`).
 
+### Étape 8 : documents et tâches
+
+- **Documents** : `documentView` (`src/domains/documents/service.ts`) lisait signatures, versions, historique, partages et tâches ouvertes document par document (six requêtes chacun). Ces lectures se font maintenant pour toute la page, une requête par sorte. Les versions d'un document d'une autre organisation restent limitées à la version courante, comme avant.
+- **Tâches** : à chaque ouverture, `syncSources` (`src/domains/tasks/sources.ts`) tentait d'insérer chaque tâche automatique (onze INSERT, presque tous sans effet). Il lit d'abord en une requête les clés déjà présentes et n'insère que les manquantes.
+
+| Base à 20 ms par requête | Avant | Après |
+| --- | ---: | ---: |
+| `/api/documents` (requêtes SQL) | 45 | **30** |
+| `/api/tasks` (requêtes SQL) | 54 | **44** |
+
+Réponses identiques avant et après pour le président, un coach et un parent. Tests : `documents.integration.ts` (même nombre de requêtes avec 1 et 5 documents) et `todo-sources-dropout.integration.ts` (aucun INSERT à la seconde synchronisation).
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -222,8 +234,8 @@ Le nombre de requêtes ne dépend plus du nombre d'événements : un test d'int�
 | 5 | Index sur les colonnes lues à chaque demande (migration 0174) | fusionnée (#245) |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | fusionnée (#253) |
 | 7 | Calendrier : détails des événements lus pour toute la période (95 → 37 requêtes) | fusionnée (#273) |
-| 7 bis | Mesure en ligne : chaque lecture note ses temps, carte « Vitesse » du hub (migration 0185) | PR ouverte |
-| 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | à faire |
+| 7 bis | Mesure en ligne : chaque lecture note ses temps, carte « Vitesse » du hub (migration 0185) | fusionnée (#274) |
+| 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | PR ouverte |
 | 9 | Accueil : blocs indépendants lus en parallèle ou regroupés | à faire |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.

@@ -268,6 +268,29 @@ export async function documentView(db: Pool, p: Principal, raw: { season?: strin
       )
     ).rows;
     const page = pageOf(rows, PAGE_SIZE, (d) => [d.cursor_at, d.id]);
+    // Performance, step 8 (13/12/2026, docs/PERFORMANCE.md): the details of the
+    // page's documents in one query per kind, not five per document.
+    const ids = page.items.map((d) => d.id as string);
+    const grouped = async (sql: string, values: unknown[]) => {
+      const byDoc = new Map<string, Record<string, unknown>[]>();
+      for (const { doc_key, ...row } of (await s.c.query(sql, values)).rows as { doc_key: string }[]) {
+        const list = byDoc.get(doc_key) ?? [];
+        list.push(row);
+        byDoc.set(doc_key, list);
+      }
+      return byDoc;
+    };
+    const signatures = await grouped("SELECT document_id AS doc_key,signer_name,signed_at FROM document_signature WHERE document_id=ANY($1::uuid[]) ORDER BY signed_at DESC", [ids]);
+    const versions = await grouped(
+      'SELECT v.document_id AS doc_key,v.id,v.sequence,v.filename,v.media_type,v.uploaded_at,v.verdict,v.expires_on::text AS expires_on,v.template_id,v.registration_attachment_id,u.name AS uploader,r.name AS reviewer FROM document_version v JOIN "user" u ON u.id=v.uploaded_by LEFT JOIN "user" r ON r.id=v.reviewed_by WHERE v.document_id=ANY($1::uuid[]) ORDER BY sequence DESC',
+      [ids],
+    );
+    const histories = await grouped('SELECT h.document_id AS doc_key,h.*,u.name AS actor FROM document_history h LEFT JOIN "user" u ON u.id=h.actor_id WHERE document_id=ANY($1::uuid[]) ORDER BY created_at,id', [ids]);
+    const shares = await grouped(
+      "SELECT sh.document_id AS doc_key,sh.id,sh.expires_on::text AS expires_on,sh.revoked_at,o.name FROM document_share sh JOIN organization o ON o.id=sh.federation_id WHERE document_id=ANY($1::uuid[]) ORDER BY sh.created_at",
+      [ids],
+    );
+    const tasks = await grouped("SELECT document_id AS doc_key,kind,state FROM document_task WHERE document_id=ANY($1::uuid[]) AND state='open'", [ids]);
     const documents = [];
     for (const d of page.items) {
       if (members && d.profile_id && !members.has(d.profile_id)) continue;
@@ -290,44 +313,12 @@ export async function documentView(db: Pool, p: Principal, raw: { season?: strin
           d.status !== "archived" &&
           !!d.profile_id &&
           (await signable(s.c, d, s.p.userId)),
-        signatures: foreign
-          ? []
-          : (
-              await s.c.query(
-                "SELECT signer_name,signed_at FROM document_signature WHERE document_id=$1 ORDER BY signed_at DESC",
-                [d.id],
-              )
-            ).rows,
-        versions: (
-          await s.c.query(
-            'SELECT v.id,v.sequence,v.filename,v.media_type,v.uploaded_at,v.verdict,v.expires_on::text AS expires_on,v.template_id,v.registration_attachment_id,u.name AS uploader,r.name AS reviewer FROM document_version v JOIN "user" u ON u.id=v.uploaded_by LEFT JOIN "user" r ON r.id=v.reviewed_by WHERE v.document_id=$1 AND ($2 OR v.id=$3) ORDER BY sequence DESC',
-            [d.id, !foreign, d.current_version_id],
-          )
-        ).rows.map((v) => ({ ...v, filename: openFilename(v.filename, v.id) })),
-        history: foreign
-          ? []
-          : (
-              await s.c.query(
-                'SELECT h.*,u.name AS actor FROM document_history h LEFT JOIN "user" u ON u.id=h.actor_id WHERE document_id=$1 ORDER BY created_at,id',
-                [d.id],
-              )
-            ).rows,
-        shares:
-          !foreign && manages(s.a)
-            ? (
-                await s.c.query(
-                  "SELECT sh.id,sh.expires_on::text AS expires_on,sh.revoked_at,o.name FROM document_share sh JOIN organization o ON o.id=sh.federation_id WHERE document_id=$1 ORDER BY sh.created_at",
-                  [d.id],
-                )
-              ).rows
-            : [],
-        task:
-          (
-            await s.c.query(
-              "SELECT kind,state FROM document_task WHERE document_id=$1 AND state='open'",
-              [d.id],
-            )
-          ).rows[0] ?? null,
+        signatures: foreign ? [] : (signatures.get(d.id) ?? []),
+        // A federation reading a shared document sees its current version only.
+        versions: (versions.get(d.id) ?? []).filter((v) => !foreign || v.id === d.current_version_id).map((v) => ({ ...v, filename: openFilename(v.filename as string, v.id as string) })),
+        history: foreign ? [] : (histories.get(d.id) ?? []),
+        shares: !foreign && manages(s.a) ? (shares.get(d.id) ?? []) : [],
+        task: tasks.get(d.id)?.[0] ?? null,
       });
     }
     const admin = manages(s.a);

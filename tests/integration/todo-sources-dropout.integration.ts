@@ -1,5 +1,5 @@
-import { beforeAll, afterAll, it, expect } from "vitest";
-import { Pool } from "pg";
+import { beforeAll, afterAll, it, expect, vi } from "vitest";
+import { Client, Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
@@ -275,4 +275,16 @@ it("brings a register left open, an equipment request and minors without a guard
   expect((await tasks(clubA, "equipmentWish")).map((t) => t.status)).toEqual([
     "done",
   ]);
+});
+it("sends no insert when every automatic task already exists", async () => {
+  // Performance, step 8 (docs/PERFORMANCE.md): the to-do runs this on every visit.
+  await sync(clubA);
+  const spy = vi.spyOn(Client.prototype, "query");
+  try {
+    expect((await sync(clubA)).created).toBe(0);
+    const inserts = spy.mock.calls.filter(([q]) => typeof q === "string" && q.includes("INSERT INTO task("));
+    expect(inserts).toHaveLength(0);
+  } finally {
+    spy.mockRestore();
+  }
 });
