@@ -152,6 +152,41 @@ Ce qui ne gagne rien : la **première** visite d'un écran dans l'onglet (rien n
 
 Coût : une souris qui s'arrête sur une entrée sans cliquer fait faire à l'écran les lectures d'une visite (deux à quatre appels `/api/*` en moyenne) et le rendu de sa page. Le seuil de 60 ms écarte une souris qui ne fait que traverser le menu ; on pourra le porter à 100 ms si la charge du serveur le demande.
 
+### Mesure du 13/12/2026 : avec une base vraiment distante
+
+Alex trouve le site en ligne toujours lent : plusieurs secondes par page. Le banc du §2 mettait la base à 1,5 ms par sens ; or, en ligne, chaque requête SQL traverse le réseau entre la fonction Vercel et Neon (chiffrement, regroupeur de connexions), et l'aperçu est protégé : Claude ne peut pas l'ouvrir pour le mesurer. Même banc, base portée à **10 ms par sens (20 ms par requête)** :
+
+| Appel (président, démo) | Requêtes SQL | Durée |
+| --- | ---: | ---: |
+| `/api/calendar` (un mois, 7 événements) | 95 | 2 030 ms |
+| `/api/dashboard` (accueil) | 74 | 1 570 ms |
+| `/api/tasks` | 54 | 1 160 ms |
+| `/api/documents` | 45 | 960 ms |
+| `/api/matches` | 29 | 640 ms |
+| `/api/dashboard?only=todos` (compteurs du menu) | 26 | 570 ms |
+| `/api/seasons/plan` | 25 | 550 ms |
+| tout appel connecté (session, compte, profil) | 3 | 60 ms |
+
+La durée suit le nombre de requêtes, presque exactement : **une requête en série coûte un aller-retour**, et c'est ce qui fait les secondes en ligne. Écrans du menu : médiane 592 ms, accueil et calendrier 2,5 s chacun. Avec 50 ms par aller-retour, l'accueil dépasserait 5 s.
+
+Ce qui reste à faire, dans l'ordre du gain :
+
+- **calendrier** : dix requêtes par événement (documents, participants, programme, registre, déplacement, historique…) ;
+- **documents** : six requêtes par document ; **tâches** : onze insertions une à une à chaque lecture (tâches automatiques) ;
+- **accueil** : une trentaine de blocs lus l'un après l'autre dans la même connexion.
+
+### Étape 7 : le calendrier en une requête par sorte d'information
+
+`eventDetails` (`src/domains/calendar/service.ts`) lit pour toute la période, en une requête chacun : documents, participants, personnes concernées (`audiences` de l'étape 4), présences, programme, groupes invités, registre, salle à réserver, déplacement, historique. Les droits sont toujours vérifiés événement par événement, sur ces lignes, comme avant. Les réponses de `/api/calendar` sont identiques octet pour octet avant et après, pour le président, un coach et un parent (mois, liste à venir, liste passée).
+
+| Base à 20 ms par requête | Avant | Après |
+| --- | ---: | ---: |
+| `/api/calendar`, un mois (requêtes SQL) | 95 | **37** |
+| `/api/calendar`, un mois (durée) | 2 030 ms | **820 ms** |
+| Écran Calendrier (clic → données affichées) | 2 490 ms | **1 270 ms** |
+
+Le nombre de requêtes ne dépend plus du nombre d'événements : un test d'intégration le vérifie (`calendar.integration.ts`).
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -163,6 +198,7 @@ Coût : une souris qui s'arrête sur une entrée sans cliquer fait faire à l'é
 - **Une même lecture n'est faite qu'une fois pendant un contrôle de droits** (étape 3) : `sameReadsOnce` (`src/lib/sql.ts`) enveloppe la connexion le temps de la vérification des notifications et rend le résultat déjà obtenu pour un `SELECT` identique (même texte, mêmes valeurs). Il ne vit que le temps d'un appel, ne garde que des lectures et laisse passer toute écriture : rien n'est partagé entre deux personnes ni deux demandes. Choisi plutôt que de réécrire chaque règle de droits en version « par lot », qui aurait dupliqué les règles de sécurité.
 - **Une entrée de menu ne mène pas à une page qui redirige** (étape 4 bis) : le lien va directement à la page d'arrivée (`landing`), la route de l'entrée reste la même pour le surlignage, les compteurs et la visite guidée. Un test vérifie qu'aucune autre entrée ne mène à une simple redirection.
 - **L'écran se lit dès que la personne montre l'intention de l'ouvrir** (étape 6) : souris posée 60 ms, doigt, clavier. Les réponses anticipées servent une fois, dans les 4 secondes, et toute modification les efface ; seules les adresses sont retenues, jamais les données, et la déconnexion les oublie.
+- **Une liste ne lit pas ses détails ligne par ligne** (étape 7) : en ligne, chaque requête en série coûte un aller-retour vers la base. Une liste lit chaque sorte de détail pour toutes ses lignes en une requête (`= ANY($1)`), puis vérifie les droits ligne par ligne sur ce qu'elle a lu. Un test compte les requêtes avec 1 et 5 éléments.
 - **On ne met pas en cache côté serveur ce qui dépend de la session.** Les gains viennent de moins d'allers-retours, pas d'un cache partagé (règle de sécurité de `docs/PRODUCTION.md`).
 
 ## 4. Étapes
@@ -175,7 +211,10 @@ Coût : une souris qui s'arrête sur une entrée sans cliquer fait faire à l'é
 | 4 | Présences : registres, invitations, journaux et candidats lus pour toute la période en quelques requêtes | fusionnée (#242) |
 | 4 bis | Écrans en cascade : Statistiques sans redirection, Réglages en parallèle | fusionnée (#247) |
 | 5 | Index sur les colonnes lues à chaque demande (migration 0174) | fusionnée (#245) |
-| 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | PR ouverte |
+| 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | fusionnée (#253) |
+| 7 | Calendrier : détails des événements lus pour toute la période (95 → 37 requêtes) | PR ouverte |
+| 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | à faire |
+| 9 | Accueil : blocs indépendants lus en parallèle ou regroupés | à faire |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
 
@@ -189,6 +228,6 @@ Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
 ## 6. Refaire la mesure
 
 1. `npm run db:local` ou PostgreSQL local, `npm run db:migrate`, `npm run demo:seed`, `npm run build`.
-2. Ajouter la latence vers la base : un petit proxy TCP qui retarde chaque paquet de 1,5 ms dans chaque sens (port 5433 vers 5432), et lancer `next start` avec `DATABASE_URL` sur le port 5433.
+2. Ajouter la latence vers la base : un petit proxy TCP qui retarde chaque paquet de 1,5 ms dans chaque sens (10 ms depuis le 13/12, plus proche d'une base en ligne) (port 5433 vers 5432), et lancer `next start` avec `DATABASE_URL` sur le port 5433.
 3. Compter les requêtes SQL d'un appel : `log_min_duration_statement = 0` dans PostgreSQL, puis compter les lignes `execute` et `statement:` du journal pendant un `curl` avec le cookie de session.
 4. Temps d'ouverture : script Playwright qui se connecte, applique 40 ms de latence réseau (`Network.emulateNetworkConditions`), clique chaque entrée du menu et note la fin de la dernière requête lancée par l'écran.
