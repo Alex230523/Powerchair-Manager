@@ -1,18 +1,21 @@
 import "server-only";
 import { Pool } from "pg";
 import { databaseUrl, guardPool, poolSettings } from "./env";
+import { timePool } from "./request-timing";
 const globalDb = globalThis as unknown as {
   pfmPool?: Pool;
   pfmMailPool?: Pool;
 };
 export function getDb() {
   if (!globalDb.pfmPool)
-    globalDb.pfmPool = guardPool(
-      new Pool({
-        connectionString: databaseUrl(process.env),
-        max: 5,
-        ...poolSettings,
-      }),
+    globalDb.pfmPool = timePool(
+      guardPool(
+        new Pool({
+          connectionString: databaseUrl(process.env),
+          max: 5,
+          ...poolSettings,
+        }),
+      ),
     );
   return globalDb.pfmPool;
 }

@@ -756,6 +756,10 @@ a.hub-link[aria-current="page"] {
 .hub-journal-filters label { display: grid; gap: 0.25rem; }
 .hub-journal-filters .hub-wide { grid-column: 1 / -1; }
 .hub-mail-preview { margin-top: 1rem; }
+/* Performance (13/12/2026): the « Vitesse » card of « Erreurs et mails ». */
+.hub-speed { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0.75rem 0 1rem; }
+.hub-speed dt { font-weight: 600; }
+.hub-speed dd { margin: 0; overflow-wrap: anywhere; }
 .hub-mail-preview pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

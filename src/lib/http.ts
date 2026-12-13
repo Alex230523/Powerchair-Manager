@@ -11,10 +11,12 @@ import { after } from "next/server";
 import { assertModule } from "@/domains/club/governance";
 import { placeOf, recordError } from "@/domains/jobs/app-errors";
 import type { OptionalModule } from "@/domains/access/rights";
+import { routeOf, startTally } from "./request-timing";
 export const noStore = { "Cache-Control": "private, no-store" };
 // Security (07/11/2026), cross-site scripting: how a stored file is sent (src/lib/html.ts).
 export { disposition, servedType } from "./html";
 export async function principal(request: Request) {
+  if (request.method === "GET") timeRead(request);
   const s = await getAuth().api.getSession({ headers: request.headers });
   if (!s) throw new AccessError("UNAUTHENTICATED", 401);
   const p = { userId: s.user.id, sessionId: s.session.id };
@@ -139,5 +141,37 @@ function noteError(e: unknown) {
     after(() => recordError(getDb(), { place: placeOf(err.stack), name: err.name, message: err.message }).catch(() => undefined));
   } catch {
     // Outside a request (a unit test calling failure()): nothing to count.
+  }
+}
+
+/**
+ * Performance (13/12/2026, docs/PERFORMANCE.md §« Mesurer en ligne »): a read of
+ * the API counts its queries from its first one, the session's, and leaves its
+ * figures once its answer has gone. Nothing personal: the route without its
+ * identifiers, times and counts. Outside a request (tests, scripts) it does nothing.
+ */
+function timeRead(request: Request) {
+  try {
+    const tally = startTally(),
+      route = routeOf(request.url);
+    after(async () => {
+      const total = Date.now() - tally.start,
+        db = getDb();
+      try {
+        await db.query("INSERT INTO request_timing(route,total_ms,db_ms,queries,cold,region) VALUES($1,$2,$3,$4,$5,$6)", [
+          route,
+          total,
+          Math.round(tally.dbMs),
+          tally.queries,
+          tally.cold,
+          (process.env.VERCEL_REGION ?? "local").slice(0, 20),
+        ]);
+        if (Math.random() < 0.02) await db.query("DELETE FROM request_timing WHERE at<now()-interval '7 days'");
+      } catch {
+        // A measure never breaks the site: a missing table (before the migration) loses it.
+      }
+    });
+  } catch {
+    // Not in a request: nothing to measure.
   }
 }

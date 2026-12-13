@@ -3,6 +3,7 @@ import { z } from "zod";
 import { allKinds } from "@/domains/notifications/templates";
 import { consoleErrors, consoleSwitches, mailPreview, technicalCommand, technicalExecute } from "@/domains/console/technical";
 import { operatorScope } from "@/domains/console/service";
+import { consoleSpeed } from "@/domains/console/speed";
 import { principal, origin, bounded, noStore, failure } from "@/lib/http";
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
     const p = await principal(request),
       q = new URL(request.url).searchParams,
       view = q.get("view");
+    if (view === "speed") return Response.json(await consoleSpeed(getDb(), p), { headers: noStore });
     if (view === "switches") return Response.json(await consoleSwitches(getDb(), p), { headers: noStore });
     if (view === "preview") {
       const kind = z.enum(allKinds).parse(q.get("kind")),

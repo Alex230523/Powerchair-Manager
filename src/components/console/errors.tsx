@@ -7,6 +7,7 @@ import { Badge, Button, Card } from "../ui";
 import { Fold } from "../fold";
 import { useData, usePost } from "../use-api";
 import { technicalCopy } from "./technical-copy";
+import { SpeedCard } from "./speed";
 
 type Errors = Awaited<ReturnType<typeof consoleErrors>>;
 
@@ -123,6 +124,7 @@ export function ErrorsView({ locale, when }: { locale: Locale; when: (iso: strin
         )}
       </Card>
       <MailPreview locale={locale} kinds={data.kinds} />
+      <SpeedCard locale={locale} failure={failure} />
     </div>
   );
 }
