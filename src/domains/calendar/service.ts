@@ -1,6 +1,5 @@
 import { nationalEventsFor } from "../national/service";
 import { mfaSatisfied } from "../../lib/security-policy";
-import { bookingMissing } from "../venues/bookings";
 import { decodeCursor, encodeCursor, PAGE_SIZE } from "../../lib/cursor";
 import { Pool, type PoolClient } from "pg";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
@@ -22,6 +21,7 @@ import {
   canRead,
   canWrite,
   audience,
+  audiences,
   ownProfiles,
   type Actor,
   type Event,
@@ -42,7 +42,7 @@ import { groupProfiles } from "../communication/service";
 import { inviteForEvent } from "../attendance/service";
 import { offerUndo } from "../undo/service";
 import { visibleVenue } from "../venues/schema";
-import { setProgram, programOf, type ProgramItem } from "../exercises/service";
+import { setProgram, type ProgramItem } from "../exercises/service";
 export { commandSchema };
 type Scope = { c: PoolClient; p: Principal; a: Actor; name: string };
 async function tx<T>(db: Pool, fn: (c: PoolClient) => Promise<T>) {
@@ -448,20 +448,83 @@ async function capacity(s: Scope, e: Event) {
   )
     throw new AccessError("CAPACITY_REACHED", 409);
 }
-async function attendanceRows(s: Scope, e: Event) {
+/** A row read for several events, without the key it was grouped by: the answer keeps its shape. */
+function withoutEvent<R extends { event_id: string }>(row: R): Omit<R, "event_id"> {
+  const copy: Partial<R> = { ...row };
+  delete copy.event_id;
+  return copy as Omit<R, "event_id">;
+}
+type AttendanceRow = { event_id: string; id: string; name: string; role: string; response: string | null; actual: string | null };
+async function attendanceRows(s: Scope, e: Event, rows: AttendanceRow[]) {
   const manage = await managesAttendance(s.c, s.a, e);
-  const rows = (
-    await s.c.query(
-      `SELECT c.id,c.full_name AS name,
- CASE WHEN ${staffSql("c.id", "c.organization_id", "$2::uuid", "$3::timestamptz", "c")} THEN 'coach' ELSE 'player' END AS role,
- i.response,i.actual FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN club_person c ON c.id=i.profile_id WHERE r.event_id=$1 AND i.withdrawn_at IS NULL ORDER BY c.full_name`,
-      [e.id, e.team_id, e.starts_at],
-    )
-  ).rows;
   const result = [];
   for (const row of rows)
-    if (manage || (await mayRespond(s.c, s.a, row.id))) result.push(row);
+    if (manage || (await mayRespond(s.c, s.a, row.id))) result.push(withoutEvent(row));
   return result;
+}
+/**
+ * Performance, step 7 (13/12/2026, docs/PERFORMANCE.md): what the agenda shows
+ * of each event (documents, people, programme, register, trip, history…) read
+ * for the whole period in one query per kind, instead of ten per event. Online,
+ * each query is a round trip to the database: a month of 7 events cost 95.
+ * Rights are still checked event by event, on these rows, as before.
+ */
+async function eventDetails(s: Scope, ids: string[]) {
+  const grouped = async <R extends { event_id: string }>(sql: string, values: unknown[]) => {
+    const byEvent = new Map<string, R[]>();
+    for (const r of (await s.c.query(sql, values)).rows as R[]) {
+      const list = byEvent.get(r.event_id) ?? [];
+      list.push(r);
+      byEvent.set(r.event_id, list);
+    }
+    return byEvent;
+  };
+  const org = s.a.organization_id;
+  return {
+    documents: await grouped<Doc & { event_id: string; current_version_id: string | null }>(
+      "SELECT l.event_id,d.*,d.expires_on::text AS expires_on FROM club_document d JOIN calendar_document l ON l.document_id=d.id WHERE l.event_id=ANY($1::uuid[])",
+      [ids],
+    ),
+    participants: await grouped<{ event_id: string; profile_id: string }>("SELECT event_id,profile_id FROM calendar_participant WHERE event_id=ANY($1::uuid[])", [ids]),
+    audiences: await audiences(s.c, org, ids),
+    attendance: await grouped<AttendanceRow>(
+      `SELECT r.event_id,c.id,c.full_name AS name,
+ CASE WHEN ${staffSql("c.id", "c.organization_id", "e.team_id", "e.starts_at", "c")} THEN 'coach' ELSE 'player' END AS role,
+ i.response,i.actual FROM attendance_invitation i JOIN attendance_register r ON r.id=i.register_id JOIN calendar_event e ON e.id=r.event_id JOIN club_person c ON c.id=i.profile_id WHERE r.event_id=ANY($1::uuid[]) AND i.withdrawn_at IS NULL ORDER BY c.full_name`,
+      [ids],
+    ),
+    program: await grouped<{ event_id: string; id: string; title: string; minutes: number; notes: string; archived: boolean }>(
+      "SELECT l.event_id,l.exercise_id AS id,x.title,l.planned_minutes AS minutes,l.notes,x.archived FROM calendar_event_exercise l JOIN exercise x ON x.id=l.exercise_id WHERE l.event_id=ANY($1::uuid[]) ORDER BY l.position",
+      [ids],
+    ),
+    inviteGroups: await grouped<{ event_id: string; kind: string; ref: string | null }>(
+      "SELECT event_id,kind,ref FROM calendar_invite_group WHERE event_id=ANY($1::uuid[]) ORDER BY kind,ref",
+      [ids],
+    ),
+    registers: await grouped<{ event_id: string; id: string; version: number; deadline: string; closed: boolean; reminder_sent_at: string | null }>(
+      "SELECT event_id,id,version,deadline,closed_at IS NOT NULL AS closed,reminder_sent_at FROM attendance_register WHERE event_id=ANY($1::uuid[])",
+      [ids],
+    ),
+    unbooked: new Set(
+      (
+        await s.c.query(
+          `SELECT e.id FROM calendar_event e JOIN calendar_place pl ON pl.id=e.place_id AND pl.organization_id=$2 AND pl.booking_needed
+            WHERE e.id=ANY($1::uuid[]) AND NOT EXISTS(SELECT 1 FROM venue_booking_event be JOIN venue_booking b ON b.id=be.booking_id WHERE be.event_id=e.id AND b.status='confirmed' AND b.place_id=pl.id)`,
+          [ids, org],
+        )
+      ).rows.map((r) => r.id as string),
+    ),
+    trips: await grouped<{ event_id: string; id: string; title: string; status: string; departure_at: string | null; meeting_point: string; vehicles: number }>(
+      `SELECT DISTINCT ON (t.calendar_event_id) t.calendar_event_id AS event_id,t.id,t.title,t.status,t.departure_at,t.meeting_point,
+              (SELECT count(*)::int FROM trip_vehicle v WHERE v.trip_id=t.id) AS vehicles
+         FROM trip t WHERE t.calendar_event_id=ANY($1::uuid[]) AND t.organization_id=$2 AND t.status<>'cancelled' ORDER BY t.calendar_event_id`,
+      [ids, org],
+    ),
+    history: await grouped<{ event_id: string; id: string; action: string; before_data: unknown; after_data: unknown; created_at: string; actor: string }>(
+      'SELECT h.event_id,h.id,h.action,h.before_data,h.after_data,h.created_at,u.name AS actor FROM calendar_history h JOIN "user" u ON u.id=h.actor_id WHERE h.event_id=ANY($1::uuid[]) ORDER BY h.created_at,h.id',
+      [ids],
+    ),
+  };
 }
 export async function calendarView(db: Pool, p: Principal, range: Range) {
   const listed = range.all === "true",
@@ -525,16 +588,15 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
         },
       ]),
     );
+    const details = await eventDetails(
+      s,
+      shown.map((e) => e.id),
+    );
     for (const e of shown) {
       if (!(await canRead(s.c, s.a, e))) continue;
       const staff = manager(s.a) || (await coachTeam(s.c, s.a, e.team_id));
       const docs = [];
-      for (const d of (
-        await s.c.query(
-          "SELECT d.*,d.expires_on::text AS expires_on FROM club_document d JOIN calendar_document l ON l.document_id=d.id WHERE l.event_id=$1",
-          [e.id],
-        )
-      ).rows) {
+      for (const d of details.documents.get(e.id) ?? []) {
         if (await docAccess(s.c, s.a, d))
           docs.push({
             id: d.id,
@@ -542,54 +604,27 @@ export async function calendarView(db: Pool, p: Principal, range: Range) {
             versionId: d.current_version_id,
           });
       }
+      const register = details.registers.get(e.id)?.[0];
+      const trip = details.trips.get(e.id)?.[0];
       events.push({
         ...e,
         match: matches.get(e.id) ?? null,
         canEdit: await canWrite(s.c, s.a, e),
-        participants: (await audience(s.c, e))
+        participants: (details.audiences.get(e.id) ?? [])
           .filter((p) => staff || own.has(p.id))
           .map((p) => ({ id: p.id, name: p.full_name })),
-        explicitParticipants: staff
-          ? (
-              await s.c.query(
-                "SELECT profile_id FROM calendar_participant WHERE event_id=$1",
-                [e.id],
-              )
-            ).rows.map((r) => r.profile_id as string)
-          : [],
-        attendance: await attendanceRows(s, e),
+        explicitParticipants: staff ? (details.participants.get(e.id) ?? []).map((r) => r.profile_id) : [],
+        attendance: await attendanceRows(s, e, details.attendance.get(e.id) ?? []),
         documents: docs,
         // Wave 16 (E2): the programme; players see titles and minutes, staff the coach's notes too.
-        program: await programOf(s.c, e.id, staff),
+        program: (details.program.get(e.id) ?? []).map((r) => ({ id: r.id, title: r.title, minutes: r.minutes, archived: r.archived, ...(staff ? { notes: r.notes } : {}) })),
         // Wave 16 (E1): the groups invited (to edit them), the register (to remind), the linked trip.
-        inviteGroups: staff ? (await s.c.query("SELECT kind,ref FROM calendar_invite_group WHERE event_id=$1 ORDER BY kind,ref", [e.id])).rows as { kind: string; ref: string | null }[] : [],
-        register: staff
-          ? (((await s.c.query("SELECT id,version,deadline,closed_at IS NOT NULL AS closed,reminder_sent_at FROM attendance_register WHERE event_id=$1", [e.id])).rows[0] ?? null) as {
-              id: string;
-              version: number;
-              deadline: string;
-              closed: boolean;
-              reminder_sent_at: string | null;
-            } | null)
-          : null,
+        inviteGroups: staff ? (details.inviteGroups.get(e.id) ?? []).map(withoutEvent) : [],
+        register: staff && register ? withoutEvent(register) : null,
         // 18: a session in a hall that must be booked, without a confirmed booking.
-        bookingMissing: staff && e.status === "scheduled" ? await bookingMissing(s.c, s.a.organization_id, e.id, e.place_id) : false,
-        trip: ((
-          await s.c.query(
-            `SELECT t.id,t.title,t.status,t.departure_at,t.meeting_point,
-                    (SELECT count(*)::int FROM trip_vehicle v WHERE v.trip_id=t.id) AS vehicles
-               FROM trip t WHERE t.calendar_event_id=$1 AND t.organization_id=$2 AND t.status<>'cancelled' LIMIT 1`,
-            [e.id, s.a.organization_id],
-          )
-        ).rows[0] ?? null) as { id: string; title: string; status: string; departure_at: string | null; meeting_point: string; vehicles: number } | null,
-        history: staff
-          ? (
-              await s.c.query(
-                'SELECT h.id,h.action,h.before_data,h.after_data,h.created_at,u.name AS actor FROM calendar_history h JOIN "user" u ON u.id=h.actor_id WHERE event_id=$1 ORDER BY h.created_at,h.id',
-                [e.id],
-              )
-            ).rows
-          : [],
+        bookingMissing: staff && e.status === "scheduled" && !!e.place_id && details.unbooked.has(e.id),
+        trip: trip ? withoutEvent(trip) : null,
+        history: staff ? (details.history.get(e.id) ?? []).map(withoutEvent) : [],
       });
     }
     const teams = [];

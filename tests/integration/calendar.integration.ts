@@ -1,5 +1,5 @@
-import { beforeAll, beforeEach, afterAll, it, expect } from "vitest";
-import { Pool } from "pg";
+import { beforeAll, beforeEach, afterAll, it, expect, vi } from "vitest";
+import { Client, Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { execute, type Principal } from "../../src/domains/access/service";
@@ -827,4 +827,24 @@ it("gives the turns of a rotating task to each one in turn, once per event", asy
   const r = view.rotations.find((x) => x.id === saved.id)!;
   expect(r.members.map((m) => m.turns).reduce((a, b) => a + b, 0)).toBe(saved.created);
   expect(r.next.length).toBeGreaterThan(0);
+});
+it("reads the agenda in the same number of queries, whatever the number of events", async () => {
+  // Performance, step 7 (docs/PERFORMANCE.md): online, each query is a round trip.
+  const counted = async (who: Actor) => {
+    const spy = vi.spyOn(Client.prototype, "query");
+    try {
+      const view = await calendarView(db, who, range);
+      return { n: spy.mock.calls.length, events: view.events.length };
+    } finally {
+      spy.mockRestore();
+    }
+  };
+  const day = (i: number) => shiftLocal(start + "T12:00", i + 1).slice(0, 10);
+  const at = (i: number) => ({ localStart: day(i) + "T18:00", localEnd: day(i) + "T20:00" });
+  await create(at(0));
+  const before = await counted(admin);
+  for (let i = 1; i <= 4; i++) await create(at(i));
+  const after = await counted(admin);
+  expect(after.events).toBe(before.events + 4);
+  expect(after.n).toBe(before.n);
 });
