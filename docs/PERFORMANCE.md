@@ -175,6 +175,15 @@ Ce qui reste à faire, dans l'ordre du gain :
 - **documents** : six requêtes par document ; **tâches** : onze insertions une à une à chaque lecture (tâches automatiques) ;
 - **accueil** : une trentaine de blocs lus l'un après l'autre dans la même connexion.
 
+### Mesurer en ligne : la carte « Vitesse » du hub
+
+Le banc local ne dit pas combien coûte **une** requête en ligne : 2 ms (fonction et base à Francfort), 20 ms, ou 90 ms si la base des aperçus était ailleurs. Il ne voit pas non plus les démarrages à froid. Le site se mesure donc lui-même :
+
+- chaque lecture de l'API (`GET`, au passage de `principal`, `src/lib/http.ts`) compte ses requêtes et le temps passé à attendre la base (`src/lib/request-timing.ts`, branché sur le pool de `src/lib/db.ts`), puis laisse **une ligne** dans `request_timing` une fois sa réponse partie (`after`) : l'adresse sans identifiant ni paramètre, les durées, le nombre de requêtes, « à froid » ou non, la région. Rien de personnel ; les lignes de plus de 7 jours s'effacent au fil des écritures ;
+- dans le hub, **Erreurs et mails › Vitesse › Mesurer maintenant** (`src/domains/console/speed.ts`) montre la région du serveur, l'hôte de la base (sans son nom propre) et s'il passe par le regroupeur de connexions, le temps d'une requête maintenant, celui d'une nouvelle connexion, puis les lectures des dernières 24 heures adresse par adresse : médiane, 9 sur 10, part de la base, nombre de requêtes, démarrages à froid.
+
+Lecture : si « une requête » vaut quelques millisecondes et que les pages restent lentes, la cause est ailleurs (démarrages à froid, réveil de la base) ; si elle vaut 20 ms ou plus, chaque requête en série compte, et les étapes 7 à 9 sont le bon levier.
+
 ### Étape 7 : le calendrier en une requête par sorte d'information
 
 `eventDetails` (`src/domains/calendar/service.ts`) lit pour toute la période, en une requête chacun : documents, participants, personnes concernées (`audiences` de l'étape 4), présences, programme, groupes invités, registre, salle à réserver, déplacement, historique. Les droits sont toujours vérifiés événement par événement, sur ces lignes, comme avant. Les réponses de `/api/calendar` sont identiques octet pour octet avant et après, pour le président, un coach et un parent (mois, liste à venir, liste passée).
@@ -212,7 +221,8 @@ Le nombre de requêtes ne dépend plus du nombre d'événements : un test d'int�
 | 4 bis | Écrans en cascade : Statistiques sans redirection, Réglages en parallèle | fusionnée (#247) |
 | 5 | Index sur les colonnes lues à chaque demande (migration 0174) | fusionnée (#245) |
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | fusionnée (#253) |
-| 7 | Calendrier : détails des événements lus pour toute la période (95 → 37 requêtes) | PR ouverte |
+| 7 | Calendrier : détails des événements lus pour toute la période (95 → 37 requêtes) | fusionnée (#273) |
+| 7 bis | Mesure en ligne : chaque lecture note ses temps, carte « Vitesse » du hub (migration 0185) | PR ouverte |
 | 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | à faire |
 | 9 | Accueil : blocs indépendants lus en parallèle ou regroupés | à faire |
 

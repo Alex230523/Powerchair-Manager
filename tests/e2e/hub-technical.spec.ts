@@ -63,6 +63,12 @@ test("an owner reads the journal and the errors, previews a mail and cuts a modu
     await page.getByRole("button", { name: "Aperçu des modèles" }).click();
     await page.getByRole("button", { name: "Afficher" }).click();
     await expect(page.locator(".hub-mail-preview")).toContainText("Objet");
+    // Vitesse (performance, 13/12/2026): measured on demand, the reads of the day route by route.
+    await page.getByRole("button", { name: "Vitesse" }).click();
+    await page.getByRole("button", { name: "Mesurer maintenant" }).click();
+    await expect(page.locator(".hub-speed")).toContainText("Une requête");
+    // The slowest 25 addresses of the day: after the whole suite, any of them.
+    await expect(page.getByRole("rowheader", { name: /^\/api\// }).first()).toBeVisible();
     await axe(page, "hub errors");
     expect(await fits(page)).toBe(true);
 
