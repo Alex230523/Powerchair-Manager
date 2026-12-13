@@ -16,6 +16,7 @@ import { FollowUpCard } from "./exchanges";
 import { OrganizationSportCard } from "./sports";
 import { BorrowCard } from "./borrow";
 import { ArchiveCard } from "./archive";
+import { MergeCard } from "./merge";
 
 type Organization = Awaited<ReturnType<typeof consoleOrganization>>;
 
@@ -97,6 +98,8 @@ export function OrganizationView({ locale, id, back, day, when }: { locale: Loca
       <BorrowCard locale={locale} id={id} data={data} when={when} reload={reload} />
       {/* Hub, step 10: archive a club, then erase it after 90 days. */}
       <ArchiveCard locale={locale} id={id} day={day} onChanged={reload} />
+      {/* Hub, step 10b: merge this club into another of the same sport. */}
+      <MergeCard locale={locale} id={id} day={day} onChanged={reload} />
       {/* Series D: the first steps, the probable duplicates, the timeline. */}
       <Card title={o.onboarding} id="console-onboarding">
         <p className="muted small">{fill(o.onboardingDone, { done: data.onboarding.done, total: data.onboarding.total })}</p>

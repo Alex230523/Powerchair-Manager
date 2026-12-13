@@ -25,9 +25,9 @@ import { may, operatorScope, presidencyOf, requireAccess } from "./service";
 export const ARCHIVE_DAYS = 90;
 /** The export link sent to the presidency stays open this long. */
 const EXPORT_DAYS = 30;
-const FRESH_MS = 7 * 86400000;
+export const FRESH_MS = 7 * 86400000;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase("fr") === b.trim().toLocaleLowerCase("fr");
+export const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase("fr") === b.trim().toLocaleLowerCase("fr");
 /** dd/mm/yyyy, as the presidency reads it in its banner. */
 const shown = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -39,19 +39,25 @@ export const archiveCommand = z.discriminatedUnion("action", [
 ]);
 export type ArchiveCommand = z.infer<typeof archiveCommand>;
 
-type Org = { id: string; name: string; kind: string; is_demo: boolean; archived_at: string | null; closed_at: string | null; suspended_at: string | null; suspended_reason: string };
-async function orgOf(c: PoolClient, id: string, lock = false) {
+export type Org = { id: string; name: string; kind: string; is_demo: boolean; archived_at: string | null; closed_at: string | null; suspended_at: string | null; suspended_reason: string };
+export async function orgOf(c: PoolClient, id: string, lock = false) {
   const org = (await c.query(`SELECT id,name,kind,is_demo,archived_at,closed_at,suspended_at,suspended_reason FROM organization WHERE id=$1${lock ? " FOR UPDATE" : ""}`, [id])).rows[0] as Org | undefined;
   if (!org) throw new AccessError("NOT_FOUND", 404);
   return org;
 }
 /** Only a real, living club: a federation carries its clubs and needs its own way (later). */
-function archivable(org: Org) {
+export function archivable(org: Org) {
   if (org.kind !== "club") throw new AccessError("ARCHIVE_CLUB_ONLY", 409);
   if (org.is_demo) throw new AccessError("ARCHIVE_DEMO", 409);
   if (org.closed_at) throw new AccessError("NOT_FOUND", 404);
 }
-async function exportOf(c: PoolClient, org: string) {
+/** The export the hub prepared, ready these last 7 days, or a refusal. */
+export async function readyExport(c: PoolClient, org: string) {
+  const x = await exportOf(c, org);
+  if (!x || x.status !== "ready" || !x.ready_at || Date.now() - new Date(x.ready_at).getTime() > FRESH_MS) throw new AccessError("EXPORT_NOT_READY", 409);
+  return x;
+}
+export async function exportOf(c: PoolClient, org: string) {
   return (
     (await c.query("SELECT id,status,ready_at,size_bytes FROM club_export WHERE organization_id=$1 AND for_archive ORDER BY requested_at DESC LIMIT 1", [org])).rows[0] as
       | { id: string; status: "pending" | "ready" | "failed" | "expired"; ready_at: string | null; size_bytes: number | null }
@@ -64,13 +70,19 @@ const texts = {
     nl: (until: string, reason: string) => ({ title: "Uw club is gearchiveerd", message: `Het platform heeft uw club gearchiveerd. Hij blijft leesbaar, zonder wijzigingen, tot ${until}.\nReden: ${reason}\nDe volledige export van uw gegevens wacht hier 30 dagen op u:` }),
     en: (until: string, reason: string) => ({ title: "Your club is archived", message: `The platform archived your club. It stays readable, without changes, until ${until}.\nReason: ${reason}\nThe full export of your data waits for you here for 30 days:` }),
   },
+  // Hub, step 10b: the absorbed club of a merge, with the name of the club it joined.
+  merged: {
+    fr: (into: string) => ({ title: "Votre club a rejoint un autre club", message: `Votre club a rejoint ${into}. Vos membres y ont été repris. Votre ancien club reste lisible 90 jours, sans modification possible ; son export complet vous attend ici pendant 30 jours :` }),
+    nl: (into: string) => ({ title: "Uw club is opgegaan in een andere club", message: `Uw club is opgegaan in ${into}. Uw leden werden er overgenomen. Uw vroegere club blijft 90 dagen leesbaar, zonder wijzigingen; de volledige export wacht hier 30 dagen op u:` }),
+    en: (into: string) => ({ title: "Your club joined another club", message: `Your club joined ${into}. Your members were carried over. Your former club stays readable for 90 days, without changes; its full export waits for you here for 30 days:` }),
+  },
   cancelled: {
     fr: () => ({ title: "Votre club n'est plus archivé", message: "La plateforme a annulé l'archivage de votre club. Vous pouvez de nouveau le modifier." }),
     nl: () => ({ title: "Uw club is niet meer gearchiveerd", message: "Het platform heeft de archivering van uw club geannuleerd. U kunt hem opnieuw wijzigen." }),
     en: () => ({ title: "Your club is no longer archived", message: "The platform cancelled the archiving of your club. You can change it again." }),
   },
 };
-async function tellPresidency(c: PoolClient, org: string, archiveId: string, step: "archived" | "cancelled", url: string, args: [string, string] | [] = []) {
+async function tellPresidency(c: PoolClient, org: string, archiveId: string, step: "archived" | "cancelled" | "merged", url: string, args: string[] = []) {
   for (const p of await presidencyOf(c, org)) {
     const l = p.locale === "nl" || p.locale === "en" ? p.locale : "fr";
     const t = (texts[step][l] as (...a: string[]) => { title: string; message: string })(...args);
@@ -88,6 +100,28 @@ async function tellPresidency(c: PoolClient, org: string, archiveId: string, ste
       variables: { name: p.name, organization: "", url, title: t.title, message: t.message },
     });
   }
+}
+
+/**
+ * The archive itself, shared with the merge (step 10b): the export link for the
+ * presidency, the 90 days of read only through the suspension, the audit, the mail.
+ * The caller has checked the club, the name and the export, and writes its journal.
+ */
+export async function startArchive(c: PoolClient, operator: string, org: Org, exportId: string, reason: string, base: string, notice: ["merged", string] | null = null) {
+  const token = randomBytes(32).toString("hex");
+  await c.query(`UPDATE club_export SET token_hash=$2,expires_at=now()+make_interval(days=>$3) WHERE id=$1`, [exportId, sha(token), EXPORT_DAYS]);
+  const until = addDays(brusselsToday(), ARCHIVE_DAYS);
+  const id = (
+    await c.query(
+      "INSERT INTO hub_archive(organization_id,reason,export_id,archived_by,read_only_until,previous_suspended_at,previous_suspended_reason) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+      [org.id, reason, exportId, operator, until, org.suspended_at, org.suspended_reason],
+    )
+  ).rows[0].id as string;
+  // Read only through the suspension: the banner gives the presidency the date and the reason.
+  await c.query("UPDATE organization SET archived_at=now(),suspended_at=now(),suspended_reason=$2 WHERE id=$1", [org.id, `Archivé jusqu'au ${shown(until)} : ${reason}`.slice(0, 500)]);
+  await audit(c, org.id, operator, "platform.archive", org.id, { until });
+  await tellPresidency(c, org.id, id, notice ? notice[0] : "archived", `${base}/api/club/export/${token}`, notice ? [notice[1]] : [shown(until), reason]);
+  return { id, until };
 }
 
 export async function archiveExecute(db: Pool, p: Principal, input: ArchiveCommand) {
@@ -112,22 +146,9 @@ export async function archiveExecute(db: Pool, p: Principal, input: ArchiveComma
       if (org.archived_at) throw new AccessError("ALREADY_ARCHIVED", 409);
       if (!sameName(input.confirmName, org.name)) throw new AccessError("NAME_MISMATCH", 400);
       // The export must be ready and fresh: the club's data leaves before the club turns read only.
-      const x = await exportOf(c, org.id);
-      if (!x || x.status !== "ready" || !x.ready_at || Date.now() - new Date(x.ready_at).getTime() > FRESH_MS) throw new AccessError("EXPORT_NOT_READY", 409);
-      const token = randomBytes(32).toString("hex");
-      await c.query(`UPDATE club_export SET token_hash=$2,expires_at=now()+make_interval(days=>$3) WHERE id=$1`, [x.id, sha(token), EXPORT_DAYS]);
-      const until = addDays(brusselsToday(), ARCHIVE_DAYS);
-      const id = (
-        await c.query(
-          "INSERT INTO hub_archive(organization_id,reason,export_id,archived_by,read_only_until,previous_suspended_at,previous_suspended_reason) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
-          [org.id, input.reason, x.id, o.userId, until, org.suspended_at, org.suspended_reason],
-        )
-      ).rows[0].id as string;
-      // Read only through the suspension: the banner gives the presidency the date and the reason.
-      await c.query("UPDATE organization SET archived_at=now(),suspended_at=now(),suspended_reason=$2 WHERE id=$1", [org.id, `Archivé jusqu'au ${shown(until)} : ${input.reason}`.slice(0, 500)]);
+      const x = await readyExport(c, org.id);
+      const { id, until } = await startArchive(c, o.userId, org, x.id, input.reason, base);
       await journal(org.id, "archive", input.reason, { archiveId: id, until });
-      await audit(c, org.id, o.userId, "platform.archive", org.id, { until });
-      await tellPresidency(c, org.id, id, "archived", `${base}/api/club/export/${token}`, [shown(until), input.reason]);
       return { ok: true as const, id, until };
     }
     const a = (await c.query("SELECT id,organization_id,read_only_until::text AS until,previous_suspended_at,previous_suspended_reason FROM hub_archive WHERE id=$1 AND cancelled_at IS NULL AND erased_at IS NULL FOR UPDATE", [input.id])).rows[0] as
@@ -136,6 +157,8 @@ export async function archiveExecute(db: Pool, p: Principal, input: ArchiveComma
     if (!a) throw new AccessError("NOT_FOUND", 404);
     const org = await orgOf(c, a.organization_id, true);
     if (input.action === "cancel") {
+      // A merged club's people already live in the other club: giving it back would make two of each.
+      if ((await c.query("SELECT 1 FROM hub_merge WHERE archive_id=$1", [a.id])).rowCount) throw new AccessError("ARCHIVE_FROM_MERGE", 409);
       await c.query("UPDATE hub_archive SET cancelled_at=now(),cancelled_by=$2,cancel_reason=$3 WHERE id=$1", [a.id, o.userId, input.reason]);
       // The club comes back as it was, suspended or not.
       await c.query("UPDATE organization SET archived_at=NULL,suspended_at=$2,suspended_reason=$3 WHERE id=$1", [org.id, a.previous_suspended_at, a.previous_suspended_reason]);
@@ -183,6 +206,8 @@ export async function archiveView(db: Pool, p: Principal, organizationId: string
         exportFresh: !!x && x.status === "ready" && !!x.ready_at && Date.now() - new Date(x.ready_at).getTime() <= FRESH_MS,
         canAct: may(o, "organizations", "write") && o.role === "owner",
         erasable: !!running && running.until <= brusselsToday(),
+        /** Archived by a merge (step 10b): no way back, its people live in the other club. */
+        merged: !!running && !!(await c.query("SELECT 1 FROM hub_merge WHERE archive_id=$1", [running.id])).rowCount,
       };
     },
     "organizations",
