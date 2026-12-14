@@ -82,9 +82,19 @@ test("president's home: header, Créer, to-dos, list and week, figures and money
     const eventId = (await created.json()).id as string;
 
     // Header: greeting, date and season, Statistiques and Créer.
+    // Performance, step 9: the home is read once, even when the menu's season arrives after it.
+    const homeReads: string[] = [];
+    const onRequest = (r: { url(): string; method(): string }) => {
+      const u = new URL(r.url());
+      if (r.method() === "GET" && u.pathname === "/api/dashboard" && !u.searchParams.has("only")) homeReads.push(u.search);
+    };
+    page.on("request", onRequest);
     await page.goto("/fr");
     await expect(page.getByRole("heading", { name: "Bonjour Alexandre", exact: true })).toBeVisible();
     await expect(page.locator(".page-subtitle")).toContainText("Saison 2026-27");
+    await page.waitForLoadState("networkidle");
+    page.off("request", onRequest);
+    expect(homeReads).toEqual([""]);
     // Navigation, step 7: one main button (« Créer »); Statistiques sits in « Plus d'actions ».
     await page.locator("main").getByRole("button", { name: "Plus d'actions", exact: true }).click();
     await expect(page.locator("main").getByRole("link", { name: "Statistiques", exact: true })).toBeVisible();
