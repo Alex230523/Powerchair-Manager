@@ -249,8 +249,16 @@ export async function syncSources(c: PoolClient, org: string, today = brusselsTo
     )
   ).rows[0]?.user_id as string | undefined;
   let created = 0;
+  // Performance, step 8 (13/12/2026, docs/PERFORMANCE.md): the tasks already made are
+  // known in one query. Read on every visit of the to-do, the loop below sent one
+  // insert per wanted task (each a round trip to the database), almost always for nothing.
+  const made = new Set(
+    (
+      await c.query("SELECT source_key FROM task WHERE organization_id=$1 AND source_key=ANY($2::text[])", [org, want.map((d) => d.key)])
+    ).rows.map((r) => r.source_key as string),
+  );
   if (creator)
-    for (const d of want) {
+    for (const d of want.filter((w) => !made.has(w.key))) {
       const r = await c.query(
         `INSERT INTO task(organization_id,kind,category,title,due_on,grant_id,chair_id,document_id,pot_id,origin,source_key,source_kind,source_params,created_by,partner_id,responsible_id,match_id,team_id,event_id)
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'template',$10,$11,$12,$13,$14,$15,$16,$17,$18)

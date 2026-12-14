@@ -1,5 +1,5 @@
-import { beforeAll, beforeEach, afterAll, it, expect } from "vitest";
-import { Pool } from "pg";
+import { beforeAll, beforeEach, afterAll, it, expect, vi } from "vitest";
+import { Client, Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { processOne } from "../../src/domains/notifications/worker";
@@ -761,4 +761,22 @@ it("cancels a queued document email when the guardian authorization is revoked",
       },
     }),
   ).toMatchObject({ id: queued, state: "cancelled" });
+});
+it("reads the list in the same number of queries, whatever the number of documents", async () => {
+  // Performance, step 8 (docs/PERFORMANCE.md): online, each query is a round trip.
+  const counted = async () => {
+    const spy = vi.spyOn(Client.prototype, "query");
+    try {
+      const view = await documentView(db, admin);
+      return { n: spy.mock.calls.length, documents: view.documents.length };
+    } finally {
+      spy.mockRestore();
+    }
+  };
+  await request({ name: "Document 0" });
+  const before = await counted();
+  for (let i = 1; i <= 4; i++) await request({ name: "Document " + i });
+  const after = await counted();
+  expect(after.documents).toBe(before.documents + 4);
+  expect(after.n).toBe(before.n);
 });
