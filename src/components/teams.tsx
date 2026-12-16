@@ -9,7 +9,7 @@ import { errors } from "./access-copy";
 import { useData, usePost } from "./use-api";
 import { undoToast } from "./toast";
 import { toastCopy } from "./toast-copy";
-import { useScope, scopedHref } from "./use-scope";
+import { defaultSeasonId, useScope, scopedHref } from "./use-scope";
 import { teamsCopy } from "./teams-copy";
 import { TeamSales } from "./team-sales";
 import { TeamBoard } from "./team-board";
@@ -169,7 +169,7 @@ export function Teams({ locale }: { locale: Locale }) {
   const t = teamsCopy[locale] as (typeof teamsCopy)["fr"];
   const scope = useScope();
   const failure = useCallback((code: string) => errors[code]?.[locale] ?? t.unavailable, [locale, t.unavailable]);
-  const { data, error, setError, reload } = useData<View>("/api/teams" + (scope.seasonId ? `?season=${scope.seasonId}` : ""), failure);
+  const { data, error, setError, reload } = useData<View>("/api/teams" + (scope.seasonId && scope.seasonId !== defaultSeasonId(scope.seasons) ? `?season=${scope.seasonId}` : ""), failure);
   const { busy, message, post } = usePost("/api/teams", reload, setError, failure);
   const [creating, setCreating] = useState(false);
   if (!data)

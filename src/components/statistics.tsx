@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/locale";
 import { parsePeriod, periodParam, serializePeriod, type Period, type PeriodKind } from "@/domains/statistics/period";
 import { ageBands, isoWeek } from "@/domains/statistics/club-math";
 import { formatBytes, storageCategories } from "@/domains/storage/summary";
-import { useScope } from "./use-scope";
+import { defaultSeasonId, useScope } from "./use-scope";
 import { Badge, Button, Card, DataTable, KpiCard, PageHeader, Segmented } from "./ui";
 import { ChartFrame, DonutChart, GroupedBarChart, LineChart, SplitBar, StackedBarChart, trendSentence, type ChartSeries } from "./charts";
 import { ChartMenu } from "./chart-menu";
@@ -43,7 +43,8 @@ export type CsvSection = { title: string; rows: (string | number | null)[][] };
 export function useStat<T>(chart: string, params: Record<string, string | undefined>, api = "/api/statistics/club") {
   const scope = useScope();
   const query = new URLSearchParams({ chart });
-  if (scope.seasonId) query.set("season", scope.seasonId);
+  // Performance, step 9: the default season unnamed, so each chart is read once on a full load.
+  if (scope.seasonId && scope.seasonId !== defaultSeasonId(scope.seasons)) query.set("season", scope.seasonId);
   if (scope.teamId) query.set("team", scope.teamId);
   for (const [k, v] of Object.entries(params)) if (v) query.set(k, v);
   const url = api + "?" + query;

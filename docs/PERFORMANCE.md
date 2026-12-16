@@ -208,6 +208,20 @@ Le nombre de requêtes ne dépend plus du nombre d'événements : un test d'int�
 
 Réponses identiques avant et après pour le président, un coach et un parent. Tests : `documents.integration.ts` (même nombre de requêtes avec 1 et 5 documents) et `todo-sources-dropout.integration.ts` (aucun INSERT à la seconde synchronisation).
 
+### Étape 9 : l'accueil lu une fois au lieu de deux
+
+Au chargement complet d'une page, l'accueil lisait `/api/dashboard` deux fois : d'abord sans saison, puis avec `?season=` dès que les données du menu arrivaient, alors que c'était la même saison, celle que le serveur prend par défaut. Les graphiques des statistiques et la page Équipes faisaient pareil. Ces écrans ne nomment plus la saison que si elle diffère de la saison par défaut (`defaultSeasonId`, comme `scopedHref`) : l'adresse ne change plus quand le menu arrive.
+
+| Base à 20 ms par requête, 40 ms de réseau | Avant | Après |
+| --- | ---: | ---: |
+| Accueil, chargement complet, président | 3 100 ms | **2 650 ms** |
+| Accueil, chargement complet, coach | 1 850 ms | **1 415 ms** |
+| Accueil, chargement complet, parent | 1 920 ms | **1 470 ms** |
+
+Test : `home.spec.ts` vérifie qu'un chargement de l'accueil ne lit `/api/dashboard` qu'une fois.
+
+Reste l'accueil lui-même : 74 lectures courtes en série dans une même transaction (une par bloc). Les lancer en parallèle demande plusieurs connexions et perd l'instantané commun ; les regrouper demande de réécrire le calcul bloc par bloc. On attend les temps réels de la carte « Vitesse » pour décider si cela vaut le coût.
+
 ## 3. Décisions
 
 - **Pas d'écran de chargement par route (`loading.tsx`).** Essayé et mesuré : l'adresse change bien tout de suite, mais React retient le nouvel écran ~300 ms après avoir montré l'attente (pour éviter un clignotement), et l'écran ne commence à lire ses données qu'après. Tout devient plus lent de ~100 ms. À la place, l'entrée de menu cliquée montre tout de suite un trait animé (`useLinkStatus`, `src/components/link-pending.tsx`) jusqu'à l'arrivée de l'écran, qui affiche ensuite son propre squelette.
@@ -235,8 +249,9 @@ Réponses identiques avant et après pour le président, un coach et un parent. 
 | 6 | Données lues dès le survol du lien, en même temps que la page (un seul aller-retour perçu) | fusionnée (#253) |
 | 7 | Calendrier : détails des événements lus pour toute la période (95 → 37 requêtes) | fusionnée (#273) |
 | 7 bis | Mesure en ligne : chaque lecture note ses temps, carte « Vitesse » du hub (migration 0185) | fusionnée (#274) |
-| 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | PR ouverte |
-| 9 | Accueil : blocs indépendants lus en parallèle ou regroupés | à faire |
+| 8 | Documents (détails par document) et Tâches (tâches automatiques insérées ensemble) | fusionnée (#275) |
+| 9 | Accueil, statistiques et équipes lus une fois au chargement (saison par défaut non nommée) | PR ouverte |
+| 10 | Accueil : 74 lectures en série, à paralléliser ou regrouper selon les temps en ligne | à décider |
 
 Chaque étape refait la mesure du §2 (même méthode) et l'ajoute au tableau.
 

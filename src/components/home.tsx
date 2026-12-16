@@ -21,7 +21,7 @@ import { FormCard, NextMatchCard } from "./home-match";
 import { cssVars } from "./css-vars";
 import { Icon, type IconName } from "./icons";
 import { shellCopy } from "./shell-copy";
-import { useScope } from "./use-scope";
+import { defaultSeasonId, useScope } from "./use-scope";
 import { SetupCard } from "./setup-card";
 import { TrialCard } from "./trial-card";
 import { bricksCopy } from "./bricks-copy";
@@ -44,7 +44,10 @@ export function Home({ locale }: { locale: Locale }) {
   // The season and team chosen in the top bar (wave 12) shape every figure.
   const scope = useScope();
   const query = new URLSearchParams();
-  if (scope.seasonId) query.set("season", scope.seasonId);
+  // Performance, step 9 (13/12/2026, docs/PERFORMANCE.md): the default season is what
+  // the server reads without one. Named only when another is chosen, the address
+  // does not change when the menu's data arrives, and the home is read once, not twice.
+  if (scope.seasonId && scope.seasonId !== defaultSeasonId(scope.seasons)) query.set("season", scope.seasonId);
   if (scope.teamId) query.set("team", scope.teamId);
   const url = "/api/dashboard" + (query.toString() ? "?" + query.toString() : "");
   useEffect(() => {
@@ -434,7 +437,7 @@ function WeekView({ locale, weekStart, today, onMove }: { locale: Locale; weekSt
   const scope = useScope();
   // 13/11/2026: the week alone, not the whole dashboard again at each turn of a week.
   const query = new URLSearchParams({ week: weekStart, only: "week" });
-  if (scope.seasonId) query.set("season", scope.seasonId);
+  if (scope.seasonId && scope.seasonId !== defaultSeasonId(scope.seasons)) query.set("season", scope.seasonId);
   if (scope.teamId) query.set("team", scope.teamId);
   const url = `/api/dashboard?${query.toString()}`;
   const [state, setState] = useState<{ url: string; events: NonNullable<Dashboard["week"]>["events"] | null; failed: boolean }>({ url: "", events: null, failed: false });
